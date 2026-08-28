@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Frontend</string>
+    <string name="login">Login</string>
+    <string name="sign_in">Sign In</string>
+    <string name="enter_your_email">Enter your email</string>
+    <string name="enter_your_password">Enter your password</string>
+</resources>
