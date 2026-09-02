@@ -1,0 +1,79 @@
+package com.example.demo1.accounts.controller;
+
+import com.example.demo1.accounts.dto.AccountDto;
+import com.example.demo1.accounts.entity.Account;
+import com.example.demo1.accounts.enums.Role;
+import com.example.demo1.accounts.request.CreateAccountRequest;
+import com.example.demo1.accounts.request.UpdateAccountRequest;
+import com.example.demo1.accounts.response.ApiResponse;
+import com.example.demo1.accounts.service.AccountService;
+import com.example.demo1.exceptions.ItemNotFoundException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+// TODO: postman endpoint tests and more endpoint additions.
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/account")
+public class AccountController {
+    private final AccountService accountService;
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse> getAccountById(@PathVariable Long id) {
+        Account acc = accountService.getAccountById(id);
+
+        if (acc == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse("Account with id " + id + " was not found.", null));
+        }
+
+        AccountDto dto = accountService.convertToDto(acc);
+        return ResponseEntity.ok(new ApiResponse("Find Account success!", dto));
+    }
+
+    // TODO: update service to only return page/limit etc.
+    @GetMapping("/all")
+    public ResponseEntity<ApiResponse> getAllAccounts(@RequestParam int page, @RequestParam int limit) {
+        List<Account> allAccounts = accountService.getAllAccounts();
+        return ResponseEntity.ok(new ApiResponse("All accounts returned successfully", allAccounts));
+    }
+
+    @PostMapping
+    public ResponseEntity<ApiResponse> createAccount(@RequestBody CreateAccountRequest request) {
+        accountService.createAccount(request);
+        return ResponseEntity.ok(new ApiResponse("Account successfully created", null));
+    }
+
+    @PutMapping
+    public ResponseEntity<ApiResponse> updateAccount(@RequestBody UpdateAccountRequest request) {
+        try {
+            accountService.findAccountByUsernameAndUpdateAccount(request);
+            return ResponseEntity.ok(new ApiResponse("Account successfully updated", null));
+        } catch (ItemNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
+    @PutMapping("/update-role")
+    public ResponseEntity<ApiResponse> updateRole(@RequestParam String username, @RequestParam Role role) {
+        try {
+            accountService.updateAccountRole(username, role);
+            return ResponseEntity.ok(new ApiResponse("Account role successfully updated", null));
+        } catch (ItemNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse> deleteAccount(@PathVariable Long id) {
+        accountService.deleteAccountById(id);
+        // HTTP standard for delete methods
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new ApiResponse("Account successfully deleted", null));
+    }
+
+}
