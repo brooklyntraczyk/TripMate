@@ -32,7 +32,7 @@ public class CounterActivity extends AppCompatActivity {
         increaseBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                numberTxt.setText(String.valueOf(++counter));
+                numberTxt.setText(String.valueOf(counter = 5 + counter));
             }
         });
 
@@ -40,7 +40,7 @@ public class CounterActivity extends AppCompatActivity {
         decreaseBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                numberTxt.setText(String.valueOf(--counter));
+                numberTxt.setText(String.valueOf(counter = counter - 5));
             }
         });
 
