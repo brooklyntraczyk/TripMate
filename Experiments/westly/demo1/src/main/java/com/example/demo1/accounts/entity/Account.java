@@ -12,6 +12,7 @@ import java.util.List;
 public class Account {
     private Long id;
     private int age;
+    private boolean isActivated;
     private String username;
     private String password;
     private String email;

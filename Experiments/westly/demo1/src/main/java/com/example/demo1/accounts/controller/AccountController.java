@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 // TODO: postman endpoint tests and more endpoint additions.
+// TODO: Maybe try hooking this up to swagger
 
 @RestController
 @RequiredArgsConstructor
@@ -104,9 +105,43 @@ public class AccountController {
         return ResponseEntity.ok(new ApiResponse("Password updated successfully", null));
     }
 
+    @PatchMapping("/{id}/deactivate")
+    public ResponseEntity<ApiResponse> deactivateAccount(@PathVariable Long id) {
+        Account acc = accountService.getAccountById(id);
+
+        if (acc == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse("Account with id " + id + " was not found.", null));
+        }
+
+        acc.setActivated(false);
+        return ResponseEntity.ok(new ApiResponse("Account was successfully deactivated", null));
+    }
+
+    @PatchMapping("/{id}/activate")
+    public ResponseEntity<ApiResponse> activateAccount(@PathVariable Long id) {
+        Account acc = accountService.getAccountById(id);
+
+        if (acc == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse("Account with id " + id + " was not found.", null));
+        }
+
+        acc.setActivated(true);
+        return ResponseEntity.ok(new ApiResponse("Account was successfully deactivated", null));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse> deleteAccount(@PathVariable Long id) {
         accountService.deleteAccountById(id);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new ApiResponse("Account successfully deleted", null));
+    }
+
+    @DeleteMapping("/batch-delete")
+    public ResponseEntity<ApiResponse> deleteBatchAccounts(@RequestBody List<Long> ids) {
+        for (Long id : ids) {
+            accountService.deleteAccountById(id);
+        }
         return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new ApiResponse("Account successfully deleted", null));
     }
 
