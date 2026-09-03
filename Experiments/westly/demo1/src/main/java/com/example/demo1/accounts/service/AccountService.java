@@ -5,13 +5,12 @@ import com.example.demo1.accounts.entity.Account;
 import com.example.demo1.accounts.enums.Role;
 import com.example.demo1.accounts.request.CreateAccountRequest;
 import com.example.demo1.accounts.request.UpdateAccountRequest;
+import com.example.demo1.accounts.request.UpdatePasswordRequest;
 import com.example.demo1.exceptions.ItemNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -23,8 +22,28 @@ public class AccountService {
         return accounts.getOrDefault(id, null);
     }
 
+    public Account getAccountByUsername(String username) {
+        return findAccountByUsername(username);
+    }
+
     public List<Account> getAllAccounts() {
         return new ArrayList<>(accounts.values());
+    }
+
+    public List<Account> getPaginatedAccounts(int page, int limit) {
+        List<Account> allAccounts = new ArrayList<>(accounts.values());
+
+        if (page < 0 || limit <= 0) {
+            return Collections.emptyList();
+        }
+
+        int fromIndex = page * limit;
+        if (fromIndex >= allAccounts.size()) {
+            return Collections.emptyList();
+        }
+
+        int toIndex = Math.min(fromIndex + limit, allAccounts.size());
+        return allAccounts.subList(fromIndex, toIndex);
     }
 
     public void createAccount(CreateAccountRequest request) {
@@ -61,6 +80,16 @@ public class AccountService {
         }
 
         acc.setRole(role);
+    }
+
+    public boolean updatePassword(UpdatePasswordRequest request) {
+        Account acc = findAccountByUsername(request.getUsername());
+        if (acc.getPassword().equals(request.getOldPassword())) {
+            acc.setPassword(request.getNewPassword());
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public void deleteAccountById(Long id) {
