@@ -16,8 +16,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-// TODO: postman endpoint tests and more endpoint additions.
 // TODO: Maybe try hooking this up to swagger
+// TODO: Don't forget to set headers
 
 @RestController
 @RequiredArgsConstructor
@@ -128,7 +128,7 @@ public class AccountController {
         }
 
         acc.setActivated(true);
-        return ResponseEntity.ok(new ApiResponse("Account was successfully deactivated", null));
+        return ResponseEntity.ok(new ApiResponse("Account was successfully activated", null));
     }
 
     @DeleteMapping("/{id}")

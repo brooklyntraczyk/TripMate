@@ -65,7 +65,6 @@ public class AccountService {
 
         accountToUpdate.setAge(request.getAge());
         accountToUpdate.setUsername(request.getUsername());
-        accountToUpdate.setPassword(request.getPassword());
         accountToUpdate.setEmail(request.getEmail());
         accountToUpdate.setBioDescription(request.getBioDescription());
         accountToUpdate.setGender(request.getGender());
