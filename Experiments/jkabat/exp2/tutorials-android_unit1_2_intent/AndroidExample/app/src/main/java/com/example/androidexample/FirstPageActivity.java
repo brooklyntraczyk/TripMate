@@ -3,6 +3,7 @@ package com.example.androidexample;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.RadioGroup;
@@ -29,9 +30,9 @@ public class FirstPageActivity extends AppCompatActivity {
 
     private RadioGroup color_group; //group of radio buttons for colors
 
-    public static String color = null; //color chosen
+    private String color = null; //color chosen
 
-    public static String name = ""; //name given
+    private static String name = ""; //name given
 
 
     @Override
@@ -69,7 +70,10 @@ public class FirstPageActivity extends AppCompatActivity {
 
                 if (color == null || name.isEmpty()){  //do not let proceed if questions haven't been answered
                     error_message.setText("Please fill out form.");
+                    error_message.setTextColor(Color.RED);
                 } else {
+                    intent.putExtra("name", name);
+                    intent.putExtra("color", color);
                     startActivity(intent);  //go to last page
                 }
             }

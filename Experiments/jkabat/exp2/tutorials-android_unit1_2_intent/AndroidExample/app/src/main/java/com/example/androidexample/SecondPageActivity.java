@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
+import android.graphics.Color;
 public class SecondPageActivity extends AppCompatActivity{
 
     private TextView hello_name; //projects user's name
@@ -26,9 +27,21 @@ public class SecondPageActivity extends AppCompatActivity{
         home_button = findViewById(R.id.home_button);
 
         end_message.setText("Hope you had fun!");
+        //get name and color Extras
+        String name = getIntent().getStringExtra("name");
+        String color = getIntent().getStringExtra("color");
 
-
-        hello_name.setText("Hello" + FirstPageActivity.name);
+        //create name message
+        String hello_message = "Hello " + name;
+        hello_name.setText(hello_message);
+       //set message color
+        if ("Red".equals(color)){
+            hello_name.setTextColor(Color.RED);
+        } else if ("Blue".equals(color)){
+            hello_name.setTextColor(Color.BLUE);
+        } else {
+            hello_name.setTextColor(Color.GREEN);
+        };
 
 
         /* click listener on back button pressed */
