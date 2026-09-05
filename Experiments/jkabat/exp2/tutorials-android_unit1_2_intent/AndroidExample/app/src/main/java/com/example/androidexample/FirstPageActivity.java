@@ -11,11 +11,15 @@ import android.widget.Button;
 import android.widget.TextView;
 import com.google.android.material.textfield.TextInputEditText;
 
+import java.util.Objects;
+
 public class FirstPageActivity extends AppCompatActivity {
 
     private TextView name_question; //asks for name
 
     private TextView color_question; //asks for favorite color
+
+    private TextView error_message; //tell user they have to answer to continue
 
     private Button back_button; //back to start
 
@@ -23,13 +27,12 @@ public class FirstPageActivity extends AppCompatActivity {
 
     private TextInputEditText name_input; //name from user input
 
-    private RadioButton red_button; //radio button for color red
+    private RadioGroup color_group; //group of radio buttons for colors
 
-    private RadioButton green_button; //radio button for color green
+    public static String color = null; //color chosen
 
-    private RadioButton blue_button; //radio button for color blue
+    public static String name = ""; //name given
 
-    private RadioButton yellow_button; //radio button for color yellow
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,19 +45,33 @@ public class FirstPageActivity extends AppCompatActivity {
         back_button = findViewById(R.id.back_button);
         next_button = findViewById(R.id.next_button);
         name_input = findViewById(R.id.name_input);
-        red_button = findViewById(R.id.red_button);
-        green_button = findViewById(R.id.green_button);
-        blue_button = findViewById(R.id.blue_button);
-        yellow_button = findViewById(R.id.yellow_button);
+        color_group = findViewById(R.id.ColorGroup);
+        error_message = findViewById(R.id.error_message);
 
         name_question.setText("What is your name?");
+        color_question.setText("What is your favorite color?");
 
         //click listener on next button pressed
         next_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v){
                 Intent intent = new Intent(FirstPageActivity.this, SecondPageActivity.class);
-                startActivity(intent);
+
+                //Get selected color
+                int color_id = color_group.getCheckedRadioButtonId(); //finds id of selected button
+                RadioButton selected = findViewById(color_id); //maps id number to the choice
+                if (color_id != -1) {
+                    color = selected.getText().toString(); //stores chosen color
+                }
+
+                //get user's name input
+                name = Objects.requireNonNull(name_input.getText()).toString();
+
+                if (color == null || name.isEmpty()){  //do not let proceed if questions haven't been answered
+                    error_message.setText("Please fill out form.");
+                } else {
+                    startActivity(intent);  //go to last page
+                }
             }
         });
         /* click listener on back button pressed */
