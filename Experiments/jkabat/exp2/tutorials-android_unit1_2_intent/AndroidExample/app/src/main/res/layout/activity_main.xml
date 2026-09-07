@@ -13,7 +13,7 @@
         android:layout_gravity="center"
         android:layout_marginTop="200dp"
         android:text="Cool Form Game"
-        android:textColor="#3F51B5"
+        android:textColor="@color/black"
         android:textSize="30dp"></TextView>
 
     <Button

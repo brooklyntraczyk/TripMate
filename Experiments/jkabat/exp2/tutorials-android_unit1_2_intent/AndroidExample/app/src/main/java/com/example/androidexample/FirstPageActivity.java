@@ -52,6 +52,7 @@ public class FirstPageActivity extends AppCompatActivity {
         name_question.setText("What is your name?");
         color_question.setText("What is your favorite color?");
 
+
         //click listener on next button pressed
         next_button.setOnClickListener(new View.OnClickListener() {
             @Override
