@@ -22,7 +22,7 @@ class WelcomeController {
     public String welcome() {
         return "Hello and welcome to COMS 309";
     }
-    
+
     @GetMapping("/{name}")
     public String welcome(@PathVariable String name) {
         return "Hello and welcome to COMS 309: " + name;
@@ -35,4 +35,26 @@ class WelcomeController {
         tasks.put(id, task);
         return task;
     }
+    @GetMapping("/tasks")
+    public Collection<Task> listTaks(@RequestParam(required = false) Boolean done){
+        if (done == null) {
+            return tasks.values();
+        }
+        List<Task> filtered = new ArrayList<>();
+        for (Task t : tasks.values()) {
+            if (t.isDone() == done) {
+                filtered.add(t);
+            }
+        }
+        return filtered;
+    }
+    @GetMapping("/task/{id}")
+    public Task getTask(@PathVariable long id) {
+        Task task = tasks.get(id);
+        if (task == null) {
+            throw new RuntimeException("No task with id " + id);
+        }
+        return task;
+    }
+
 }
