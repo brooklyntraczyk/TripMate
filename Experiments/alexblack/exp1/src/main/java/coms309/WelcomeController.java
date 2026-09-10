@@ -25,7 +25,7 @@ class WelcomeController {
 
     @GetMapping("/{name}")
     public String welcome(@PathVariable String name) {
-        return "Hello and welcome to Alex Black DEMO 1: " + name;
+        return "Hello and welcome to DEMO 1: " + name;
     }
 
     @PostMapping("/tasks")
@@ -36,7 +36,7 @@ class WelcomeController {
         return task;
     }
     @GetMapping("/tasks")
-    public Collection<Task> listTaks(@RequestParam(required = false) Boolean done){
+    public Collection<Task> listTask(@RequestParam(required = false) Boolean done){
         if (done == null) {
             return tasks.values();
         }
