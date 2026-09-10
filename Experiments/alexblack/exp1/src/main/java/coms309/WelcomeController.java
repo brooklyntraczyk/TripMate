@@ -15,17 +15,17 @@ class WelcomeController {
 
     public WelcomeController() {
         long id = nextId.getAndIncrement();
-        tasks.put(id, new Task(id, "Set up COMS 309 demo", false));
+        tasks.put(id, new Task(id, "Set up for demo 1", false));
     }
 
     @GetMapping("/")
     public String welcome() {
-        return "Hello and welcome to COMS 309";
+        return "Hello my name is Alex Black and this is my DEMO 1";
     }
 
     @GetMapping("/{name}")
     public String welcome(@PathVariable String name) {
-        return "Hello and welcome to COMS 309: " + name;
+        return "Hello and welcome to Alex Black DEMO 1: " + name;
     }
 
     @PostMapping("/tasks")
