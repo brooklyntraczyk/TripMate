@@ -48,7 +48,7 @@ class WelcomeController {
         }
         return filtered;
     }
-    @GetMapping("/task/{id}")
+    @GetMapping("/tasks/{id}")
     public Task getTask(@PathVariable long id) {
         Task task = tasks.get(id);
         if (task == null) {
