@@ -56,5 +56,23 @@ class WelcomeController {
         }
         return task;
     }
+    @PutMapping("/tasks/{id}")
+    public Task updateTask(@PathVariable long id, @RequestBody Task updatedTask) {
+        if (!tasks.containsKey(id)) {
+            throw new RuntimeException("No task with id " + id);
+        }
+        updatedTask.setId(id);
+        tasks.put(id, updatedTask);
+        return updatedTask;
+    }
+
+    @DeleteMapping("/tasks/{id}")
+    public String deleteTask(@PathVariable long id) {
+        Task removed = tasks.remove(id);
+        if (removed == null) {
+            throw new RuntimeException("No task with id " + id);
+        }
+        return "Deleted task " + id;
+    }
 
 }

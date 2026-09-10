@@ -18,4 +18,7 @@ public class Task {
     public boolean isDone() {return done;}
     public void setDone(boolean done) {this.done = done;}
 
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+
 }
