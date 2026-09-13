@@ -3,6 +3,7 @@ package com.example.demo1.accounts.service;
 import com.example.demo1.accounts.dto.AccountDto;
 import com.example.demo1.accounts.entity.Account;
 import com.example.demo1.accounts.enums.Role;
+import com.example.demo1.accounts.repository.AccountRepository;
 import com.example.demo1.accounts.request.CreateAccountRequest;
 import com.example.demo1.accounts.request.UpdateAccountRequest;
 import com.example.demo1.accounts.request.UpdatePasswordRequest;
@@ -15,23 +16,24 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 public class AccountService {
-    private HashMap<Long, Account> accounts = new HashMap<>();
-    private Long nextId = 1L;
+    private final AccountRepository accountRepository;
 
     public Account getAccountById(Long id) {
-        return accounts.getOrDefault(id, null);
+        return accountRepository.findById(id).orElseThrow(
+                () -> new ItemNotFoundException("Account id: " + id + " was not found"));
     }
 
     public Account getAccountByUsername(String username) {
-        return findAccountByUsername(username);
+        return accountRepository.findByUsername(username).orElseThrow(
+                () -> new ItemNotFoundException("Account username: " + username + " was not found"));
     }
 
     public List<Account> getAllAccounts() {
-        return new ArrayList<>(accounts.values());
+        return (List<Account>) accountRepository.findAll();
     }
 
     public List<Account> getPaginatedAccounts(int page, int limit) {
-        List<Account> allAccounts = new ArrayList<>(accounts.values());
+        List<Account> allAccounts = getAllAccounts();
 
         if (page < 0 || limit <= 0) {
             return Collections.emptyList();
@@ -48,16 +50,15 @@ public class AccountService {
 
     public void createAccount(CreateAccountRequest request) {
         Account acc = new Account();
-        acc.setId(nextId++);
         acc.setUsername(request.getUsername());
         acc.setPassword(request.getPassword());
         acc.setEmail(request.getEmail());
         acc.setRole(request.getRole());
-        accounts.put(acc.getId(), acc);
+        accountRepository.save(acc);
     }
 
     public void findAccountByUsernameAndUpdateAccount(UpdateAccountRequest request) {
-        Account accountToUpdate = findAccountByUsername(request.getUsername());
+        Account accountToUpdate = getAccountByUsername(request.getUsername());
 
         if (accountToUpdate == null) {
             throw new ItemNotFoundException("Account " + request.getUsername() + " was not found");
@@ -69,20 +70,22 @@ public class AccountService {
         accountToUpdate.setBioDescription(request.getBioDescription());
         accountToUpdate.setGender(request.getGender());
         accountToUpdate.setFavoriteActivities(request.getFavoriteActivities());
+        accountRepository.save(accountToUpdate);
     }
 
     public void updateAccountRole(String username, Role role) {
-        Account acc = findAccountByUsername(username);
+        Account acc = getAccountByUsername(username);
 
         if (acc == null) {
             throw new ItemNotFoundException("Account " + username + " was not found");
         }
 
         acc.setRole(role);
+        accountRepository.save(acc);
     }
 
     public boolean updatePassword(UpdatePasswordRequest request) {
-        Account acc = findAccountByUsername(request.getUsername());
+        Account acc = getAccountByUsername(request.getUsername());
         if (acc.getPassword().equals(request.getOldPassword())) {
             acc.setPassword(request.getNewPassword());
             return true;
@@ -92,7 +95,8 @@ public class AccountService {
     }
 
     public void deleteAccountById(Long id) {
-        accounts.remove(id);
+        accountRepository.findById(id)
+                .ifPresent(accountRepository::delete);
     }
 
     public AccountDto convertToDto(Account acc) {
@@ -103,14 +107,4 @@ public class AccountService {
         dto.setUsername(acc.getUsername());
         return dto;
     }
-
-    private Account findAccountByUsername(String username) {
-        for (Account acc : accounts.values()) {
-            if (acc.getUsername().equals(username)) {
-                return acc;
-            }
-        }
-        return null;
-    }
-
 }
