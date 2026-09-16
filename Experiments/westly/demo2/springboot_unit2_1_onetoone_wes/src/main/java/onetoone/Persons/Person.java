@@ -1,4 +1,4 @@
-package onetoone.Persons;
+package main.java.onetoone.Persons;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -12,7 +12,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.Setter;
-import onetoone.Laptops.Laptop;
+import main.java.onetoone.Laptops.Laptop;
 
 /**
  * 

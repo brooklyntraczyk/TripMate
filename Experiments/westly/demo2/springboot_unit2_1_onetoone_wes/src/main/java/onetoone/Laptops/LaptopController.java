@@ -1,4 +1,4 @@
-package onetoone.Laptops;
+package main.java.onetoone.Laptops;
 
 import java.util.List;
 
@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import onetoone.Persons.Person;
-import onetoone.Persons.PersonRepository;
+import main.java.onetoone.Persons.Person;
+import main.java.onetoone.Persons.PersonRepository;
 
 /**
  * 

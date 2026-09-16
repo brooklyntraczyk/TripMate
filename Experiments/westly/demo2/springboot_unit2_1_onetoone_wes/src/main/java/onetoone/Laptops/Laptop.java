@@ -1,4 +1,4 @@
-package onetoone.Laptops;
+package main.java.onetoone.Laptops;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -8,7 +8,7 @@ import jakarta.persistence.OneToOne;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
-import onetoone.Persons.Person;
+import main.java.onetoone.Persons.Person;
 
 /**
  * 

@@ -1,14 +1,14 @@
-package onetoone;
+package main.java.onetoone;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 
-import onetoone.Laptops.Laptop;
-import onetoone.Laptops.LaptopRepository;
-import onetoone.Persons.Person;
-import onetoone.Persons.PersonRepository;
+import main.java.onetoone.Laptops.Laptop;
+import main.java.onetoone.Laptops.LaptopRepository;
+import main.java.onetoone.Persons.Person;
+import main.java.onetoone.Persons.PersonRepository;
 
 /**
  * 
