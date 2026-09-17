@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class AccountController {
     private final AccountService accountService;
 
-    @PostMapping
+    @PostMapping("/{username}")
     public ResponseEntity<ApiResponse> createAccount(@PathVariable String username) {
         accountService.createAccount(username);
         return ResponseEntity
