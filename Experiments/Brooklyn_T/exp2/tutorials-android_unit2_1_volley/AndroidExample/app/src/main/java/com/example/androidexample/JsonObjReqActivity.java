@@ -26,7 +26,7 @@ public class JsonObjReqActivity extends AppCompatActivity {
     private TextView msgResponse;
 
     // API URL to fetch JSON object data
-    private static final String URL_JSON_OBJECT = "https://jsonplaceholder.typicode.com/users/1";
+    private static final String URL_JSON_OBJECT = "https://jsonplaceholder.typicode.com/users/3";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,7 +71,7 @@ public class JsonObjReqActivity extends AppCompatActivity {
                         Log.e("Volley Error", error.toString());
 
                         // Display an error message in UI
-                        msgResponse.setText("Failed to load data. Please try again.");
+                        msgResponse.setText("JSON object request failed. Please try again.");
                     }
                 }
         ) {
