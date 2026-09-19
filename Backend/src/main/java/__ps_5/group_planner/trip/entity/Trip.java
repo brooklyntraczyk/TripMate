@@ -1,0 +1,36 @@
+package __ps_5.group_planner.trip.entity;
+
+import __ps_5.group_planner.account.entity.Account;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.Date;
+import java.util.List;
+
+@Entity
+@Getter
+@Setter
+public class Trip {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String location;
+    private List<Date> dates;
+    private String tripName;
+    private int maxPeople;
+    private String description;
+    private boolean isPrivate;
+    private String inviteCode;
+
+    @Lob
+    private byte[] groupPicture;
+
+    @ManyToOne
+    @JsonIgnore
+    private List<Account> accounts;
+
+    private List<String> activities;
+}
