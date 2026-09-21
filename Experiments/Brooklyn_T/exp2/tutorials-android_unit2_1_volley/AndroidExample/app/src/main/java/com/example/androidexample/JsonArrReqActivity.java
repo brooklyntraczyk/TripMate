@@ -15,6 +15,7 @@ import com.android.volley.VolleyLog;
 import com.android.volley.toolbox.JsonArrayRequest;
 
 import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -61,8 +62,21 @@ public class JsonArrReqActivity extends AppCompatActivity {
                         // Log the response for debugging purposes
                         Log.d("Volley Response", response.toString());
 
-                        // Display response in the TextView
-                        msgResponse.setText(response.toString());
+                        try {
+                            //get the first user from the array
+                            JSONObject firstUser = response.getJSONObject(0);
+
+                            //get information about the first user
+                            String name = firstUser.getString("name");
+                            String email = firstUser.getString("email");
+
+                            //display array information
+                            msgResponse.setText("Number of Users: " + response.length() + "\n\nFirst User:" + "\nName: " + name + "\nEmail: " + email);
+                        }
+                        catch (Exception e) {
+                            //show message if the JSON cannot be read
+                            msgResponse.setText("Could not read user information.");
+                        }
                     }
                 },
                 new Response.ErrorListener() {

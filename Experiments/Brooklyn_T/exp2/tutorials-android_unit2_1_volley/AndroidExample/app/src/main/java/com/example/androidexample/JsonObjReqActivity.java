@@ -60,8 +60,19 @@ public class JsonObjReqActivity extends AppCompatActivity {
                         // Log response for debugging
                         Log.d("Volley Response", response.toString());
 
-                        // Display response in TextView
-                        msgResponse.setText(response.toString());
+                        try {
+                            //get specific information from the JSON response
+                            String name = response.getString("name");
+                            String email = response.getString("email");
+                            String phone = response.getString("phone");
+
+                            //display the information better than just a clump
+                            msgResponse.setText("Name: " + name + "\nEmail: " + email + "\nPhone: " + phone);
+                        }
+                        catch (Exception e) {
+                            //show message if the JSON cannot be read
+                            msgResponse.setText("Could not read user information.");
+                        }
                     }
                 },
                 new Response.ErrorListener() {

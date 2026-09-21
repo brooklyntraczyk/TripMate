@@ -56,8 +56,18 @@ public class ImageReqActivity extends AppCompatActivity {
                         // Called when the image is successfully fetched
                         // Set the fetched image (Bitmap) to the ImageView
                         imageView.setImageBitmap(response);
-                        // Log a success message
+                        //log a success message
+                        //get the size of the downloaded image
+                        int width = response.getWidth();
+                        int height = response.getHeight();
+
+                        //log information about the image
                         Log.d("Image Request", "Image loaded successfully.");
+                        Log.d("Image Request", "Width: " + width);
+                        Log.d("Image Request", "Height: " + height);
+
+                        //message pops up to tell the user the image loaded
+                        Toast.makeText(ImageReqActivity.this, "Image loaded! Size: " + width + " x " + height, Toast.LENGTH_LONG).show();
                     }
                 },
                 0, // Width of the image (0 to use the original width)

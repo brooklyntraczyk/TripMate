@@ -61,8 +61,8 @@ public class StringReqActivity extends AppCompatActivity {
                         // Log the response for debugging purposes
                         Log.d("Volley Response", response);
 
-                        // Display response in the TextView
-                        msgResponse.setText(response);
+                        // Show that the string request was successful
+                        msgResponse.setText("String Request Successful!\n\n" + "Response length: " + response.length() + " characters\n\n" + response);
                     }
                 },
                 new Response.ErrorListener() {
