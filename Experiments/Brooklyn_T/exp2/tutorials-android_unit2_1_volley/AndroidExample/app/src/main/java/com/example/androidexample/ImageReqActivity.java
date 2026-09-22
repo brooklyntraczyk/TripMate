@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.Toast;
+import android.graphics.Color;
 
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
@@ -32,6 +33,16 @@ public class ImageReqActivity extends AppCompatActivity {
         // Initialize the button and image view using findViewById
         btnImageReq = findViewById(R.id.btnImageReq);
         imageView = findViewById(R.id.imgView);
+
+        //style the image request button
+        btnImageReq.setText("Download Image");
+        btnImageReq.setTextSize(18);
+        btnImageReq.setPadding(20, 20, 20, 20);
+
+        //style the image area
+        imageView.setBackgroundColor(Color.LTGRAY);
+        imageView.setPadding(15, 15, 15, 15);
+        imageView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
 
         // Set an OnClickListener for the button to trigger the image request when clicked
         btnImageReq.setOnClickListener(new View.OnClickListener() {

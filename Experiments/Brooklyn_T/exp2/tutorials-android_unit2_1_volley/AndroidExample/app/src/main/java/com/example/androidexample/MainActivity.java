@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.graphics.Color;
+import android.widget.LinearLayout;
 
 public class MainActivity extends AppCompatActivity implements View.OnClickListener {
 
@@ -28,6 +30,24 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         jsonObjBtn.setOnClickListener(this);
         jsonArrBtn.setOnClickListener(this);
         imgBtn.setOnClickListener(this);
+
+// Make the buttons look nicer
+        strBtn.setTextSize(18);
+        jsonObjBtn.setTextSize(18);
+        jsonArrBtn.setTextSize(18);
+        imgBtn.setTextSize(18);
+
+// Add padding to the buttons
+        strBtn.setPadding(20, 20, 20, 20);
+        jsonObjBtn.setPadding(20, 20, 20, 20);
+        jsonArrBtn.setPadding(20, 20, 20, 20);
+        imgBtn.setPadding(20, 20, 20, 20);
+
+// Change button text
+        strBtn.setText("String Request");
+        jsonObjBtn.setText("JSON Object Request");
+        jsonArrBtn.setText("JSON Array Request");
+        imgBtn.setText("Image Request");
     }
 
     @Override

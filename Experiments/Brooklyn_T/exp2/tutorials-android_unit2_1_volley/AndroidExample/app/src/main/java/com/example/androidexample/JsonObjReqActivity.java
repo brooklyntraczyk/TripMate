@@ -13,6 +13,7 @@ import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
+import android.graphics.Color;
 
 import org.json.JSONObject;
 
@@ -37,7 +38,19 @@ public class JsonObjReqActivity extends AppCompatActivity {
         btnJsonObjReq = findViewById(R.id.btnJsonObj);
         msgResponse = findViewById(R.id.msgResponse);
 
-        // Set a click listener to trigger JSON object request
+        //style the JSON object button
+        btnJsonObjReq.setText("Get User Information");
+        btnJsonObjReq.setTextSize(18);
+        btnJsonObjReq.setPadding(20, 20, 20, 20);
+
+        //style the response area
+        msgResponse.setText("User information will appear here!");
+        msgResponse.setTextSize(17);
+        msgResponse.setTextColor(Color.DKGRAY);
+        msgResponse.setBackgroundColor(Color.WHITE);
+        msgResponse.setPadding(30, 30, 30, 30);
+
+        //set a click listener to trigger JSON object request
         btnJsonObjReq.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

@@ -13,6 +13,7 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
 import com.android.volley.toolbox.JsonArrayRequest;
+import android.graphics.Color;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -37,6 +38,18 @@ public class JsonArrReqActivity extends AppCompatActivity {
         // Initializing UI components
         btnJsonArrReq = findViewById(R.id.btnJsonArr);
         msgResponse = findViewById(R.id.msgResponse);
+
+        // Style the JSON array button
+        btnJsonArrReq.setText("Get All Users");
+        btnJsonArrReq.setTextSize(18);
+        btnJsonArrReq.setPadding(20, 20, 20, 20);
+
+// Style the response area
+        msgResponse.setText("User list will appear here!");
+        msgResponse.setTextSize(17);
+        msgResponse.setTextColor(Color.WHITE);
+        msgResponse.setBackgroundColor(Color.BLUE);
+        msgResponse.setPadding(30, 30, 30, 30);
 
         // Setting click listener on the button to make JSON array request
         btnJsonArrReq.setOnClickListener(new View.OnClickListener() {

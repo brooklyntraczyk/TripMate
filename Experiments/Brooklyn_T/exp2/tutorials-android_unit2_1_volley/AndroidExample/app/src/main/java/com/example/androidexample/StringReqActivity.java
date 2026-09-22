@@ -13,6 +13,7 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
 import com.android.volley.toolbox.StringRequest;
+import android.graphics.Color;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -37,6 +38,18 @@ public class StringReqActivity extends AppCompatActivity {
         // Initializing UI components
         btnStringReq = findViewById(R.id.btnStringReq);
         msgResponse = findViewById(R.id.msgResponse);
+
+        //style the request button
+        btnStringReq.setText("Send String Request");
+        btnStringReq.setTextSize(18);
+        btnStringReq.setPadding(20, 20, 20, 20);
+
+        //style the response text
+        msgResponse.setText("Press the button to get a response!");
+        msgResponse.setTextSize(17);
+        msgResponse.setTextColor(Color.DKGRAY);
+        msgResponse.setBackgroundColor(Color.LTGRAY);
+        msgResponse.setPadding(30, 30, 30, 30);
 
         // Setting click listener on the button to trigger the string request
         btnStringReq.setOnClickListener(new View.OnClickListener() {
