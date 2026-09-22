@@ -7,6 +7,8 @@ import __ps_5.group_planner.trip.request.CreateTripRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+// Trip service
+
 @Service
 @RequiredArgsConstructor
 public class TripService {
