@@ -9,6 +9,8 @@ import lombok.Setter;
 import java.util.Date;
 import java.util.List;
 
+// Trip entity
+
 @Entity
 @Getter
 @Setter
