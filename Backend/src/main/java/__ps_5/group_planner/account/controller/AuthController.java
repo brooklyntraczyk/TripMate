@@ -31,21 +31,6 @@ public class AuthController {
     private final AccountService accountService;
     private final JwtUtils jwtUtils;
 
-    @PostMapping("/login")
-    public ResponseEntity<JwtAuthenticationResponse> login(@RequestBody AccountLoginRequest request) {
-        Authentication auth = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        request.getUsername(),
-                        request.getPassword()
-                )
-        );
-
-        SecurityContextHolder.getContext().setAuthentication(auth);
-        AccountDetails userDetails = (AccountDetails) auth.getPrincipal();
-        String token = jwtUtils.generateToken(userDetails);
-        return ResponseEntity.ok(new JwtAuthenticationResponse(token));
-    }
-
     @PostMapping("/register")
     public ResponseEntity<ApiResponse> register(@RequestBody CreateAccountRequest request) {
         try {
