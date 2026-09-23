@@ -30,7 +30,7 @@ public class Trip {
     @Lob
     private byte[] groupPicture;
 
-    @ManyToOne
+    @ManyToMany
     @JsonIgnore
     private List<Account> accounts;
 
