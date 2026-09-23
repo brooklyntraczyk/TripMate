@@ -1,11 +1,11 @@
 package __ps_5.group_planner.account.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import __ps_5.group_planner.trip.entity.Trip;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.List;
 
 @Entity
 @Getter
@@ -17,4 +17,6 @@ public class Account {
     private String username;
     private String password;
     private String role = "ROLE_USER";
+    @ManyToMany
+    private List<Trip> trips;
 }
