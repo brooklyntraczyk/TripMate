@@ -1,0 +1,122 @@
+package com.example.androidexample;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.text.InputType;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class LoginActivity extends AppCompatActivity {
+
+    private EditText emailInput;
+    private EditText passwordInput;
+    private Button loginButton;
+    private TextView statusText;
+    private TextView signupLink;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        // Create main layout
+        LinearLayout mainLayout = new LinearLayout(this);
+        mainLayout.setOrientation(LinearLayout.VERTICAL);
+        mainLayout.setGravity(Gravity.CENTER);
+        mainLayout.setPadding(60, 60, 60, 60);
+        mainLayout.setBackgroundColor(Color.rgb(200, 200, 200));
+
+        // Create TripMate title
+        TextView title = new TextView(this);
+        title.setText("TripMate");
+        title.setTextSize(36);
+        title.setTextColor(Color.rgb(55, 90, 60));
+        title.setGravity(Gravity.CENTER);
+
+        // Create subtitle
+        TextView subtitle = new TextView(this);
+        subtitle.setText("Adventure starts here.");
+        subtitle.setTextSize(18);
+        subtitle.setTextColor(Color.rgb(105, 75, 50));
+        subtitle.setGravity(Gravity.CENTER);
+        subtitle.setPadding(0, 10, 0, 40);
+
+        // Create email input
+        emailInput = new EditText(this);
+        emailInput.setHint("Email");
+        emailInput.setTextSize(18);
+        emailInput.setSingleLine(true);
+        emailInput.setInputType(
+                InputType.TYPE_CLASS_TEXT |
+                        InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+        );
+
+        // Create password input
+        passwordInput = new EditText(this);
+        passwordInput.setHint("Password");
+        passwordInput.setTextSize(18);
+        passwordInput.setSingleLine(true);
+        passwordInput.setInputType(
+                InputType.TYPE_CLASS_TEXT |
+                        InputType.TYPE_TEXT_VARIATION_PASSWORD
+        );
+
+        // Create login button
+        loginButton = new Button(this);
+        loginButton.setText("LOGIN");
+        loginButton.setTextSize(18);
+        loginButton.setTextColor(Color.WHITE);
+        loginButton.setBackgroundColor(Color.rgb(55, 90, 60));
+
+        // Create status text
+        statusText = new TextView(this);
+        statusText.setText("");
+        statusText.setTextSize(16);
+        statusText.setTextColor(Color.rgb(105, 75, 50));
+        statusText.setGravity(Gravity.CENTER);
+        statusText.setPadding(0, 30, 0, 0);
+
+        // Create signup link
+        signupLink = new TextView(this);
+        signupLink.setText("Don't have an account? Sign Up");
+        signupLink.setTextSize(16);
+        signupLink.setTextColor(Color.rgb(55, 90, 60));
+        signupLink.setGravity(Gravity.CENTER);
+        signupLink.setPadding(0, 40, 0, 0);
+        signupLink.setClickable(true);
+
+        // Add everything to layout
+        mainLayout.addView(title);
+        mainLayout.addView(subtitle);
+        mainLayout.addView(emailInput);
+        mainLayout.addView(passwordInput);
+        mainLayout.addView(loginButton);
+        mainLayout.addView(statusText);
+        mainLayout.addView(signupLink);
+
+        // Display layout
+        setContentView(mainLayout);
+
+        // Check login inputs when button is clicked
+        loginButton.setOnClickListener(v -> {
+
+            String email = emailInput.getText().toString();
+            String password = passwordInput.getText().toString();
+
+            if (email.isEmpty() || password.isEmpty()) {
+                statusText.setText("Please enter your email and password.");
+            } else {
+                statusText.setText("Ready to login!");
+            }
+        });
+
+        // Handle signup link click
+        signupLink.setOnClickListener(v -> {
+            statusText.setText("Sign up screen coming soon!");
+        });
+    }
+}
