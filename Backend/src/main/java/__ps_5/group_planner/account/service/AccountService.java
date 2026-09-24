@@ -5,6 +5,12 @@ import __ps_5.group_planner.account.entity.Account;
 import __ps_5.group_planner.account.repository.AccountRepository;
 import __ps_5.group_planner.account.request.CreateAccountRequest;
 import __ps_5.group_planner.account.security.accounts.AccountDetails;
+import __ps_5.group_planner.many_to_many_entities.AccountTrip;
+import __ps_5.group_planner.many_to_many_entities.AccountTripRepository;
+import __ps_5.group_planner.trip.entity.Trip;
+import __ps_5.group_planner.trip.repository.TripRepository;
+import __ps_5.group_planner.trip.request.CreateTripRequest;
+import __ps_5.group_planner.trip.service.TripService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -15,6 +21,13 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class AccountService implements UserDetailsService {
     private final AccountRepository accountRepository;
+    private final TripRepository tripRepository;
+    private final AccountTripRepository accountTripRepository;
+
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        return accountRepository.findByUsername(username);
+    }
 
     public void createAccount(CreateAccountRequest request) {
         Account acc = new Account();
@@ -32,9 +45,14 @@ public class AccountService implements UserDetailsService {
         return dto;
     }
 
-    @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        return accountRepository.findByUsername(username);
+    public void addAccountTrip(Long tripId, Long accountId) {
+        Trip trip = tripRepository.getReferenceById(tripId);
+        Account acc = accountRepository.getReferenceById(accountId);
+        AccountTrip accountTrip = new AccountTrip(acc, trip);
+        accountTripRepository.save(accountTrip);
     }
 
+    public void removeAccountTrip(Long accountTripId) {
+        accountRepository.deleteById(accountTripId);
+    }
 }

@@ -2,7 +2,7 @@ package __ps_5.group_planner.account.entity;
 
 import __ps_5.group_planner.account.enums.Gender;
 import __ps_5.group_planner.account.enums.Role;
-import __ps_5.group_planner.trip.entity.Trip;
+import __ps_5.group_planner.many_to_many_entities.AccountTrip;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -52,6 +52,6 @@ public class Account {
 
     private List<String> activities;
 
-    @ManyToMany
-    private List<Trip> trips;
+    @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<AccountTrip> trips;
 }
