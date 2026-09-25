@@ -29,7 +29,6 @@ public class Trip {
     @Lob
     private byte[] groupPicture;
 
-    @ManyToMany
     @OneToMany(mappedBy = "trip", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<AccountTrip> accounts;
 
