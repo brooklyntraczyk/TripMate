@@ -10,6 +10,7 @@ import __ps_5.group_planner.account.security.jwt.JwtUtils;
 import __ps_5.group_planner.account.service.AccountService;
 import __ps_5.group_planner.exception.AlreadyExistsException;
 import __ps_5.group_planner.response.ApiResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -32,7 +33,7 @@ public class AuthController {
     private final JwtUtils jwtUtils;
 
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse> register(@RequestBody CreateAccountRequest request) {
+    public ResponseEntity<ApiResponse> register(@Valid @RequestBody CreateAccountRequest request) {
         try {
             accountService.createAccount(request);
             return ResponseEntity.ok(new ApiResponse("Created account successfully!", null));

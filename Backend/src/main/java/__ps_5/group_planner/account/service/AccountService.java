@@ -4,13 +4,10 @@ import __ps_5.group_planner.account.dto.AccountDto;
 import __ps_5.group_planner.account.entity.Account;
 import __ps_5.group_planner.account.repository.AccountRepository;
 import __ps_5.group_planner.account.request.CreateAccountRequest;
-import __ps_5.group_planner.account.security.accounts.AccountDetails;
 import __ps_5.group_planner.many_to_many_entities.AccountTrip;
 import __ps_5.group_planner.many_to_many_entities.AccountTripRepository;
 import __ps_5.group_planner.trip.entity.Trip;
 import __ps_5.group_planner.trip.repository.TripRepository;
-import __ps_5.group_planner.trip.request.CreateTripRequest;
-import __ps_5.group_planner.trip.service.TripService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -39,7 +36,7 @@ public class AccountService implements UserDetailsService {
         acc.setDob(request.getDob());
         acc.setAge(request.getAge());
         acc.setBioDescription(request.getBioDescription());
-        acc.setPhone_number(request.getPhone_number());
+        acc.setPhoneNumber(request.getPhoneNumber());
         acc.setActivities(request.getActivities());
         accountRepository.save(acc);
     }

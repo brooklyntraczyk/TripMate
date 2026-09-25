@@ -17,6 +17,6 @@ public class CreateAccountRequest {
     private Date dob;
     private int age;
     private String bioDescription;
-    private String phone_number;
+    private String phoneNumber;
     private List<String> activities;
 }
