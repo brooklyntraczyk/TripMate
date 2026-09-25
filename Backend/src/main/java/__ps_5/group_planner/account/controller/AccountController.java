@@ -6,6 +6,7 @@ import __ps_5.group_planner.response.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,10 +17,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class AccountController {
     private final AccountService accountService;
 
-    @PostMapping("/{username}")
-    public ResponseEntity<ApiResponse> createAccount(@PathVariable CreateAccountRequest request) {
-        accountService.createAccount(request);
+    @DeleteMapping
+    public ResponseEntity<ApiResponse> deleteAccountById(Long accountId) {
+        accountService.deleteAccount(accountId);
         return ResponseEntity
-                .ok(new ApiResponse("Account with username " + request.getUsername() + " was created successfully", null));
+                .ok(new ApiResponse("Account with id " + accountId + " was successfully deleted", null));
     }
 }
