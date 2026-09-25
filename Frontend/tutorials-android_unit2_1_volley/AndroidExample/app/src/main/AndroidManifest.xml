@@ -18,6 +18,12 @@
 <!--            android:name=".JsonArrReqActivity"-->
 <!--            android:exported="false" />-->
         <activity
+            android:name=".HomeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".EditProfileActivity"
+            android:exported="false" />
+        <activity
             android:name=".LoginActivity"
             android:exported="false" />
 

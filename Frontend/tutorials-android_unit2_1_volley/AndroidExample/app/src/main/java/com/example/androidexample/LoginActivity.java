@@ -9,6 +9,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.content.Intent;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -107,6 +108,18 @@ public class LoginActivity extends AppCompatActivity {
         // Display layout
         setContentView(mainLayout);
 
+//        loginButton.setOnClickListener(v -> {     //practice with no mock server
+//            String email = emailInput.getText().toString();
+//            String password = passwordInput.getText().toString();
+//
+//            if (email.isEmpty() || password.isEmpty()) {
+//                statusText.setText("Please enter your email and password.");
+//            } else {
+//                Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
+//                startActivity(intent);
+//            }
+//        });
+
         // Check login inputs when button is clicked
         loginButton.setOnClickListener(v -> {
 
@@ -149,48 +162,49 @@ public class LoginActivity extends AppCompatActivity {
                 LOGIN_URL,
                 loginData,
 
-                // Successful response
-                new Response.Listener<JSONObject>() {
-                    @Override
-                    public void onResponse(JSONObject response) {
+    // Successful response
+    new Response.Listener<JSONObject>() {
+    @Override
+    public void onResponse(JSONObject response) {
+        try {
+            boolean success = response.getBoolean("success");
+            String message = response.getString("message");
+            if (success) {
+                statusText.setText(message);
 
-                        try {
-                            boolean success = response.getBoolean("success");
-                            String message = response.getString("message");
+                Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
+                startActivity(intent);
+                finish(); //closes the current LoginActivity
+            } else {
+                statusText.setText("Login failed.");
+            }
 
-                            if (success) {
-                                statusText.setText(message);
-                            } else {
-                                statusText.setText("Login failed.");
-                            }
+        } catch (JSONException e) {
+            statusText.setText("Could not read server response.");
+        }
+    }
+},
 
-                        } catch (JSONException e) {
-                            statusText.setText("Could not read server response.");
-                        }
-                    }
-                },
+// Error response
+new Response.ErrorListener() {
+    @Override
+    public void onErrorResponse(VolleyError error) {
 
-                // Error response
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
+        if (error.networkResponse != null &&
+                error.networkResponse.statusCode == 401) {
 
-                        if (error.networkResponse != null &&
-                                error.networkResponse.statusCode == 401) {
+            statusText.setText("Invalid email.");
 
-                            statusText.setText("Invalid email.");
+        } else {
 
-                        } else {
+            statusText.setText("Could not connect to server.");
+        }
+        }
+    });
 
-                            statusText.setText("Could not connect to server.");
-                        }
-                    }
-                }
-        );
-
-        // Add request to Volley queue
-        VolleySingleton
-                .getInstance(getApplicationContext())
-                .addToRequestQueue(loginRequest);
+    // Add request to Volley queue
+    VolleySingleton
+            .getInstance(getApplicationContext())
+            .addToRequestQueue(loginRequest);
     }
 }
