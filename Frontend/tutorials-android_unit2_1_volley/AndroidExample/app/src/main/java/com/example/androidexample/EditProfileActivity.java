@@ -34,6 +34,7 @@ public class EditProfileActivity extends AppCompatActivity {
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, 0, 0, 40);
 
+        //input boxes
         nameInput = new EditText(this);
         nameInput.setHint("Name");
         nameInput.setTextSize(18);
@@ -44,12 +45,14 @@ public class EditProfileActivity extends AppCompatActivity {
         emailInput.setTextSize(18);
         emailInput.setSingleLine(true);
 
+        //save button creation
         saveButton = new Button(this);
         saveButton.setText("SAVE CHANGES");
         saveButton.setTextSize(18);
         saveButton.setTextColor(Color.WHITE);
         saveButton.setBackgroundColor(Color.rgb(55, 90, 60));
 
+        //mockoon
         statusText = new TextView(this);
         statusText.setText("");
         statusText.setTextSize(16);
@@ -73,7 +76,7 @@ public class EditProfileActivity extends AppCompatActivity {
             if (name.isEmpty() || email.isEmpty()) {
                 statusText.setText("Please fill out all fields.");
             } else {
-                statusText.setText("Ready to save changes!");
+                statusText.setText("Ready to save changes!"); //we dont have backend yet
             }
         });
     }

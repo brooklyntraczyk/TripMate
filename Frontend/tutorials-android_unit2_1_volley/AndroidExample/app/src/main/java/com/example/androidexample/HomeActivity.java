@@ -16,18 +16,21 @@ public class HomeActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        //background
         LinearLayout mainLayout = new LinearLayout(this);
         mainLayout.setOrientation(LinearLayout.VERTICAL);
         mainLayout.setGravity(Gravity.CENTER);
         mainLayout.setPadding(60, 60, 60, 60);
         mainLayout.setBackgroundColor(Color.rgb(200, 200, 200));
 
+        //title
         TextView title = new TextView(this);
         title.setText("TripMate");
         title.setTextSize(36);
         title.setTextColor(Color.rgb(55, 90, 60));
         title.setGravity(Gravity.CENTER);
 
+        //subtitle
         TextView welcomeText = new TextView(this);
         welcomeText.setText("Welcome to TripMate!");
         welcomeText.setTextSize(22);
@@ -35,6 +38,7 @@ public class HomeActivity extends AppCompatActivity {
         welcomeText.setGravity(Gravity.CENTER);
         welcomeText.setPadding(0, 20, 0, 50);
 
+        //all the buttons
         Button createTripButton = new Button(this);
         createTripButton.setText("Create Trip");
 
@@ -43,12 +47,13 @@ public class HomeActivity extends AppCompatActivity {
 
         Button editProfileButton = new Button(this);
         editProfileButton.setText("Edit Profile");
-
+        //listener cause we messed with this one
         editProfileButton.setOnClickListener(v -> {
             Intent intent = new Intent(HomeActivity.this, EditProfileActivity.class);
             startActivity(intent);
         });
 
+        //add all the things to the home page
         mainLayout.addView(title);
         mainLayout.addView(welcomeText);
         mainLayout.addView(createTripButton);

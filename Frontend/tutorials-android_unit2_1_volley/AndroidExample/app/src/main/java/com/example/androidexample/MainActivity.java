@@ -22,23 +22,22 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Create the main screen layout
+        //create the main screen layout for when the app opens
         LinearLayout mainLayout = new LinearLayout(this);
         mainLayout.setOrientation(LinearLayout.VERTICAL);
         mainLayout.setGravity(Gravity.CENTER);
         mainLayout.setPadding(50, 50, 50, 50);
 
-        // Light adventure green background
         mainLayout.setBackgroundColor(Color.rgb(200, 200, 200));
 
-        // Create the TripMate title
+        //create the TripMate title
         TextView title = new TextView(this);
         title.setText("TripMate");
         title.setTextSize(36);
         title.setTextColor(Color.rgb(55, 90, 60));
         title.setGravity(Gravity.CENTER);
 
-        // Create subtitle
+        //create subtitle I randomly came up with
         TextView subtitle = new TextView(this);
         subtitle.setText("Plan together. Travel together.\n\n");
         subtitle.setTextSize(18);
@@ -46,31 +45,32 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         subtitle.setGravity(Gravity.CENTER);
         subtitle.setPadding(0, 20, 0, 0);
 
-        // Create login button
+        //create a login button
         Button loginButton = new Button(this);
         loginButton.setText("Login");
         loginButton.setTextSize(18);
         loginButton.setTextColor(Color.WHITE);
         loginButton.setBackgroundColor(Color.rgb(55, 90, 60));
 
-        // Add views to the screen
+        //add views to the screen
         mainLayout.addView(title);
         mainLayout.addView(subtitle);
         mainLayout.addView(loginButton);
 
-        // Display the layout
+        //display the layout
         setContentView(mainLayout);
 
-        // Open login screen
+        //open login screen
         loginButton.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, LoginActivity.class);
             startActivity(intent);
         });
     }
 
+    //not much use rn
     @Override
     public void onClick(View v) {
-        int id = v.getId(); // Get the ID of the clicked button
+        int id = v.getId(); //get the ID of the clicked button
 
 
     }

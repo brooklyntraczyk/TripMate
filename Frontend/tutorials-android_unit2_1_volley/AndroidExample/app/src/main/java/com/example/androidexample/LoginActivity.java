@@ -35,21 +35,21 @@ public class LoginActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Create main layout
+        //create main layout
         LinearLayout mainLayout = new LinearLayout(this);
         mainLayout.setOrientation(LinearLayout.VERTICAL);
         mainLayout.setGravity(Gravity.CENTER);
         mainLayout.setPadding(60, 60, 60, 60);
         mainLayout.setBackgroundColor(Color.rgb(200, 200, 200));
 
-        // Create TripMate title
+        //create title
         TextView title = new TextView(this);
         title.setText("TripMate");
         title.setTextSize(36);
         title.setTextColor(Color.rgb(55, 90, 60));
         title.setGravity(Gravity.CENTER);
 
-        // Create subtitle
+        //create subtitle
         TextView subtitle = new TextView(this);
         subtitle.setText("Adventure starts here.");
         subtitle.setTextSize(18);
@@ -57,7 +57,7 @@ public class LoginActivity extends AppCompatActivity {
         subtitle.setGravity(Gravity.CENTER);
         subtitle.setPadding(0, 10, 0, 40);
 
-        // Create email input
+        //create email input
         emailInput = new EditText(this);
         emailInput.setHint("Email");
         emailInput.setTextSize(18);
@@ -65,21 +65,21 @@ public class LoginActivity extends AppCompatActivity {
         emailInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS); //type class variation designed specifically for entering e-mail addresses. I learned this.
 
 
-        // Create password input
+        //create password input
         passwordInput = new EditText(this);
         passwordInput.setHint("Password");
         passwordInput.setTextSize(18);
         passwordInput.setSingleLine(true);
         passwordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD); //Android input type constant used to hide secure text input like passwords
 
-        // Create login button
+        //create login button
         loginButton = new Button(this);
         loginButton.setText("LOGIN");
         loginButton.setTextSize(18);
         loginButton.setTextColor(Color.WHITE);
         loginButton.setBackgroundColor(Color.rgb(55, 90, 60));
 
-        // Create status text
+        //create status text
         statusText = new TextView(this);
         statusText.setText("");
         statusText.setTextSize(16);
@@ -87,7 +87,7 @@ public class LoginActivity extends AppCompatActivity {
         statusText.setGravity(Gravity.CENTER);
         statusText.setPadding(0, 30, 0, 0);
 
-        // Create signup link
+        //create signup link
         signupLink = new TextView(this);
         signupLink.setText("Don't have an account? Sign Up"); //basically whole message is a link
         signupLink.setTextSize(16);
@@ -96,7 +96,7 @@ public class LoginActivity extends AppCompatActivity {
         signupLink.setPadding(0, 40, 0, 0);
         signupLink.setClickable(true);
 
-        // Add everything to layout
+        //add everything to layout
         mainLayout.addView(title);
         mainLayout.addView(subtitle);
         mainLayout.addView(emailInput);
@@ -105,10 +105,11 @@ public class LoginActivity extends AppCompatActivity {
         mainLayout.addView(statusText);
         mainLayout.addView(signupLink);
 
-        // Display layout
+        //display layout
         setContentView(mainLayout);
 
-//        loginButton.setOnClickListener(v -> {     //practice with no mock server
+        //no mock server practice
+//        loginButton.setOnClickListener(v -> {
 //            String email = emailInput.getText().toString();
 //            String password = passwordInput.getText().toString();
 //
@@ -120,7 +121,7 @@ public class LoginActivity extends AppCompatActivity {
 //            }
 //        });
 
-        // Check login inputs when button is clicked
+        //check login inputs when button is clicked
         loginButton.setOnClickListener(v -> {
 
             String email = emailInput.getText().toString();
@@ -135,7 +136,7 @@ public class LoginActivity extends AppCompatActivity {
         });
 
         signupLink.setOnClickListener(v -> {
-            statusText.setText("Sign up screen coming soon!");
+            statusText.setText("Sign up screen coming soon!"); //dont got that yet
         });
 
 //        signupLink.setOnClickListener(v -> {
@@ -143,9 +144,9 @@ public class LoginActivity extends AppCompatActivity {
 //            startActivity(intent);
 //        });
     }
-    private void loginUser(String email, String password) {
+    private void loginUser(String email, String password) { //all the server stuff
 
-        // Create JSON object to send to server
+        //create JSON object to send to server
         JSONObject loginData = new JSONObject();
 
         try {
@@ -156,13 +157,13 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        // Create POST request
+        //create POST request
         JsonObjectRequest loginRequest = new JsonObjectRequest(
                 Request.Method.POST,
                 LOGIN_URL,
                 loginData,
 
-    // Successful response
+    //successful response
     new Response.Listener<JSONObject>() {
     @Override
     public void onResponse(JSONObject response) {
@@ -185,18 +186,14 @@ public class LoginActivity extends AppCompatActivity {
     }
 },
 
-// Error response
-new Response.ErrorListener() {
+    //error response
+    new Response.ErrorListener() {
     @Override
     public void onErrorResponse(VolleyError error) {
 
-        if (error.networkResponse != null &&
-                error.networkResponse.statusCode == 401) {
-
+        if (error.networkResponse != null && error.networkResponse.statusCode == 401) {
             statusText.setText("Invalid email.");
-
         } else {
-
             statusText.setText("Could not connect to server.");
         }
         }
