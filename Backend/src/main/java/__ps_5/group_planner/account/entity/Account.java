@@ -1,10 +1,16 @@
 package __ps_5.group_planner.account.entity;
 
-import __ps_5.group_planner.trip.entity.Trip;
+import __ps_5.group_planner.account.enums.Gender;
+import __ps_5.group_planner.account.enums.Role;
+import __ps_5.group_planner.many_to_many_entities.AccountTrip;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.Date;
 import java.util.List;
 
 @Entity
@@ -14,9 +20,35 @@ public class Account {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @NotBlank(message = "email is required")
+    @Email(message = "Please provide a valid email address")
+    private String email;
+
+    @NotBlank(message = "username is required")
     private String username;
+
+    @NotBlank(message = "password is required")
     private String password;
-    private String role = "ROLE_USER";
-    @ManyToMany
-    private List<Trip> trips;
+
+    private Role role;
+    private Gender gender;
+
+    private Date dob;
+
+    private int age;
+
+    private String bioDescription;
+
+    @NotBlank(message = "Phone number is required")
+    @Pattern(
+            regexp = "^\\+?[1-9]\\d{1,14}$",
+            message = "Phone number must be a valid E.164 format (e.g., +1234567890)"
+    )
+    private String phoneNumber;
+
+    private List<String> activities;
+
+    @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<AccountTrip> trips;
 }

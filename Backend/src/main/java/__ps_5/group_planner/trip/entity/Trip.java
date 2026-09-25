@@ -1,7 +1,6 @@
 package __ps_5.group_planner.trip.entity;
 
-import __ps_5.group_planner.account.entity.Account;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import __ps_5.group_planner.many_to_many_entities.AccountTrip;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -30,9 +29,8 @@ public class Trip {
     @Lob
     private byte[] groupPicture;
 
-    @ManyToMany
-    @JsonIgnore
-    private List<Account> accounts;
+    @OneToMany(mappedBy = "trip", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<AccountTrip> accounts;
 
     private List<String> activities;
 }

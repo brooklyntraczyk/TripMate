@@ -1,6 +1,7 @@
 package __ps_5.group_planner.trip.dto;
 
 import __ps_5.group_planner.account.entity.Account;
+import __ps_5.group_planner.many_to_many_entities.AccountTrip;
 import lombok.Data;
 
 import java.util.Date;
@@ -17,5 +18,5 @@ public class TripDto {
     private String inviteCode;
     private List<String> activities;
     private byte[] groupPicture;
-    private List<Account> accounts;
+    private List<AccountTrip> accounts;
 }
