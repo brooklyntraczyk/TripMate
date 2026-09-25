@@ -31,14 +31,11 @@ public class Account {
     @NotBlank(message = "password is required")
     private String password;
 
-    @NotBlank(message = "role is required")
     private Role role;
     private Gender gender;
 
-    @NotBlank(message = "date of birth is required")
     private Date dob;
 
-    @NotBlank(message = "age is required")
     private int age;
 
     private String bioDescription;
@@ -48,7 +45,7 @@ public class Account {
             regexp = "^\\+?[1-9]\\d{1,14}$",
             message = "Phone number must be a valid E.164 format (e.g., +1234567890)"
     )
-    private String phone_number;
+    private String phoneNumber;
 
     private List<String> activities;
 

@@ -22,7 +22,7 @@ public class AccountDetails implements UserDetails {
     private Collection<? extends GrantedAuthority> authorities;
 
     public static AccountDetails build(Account acc) {
-        GrantedAuthority authority = new SimpleGrantedAuthority(acc.getRole());
+        GrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + acc.getRole());
         return new AccountDetails(
                 acc.getId(),
                 acc.getUsername(),
