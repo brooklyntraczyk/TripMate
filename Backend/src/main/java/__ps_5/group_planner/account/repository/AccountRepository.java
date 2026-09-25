@@ -4,6 +4,8 @@ import __ps_5.group_planner.account.entity.Account;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.util.Optional;
+
 public interface AccountRepository extends JpaRepository<Account, Long> {
-    UserDetails findByUsername(String username);
+    Optional<Account> findByUsername(String username);
 }
