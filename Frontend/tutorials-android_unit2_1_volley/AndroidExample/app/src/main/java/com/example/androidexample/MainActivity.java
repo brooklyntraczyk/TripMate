@@ -40,7 +40,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
         // Create subtitle
         TextView subtitle = new TextView(this);
-        subtitle.setText("Plan together. Travel together.");
+        subtitle.setText("Plan together. Travel together.\n\n");
         subtitle.setTextSize(18);
         subtitle.setTextColor(Color.rgb(105, 75, 50));
         subtitle.setGravity(Gravity.CENTER);
