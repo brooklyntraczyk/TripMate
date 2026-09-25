@@ -36,7 +36,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="hint" />
+                    android:hint="Enter Email: john@doe.com" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -47,7 +47,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="hint" />
+                    android:hint="Enter Username" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -58,7 +58,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="hint" />
+                    android:hint="Enter Password" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
@@ -82,7 +82,7 @@
                     android:id="@+id/traveller_role"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="traveller" />
+                    android:text="Traveller" />
 
                 <RadioButton
                     android:id="@+id/guide_role"
@@ -99,7 +99,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="hint" />
+                    android:hint="Enter Job Location" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -110,7 +110,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="hint" />
+                    android:hint="Enter Guide Title" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -121,7 +121,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="hint" />
+                    android:hint="Enter Company Title" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
@@ -162,7 +162,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="hint" />
+                    android:hint="Enter Birthday: XX/XX/XXXX" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -173,7 +173,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="hint" />
+                    android:hint="Enter Age" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -184,7 +184,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="hint" />
+                    android:hint="Enter Profile Bio" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -195,7 +195,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="hint" />
+                    android:hint="Enter Phone Number: XXX-XXX-XXXX" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -206,7 +206,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="hint" />
+                    android:hint="Enter Favorite Activites" />
             </com.google.android.material.textfield.TextInputLayout>
 
         </LinearLayout>
@@ -215,7 +215,7 @@
     <Button
         android:id="@+id/submit_button"
         android:layout_width="119dp"
-        android:layout_height="66dp"
+        android:layout_height="61dp"
         android:layout_marginStart="25dp"
         android:layout_marginBottom="20dp"
         android:text="Submit"
@@ -224,9 +224,9 @@
 
     <Button
         android:id="@+id/cancel_button"
-        android:layout_width="129dp"
-        android:layout_height="62dp"
-        android:layout_marginEnd="68dp"
+        android:layout_width="118dp"
+        android:layout_height="61dp"
+        android:layout_marginEnd="25dp"
         android:layout_marginBottom="20dp"
         android:text="Cancel"
         app:layout_constraintBottom_toBottomOf="parent"
