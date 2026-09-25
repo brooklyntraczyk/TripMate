@@ -136,7 +136,8 @@ public class LoginActivity extends AppCompatActivity {
         });
 
         signupLink.setOnClickListener(v -> {
-            statusText.setText("Sign up screen coming soon!"); //dont got that yet
+            Intent intent = new Intent(LoginActivity.this, SignUpActivity.class);
+            startActivity(intent);
         });
 
 //        signupLink.setOnClickListener(v -> {

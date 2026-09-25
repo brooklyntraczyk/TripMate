@@ -18,7 +18,6 @@
 <!--            android:name=".JsonArrReqActivity"-->
 <!--            android:exported="false" />-->
         <activity
-<<<<<<< Frontend/tutorials-android_unit2_1_volley/AndroidExample/app/src/main/AndroidManifest.xml
             android:name=".HomeActivity"
             android:exported="false" />
         <activity
