@@ -31,9 +31,21 @@ public class AccountService implements UserDetailsService {
 
     public void createAccount(CreateAccountRequest request) {
         Account acc = new Account();
+        acc.setEmail(request.getEmail());
         acc.setUsername(request.getUsername());
         acc.setPassword(request.getPassword());
+        acc.setRole(request.getRole());
+        acc.setGender(request.getGender());
+        acc.setDob(request.getDob());
+        acc.setAge(request.getAge());
+        acc.setBioDescription(request.getBioDescription());
+        acc.setPhone_number(request.getPhone_number());
+        acc.setActivities(request.getActivities());
         accountRepository.save(acc);
+    }
+
+    public void deleteAccount(Long accountId) {
+        accountRepository.deleteById(accountId);
     }
 
     public AccountDto convertToDto(Account acc) {
