@@ -89,7 +89,7 @@ public class LoginActivity extends AppCompatActivity {
 
         // Create signup link
         signupLink = new TextView(this);
-        signupLink.setText("Don't have an account? Sign Up");
+        signupLink.setText("Don't have an account? Sign Up"); //basically whole message is a link
         signupLink.setTextSize(16);
         signupLink.setTextColor(Color.rgb(55, 90, 60));
         signupLink.setGravity(Gravity.CENTER);
