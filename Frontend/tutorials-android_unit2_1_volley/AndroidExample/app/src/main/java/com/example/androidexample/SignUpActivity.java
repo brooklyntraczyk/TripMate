@@ -16,6 +16,10 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 import com.google.android.material.textfield.TextInputEditText;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -45,11 +49,13 @@ public class SignUpActivity extends AppCompatActivity {
 
     private RadioGroup role;
 
-    private String URL_STRING_REQ = "http://10.0.2.2:3000/signup";
+    private String URL = "http://10.0.2.2:3001/signup";
 
     private int gender_choice;
 
     private int role_choice;
+
+    private String user_id;
 
 
 
@@ -83,12 +89,20 @@ public class SignUpActivity extends AppCompatActivity {
         submit_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                makeStringReq();
+                makePostReq();
+            }
+        });
+
+        //cancel button set to delete user
+        cancel_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                deleteUser();
             }
         });
     }
 
-    private void makeStringReq() {
+    private void makePostReq() {
 
         //get Text Input
         String stored_email = Objects.requireNonNull(email.getText()).toString();
@@ -118,49 +132,88 @@ public class SignUpActivity extends AppCompatActivity {
             stored_role = null;
         }
 
-        // Creating a new String request
-        StringRequest stringRequest = new StringRequest(
-                Request.Method.POST, // HTTP method (POST request)
-                URL_STRING_REQ, // API URL
+        // Creating a new post request
+        StringRequest postRequest = new StringRequest(
+                Request.Method.POST,
+                URL,
                 new Response.Listener<String>() {
                     @Override
                     public void onResponse(String response) {
-                        // Log the response for debugging purposes
                         Log.d("Volley Response", response);
 
+                        try {
+                            JSONObject jsonObject = new JSONObject(response);
+
+                            user_id = jsonObject.getString("id");
+
+                            Log.d("User ID", user_id);
+
+                        } catch (JSONException e) {
+                            Log.e("JSON Error", e.toString());
+                        }
                     }
                 },
                 new Response.ErrorListener() {
                     @Override
                     public void onErrorResponse(VolleyError error) {
-                        // Log the error details
                         Log.e("Volley Error", error.toString());
-
                     }
                 }
         ) {
+            @Override
+            public byte[] getBody() {
+                JSONObject jsonObject = new JSONObject();
+
+                try {
+                    jsonObject.put("username", stored_username);
+                    jsonObject.put("password", stored_password);
+                    jsonObject.put("email", stored_email);
+                    jsonObject.put("role", stored_role);
+                    jsonObject.put("gender", stored_gender);
+                    jsonObject.put("birthday", stored_birthday);
+                    jsonObject.put("age", stored_age);
+                    jsonObject.put("phone number", stored_phone_number);
+                    jsonObject.put("bio", stored_bio);
+                    jsonObject.put("favorite activities", stored_activity);
+
+                } catch (JSONException e) {
+                    Log.e("JSON Error", e.toString());
+                }
+
+                return jsonObject.toString().getBytes(StandardCharsets.UTF_8);
+            }
 
             @Override
-            protected Map<String, String> getParams() {
-                // Parameters for the request (if needed)
-                Map<String, String> params = new HashMap<>();
-                //Example parameters (uncomment if needed)
-                params.put("username", stored_username);
-                params.put("password", stored_password);
-                params.put("email", stored_email);
-                params.put("role", stored_role);
-                params.put("gender", stored_gender);
-                params.put("birthday", stored_birthday);
-                params.put("age", stored_age);
-                params.put("phone number", stored_phone_number);
-                params.put("bio", stored_bio);
-                params.put("favorite activites", stored_activity);
-
-                return params;
+            public String getBodyContentType() {
+                return "application/json; charset=UTF-8";
             }
         };
 
         // Adding request to the Volley request queue
-        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(stringRequest);
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(postRequest);
+    }
+
+    //delete user request
+    private void deleteUser() {
+        String delete_url = URL + "/" + user_id;
+
+        StringRequest deleteRequest = new StringRequest(
+                Request.Method.DELETE,
+                delete_url,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+                        Log.d("Delete Response", response);
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        Log.e("Delete Error", error.toString());
+                    }
+                }
+        );
+
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(deleteRequest);
     }
 }
