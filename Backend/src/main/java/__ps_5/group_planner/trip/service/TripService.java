@@ -5,6 +5,8 @@ import __ps_5.group_planner.trip.entity.Trip;
 import __ps_5.group_planner.trip.mapper.TripMapper;
 import __ps_5.group_planner.trip.repository.TripRepository;
 import __ps_5.group_planner.trip.request.CreateTripRequest;
+import __ps_5.group_planner.trip.request.UpdateTripRequest;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -16,7 +18,7 @@ public class TripService {
     private final TripRepository tripRepository;
     private final TripMapper tripMapper;
 
-    public TripDto getTripById(Long id) {
+    public TripDto getTripById(Long id) throws EntityNotFoundException {
         Trip trip = tripRepository.getReferenceById(id);
         return convertToDto(trip);
     }
@@ -28,8 +30,10 @@ public class TripService {
                 .toList();
     }
 
-    public void updateTrip(CreateTripRequest request) {
-        createTrip(request);
+    public void updateTrip(Long id, UpdateTripRequest request) throws EntityNotFoundException {
+        Trip trip = tripRepository.getReferenceById(id);
+        tripMapper.updateEntityFromRequest(request, trip);
+        tripRepository.save(trip);
     }
 
     public void createTrip(CreateTripRequest request) {
