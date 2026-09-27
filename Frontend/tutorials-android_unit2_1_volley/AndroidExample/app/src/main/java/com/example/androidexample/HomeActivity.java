@@ -1,12 +1,12 @@
 package com.example.androidexample;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
-import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.Space;
 import android.widget.TextView;
-import android.content.Intent;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -16,50 +16,97 @@ public class HomeActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        //background
+        //create main layout
         LinearLayout mainLayout = new LinearLayout(this);
         mainLayout.setOrientation(LinearLayout.VERTICAL);
-        mainLayout.setGravity(Gravity.CENTER);
-        mainLayout.setPadding(60, 60, 60, 60);
         mainLayout.setBackgroundColor(Color.rgb(200, 200, 200));
 
-        //title
+        //create title
         TextView title = new TextView(this);
         title.setText("TripMate");
         title.setTextSize(36);
         title.setTextColor(Color.rgb(55, 90, 60));
         title.setGravity(Gravity.CENTER);
+        title.setPadding(0, 40, 0, 0);
 
-        //subtitle
+        //create welcome text
         TextView welcomeText = new TextView(this);
         welcomeText.setText("Welcome to TripMate!");
         welcomeText.setTextSize(22);
         welcomeText.setTextColor(Color.rgb(105, 75, 50));
         welcomeText.setGravity(Gravity.CENTER);
-        welcomeText.setPadding(0, 20, 0, 50);
+        welcomeText.setPadding(0, 15, 0, 0);
 
-        //all the buttons
-        Button createTripButton = new Button(this);
-        createTripButton.setText("Create Trip");
+        //empty space pushes navigation to bottom
+        Space space = new Space(this);
 
-        Button tripsButton = new Button(this);
-        tripsButton.setText("My Trips");
+        LinearLayout.LayoutParams spaceParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1);
 
-        Button editProfileButton = new Button(this);
-        editProfileButton.setText("Edit Profile");
-        //listener cause we messed with this one
-        editProfileButton.setOnClickListener(v -> {
-            Intent intent = new Intent(HomeActivity.this, EditProfileActivity.class);
-            startActivity(intent);
-        });
+        space.setLayoutParams(spaceParams);
 
-        //add all the things to the home page
+        //create bottom navigation bar
+        LinearLayout bottomBar = new LinearLayout(this);
+        bottomBar.setOrientation(LinearLayout.HORIZONTAL);
+        bottomBar.setGravity(Gravity.CENTER);
+        bottomBar.setBackgroundColor(Color.WHITE);
+
+        //create trip section
+        TextView createTrip = new TextView(this);
+        createTrip.setText("CREATE\nTRIP");
+        createTrip.setTextSize(14);
+        createTrip.setTextColor(Color.BLACK);
+        createTrip.setGravity(Gravity.CENTER);
+        createTrip.setPadding(0, 25, 0, 25);
+        createTrip.setClickable(true);
+
+        //create my trips section
+        TextView myTrips = new TextView(this);
+        myTrips.setText("MY\nTRIPS");
+        myTrips.setTextSize(14);
+        myTrips.setTextColor(Color.BLACK);
+        myTrips.setGravity(Gravity.CENTER);
+        myTrips.setPadding(0, 25, 0, 25);
+        myTrips.setClickable(true);
+
+        //create settings section
+        TextView settings = new TextView(this);
+        settings.setText("SETTINGS");
+        settings.setTextSize(14);
+        settings.setTextColor(Color.BLACK);
+        settings.setGravity(Gravity.CENTER);
+        settings.setPadding(0, 25, 0, 25);
+        settings.setClickable(true);
+
+        //make all three sections equal width
+        LinearLayout.LayoutParams navParams =
+                new LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        1
+                );
+
+        createTrip.setLayoutParams(navParams);
+        myTrips.setLayoutParams(navParams);
+        settings.setLayoutParams(navParams);
+
+        //add sections to navigation bar
+        bottomBar.addView(createTrip);
+        bottomBar.addView(myTrips);
+        bottomBar.addView(settings);
+
+        //add everything to page
         mainLayout.addView(title);
         mainLayout.addView(welcomeText);
-        mainLayout.addView(createTripButton);
-        mainLayout.addView(tripsButton);
-        mainLayout.addView(editProfileButton);
+        mainLayout.addView(space);
+        mainLayout.addView(bottomBar);
 
         setContentView(mainLayout);
+
+        //open settings
+        settings.setOnClickListener(v -> {
+            Intent intent =
+                    new Intent(HomeActivity.this, SettingsActivity.class);
+            startActivity(intent);
+        });
     }
 }
