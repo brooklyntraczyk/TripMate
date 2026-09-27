@@ -3,13 +3,14 @@ package com.example.androidexample;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.InputType;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.content.Intent;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -23,7 +24,7 @@ import org.json.JSONObject;
 
 public class LoginActivity extends AppCompatActivity {
 
-    private EditText emailInput;
+    private EditText usernameInput;
     private EditText passwordInput;
     private Button loginButton;
     private TextView statusText;
@@ -58,11 +59,11 @@ public class LoginActivity extends AppCompatActivity {
         subtitle.setPadding(0, 10, 0, 40);
 
         //create email input
-        emailInput = new EditText(this);
-        emailInput.setHint("Email");
-        emailInput.setTextSize(18);
-        emailInput.setSingleLine(true);
-        emailInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS); //type class variation designed specifically for entering e-mail addresses. I learned this.
+        usernameInput = new EditText(this);
+        usernameInput.setHint("Username");
+        usernameInput.setTextSize(18);
+        usernameInput.setSingleLine(true);
+        usernameInput.setInputType(InputType.TYPE_CLASS_TEXT); //type class variation designed specifically for entering e-mail addresses. I learned this.
 
 
         //create password input
@@ -99,7 +100,7 @@ public class LoginActivity extends AppCompatActivity {
         //add everything to layout
         mainLayout.addView(title);
         mainLayout.addView(subtitle);
-        mainLayout.addView(emailInput);
+        mainLayout.addView(usernameInput);
         mainLayout.addView(passwordInput);
         mainLayout.addView(loginButton);
         mainLayout.addView(statusText);
@@ -124,13 +125,13 @@ public class LoginActivity extends AppCompatActivity {
         //check login inputs when button is clicked
         loginButton.setOnClickListener(v -> {
 
-            String email = emailInput.getText().toString();
+            String username = usernameInput.getText().toString();
             String password = passwordInput.getText().toString();
 
-            if (email.isEmpty() || password.isEmpty()) {
-                statusText.setText("Please enter your email and password.");
+            if (username.isEmpty() || password.isEmpty()) {
+                statusText.setText("Please enter your username and password.");
             } else {
-                loginUser(email, password);
+                loginUser(username, password);
                 //statusText.setText("Ready to login!");
             }
         });
@@ -145,13 +146,13 @@ public class LoginActivity extends AppCompatActivity {
 //            startActivity(intent);
 //        });
     }
-    private void loginUser(String email, String password) { //all the server stuff
+    private void loginUser(String username, String password) {
 
         //create JSON object to send to server
         JSONObject loginData = new JSONObject();
 
         try {
-            loginData.put("email", email);
+            loginData.put("username", username);
             loginData.put("password", password);
         } catch (JSONException e) {
             statusText.setText("Error creating login request.");
@@ -164,45 +165,55 @@ public class LoginActivity extends AppCompatActivity {
                 LOGIN_URL,
                 loginData,
 
-    //successful response
-    new Response.Listener<JSONObject>() {
-    @Override
-    public void onResponse(JSONObject response) {
-        try {
-            boolean success = response.getBoolean("success");
-            String message = response.getString("message");
-            if (success) {
-                statusText.setText(message);
+                //successful response
+                new Response.Listener<JSONObject>() {
+                    @Override
+                    public void onResponse(JSONObject response) {
 
-                Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
-                startActivity(intent);
-                finish(); //closes the current LoginActivity
-            } else {
-                statusText.setText("Login failed.");
-            }
+                        try {
+                            String message = response.getString("message");
 
-        } catch (JSONException e) {
-            statusText.setText("Could not read server response.");
-        }
-    }
-},
+                            statusText.setText(message);
 
-    //error response
-    new Response.ErrorListener() {
-    @Override
-    public void onErrorResponse(VolleyError error) {
+                            //wait 2 seconds before opening homepage
+                            new Handler(Looper.getMainLooper()).postDelayed(() -> {
 
-        if (error.networkResponse != null && error.networkResponse.statusCode == 401) {
-            statusText.setText("Invalid email.");
-        } else {
-            statusText.setText("Could not connect to server.");
-        }
-        }
-    });
+                                Intent intent = new Intent(
+                                        LoginActivity.this,
+                                        HomeActivity.class
+                                );
 
-    // Add request to Volley queue
-    VolleySingleton
-            .getInstance(getApplicationContext())
-            .addToRequestQueue(loginRequest);
-    }
-}
+                                startActivity(intent);
+                                finish();
+
+                            }, 2000);
+
+                        } catch (JSONException e) {
+                            statusText.setText("Could not read server response.");
+                        }
+                    }
+                },
+
+                //error response
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+
+                        if (error.networkResponse != null &&
+                                error.networkResponse.statusCode == 401) {
+
+                            statusText.setText("Invalid username or password.");
+
+                        } else {
+
+                            statusText.setText("Could not connect to server.");
+                        }
+                    }
+                }
+        );
+
+        //add request to Volley queue
+        VolleySingleton
+                .getInstance(getApplicationContext())
+                .addToRequestQueue(loginRequest);
+    }}
