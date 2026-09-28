@@ -15,6 +15,9 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import __ps_5.group_planner.account.request.UpdateAccountRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -49,6 +52,20 @@ public class AccountService implements UserDetailsService {
 
     public void deleteAccount(Long accountId) {
         accountRepository.deleteById(accountId);
+    }
+
+    public AccountDto updateAccount(Long id, UpdateAccountRequest request) {
+        Account acc = accountRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found"));
+
+        if (request.getEmail() != null) acc.setEmail(request.getEmail());
+        if (request.getPhoneNumber() != null) acc.setPhoneNumber(request.getPhoneNumber());
+        if (request.getGender() != null) acc.setGender(request.getGender());
+        if (request.getDob() != null) acc.setDob(request.getDob());
+        if (request.getBioDescription() != null) acc.setBioDescription(request.getBioDescription());
+        if (request.getActivities() != null) acc.setActivities(request.getActivities());
+
+        return convertToDto(accountRepository.save(acc));
     }
 
     public AccountDto convertToDto(Account acc) {
