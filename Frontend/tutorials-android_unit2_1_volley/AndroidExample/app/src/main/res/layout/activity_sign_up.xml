@@ -28,6 +28,11 @@
                 android:layout_height="wrap_content"
                 android:text="Please Fill Out the Sign Up Form." />
 
+            <TextView
+                android:id="@+id/submit_warning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/email"
                 android:layout_width="match_parent"

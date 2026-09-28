@@ -1,5 +1,6 @@
 package com.example.androidexample;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
@@ -7,6 +8,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -57,6 +59,8 @@ public class SignUpActivity extends AppCompatActivity {
 
     private String user_id;
 
+    private TextView submit_warning;
+
 
 
     @Override
@@ -80,16 +84,54 @@ public class SignUpActivity extends AppCompatActivity {
         bio = findViewById(R.id.bio_input);
         phone_number = findViewById(R.id.phone_input);
         favorite_activities = findViewById(R.id.activities_input);
+        submit_warning = findViewById(R.id.submit_warning);
 
 
         cancel_button.setBackgroundColor(Color.rgb(55,90,60));
         submit_button.setBackgroundColor(Color.rgb(55,90,60));
 
-        // Setting click listener on the button to trigger the string request
+        // Setting click listener on the button to the string request
         submit_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                makePostReq();
+                //get reponses to check if form is filled out
+                //get Text Input
+                String stored_email = Objects.requireNonNull(email.getText()).toString();
+                String stored_username = Objects.requireNonNull(username.getText()).toString();
+                String stored_password = Objects.requireNonNull(password.getText()).toString();
+                String stored_birthday = Objects.requireNonNull(birthday.getText()).toString();
+                String stored_age = Objects.requireNonNull(age.getText()).toString();
+                String stored_bio = Objects.requireNonNull(bio.getText()).toString();
+                String stored_phone_number = Objects.requireNonNull(phone_number.getText()).toString();
+                String stored_activity = Objects.requireNonNull(favorite_activities.getText()).toString();
+
+                //Get button responses
+                gender_choice = gender.getCheckedRadioButtonId();
+                role_choice = role.getCheckedRadioButtonId();
+                String stored_gender;
+                String stored_role;
+                RadioButton selected_gender =  findViewById(gender_choice);
+                if(gender_choice != -1){
+                    stored_gender = selected_gender.getText().toString();
+                } else {
+                    stored_gender = null;
+                }
+                RadioButton selected_role =  findViewById(role_choice);
+                if(role_choice != -1){
+                    stored_role = selected_role.getText().toString();
+                } else {
+                    stored_role = null;
+                }
+                //check responses
+                if (stored_email.isEmpty() || stored_username.isEmpty() ||stored_password.isEmpty() ||stored_birthday.isEmpty() ||
+                        stored_age.isEmpty() ||stored_bio.isEmpty() ||stored_phone_number.isEmpty() ||
+                        stored_activity.isEmpty() ||(stored_gender == null) || (stored_role == null)) {
+                    submit_warning.setText("Please Complete Entire Form");
+                    submit_warning.setTextColor(Color.RED);
+                } else {
+                    makePostReq();
+                    startActivity(new Intent(SignUpActivity.this, HomeActivity.class));
+                }
             }
         });
 
@@ -98,6 +140,7 @@ public class SignUpActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 deleteUser();
+                startActivity(new Intent(SignUpActivity.this, LoginActivity.class));
             }
         });
     }
