@@ -94,7 +94,7 @@ public class SignUpActivity extends AppCompatActivity {
         submit_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                //get reponses to check if form is filled out
+                //get responses to check if form is filled out
                 //get Text Input
                 String stored_email = Objects.requireNonNull(email.getText()).toString();
                 String stored_username = Objects.requireNonNull(username.getText()).toString();
@@ -128,6 +128,9 @@ public class SignUpActivity extends AppCompatActivity {
                         stored_activity.isEmpty() ||(stored_gender == null) || (stored_role == null)) {
                     submit_warning.setText("Please Complete Entire Form");
                     submit_warning.setTextColor(Color.RED);
+                } else if (!checkPasswordStrength(stored_password)){
+                    submit_warning.setText("Create a Stronger Password");
+                    submit_warning.setTextColor(Color.RED);
                 } else {
                     makePostReq();
                     startActivity(new Intent(SignUpActivity.this, HomeActivity.class));
@@ -145,6 +148,17 @@ public class SignUpActivity extends AppCompatActivity {
         });
     }
 
+    private boolean checkPasswordStrength(String password){
+        if (password.length() < 7){
+            return false;
+        } else if (password.contains("*") || password.contains("$") ||
+                password.contains("!") || password.contains("@") || password.contains("#") ||
+                password.contains("%") || password.contains("^")) {
+            return true;
+        } else {
+            return false;
+        }
+    }
     private void makePostReq() {
 
         //get Text Input

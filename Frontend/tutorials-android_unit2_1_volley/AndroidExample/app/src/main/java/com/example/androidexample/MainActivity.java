@@ -21,7 +21,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        startActivity(new Intent(MainActivity.this, SignUpActivity.class));
+        //startActivity(new Intent(MainActivity.this, SignUpActivity.class));
 
         // Create the main screen layout
         LinearLayout mainLayout = new LinearLayout(this);
