@@ -79,11 +79,7 @@ public class HomeActivity extends AppCompatActivity {
 
         //make all three sections equal width
         LinearLayout.LayoutParams navParams =
-                new LinearLayout.LayoutParams(
-                        0,
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        1
-                );
+                new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1);
 
         createTrip.setLayoutParams(navParams);
         myTrips.setLayoutParams(navParams);
@@ -104,8 +100,7 @@ public class HomeActivity extends AppCompatActivity {
 
         //open settings
         settings.setOnClickListener(v -> {
-            Intent intent =
-                    new Intent(HomeActivity.this, SettingsActivity.class);
+            Intent intent = new Intent(HomeActivity.this, SettingsActivity.class);
             startActivity(intent);
         });
     }

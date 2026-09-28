@@ -11,6 +11,8 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class SettingsActivity extends AppCompatActivity {
+    private Button cancelButton;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,7 +35,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         //create edit profile button
         Button editProfileButton = new Button(this);
-        editProfileButton.setText("EDIT PROFILE");
+        editProfileButton.setText("LOGIN INFORMATION");
         editProfileButton.setTextSize(18);
 
         //create delete account button
@@ -48,10 +50,17 @@ public class SettingsActivity extends AppCompatActivity {
         statusText.setGravity(Gravity.CENTER);
         statusText.setPadding(0, 30, 0, 0);
 
+        //create cancel button
+        cancelButton = new Button(this);
+        cancelButton.setText("CANCEL");
+        cancelButton.setTextSize(18);
+
         //add everything to layout
         mainLayout.addView(title);
         mainLayout.addView(editProfileButton);
         mainLayout.addView(deleteAccountButton);
+        mainLayout.addView(cancelButton);
+
         mainLayout.addView(statusText);
 
         setContentView(mainLayout);
@@ -65,6 +74,11 @@ public class SettingsActivity extends AppCompatActivity {
         deleteAccountButton.setOnClickListener(v -> {
             Intent intent = new Intent(SettingsActivity.this, DeleteProfileActivity.class);
             startActivity(intent);
+        });
+
+        //return to settings
+        cancelButton.setOnClickListener(v -> {
+            finish();
         });
     }
 }
