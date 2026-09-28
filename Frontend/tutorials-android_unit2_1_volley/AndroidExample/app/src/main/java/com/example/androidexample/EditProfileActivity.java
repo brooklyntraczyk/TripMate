@@ -14,8 +14,12 @@ public class EditProfileActivity extends AppCompatActivity {
 
     private EditText nameInput;
     private EditText emailInput;
+    private EditText passwordInput;
     private Button saveButton;
     private TextView statusText;
+
+    private Button cancelButton;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,7 +40,7 @@ public class EditProfileActivity extends AppCompatActivity {
 
         //input boxes
         nameInput = new EditText(this);
-        nameInput.setHint("Name");
+        nameInput.setHint("Username");
         nameInput.setTextSize(18);
         nameInput.setSingleLine(true);
 
@@ -45,12 +49,22 @@ public class EditProfileActivity extends AppCompatActivity {
         emailInput.setTextSize(18);
         emailInput.setSingleLine(true);
 
+        passwordInput = new EditText(this);
+        passwordInput.setHint("Password");
+        passwordInput.setTextSize(18);
+        passwordInput.setSingleLine(true);
+
         //save button creation
         saveButton = new Button(this);
         saveButton.setText("SAVE CHANGES");
         saveButton.setTextSize(18);
         saveButton.setTextColor(Color.WHITE);
         saveButton.setBackgroundColor(Color.rgb(55, 90, 60));
+
+        //create cancel button
+        cancelButton = new Button(this);
+        cancelButton.setText("CANCEL");
+        cancelButton.setTextSize(18);
 
         //mockoon
         statusText = new TextView(this);
@@ -63,7 +77,9 @@ public class EditProfileActivity extends AppCompatActivity {
         mainLayout.addView(title);
         mainLayout.addView(nameInput);
         mainLayout.addView(emailInput);
+        mainLayout.addView(passwordInput);
         mainLayout.addView(saveButton);
+        mainLayout.addView(cancelButton);
         mainLayout.addView(statusText);
 
         setContentView(mainLayout);
@@ -78,6 +94,11 @@ public class EditProfileActivity extends AppCompatActivity {
             } else {
                 statusText.setText("Ready to save changes!"); //we dont have backend yet
             }
+        });
+
+        //return to settings
+        cancelButton.setOnClickListener(v -> {
+            finish();
         });
     }
 }
