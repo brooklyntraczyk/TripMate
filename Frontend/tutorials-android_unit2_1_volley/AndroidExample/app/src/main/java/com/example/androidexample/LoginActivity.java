@@ -30,7 +30,7 @@ public class LoginActivity extends AppCompatActivity {
     private TextView statusText;
     private TextView signupLink;
 
-    private static final String LOGIN_URL = "http://10.0.2.2:3000/login"; //mockoon
+    private static final String LOGIN_URL = "http://10.0.2.2:3000/login";//"http://coms-3090-044.class.las.iastate.edu:8080/auth/login"; //mockoon is http://10.0.2.2:3000/login
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -109,7 +109,7 @@ public class LoginActivity extends AppCompatActivity {
         //display layout
         setContentView(mainLayout);
 
-        //no mock server practice
+        //no mock server, practice
 //        loginButton.setOnClickListener(v -> {
 //            String email = emailInput.getText().toString();
 //            String password = passwordInput.getText().toString();
@@ -177,16 +177,10 @@ public class LoginActivity extends AppCompatActivity {
 
                             //wait 2 seconds before opening homepage
                             new Handler(Looper.getMainLooper()).postDelayed(() -> {
-
-                                Intent intent = new Intent(
-                                        LoginActivity.this,
-                                        HomeActivity.class
-                                );
-
+                                Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
                                 startActivity(intent);
                                 finish();
-
-                            }, 2000);
+                            }, 200);
 
                         } catch (JSONException e) {
                             statusText.setText("Could not read server response.");
@@ -195,6 +189,21 @@ public class LoginActivity extends AppCompatActivity {
                 },
 
                 //error response
+//                new Response.ErrorListener() {
+//                    @Override
+//                    public void onErrorResponse(VolleyError error) {
+//
+//                        if (error.networkResponse != null &&
+//                                error.networkResponse.statusCode == 401) {
+//
+//                            statusText.setText("Invalid username or password.");
+//
+//                        } else {
+//
+//                            statusText.setText("Could not connect to server.");
+//                        }
+//                    }
+//                }
                 new Response.ErrorListener() {
                     @Override
                     public void onErrorResponse(VolleyError error) {
@@ -204,6 +213,12 @@ public class LoginActivity extends AppCompatActivity {
 
                             statusText.setText("Invalid username or password.");
 
+                        } else if (error.networkResponse != null) {
+
+                            statusText.setText(
+                                    "Server error: " + error.networkResponse.statusCode
+                            );
+
                         } else {
 
                             statusText.setText("Could not connect to server.");
@@ -211,6 +226,7 @@ public class LoginActivity extends AppCompatActivity {
                     }
                 }
         );
+
 
         //add request to Volley queue
         VolleySingleton
