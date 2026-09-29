@@ -41,7 +41,8 @@ public class WebSecurityConfig {
 
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider(accountService);
+        DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider();
+        authenticationProvider.setUserDetailsService(accountService);
         authenticationProvider.setPasswordEncoder(passwordEncoderConfig.passwordEncoder());
         return authenticationProvider;
     }
