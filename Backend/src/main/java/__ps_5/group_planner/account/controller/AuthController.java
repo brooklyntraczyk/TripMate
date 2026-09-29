@@ -52,6 +52,12 @@ public class AuthController {
             return ResponseEntity.ok(new ApiResponse("Created account successfully!", authenticationResponse));
         } catch (AlreadyExistsException e) {
             return ResponseEntity.status(CONFLICT).body(new ApiResponse(e.getMessage(), null));
+        } catch (BadCredentialsException e) {
+            return ResponseEntity.status(UNAUTHORIZED).body(new ApiResponse("Authentication failed after account creation", null));
+        } catch (Exception e) {
+            e.printStackTrace(); // Logs full stack trace to tmux stdout
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse(e.getMessage(), null));
         }
     }
 
