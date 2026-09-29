@@ -30,7 +30,7 @@ public class LoginActivity extends AppCompatActivity {
     private TextView statusText;
     private TextView signupLink;
 
-    private static final String LOGIN_URL = "http://10.0.2.2:3000/login";//"http://coms-3090-044.class.las.iastate.edu:8080/auth/login"; //mockoon is http://10.0.2.2:3000/login
+    private static final String LOGIN_URL = "http://coms-3090-044.class.las.iastate.edu:8080/auth/login"; //mockoon is http://10.0.2.2:3000/login
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

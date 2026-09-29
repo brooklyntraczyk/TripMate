@@ -48,7 +48,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
         //create a login button
         Button loginButton = new Button(this);
-        loginButton.setText("Login");
+        loginButton.setText("Lets Go!");
         loginButton.setTextSize(18);
         loginButton.setTextColor(Color.WHITE);
         loginButton.setBackgroundColor(Color.rgb(55, 90, 60));

@@ -6,6 +6,11 @@ import android.view.Gravity;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.content.Intent;
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.StringRequest;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -76,5 +81,46 @@ public class DeleteProfileActivity extends AppCompatActivity {
         cancelButton.setOnClickListener(v -> {
             finish();
         });
+    }
+
+    private void deleteAccount(long userId) {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080/account/" + userId;
+
+        StringRequest deleteRequest = new StringRequest(Request.Method.DELETE, url,
+
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+
+                        statusText.setText("Account deleted successfully.");
+
+                        // send user back to login
+                        Intent intent = new Intent(DeleteProfileActivity.this, LoginActivity.class);
+
+                        // clear old activities so they cannot press back
+                        // and return to the deleted account
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+
+                        startActivity(intent);
+                    }
+                },
+
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+
+                        if (error.networkResponse != null) {
+                            statusText.setText("Delete failed: " + error.networkResponse.statusCode);
+                        } else {
+                            statusText.setText("Could not connect to server.");
+                        }
+                    }
+                }
+        );
+
+        VolleySingleton
+                .getInstance(getApplicationContext())
+                .addToRequestQueue(deleteRequest);
     }
 }

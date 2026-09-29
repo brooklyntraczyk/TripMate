@@ -33,9 +33,14 @@ public class SettingsActivity extends AppCompatActivity {
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, 0, 0, 40);
 
+        //create profile button
+        Button profileButton = new Button(this);
+        profileButton.setText("VIEW PROFILE");
+        profileButton.setTextSize(18);
+
         //create edit profile button
         Button editProfileButton = new Button(this);
-        editProfileButton.setText("LOGIN INFORMATION");
+        editProfileButton.setText("UPDATE LOGIN INFORMATION");
         editProfileButton.setTextSize(18);
 
         //create delete account button
@@ -57,6 +62,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         //add everything to layout
         mainLayout.addView(title);
+        mainLayout.addView(profileButton);
         mainLayout.addView(editProfileButton);
         mainLayout.addView(deleteAccountButton);
         mainLayout.addView(cancelButton);

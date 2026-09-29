@@ -89,11 +89,11 @@ public class EditProfileActivity extends AppCompatActivity {
             String name = nameInput.getText().toString();
             String email = emailInput.getText().toString();
 
-            if (name.isEmpty() || email.isEmpty()) {
-                statusText.setText("Please fill out all fields.");
-            } else {
+//            if (name.isEmpty() || email.isEmpty()) {
+//                statusText.setText("Please fill out all fields.");
+//            } else {
                 statusText.setText("Ready to save changes!"); //we dont have backend yet
-            }
+//            }
         });
 
         //return to settings
