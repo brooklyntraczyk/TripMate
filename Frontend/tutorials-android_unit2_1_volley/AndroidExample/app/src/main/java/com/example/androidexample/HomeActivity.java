@@ -98,6 +98,12 @@ public class HomeActivity extends AppCompatActivity {
 
         setContentView(mainLayout);
 
+        //create trip link
+        createTrip.setOnClickListener(v -> {
+            Intent intent = new Intent(HomeActivity.this, CreateTripActivity.class);
+            startActivity(intent);
+        });
+
         //open settings
         settings.setOnClickListener(v -> {
             Intent intent = new Intent(HomeActivity.this, SettingsActivity.class);
