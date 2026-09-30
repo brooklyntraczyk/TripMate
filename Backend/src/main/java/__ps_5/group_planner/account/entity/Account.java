@@ -34,9 +34,9 @@ public class Account {
     private Role role;
     private Gender gender;
 
-    private Date dob;
+    private String dob;
 
-    private int age;
+    private String age;
 
     private String bioDescription;
 
