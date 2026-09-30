@@ -14,8 +14,8 @@ public class CreateAccountRequest {
     private String password;
     private Role role;
     private Gender gender;
-    private Date dob;
-    private int age;
+    private String dob;
+    private String age;
     private String bioDescription;
     private String phoneNumber;
     private List<String> activities;
