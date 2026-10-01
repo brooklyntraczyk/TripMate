@@ -10,14 +10,13 @@ import java.util.List;
 
 @Data
 public class UpdateAccountRequest {
-    @Email(message = "Please provide a valid email address")
     private String email;
 
     @Pattern(regexp = "^\\+?[1-9]\\d{1,14}$", message = "Phone number must be a valid E.164 format")
     private String phoneNumber;
 
     private Gender gender;
-    private Date dob;
+    private String dob;
     private String bioDescription;
     private List<String> activities;
 }
