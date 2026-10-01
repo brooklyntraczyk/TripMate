@@ -26,7 +26,7 @@ public class ProfileDisplay extends AppCompatActivity {
 
     private TextView display_username;
 
-    private String URL = "http://coms-3090-044.class.las.iastate.edu:8080/account/stud67";
+    private String URL = "http://coms-3090-044.class.las.iastate.edu:8080/account/sarahw";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
