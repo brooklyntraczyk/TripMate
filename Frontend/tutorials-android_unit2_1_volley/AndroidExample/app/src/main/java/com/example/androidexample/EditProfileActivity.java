@@ -10,95 +10,149 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.android.volley.Request;
+import com.android.volley.toolbox.StringRequest;
+
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+
 public class EditProfileActivity extends AppCompatActivity {
 
-    private EditText nameInput;
     private EditText emailInput;
-    private EditText passwordInput;
-    private Button saveButton;
+    private EditText phoneInput;
     private TextView statusText;
-
-    private Button cancelButton;
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        LinearLayout mainLayout = new LinearLayout(this);
-        mainLayout.setOrientation(LinearLayout.VERTICAL);
-        mainLayout.setGravity(Gravity.CENTER);
-        mainLayout.setPadding(60, 60, 60, 60);
-        mainLayout.setBackgroundColor(Color.rgb(200, 200, 200));
+        //create layout
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setGravity(Gravity.CENTER);
+        layout.setPadding(60, 60, 60, 60);
+        layout.setBackgroundColor(Color.rgb(200, 200, 200));
 
+        //title
         TextView title = new TextView(this);
         title.setText("Edit Profile");
         title.setTextSize(32);
         title.setTextColor(Color.rgb(55, 90, 60));
         title.setGravity(Gravity.CENTER);
-        title.setPadding(0, 0, 0, 40);
 
-        //input boxes
-        nameInput = new EditText(this);
-        nameInput.setHint("Username");
-        nameInput.setTextSize(18);
-        nameInput.setSingleLine(true);
-
+        //email
         emailInput = new EditText(this);
-        emailInput.setHint("Email");
+        emailInput.setHint("Current Email");
         emailInput.setTextSize(18);
         emailInput.setSingleLine(true);
 
-        passwordInput = new EditText(this);
-        passwordInput.setHint("Password");
-        passwordInput.setTextSize(18);
-        passwordInput.setSingleLine(true);
+        //phone
+        phoneInput = new EditText(this);
+        phoneInput.setHint("New Phone Number");
+        phoneInput.setTextSize(18);
+        phoneInput.setSingleLine(true);
 
-        //save button creation
-        saveButton = new Button(this);
-        saveButton.setText("SAVE CHANGES");
-        saveButton.setTextSize(18);
-        saveButton.setTextColor(Color.WHITE);
-        saveButton.setBackgroundColor(Color.rgb(55, 90, 60));
+        //update button
+        Button updateButton = new Button(this);
+        updateButton.setText("UPDATE");
+        updateButton.setTextSize(18);
+        updateButton.setTextColor(Color.WHITE);
+        updateButton.setBackgroundColor(Color.rgb(55, 90, 60));
 
-        //create cancel button
-        cancelButton = new Button(this);
+        //cancel button
+        Button cancelButton = new Button(this);
         cancelButton.setText("CANCEL");
         cancelButton.setTextSize(18);
 
-        //mockoon
+        //status
         statusText = new TextView(this);
         statusText.setText("");
         statusText.setTextSize(16);
-        statusText.setTextColor(Color.rgb(105, 75, 50));
         statusText.setGravity(Gravity.CENTER);
-        statusText.setPadding(0, 30, 0, 0);
 
-        mainLayout.addView(title);
-        mainLayout.addView(nameInput);
-        mainLayout.addView(emailInput);
-        mainLayout.addView(passwordInput);
-        mainLayout.addView(saveButton);
-        mainLayout.addView(cancelButton);
-        mainLayout.addView(statusText);
+        //add everything
+        layout.addView(title);
+        layout.addView(emailInput);
+        layout.addView(phoneInput);
+        layout.addView(updateButton);
+        layout.addView(cancelButton);
+        layout.addView(statusText);
 
-        setContentView(mainLayout);
+        setContentView(layout);
 
-        saveButton.setOnClickListener(v -> {
+        //update account
+        updateButton.setOnClickListener(v -> {
 
-            String name = nameInput.getText().toString();
             String email = emailInput.getText().toString();
+            String phone = phoneInput.getText().toString();
 
-//            if (name.isEmpty() || email.isEmpty()) {
-//                statusText.setText("Please fill out all fields.");
-//            } else {
-                statusText.setText("Ready to save changes!"); //we dont have backend yet
-//            }
+            if (email.isEmpty()) {
+                statusText.setText("Enter your current email.");
+            }
+            else if (phone.isEmpty()) {
+                statusText.setText("Enter a new phone number.");
+            }
+            else {
+                updateUser(email, phone);
+            }
         });
 
-        //return to settings
-        cancelButton.setOnClickListener(v -> {
-            finish();
-        });
+        //go back
+        cancelButton.setOnClickListener(v -> finish());
+    }
+
+
+
+
+
+
+
+    private void updateUser(String email, String phone) {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080/account";
+
+        StringRequest request = new StringRequest(
+                Request.Method.PUT,
+                url,
+                response -> {
+                    statusText.setText("Account updated!");
+                },
+                error -> {
+                    if (error.networkResponse != null) {
+                        statusText.setText(
+                                "Failed: " + error.networkResponse.statusCode
+                        );
+                    } else {
+                        statusText.setText("Could not connect to server.");
+                    }
+                }
+        ) {
+
+            @Override
+            public byte[] getBody() {
+
+                JSONObject body = new JSONObject();
+
+                try {
+                    body.put("email", email);
+                    body.put("phoneNumber", phone);
+                }
+                catch (Exception e) {
+                    e.printStackTrace();
+                }
+
+                return body.toString()
+                        .getBytes(StandardCharsets.UTF_8);
+            }
+
+            @Override
+            public String getBodyContentType() {
+                return "application/json";
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
     }
 }
