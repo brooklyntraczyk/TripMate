@@ -51,7 +51,7 @@ public class SignUpActivity extends AppCompatActivity {
 
     private RadioGroup role;
 
-    private String URL = "http://10.0.2.2:3001/signup";
+    private String URL = "http://coms-3090-044.class.las.iastate.edu:8080/auth/register";
 
     private int gender_choice;
 
@@ -142,7 +142,7 @@ public class SignUpActivity extends AppCompatActivity {
         cancel_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                deleteUser();
+               // deleteUser();
                 startActivity(new Intent(SignUpActivity.this, LoginActivity.class));
             }
         });
@@ -251,26 +251,26 @@ public class SignUpActivity extends AppCompatActivity {
     }
 
     //delete user request
-    private void deleteUser() {
-        String delete_url = URL + "/" + user_id;
-
-        StringRequest deleteRequest = new StringRequest(
-                Request.Method.DELETE,
-                delete_url,
-                new Response.Listener<String>() {
-                    @Override
-                    public void onResponse(String response) {
-                        Log.d("Delete Response", response);
-                    }
-                },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-                        Log.e("Delete Error", error.toString());
-                    }
-                }
-        );
-
-        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(deleteRequest);
-    }
+//    private void deleteUser() {
+//        String delete_url = URL + "/" + user_id;
+//
+//        StringRequest deleteRequest = new StringRequest(
+//                Request.Method.DELETE,
+//                delete_url,
+//                new Response.Listener<String>() {
+//                    @Override
+//                    public void onResponse(String response) {
+//                        Log.d("Delete Response", response);
+//                    }
+//                },
+//                new Response.ErrorListener() {
+//                    @Override
+//                    public void onErrorResponse(VolleyError error) {
+//                        Log.e("Delete Error", error.toString());
+//                    }
+//                }
+//        );
+//
+//        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(deleteRequest);
+//   }
 }
