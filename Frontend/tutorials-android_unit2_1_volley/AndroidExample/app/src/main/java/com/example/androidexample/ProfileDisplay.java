@@ -14,6 +14,7 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -25,9 +26,7 @@ public class ProfileDisplay extends AppCompatActivity {
 
     private TextView display_username;
 
-    private String URL = "http://coms-3090-044.class.las.iastate.edu:8080/account";
-
-    private String Get_URL = "http://coms-3090-044.class.las.iastate.edu:8080/account";
+    private String URL = "http://coms-3090-044.class.las.iastate.edu:8080/account/stud67";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,10 +62,12 @@ public class ProfileDisplay extends AppCompatActivity {
                         try {
                             JSONObject jsonObject = new JSONObject(response);
 
-                            String username = jsonObject.getString("username");
-                            String email = jsonObject.getString("email");
+                            JSONObject data = jsonObject.getJSONObject("data");
 
-                            // Display the username and email
+                            String username = data.getString("username");
+                            String email = data.getString("email");
+
+                            //display username and email
                             display_username.setText(username);
                             display_email.setText(email);
 
