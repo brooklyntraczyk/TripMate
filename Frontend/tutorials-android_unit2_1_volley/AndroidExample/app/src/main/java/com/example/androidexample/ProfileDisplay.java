@@ -27,14 +27,18 @@ public class ProfileDisplay extends AppCompatActivity {
 
     private String URL = "http://coms-3090-044.class.las.iastate.edu:8080/account";
 
+    private String Get_URL = "http://coms-3090-044.class.las.iastate.edu:8080/account";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.profile_display_layout);
+        setContentView(R.layout.display_profile);
 
         home_button = findViewById(R.id.profile_home_button);
         display_username = findViewById(R.id.profile_user);
         display_email = findViewById(R.id.profile_email);
+
+        makeGetReq();
 
         //go back to home page
         home_button.setOnClickListener(new View.OnClickListener() {
