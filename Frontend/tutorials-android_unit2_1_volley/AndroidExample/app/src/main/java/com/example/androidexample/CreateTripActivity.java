@@ -1,5 +1,7 @@
 package com.example.androidexample;
 
+import android.app.DatePickerDialog;
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -11,33 +13,36 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.android.volley.Request;
+import com.android.volley.toolbox.StringRequest;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Calendar;
+
 public class CreateTripActivity extends AppCompatActivity {
+
     private EditText tripNameInput;
     private EditText locationInput;
     private EditText startDateInput;
     private EditText endDateInput;
     private EditText groupSizeInput;
     private EditText descriptionInput;
-
-    private Button createButton;
-    private Button cancelButton;
-
     private TextView statusText;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        //create scroll view
         ScrollView scrollView = new ScrollView(this);
 
-        //create main layout
         LinearLayout mainLayout = new LinearLayout(this);
         mainLayout.setOrientation(LinearLayout.VERTICAL);
         mainLayout.setPadding(60, 60, 60, 60);
         mainLayout.setBackgroundColor(Color.rgb(200, 200, 200));
 
-        //create title
         TextView title = new TextView(this);
         title.setText("Create Trip");
         title.setTextSize(32);
@@ -45,48 +50,40 @@ public class CreateTripActivity extends AppCompatActivity {
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, 0, 0, 30);
 
-        //trip name
         tripNameInput = new EditText(this);
         tripNameInput.setHint("Trip Name");
 
-        //location
         locationInput = new EditText(this);
         locationInput.setHint("Location");
 
-        //start date
         startDateInput = new EditText(this);
         startDateInput.setHint("Start Date");
+        startDateInput.setFocusable(false);
 
-        //end date
         endDateInput = new EditText(this);
         endDateInput.setHint("End Date");
+        endDateInput.setFocusable(false);
 
-        //group size
         groupSizeInput = new EditText(this);
         groupSizeInput.setHint("Group Size");
 
-        //description
         descriptionInput = new EditText(this);
         descriptionInput.setHint("Description");
         descriptionInput.setMinLines(3);
         descriptionInput.setGravity(Gravity.TOP);
 
-        //create trip button
-        createButton = new Button(this);
+        Button createButton = new Button(this);
         createButton.setText("CREATE TRIP");
 
-        //cancel button
-        cancelButton = new Button(this);
+        Button cancelButton = new Button(this);
         cancelButton.setText("CANCEL");
 
-        //status message
         statusText = new TextView(this);
         statusText.setText("");
         statusText.setTextSize(16);
         statusText.setGravity(Gravity.CENTER);
         statusText.setPadding(0, 25, 0, 0);
 
-        //add views
         mainLayout.addView(title);
         mainLayout.addView(tripNameInput);
         mainLayout.addView(locationInput);
@@ -102,9 +99,182 @@ public class CreateTripActivity extends AppCompatActivity {
 
         setContentView(scrollView);
 
-        //return to previous page
+        startDateInput.setOnClickListener(v -> {
+            showDatePicker(startDateInput);
+        });
+
+        endDateInput.setOnClickListener(v -> {
+            showDatePicker(endDateInput);
+        });
+
+        createButton.setOnClickListener(v -> {
+            createTrip();
+        });
+
         cancelButton.setOnClickListener(v -> {
             finish();
         });
+    }
+
+    private void showDatePicker(EditText input) {
+
+        Calendar calendar = Calendar.getInstance();
+
+        int year = calendar.get(Calendar.YEAR);
+        int month = calendar.get(Calendar.MONTH);
+        int day = calendar.get(Calendar.DAY_OF_MONTH);
+
+        DatePickerDialog picker = new DatePickerDialog(
+                this,
+
+                (view, selectedYear, selectedMonth, selectedDay) -> {
+
+                    String date =
+                            selectedYear + "-"
+                                    + String.format("%02d", selectedMonth + 1)
+                                    + "-"
+                                    + String.format("%02d", selectedDay);
+
+                    input.setText(date);
+                },
+
+                year,
+                month,
+                day
+        );
+
+        picker.show();
+    }
+
+    private void createTrip() {
+
+        String tripName = tripNameInput.getText().toString();
+        String location = locationInput.getText().toString();
+        String startDate = startDateInput.getText().toString();
+        String endDate = endDateInput.getText().toString();
+        String groupSize = groupSizeInput.getText().toString();
+        String description = descriptionInput.getText().toString();
+
+        if (tripName.isEmpty()
+                || location.isEmpty()
+                || startDate.isEmpty()
+                || endDate.isEmpty()
+                || groupSize.isEmpty()
+                || description.isEmpty()) {
+
+            statusText.setText("Please fill out all fields.");
+            return;
+        }
+
+        String URL =
+                "http://coms-3090-044.class.las.iastate.edu:8080/trip";
+
+        StringRequest postRequest = new StringRequest(
+                Request.Method.POST,
+                URL,
+
+                response -> {
+
+                    statusText.setText("Trip created!");
+
+                    Intent intent = new Intent(
+                            CreateTripActivity.this,
+                            MyTrips.class
+                    );
+
+                    startActivity(intent);
+                },
+
+                error -> {
+
+                    if (error.networkResponse != null) {
+
+                        int statusCode = error.networkResponse.statusCode;
+
+                        String errorBody = "";
+
+                        if (error.networkResponse.data != null) {
+                            errorBody = new String(
+                                    error.networkResponse.data,
+                                    StandardCharsets.UTF_8
+                            );
+                        }
+
+                        statusText.setText(
+                                "Failed: " + statusCode
+                                        + "\n" + errorBody
+                        );
+
+                        System.out.println("STATUS CODE: " + statusCode);
+                        System.out.println("ERROR BODY: " + errorBody);
+
+                    } else {
+
+                        statusText.setText(
+                                "Could not connect to server."
+                        );
+
+                        System.out.println(error.toString());
+                    }
+                }
+        ) {
+
+            @Override
+            public byte[] getBody() {
+
+                JSONObject body = new JSONObject();
+
+                try {
+
+                    //String
+                    body.put("location", location);
+
+                    //List<Date>
+                    JSONArray dates = new JSONArray();
+                    dates.put(startDate);
+                    dates.put(endDate);
+                    body.put("dates", dates);
+
+                    //String
+                    body.put("tripName", tripName);
+
+                    //int
+                    body.put(
+                            "maxPeople",
+                            Integer.parseInt(groupSize)
+                    );
+
+                    //String
+                    body.put("description", description);
+
+                    //boolean
+                    body.put("isPrivate", false);
+
+                    //String
+                    body.put("inviteCode", "");
+
+                    //List<String>
+                    JSONArray activities = new JSONArray();
+                    body.put("activities", activities);
+
+                } catch (Exception e) {
+
+                    e.printStackTrace();
+                }
+
+                return body.toString()
+                        .getBytes(StandardCharsets.UTF_8);
+            }
+
+            @Override
+            public String getBodyContentType() {
+
+                return "application/json; charset=UTF-8";
+            }
+        };
+
+        VolleySingleton
+                .getInstance(getApplicationContext())
+                .addToRequestQueue(postRequest);
     }
 }

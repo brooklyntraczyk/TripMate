@@ -104,6 +104,11 @@ public class HomeActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        myTrips.setOnClickListener(v -> {
+            Intent intent = new Intent(HomeActivity.this, MyTrips.class);
+            startActivity(intent);
+        });
+
         //open settings
         settings.setOnClickListener(v -> {
             Intent intent = new Intent(HomeActivity.this, SettingsActivity.class);

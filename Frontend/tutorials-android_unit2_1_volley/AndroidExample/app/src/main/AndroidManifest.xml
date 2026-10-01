@@ -24,6 +24,9 @@
             android:name=".CreateTripActivity"
             android:exported="false" />
         <activity
+            android:name=".MyTrips"
+            android:exported="false" />
+        <activity
             android:name=".SettingsActivity"
             android:exported="false" />
         <activity
