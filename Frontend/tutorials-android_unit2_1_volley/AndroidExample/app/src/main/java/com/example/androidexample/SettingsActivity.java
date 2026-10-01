@@ -40,7 +40,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         //create edit profile button
         Button editProfileButton = new Button(this);
-        editProfileButton.setText("UPDATE LOGIN INFORMATION");
+        editProfileButton.setText("UPDATE USER INFORMATION");
         editProfileButton.setTextSize(18);
 
         //create delete account button
@@ -70,6 +70,11 @@ public class SettingsActivity extends AppCompatActivity {
         mainLayout.addView(statusText);
 
         setContentView(mainLayout);
+
+        profileButton.setOnClickListener(v -> {
+            Intent intent = new Intent(SettingsActivity.this, ProfileDisplay.class);
+            startActivity(intent);
+        });
 
         //open edit profile page
         editProfileButton.setOnClickListener(v -> {
