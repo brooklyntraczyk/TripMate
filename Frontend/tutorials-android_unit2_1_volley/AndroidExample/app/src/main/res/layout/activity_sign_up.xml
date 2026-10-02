@@ -97,7 +97,7 @@
                     android:id="@+id/traveller_role"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Traveller" />
+                    android:text="Traveler" />
 
                 <RadioButton
                     android:id="@+id/guide_role"

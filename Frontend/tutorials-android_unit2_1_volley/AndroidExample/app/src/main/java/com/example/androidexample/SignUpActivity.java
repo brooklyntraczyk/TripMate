@@ -51,7 +51,7 @@ public class SignUpActivity extends AppCompatActivity {
 
     private RadioGroup role;
 
-    private String URL = "http://10.0.2.2:3001/signup";
+    private String URL = "http://coms-3090-044.class.las.iastate.edu:8080/auth/register";
 
     private int gender_choice;
 
@@ -142,7 +142,7 @@ public class SignUpActivity extends AppCompatActivity {
         cancel_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                deleteUser();
+               // deleteUser();
                 startActivity(new Intent(SignUpActivity.this, LoginActivity.class));
             }
         });
@@ -188,7 +188,26 @@ public class SignUpActivity extends AppCompatActivity {
         } else {
             stored_role = null;
         }
+        assert stored_role != null;
+        if (stored_role.equals("Admin")){
+            stored_role = "ADMIN";
+        } else if (stored_role.equals("Traveler")){
+            stored_role = "TRAVELER";
+        } else {
+            stored_role = "GUIDE";
+        }
 
+        assert stored_gender != null;
+        if (stored_gender.equals("Female")){
+            stored_gender = "FEMALE";
+        } else if (stored_gender.equals("Male")){
+            stored_gender = "MALE";
+        } else {
+            stored_gender = "OTHER";
+        }
+
+        String finalStored_role = stored_role;
+        String finalStored_gender = stored_gender;
         // Creating a new post request
         StringRequest postRequest = new StringRequest(
                 Request.Method.POST,
@@ -201,9 +220,9 @@ public class SignUpActivity extends AppCompatActivity {
                         try {
                             JSONObject jsonObject = new JSONObject(response);
 
-                            user_id = jsonObject.getString("id");
+                            user_id = jsonObject.getString(stored_username);
 
-                            Log.d("User ID", user_id);
+                            Log.d("Username", user_id);
 
                         } catch (JSONException e) {
                             Log.e("JSON Error", e.toString());
@@ -211,10 +230,10 @@ public class SignUpActivity extends AppCompatActivity {
                     }
                 },
                 new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-                        Log.e("Volley Error", error.toString());
-                    }
+                   @Override
+                   public void onErrorResponse(VolleyError error) {
+                       Log.e("Volley Error", error.toString());
+                   }
                 }
         ) {
             @Override
@@ -222,16 +241,16 @@ public class SignUpActivity extends AppCompatActivity {
                 JSONObject jsonObject = new JSONObject();
 
                 try {
+                    jsonObject.put("email", stored_email);
                     jsonObject.put("username", stored_username);
                     jsonObject.put("password", stored_password);
-                    jsonObject.put("email", stored_email);
-                    jsonObject.put("role", stored_role);
-                    jsonObject.put("gender", stored_gender);
-                    jsonObject.put("birthday", stored_birthday);
+                    jsonObject.put("role", finalStored_role);
+                    jsonObject.put("gender", finalStored_gender);
+                    jsonObject.put("dob", stored_birthday);
                     jsonObject.put("age", stored_age);
-                    jsonObject.put("phone number", stored_phone_number);
-                    jsonObject.put("bio", stored_bio);
-                    jsonObject.put("favorite activities", stored_activity);
+                    jsonObject.put("bioDescription", stored_bio);
+                    jsonObject.put("phoneNumber", stored_phone_number);
+                    jsonObject.put("activities", stored_activity);
 
                 } catch (JSONException e) {
                     Log.e("JSON Error", e.toString());
@@ -250,27 +269,30 @@ public class SignUpActivity extends AppCompatActivity {
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(postRequest);
     }
 
+
+
+
     //delete user request
-    private void deleteUser() {
-        String delete_url = URL + "/" + user_id;
-
-        StringRequest deleteRequest = new StringRequest(
-                Request.Method.DELETE,
-                delete_url,
-                new Response.Listener<String>() {
-                    @Override
-                    public void onResponse(String response) {
-                        Log.d("Delete Response", response);
-                    }
-                },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-                        Log.e("Delete Error", error.toString());
-                    }
-                }
-        );
-
-        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(deleteRequest);
-    }
+//    private void deleteUser() {
+//        String delete_url = URL + "/" + user_id;
+//
+//        StringRequest deleteRequest = new StringRequest(
+//                Request.Method.DELETE,
+//                delete_url,
+//                new Response.Listener<String>() {
+//                    @Override
+//                    public void onResponse(String response) {
+//                        Log.d("Delete Response", response);
+//                    }
+//                },
+//                new Response.ErrorListener() {
+//                    @Override
+//                    public void onErrorResponse(VolleyError error) {
+//                        Log.e("Delete Error", error.toString());
+//                    }
+//                }
+//        );
+//
+//        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(deleteRequest);
+//   }
 }
