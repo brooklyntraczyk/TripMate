@@ -9,6 +9,7 @@ import __ps_5.group_planner.many_to_many_entities.AccountTrip;
 import __ps_5.group_planner.many_to_many_entities.AccountTripRepository;
 import __ps_5.group_planner.trip.entity.Trip;
 import __ps_5.group_planner.trip.repository.TripRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -35,6 +36,10 @@ public class AccountService implements UserDetailsService {
         return AccountDetails.build(account);
     }
 
+    public Account getAccountByUsername(String username) {
+        return accountRepository.getByUsername(username);
+    }
+
     public void createAccount(CreateAccountRequest request) {
         Account acc = new Account();
         acc.setEmail(request.getEmail());
@@ -54,9 +59,8 @@ public class AccountService implements UserDetailsService {
         accountRepository.deleteById(accountId);
     }
 
-    public AccountDto updateAccount(Long id, UpdateAccountRequest request) {
-        Account acc = accountRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found"));
+    public Account updateAccount(String email, UpdateAccountRequest request) {
+        Account acc = accountRepository.findByEmail(email);
 
         if (request.getEmail() != null) acc.setEmail(request.getEmail());
         if (request.getPhoneNumber() != null) acc.setPhoneNumber(request.getPhoneNumber());
@@ -65,7 +69,7 @@ public class AccountService implements UserDetailsService {
         if (request.getBioDescription() != null) acc.setBioDescription(request.getBioDescription());
         if (request.getActivities() != null) acc.setActivities(request.getActivities());
 
-        return convertToDto(accountRepository.save(acc));
+        return acc;
     }
 
     public AccountDto convertToDto(Account acc) {
@@ -86,5 +90,14 @@ public class AccountService implements UserDetailsService {
 
     public void removeAccountTrip(Long accountTripId) {
         accountRepository.deleteById(accountTripId);
+    }
+
+    @Transactional
+    public void deleteAccountByUsername(String username) {
+        accountRepository.deleteByUsername(username);
+    }
+
+    public Account getAccountById(Long id) {
+        return accountRepository.getReferenceById(id);
     }
 }
