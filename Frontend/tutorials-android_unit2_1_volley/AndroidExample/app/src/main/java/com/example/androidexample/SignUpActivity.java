@@ -18,7 +18,6 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 import com.google.android.material.textfield.TextInputEditText;
 
-import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -170,9 +169,8 @@ public class SignUpActivity extends AppCompatActivity {
         String stored_age = Objects.requireNonNull(age.getText()).toString();
         String stored_bio = Objects.requireNonNull(bio.getText()).toString();
         String stored_phone_number = Objects.requireNonNull(phone_number.getText()).toString();
-        JSONArray activity_list = new JSONArray();
-        activity_list.put(Objects.requireNonNull(favorite_activities.getText()).toString());
-        
+        String stored_activity = Objects.requireNonNull(favorite_activities.getText()).toString();
+
         //Get button responses
         gender_choice = gender.getCheckedRadioButtonId();
         role_choice = role.getCheckedRadioButtonId();
