@@ -55,10 +55,12 @@ public class AccountService implements UserDetailsService {
         accountRepository.save(acc);
     }
 
+    @Transactional
     public void deleteAccount(Long accountId) {
         accountRepository.deleteById(accountId);
     }
 
+    @Transactional
     public Account updateAccount(String email, UpdateAccountRequest request) {
         Account acc = accountRepository.findByEmail(email);
 

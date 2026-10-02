@@ -5,10 +5,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.Date;
 import java.util.List;
-
-// Trip entity
 
 @Entity
 @Getter
@@ -19,18 +16,17 @@ public class Trip {
     private Long id;
 
     private String location;
-    private List<Date> dates;
+    private List<String> dates;
     private String tripName;
-    private int maxPeople;
+    private String maxPeople;
     private String description;
-    private boolean isPrivate;
+    private String isPrivate;
     private String inviteCode;
+    private List<String> activities;
 
-    @Lob
-    private byte[] groupPicture;
+    // @Lob
+    // private byte[] groupPicture;
 
     @OneToMany(mappedBy = "trip", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<AccountTrip> accounts;
-
-    private List<String> activities;
 }

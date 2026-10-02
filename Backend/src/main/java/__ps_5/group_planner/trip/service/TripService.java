@@ -7,6 +7,7 @@ import __ps_5.group_planner.trip.repository.TripRepository;
 import __ps_5.group_planner.trip.request.CreateTripRequest;
 import __ps_5.group_planner.trip.request.UpdateTripRequest;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -30,18 +31,21 @@ public class TripService {
                 .toList();
     }
 
+    @Transactional
     public void updateTrip(Long id, UpdateTripRequest request) throws EntityNotFoundException {
         Trip trip = tripRepository.getReferenceById(id);
         tripMapper.updateEntityFromRequest(request, trip);
         tripRepository.save(trip);
     }
 
+    @Transactional
     public void createTrip(CreateTripRequest request) {
         Trip trip = tripMapper.toEntity(request);
         tripRepository.save(trip);
     }
 
-    public void deleteTripById(Long id) {
+    @Transactional
+    public void deleteTripById(Long id) throws IllegalArgumentException {
         tripRepository.deleteById(id);
     }
 
