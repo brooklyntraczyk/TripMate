@@ -172,7 +172,7 @@ public class SignUpActivity extends AppCompatActivity {
         String stored_phone_number = Objects.requireNonNull(phone_number.getText()).toString();
         JSONArray activity_list = new JSONArray();
         activity_list.put(Objects.requireNonNull(favorite_activities.getText()).toString());
-        
+
         //Get button responses
         gender_choice = gender.getCheckedRadioButtonId();
         role_choice = role.getCheckedRadioButtonId();
@@ -252,7 +252,7 @@ public class SignUpActivity extends AppCompatActivity {
                     jsonObject.put("age", stored_age);
                     jsonObject.put("bioDescription", stored_bio);
                     jsonObject.put("phoneNumber", stored_phone_number);
-                    jsonObject.put("activities", stored_activity);
+                    jsonObject.put("activities", activity_list);
 
                 } catch (JSONException e) {
                     Log.e("JSON Error", e.toString());
