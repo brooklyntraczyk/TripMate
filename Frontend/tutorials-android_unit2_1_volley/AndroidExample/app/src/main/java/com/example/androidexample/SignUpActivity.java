@@ -11,6 +11,7 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.android.volley.Request;
 import com.android.volley.Response;
@@ -86,7 +87,8 @@ public class SignUpActivity extends AppCompatActivity {
         phone_number = findViewById(R.id.phone_input);
         favorite_activities = findViewById(R.id.activities_input);
         submit_warning = findViewById(R.id.submit_warning);
-
+        ConstraintLayout background = findViewById(R.id.background);
+        background.setBackgroundColor(Color.rgb(200, 200, 200));
 
         cancel_button.setBackgroundColor(Color.rgb(55,90,60));
         submit_button.setBackgroundColor(Color.rgb(55,90,60));
