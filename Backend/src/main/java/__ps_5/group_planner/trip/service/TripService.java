@@ -20,7 +20,8 @@ public class TripService {
     private final TripMapper tripMapper;
 
     public TripDto getTripById(Long id) throws EntityNotFoundException {
-        Trip trip = tripRepository.getReferenceById(id);
+        Trip trip = tripRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Trip with id " + id + " was not found"));
         return convertToDto(trip);
     }
 
@@ -33,7 +34,8 @@ public class TripService {
 
     @Transactional
     public void updateTrip(Long id, UpdateTripRequest request) throws EntityNotFoundException {
-        Trip trip = tripRepository.getReferenceById(id);
+        Trip trip = tripRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Trip with id " + id + " was not found"));
         tripMapper.updateEntityFromRequest(request, trip);
         tripRepository.save(trip);
     }

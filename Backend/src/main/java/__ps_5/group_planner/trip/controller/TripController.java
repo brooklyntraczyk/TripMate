@@ -26,7 +26,7 @@ public class TripController {
             return ResponseEntity.ok(new ApiResponse("Tip was found!", dto));
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse("Trip with id " + id + " was not found.", null));
+                    .body(new ApiResponse(e.getMessage(), null));
         }
     }
 
@@ -49,7 +49,7 @@ public class TripController {
             return ResponseEntity.ok(new ApiResponse("Update trip success!", null));
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse("Trip with id " + id + " was not found!", null));
+                    .body(new ApiResponse(e.getMessage(), null));
         }
     }
 
