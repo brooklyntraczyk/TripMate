@@ -69,6 +69,7 @@ public class WebSecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/account/**").permitAll()
+                        .requestMatchers("/trip/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .headers(headers -> headers

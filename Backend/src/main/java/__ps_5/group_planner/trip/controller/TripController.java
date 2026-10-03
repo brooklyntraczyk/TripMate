@@ -23,34 +23,44 @@ public class TripController {
     public ResponseEntity<ApiResponse> getTripById(@PathVariable Long id) {
         try {
             TripDto dto = tripService.getTripById(id);
-            return ResponseEntity.ok(new ApiResponse("Account found success!", dto));
+            return ResponseEntity.ok(new ApiResponse("Trip was found!", dto));
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse("Account with id " + id + " was not found.", null));
+                    .body(new ApiResponse(e.getMessage(), null));
         }
     }
 
     @GetMapping("/all")
     public ResponseEntity<ApiResponse> getAllTrips() {
         List<TripDto> dtos = tripService.getAllTrips();
-        return ResponseEntity.ok(new ApiResponse("All accounts successfully found!", dtos));
+        return ResponseEntity.ok(new ApiResponse("All trips successfully found!", dtos));
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse> createTrip(CreateTripRequest request) {
-        tripService.createTrip(request);
-        return ResponseEntity.ok(new ApiResponse("Create trip success!", null));
+    public ResponseEntity<ApiResponse> createTrip(@RequestBody CreateTripRequest request) {
+        Long id = tripService.createTrip(request);
+        return ResponseEntity.ok(new ApiResponse("Create trip success!", id));
     }
 
-    @PutMapping
-    public ResponseEntity<ApiResponse> updateTrip(Long id, UpdateTripRequest request) {
-        tripService.updateTrip(id, request);
-        return ResponseEntity.ok(new ApiResponse("Update trip success!", null));
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse> updateTrip(@PathVariable Long id, @RequestBody UpdateTripRequest request) {
+        try {
+            tripService.updateTrip(id, request);
+            return ResponseEntity.ok(new ApiResponse("Update trip success!", null));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse(e.getMessage(), null));
+        }
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse> deleteTripById(@PathVariable Long id) {
-        tripService.deleteTripById(id);
-        return ResponseEntity.ok(new ApiResponse("Account with id " + id + " was successfully deleted", null));
+        try {
+            tripService.deleteTripById(id);
+            return ResponseEntity.ok(new ApiResponse("Trip with id " + id + " was successfully deleted", null));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse("Trip with id " + id + " was not found!", null));
+        }
     }
 }

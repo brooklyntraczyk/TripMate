@@ -7,6 +7,7 @@ import __ps_5.group_planner.trip.repository.TripRepository;
 import __ps_5.group_planner.trip.request.CreateTripRequest;
 import __ps_5.group_planner.trip.request.UpdateTripRequest;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +20,8 @@ public class TripService {
     private final TripMapper tripMapper;
 
     public TripDto getTripById(Long id) throws EntityNotFoundException {
-        Trip trip = tripRepository.getReferenceById(id);
+        Trip trip = tripRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Trip with id " + id + " was not found"));
         return convertToDto(trip);
     }
 
@@ -30,18 +32,23 @@ public class TripService {
                 .toList();
     }
 
+    @Transactional
     public void updateTrip(Long id, UpdateTripRequest request) throws EntityNotFoundException {
-        Trip trip = tripRepository.getReferenceById(id);
+        Trip trip = tripRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Trip with id " + id + " was not found"));
         tripMapper.updateEntityFromRequest(request, trip);
         tripRepository.save(trip);
     }
 
-    public void createTrip(CreateTripRequest request) {
+    @Transactional
+    public Long createTrip(CreateTripRequest request) {
         Trip trip = tripMapper.toEntity(request);
         tripRepository.save(trip);
+        return trip.getId();
     }
 
-    public void deleteTripById(Long id) {
+    @Transactional
+    public void deleteTripById(Long id) throws IllegalArgumentException {
         tripRepository.deleteById(id);
     }
 
