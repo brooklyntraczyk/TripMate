@@ -56,7 +56,7 @@ public class MyTrips extends AppCompatActivity {
         statusText.setGravity(Gravity.CENTER);
         statusText.setPadding(0, 0, 0, 20);
 
-        //layout that will hold all trip boxes
+        //layout that holds trip boxes
         tripsLayout = new LinearLayout(this);
         tripsLayout.setOrientation(LinearLayout.VERTICAL);
 
@@ -72,7 +72,6 @@ public class MyTrips extends AppCompatActivity {
         mainLayout.addView(homeButton);
 
         scrollView.addView(mainLayout);
-
         setContentView(scrollView);
 
         //get trips from database
@@ -80,9 +79,7 @@ public class MyTrips extends AppCompatActivity {
 
         //go home
         homeButton.setOnClickListener(v -> {
-
             Intent intent = new Intent(MyTrips.this, HomeActivity.class);
-
             startActivity(intent);
             finish();
         });
@@ -96,94 +93,71 @@ public class MyTrips extends AppCompatActivity {
                 URL,
 
                 response -> {
-
                     Log.d("TRIP GET", response);
 
                     try {
-
                         JSONObject jsonObject = new JSONObject(response);
 
-                        //get data from ApiResponse
+                        //get trip array from response
                         JSONArray data = jsonObject.getJSONArray("data");
 
-                        //remove loading text
                         statusText.setText("");
-
-                        //remove old trip boxes
                         tripsLayout.removeAllViews();
 
-                        //if there are no trips
+                        //no trips
                         if (data.length() == 0) {
-
                             statusText.setText("No trips to display yet.");
-
                             return;
                         }
 
-                        //loop through every trip
+                        //display every trip
                         for (int i = 0; i < data.length(); i++) {
-
                             JSONObject trip = data.getJSONObject(i);
-
                             addTripBox(trip);
                         }
 
-                    }
-                    catch (JSONException e) {
-
+                    } catch (JSONException e) {
                         Log.e("TRIP JSON ERROR", e.toString());
-
                         statusText.setText("Could not read trips.");
                     }
                 },
 
                 error -> {
-
                     if (error.networkResponse != null) {
                         statusText.setText("Could not load trips: " + error.networkResponse.statusCode);
-                    }
-                    else {
-
+                    } else {
                         statusText.setText("Could not connect to server.");
                     }
                 }
         );
 
         //send GET request
-        VolleySingleton
-                .getInstance(getApplicationContext())
-                .addToRequestQueue(getRequest);
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(getRequest);
     }
 
     private void addTripBox(JSONObject trip) {
 
         try {
+            //get trip id
+            long tripId = trip.getLong("id");
+
             //get trip information
             String tripName = trip.optString("tripName", "Unnamed Trip");
-
             String location = trip.optString("location", "");
-
             String maxPeople = trip.optString("maxPeople", "");
-
             String description = trip.optString("description", "");
-
             String isPrivate = trip.optString("isPrivate", "");
-
             String inviteCode = trip.optString("inviteCode", "");
 
             //get dates
             JSONArray dates = trip.optJSONArray("dates");
-
             String datesText = "";
 
             if (dates != null) {
-
                 for (int i = 0; i < dates.length(); i++) {
-
                     if (i > 0) {
                         datesText += " - ";
                     }
-
                     datesText += dates.getString(i);
                 }
             }
@@ -201,11 +175,9 @@ public class MyTrips extends AppCompatActivity {
                 }
             }
 
-            //create box for trip
+            //create trip box
             LinearLayout tripBox = new LinearLayout(this);
-
             tripBox.setOrientation(LinearLayout.VERTICAL);
-
             tripBox.setPadding(35, 30, 35, 30);
             tripBox.setBackgroundColor(Color.WHITE);
 
@@ -247,19 +219,40 @@ public class MyTrips extends AppCompatActivity {
 
             //private status
             TextView privateText = new TextView(this);
-
             privateText.setText("Private: " + isPrivate);
-
             privateText.setTextSize(17);
 
             //invite code
             TextView inviteText = new TextView(this);
-
             inviteText.setText("Invite Code: " + inviteCode);
-
             inviteText.setTextSize(17);
 
-            //add details to box
+            //edit button
+            Button editButton = new Button(this);
+            editButton.setText("EDIT TRIP");
+            editButton.setTextSize(16);
+            editButton.setTextColor(Color.WHITE);
+            editButton.setBackgroundColor(Color.rgb(55, 90, 60));
+
+            //open edit trip page
+            String finalDatesText = datesText;
+            String finalActivitiesText = activitiesText;
+
+            editButton.setOnClickListener(v -> {
+                Intent intent = new Intent(MyTrips.this, EditTripActivity.class);
+                intent.putExtra("tripId", tripId);
+                intent.putExtra("tripName", tripName);
+                intent.putExtra("location", location);
+                intent.putExtra("maxPeople", maxPeople);
+                intent.putExtra("description", description);
+                intent.putExtra("isPrivate", isPrivate);
+                intent.putExtra("inviteCode", inviteCode);
+                intent.putExtra("dates", finalDatesText);
+                intent.putExtra("activities", finalActivitiesText);
+                startActivity(intent);
+            });
+
+            //add trip details to box
             tripBox.addView(nameText);
             tripBox.addView(locationText);
             tripBox.addView(dateText);
@@ -268,12 +261,12 @@ public class MyTrips extends AppCompatActivity {
             tripBox.addView(activitiesView);
             tripBox.addView(privateText);
             tripBox.addView(inviteText);
+            tripBox.addView(editButton);
 
             //add trip box to page
             tripsLayout.addView(tripBox);
 
-        }
-        catch (JSONException e) {
+        } catch (JSONException e) {
             Log.e("TRIP DISPLAY ERROR", e.toString());
         }
     }

@@ -81,7 +81,6 @@ public class CreateTripActivity extends AppCompatActivity {
         startDateInput.setTextSize(18);
         startDateInput.setFocusable(false);
         startDateInput.setClickable(true);
-
         //open date picker
         startDateInput.setOnClickListener(v -> {
             showDatePicker(startDateInput);
@@ -93,7 +92,6 @@ public class CreateTripActivity extends AppCompatActivity {
         endDateInput.setTextSize(18);
         endDateInput.setFocusable(false);
         endDateInput.setClickable(true);
-
         //open date picker
         endDateInput.setOnClickListener(v -> {
             showDatePicker(endDateInput);
@@ -162,7 +160,6 @@ public class CreateTripActivity extends AppCompatActivity {
         mainLayout.addView(statusText);
 
         scrollView.addView(mainLayout);
-
         setContentView(scrollView);
 
         //create trip
@@ -196,131 +193,75 @@ public class CreateTripActivity extends AppCompatActivity {
     }
 
     private void makeCreateTripReq() {
-
         //POST directly to /trip
         String URL = "http://coms-3090-044.class.las.iastate.edu:8080/trip";
 
         try {
-
             JSONObject body = new JSONObject();
 
             //String location
-            body.put(
-                    "location",
-                    locationInput.getText().toString()
-            );
-
+            body.put("location", locationInput.getText().toString());
             //List<String> dates
             JSONArray dates = new JSONArray();
-
-            dates.put(
-                    startDateInput.getText().toString()
-            );
-
-            dates.put(
-                    endDateInput.getText().toString()
-            );
-
+            dates.put(startDateInput.getText().toString());
+            dates.put(endDateInput.getText().toString());
             body.put("dates", dates);
 
             //String tripName
-            body.put(
-                    "tripName",
-                    tripNameInput.getText().toString()
-            );
-
+            body.put("tripName", tripNameInput.getText().toString());
             //String maxPeople
-            body.put(
-                    "maxPeople",
-                    maxPeopleInput.getText().toString()
-            );
-
+            body.put("maxPeople", maxPeopleInput.getText().toString());
             //String description
-            body.put(
-                    "description",
-                    descriptionInput.getText().toString()
-            );
-
+            body.put("description", descriptionInput.getText().toString());
             //String isPrivate
-            body.put(
-                    "isPrivate",
-                    String.valueOf(privateCheckBox.isChecked())
-            );
-
+            body.put("isPrivate", String.valueOf(privateCheckBox.isChecked()));
             //String inviteCode
-            body.put(
-                    "inviteCode",
-                    inviteCodeInput.getText().toString()
-            );
-
+            body.put("inviteCode", inviteCodeInput.getText().toString());
             //List<String> activities
             JSONArray activities = new JSONArray();
-
-            String activitiesText =
-                    activitiesInput.getText().toString();
+            String activitiesText = activitiesInput.getText().toString();
 
             if (!activitiesText.isEmpty()) {
-
-                String[] activityList =
-                        activitiesText.split(",");
+                String[] activityList = activitiesText.split(",");
 
                 for (String activity : activityList) {
-
-                    activities.put(
-                            activity.trim()
-                    );
+                    activities.put(activity.trim());
                 }
             }
 
             body.put("activities", activities);
 
             //create POST request
-            JsonObjectRequest createTripRequest =
-                    new JsonObjectRequest(
-                            Request.Method.POST,
-                            URL,
-                            body,
+            JsonObjectRequest createTripRequest = new JsonObjectRequest(
+                    Request.Method.POST,
+                    URL,
+                    body,
 
-                            response -> {
-                                statusText.setText("Trip created!");
+                    response -> {
+                        statusText.setText("Trip created!");
 
-                                //go back to home page after trip is successfully created
-                                Intent intent = new Intent(CreateTripActivity.this, HomeActivity.class
-                                );
+                        //go back to home page after trip is successfully created
+                        Intent intent = new Intent(CreateTripActivity.this, HomeActivity.class);
+                        startActivity(intent);
+                        finish();
+                    },
 
-                                startActivity(intent);
-                                finish();
-                            },
-
-                            error -> {
-
-                                if (error.networkResponse != null) {
-
-                                    statusText.setText(
-                                            "Create trip failed: "
-                                                    + error.networkResponse.statusCode
-                                    );
-                                }
-                                else {
-
-                                    statusText.setText(
-                                            "Could not connect to server."
-                                    );
-                                }
-                            }
-                    );
+                    error -> {
+                        if (error.networkResponse != null) {
+                            statusText.setText("Create trip failed: " + error.networkResponse.statusCode);
+                        }
+                        else {
+                            statusText.setText("Could not connect to server.");
+                        }
+                    }
+            );
 
             //send request
-            VolleySingleton
-                    .getInstance(getApplicationContext())
-                    .addToRequestQueue(createTripRequest);
+            VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(createTripRequest);
 
         }
         catch (JSONException e) {
-
-            statusText.setText(
-                    "Could not create trip request."
-            );
+            statusText.setText("Could not create trip request.");
         }
     }
 
@@ -332,34 +273,10 @@ public class CreateTripActivity extends AppCompatActivity {
         int month = calendar.get(Calendar.MONTH);
         int day = calendar.get(Calendar.DAY_OF_MONTH);
 
-        DatePickerDialog datePicker =
-                new DatePickerDialog(
-                        this,
-
-                        (view, selectedYear,
-                         selectedMonth,
-                         selectedDay) -> {
-
-                            String date =
-                                    selectedYear
-                                            + "-"
-                                            + String.format(
-                                            "%02d",
-                                            selectedMonth + 1
-                                    )
-                                            + "-"
-                                            + String.format(
-                                            "%02d",
-                                            selectedDay
-                                    );
-
-                            dateInput.setText(date);
-                        },
-
-                        year,
-                        month,
-                        day
-                );
+        DatePickerDialog datePicker = new DatePickerDialog(this, (view, selectedYear, selectedMonth, selectedDay) -> {
+            String date = selectedYear + "-" + String.format("%02d", selectedMonth + 1) + "-" + String.format("%02d", selectedDay);
+            dateInput.setText(date);
+        }, year, month, day);
 
         datePicker.show();
     }
