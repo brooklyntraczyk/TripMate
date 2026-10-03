@@ -26,7 +26,7 @@ public class ProfileDisplay extends AppCompatActivity {
 
     private TextView display_username;
 
-    private String URL = "http://coms-3090-044.class.las.iastate.edu:8080/account/sarahw";
+    private String URL = "http://coms-3090-044.class.las.iastate.edu:8080/account/";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,10 +49,10 @@ public class ProfileDisplay extends AppCompatActivity {
     }
 
     private void makeGetReq() {
-
+        String req_URL = URL + MainActivity.global_username;
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
-                URL,
+                req_URL,
                 new Response.Listener<String>() {
                     @Override
                     public void onResponse(String response) {

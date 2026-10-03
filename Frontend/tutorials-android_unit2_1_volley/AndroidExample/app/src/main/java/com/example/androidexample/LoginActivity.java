@@ -65,7 +65,6 @@ public class LoginActivity extends AppCompatActivity {
         usernameInput.setSingleLine(true);
         usernameInput.setInputType(InputType.TYPE_CLASS_TEXT); //type class variation designed specifically for entering e-mail addresses. I learned this.
 
-
         //create password input
         passwordInput = new EditText(this);
         passwordInput.setHint("Password");
@@ -154,6 +153,7 @@ public class LoginActivity extends AppCompatActivity {
         try {
             loginData.put("username", username);
             loginData.put("password", password);
+            MainActivity.global_username = username;
         } catch (JSONException e) {
             statusText.setText("Error creating login request.");
             return;

@@ -65,6 +65,7 @@ public class SignUpActivity extends AppCompatActivity {
 
 
 
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -107,6 +108,7 @@ public class SignUpActivity extends AppCompatActivity {
                 String stored_bio = Objects.requireNonNull(bio.getText()).toString();
                 String stored_phone_number = Objects.requireNonNull(phone_number.getText()).toString();
                 String stored_activity = Objects.requireNonNull(favorite_activities.getText()).toString();
+                MainActivity.global_username = stored_username;
 
                 //Get button responses
                 gender_choice = gender.getCheckedRadioButtonId();
