@@ -23,7 +23,7 @@ public class TripController {
     public ResponseEntity<ApiResponse> getTripById(@PathVariable Long id) {
         try {
             TripDto dto = tripService.getTripById(id);
-            return ResponseEntity.ok(new ApiResponse("Tip was found!", dto));
+            return ResponseEntity.ok(new ApiResponse("Trip was found!", dto));
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ApiResponse(e.getMessage(), null));
@@ -37,13 +37,13 @@ public class TripController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse> createTrip(CreateTripRequest request) {
-        tripService.createTrip(request);
-        return ResponseEntity.ok(new ApiResponse("Create trip success!", null));
+    public ResponseEntity<ApiResponse> createTrip(@RequestBody CreateTripRequest request) {
+        Long id = tripService.createTrip(request);
+        return ResponseEntity.ok(new ApiResponse("Create trip success!", id));
     }
 
-    @PutMapping
-    public ResponseEntity<ApiResponse> updateTrip(Long id, UpdateTripRequest request) {
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse> updateTrip(@PathVariable Long id, @RequestBody UpdateTripRequest request) {
         try {
             tripService.updateTrip(id, request);
             return ResponseEntity.ok(new ApiResponse("Update trip success!", null));

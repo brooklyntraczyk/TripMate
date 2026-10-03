@@ -41,9 +41,10 @@ public class TripService {
     }
 
     @Transactional
-    public void createTrip(CreateTripRequest request) {
+    public Long createTrip(CreateTripRequest request) {
         Trip trip = tripMapper.toEntity(request);
         tripRepository.save(trip);
+        return trip.getId();
     }
 
     @Transactional
