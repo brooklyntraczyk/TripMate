@@ -43,7 +43,7 @@ public class ProfileDisplay extends AppCompatActivity {
         home_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(ProfileDisplay.this, HomeActivity.class));
+                startActivity(new Intent(ProfileDisplay.this, SettingsActivity.class));
             }
         });
     }

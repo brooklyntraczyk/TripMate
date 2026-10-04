@@ -24,8 +24,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 
 public class SignUpActivity extends AppCompatActivity {
@@ -88,7 +86,7 @@ public class SignUpActivity extends AppCompatActivity {
         phone_number = findViewById(R.id.phone_input);
         favorite_activities = findViewById(R.id.activities_input);
         submit_warning = findViewById(R.id.submit_warning);
-        ConstraintLayout background = findViewById(R.id.background);
+        ConstraintLayout background = findViewById(R.id.signup_background);
         background.setBackgroundColor(Color.rgb(200, 200, 200));
 
         cancel_button.setBackgroundColor(Color.rgb(55,90,60));
