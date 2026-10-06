@@ -68,7 +68,9 @@ public class PrefActivity extends AppCompatActivity{
 
     private TextView submit_warning;
 
-    private String URL = "http://coms-3090-044.class.las.iastate.edu:8080";
+    private Boolean profileExists;
+
+    private String prefsURL = " http://coms-3090-044.class.las.iastate.edu:8080/preferences/accountId";
 
 
     @Override
@@ -170,7 +172,12 @@ public class PrefActivity extends AppCompatActivity{
                     submit_warning.setText("Please Set All Preferences");
                     submit_warning.setTextColor(Color.RED);
                 }  else {
-                    makePostReq();
+                    checkProfileExists();
+                    if (profileExists){
+                        makePutReq();
+                    } else {
+                        makePostReq();
+                    }
                     startActivity(new Intent(PrefActivity.this, SettingsActivity.class));
                 }
             }
@@ -255,7 +262,7 @@ public class PrefActivity extends AppCompatActivity{
         // Creating a new post request
         StringRequest postRequest = new StringRequest(
                 Request.Method.POST,
-                URL,
+                prefsURL,
                 new Response.Listener<String>() {
                     @Override
                     public void onResponse(String response) {
@@ -311,5 +318,165 @@ public class PrefActivity extends AppCompatActivity{
 
         // Adding request to the Volley request queue
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(postRequest);
+    }
+
+    private void makePutReq() {
+
+        //get Text Input
+        String stored_countries = Objects.requireNonNull(countries_list.getText()).toString();
+        String stored_states = Objects.requireNonNull(state_list.getText()).toString();
+        String stored_activities = Objects.requireNonNull(activity_list.getText()).toString();
+
+
+        //Get button responses
+        gender_choice = gender.getCheckedRadioButtonId();
+        age_choice = age_range.getCheckedRadioButtonId();
+        time_choice = time.getCheckedRadioButtonId();
+        budget_choice = budget_range.getCheckedRadioButtonId();
+        group_choice = group_size.getCheckedRadioButtonId();
+        dog_choice = dogs.getCheckedRadioButtonId();
+        season_choice = season.getCheckedRadioButtonId();
+
+        String stored_gender;
+        String stored_age;
+        String stored_time;
+        String stored_budget;
+        String stored_group;
+        String stored_dog;
+        String stored_season;
+
+        RadioButton selected_gender = findViewById(gender_choice);
+        if(gender_choice != -1){
+            stored_gender = selected_gender.getText().toString();
+        } else {
+            stored_gender = null;
+        }
+
+        RadioButton selected_age = findViewById(age_choice);
+        if(age_choice != -1){
+            stored_age = selected_age.getText().toString();
+        } else {
+            stored_age = null;
+        }
+
+        RadioButton selected_group = findViewById(group_choice);
+        if(group_choice != -1){
+            stored_group = selected_group.getText().toString();
+        } else {
+            stored_group = null;
+        }
+
+        RadioButton selected_budget = findViewById(budget_choice);
+        if(budget_choice != -1){
+            stored_budget = selected_budget.getText().toString();
+        } else {
+            stored_budget = null;
+        }
+
+        RadioButton selected_time = findViewById(time_choice);
+        if(time_choice != -1){
+            stored_time = selected_time.getText().toString();
+        } else {
+            stored_time = null;
+        }
+
+        RadioButton selected_season = findViewById(season_choice);
+        if(season_choice != -1){
+            stored_season = selected_season.getText().toString();
+        } else {
+            stored_season = null;
+        }
+
+        RadioButton selected_dog = findViewById(dog_choice);
+        if(dog_choice != -1){
+            stored_dog = selected_dog.getText().toString();
+        } else {
+            stored_dog = null;
+        }
+
+
+        // Creating a new PUT request
+        StringRequest putRequest = new StringRequest(
+                Request.Method.PUT,
+                prefsURL,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+                        Log.d("Volley Response", response);
+
+                        try {
+                            JSONObject jsonObject = new JSONObject(response);
+
+                            String user_id = jsonObject.getString(MainActivity.global_username);
+
+                            Log.d("Username", user_id);
+
+                        } catch (JSONException e) {
+                            Log.e("JSON Error", e.toString());
+                        }
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        Log.e("Volley Error", error.toString());
+                    }
+                }
+        ) {
+            @Override
+            public byte[] getBody() {
+                JSONObject jsonObject = new JSONObject();
+
+                try {
+                    jsonObject.put("countries", stored_countries);
+                    jsonObject.put("US_states", stored_states);
+                    jsonObject.put("group_size", stored_group);
+                    jsonObject.put("budget", stored_budget);
+                    jsonObject.put("gender", stored_gender);
+                    jsonObject.put("season", stored_season);
+                    jsonObject.put("time", stored_time);
+                    jsonObject.put("dogs", stored_dog);
+                    jsonObject.put("age", stored_age);
+                    jsonObject.put("activities", stored_activities);
+
+                } catch (JSONException e) {
+                    Log.e("JSON Error", e.toString());
+                }
+
+                return jsonObject.toString().getBytes(StandardCharsets.UTF_8);
+            }
+
+            @Override
+            public String getBodyContentType() {
+                return "application/json; charset=UTF-8";
+            }
+        };
+
+        // Adding request to the Volley request queue
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(putRequest);
+    }
+
+    private void checkProfileExists() {
+        StringRequest getRequest = new StringRequest(
+                Request.Method.GET,
+                prefsURL,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+                        profileExists = true;
+                        Log.d("Profile", "Profile exists");
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        profileExists = false;
+                        Log.d("Profile", "Profile does not exist");
+                    }
+                }
+        );
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(getRequest);
     }
 }

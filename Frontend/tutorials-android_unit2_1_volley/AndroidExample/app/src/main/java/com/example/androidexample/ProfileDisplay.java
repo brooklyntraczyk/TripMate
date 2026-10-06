@@ -23,6 +23,8 @@ public class ProfileDisplay extends AppCompatActivity {
 
     private Button back_button;
 
+    private Button clear_button;
+
     private TextView display_countries;
 
     private TextView display_states;
@@ -44,7 +46,10 @@ public class ProfileDisplay extends AppCompatActivity {
 
     private TextView display_username;
 
-    private String URL = "http://coms-3090-044.class.las.iastate.edu:8080/account/";
+
+    private String userURL = "http://coms-3090-044.class.las.iastate.edu:8080/account/";
+
+    private String prefsURL = " http://coms-3090-044.class.las.iastate.edu:8080/preferences/accountId";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,6 +57,7 @@ public class ProfileDisplay extends AppCompatActivity {
         setContentView(R.layout.display_profile);
 
         back_button = findViewById(R.id.profile_back_button);
+        clear_button = findViewById(R.id.clear_button);
         display_username = findViewById(R.id.profile_user);
         display_group = findViewById(R.id.pref_group);
         display_age = findViewById(R.id.pref_age);
@@ -67,8 +73,11 @@ public class ProfileDisplay extends AppCompatActivity {
         ConstraintLayout background = findViewById(R.id.profile_background);
         background.setBackgroundColor(Color.rgb(200, 200, 200));
 
+        back_button.setText("Back");
         back_button.setBackgroundColor(Color.rgb(55,90,60));
+        clear_button.setBackgroundColor(Color.rgb(55,90,60));
 
+        makeUserGetReq();
         makeGetReq();
 
         //go back to the settings page
@@ -78,10 +87,18 @@ public class ProfileDisplay extends AppCompatActivity {
                 startActivity(new Intent(ProfileDisplay.this, SettingsActivity.class));
             }
         });
+
+        //clear prefs
+        clear_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                deletePrefs();
+            }
+        });
     }
 
-    private void makeGetReq() {
-        String req_URL = URL + MainActivity.global_username;
+    private void makeUserGetReq() {
+        String req_URL = userURL + MainActivity.global_username;
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
                 req_URL,
@@ -97,6 +114,44 @@ public class ProfileDisplay extends AppCompatActivity {
                             JSONObject data = jsonObject.getJSONObject("data");
 
                             String username = data.getString("username");
+
+                            //display username and email
+                            display_username.setText("Username: " + username);
+
+
+                        } catch (JSONException e) {
+                            Log.e("JSON Error", e.toString());
+                        }
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        Log.e("GET Error", error.toString());
+                    }
+                }
+        );
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(getRequest);
+    }
+
+    private void makeGetReq() {
+        String req_URL = prefsURL;
+        StringRequest getRequest = new StringRequest(
+                Request.Method.GET,
+                req_URL,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+
+                        Log.d("GET Response", response);
+
+                        try {
+                            JSONObject jsonObject = new JSONObject(response);
+
+                            JSONObject data = jsonObject.getJSONObject("data");
+
                             String countries = data.getString("countries");
                             String states = data.getString("US_states");
                             String activities = data.getString("activities");
@@ -108,9 +163,9 @@ public class ProfileDisplay extends AppCompatActivity {
                             String dogs = data.getString("dogs");
                             String age = data.getString("age");
 
-                            //display username and email
-                            display_username.setText("Username: " + username);
+                            //display prefs
                             display_countries.setText("Countries: " + countries);
+                            display_states.setText("US States: " + states);
                             display_activities.setText("Activities: " + activities);
                             display_time.setText("Time of Day: " + time);
                             display_group.setText("Group Size: " + group_size);
@@ -137,5 +192,31 @@ public class ProfileDisplay extends AppCompatActivity {
         VolleySingleton.getInstance(getApplicationContext())
                 .addToRequestQueue(getRequest);
     }
+
+    //delete prefs
+    private void deletePrefs() {
+        String delete_url = prefsURL;
+
+        StringRequest deleteRequest = new StringRequest(
+                Request.Method.DELETE,
+                delete_url,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+                        Log.d("Delete Response", response);
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        Log.e("Delete Error", error.toString());
+                    }
+                }
+        );
+
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(deleteRequest);
+   }
+
+
 
 }
