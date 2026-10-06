@@ -31,23 +31,19 @@ public class MyTrips extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        //main scroll view
-        ScrollView scrollView = new ScrollView(this);
-        scrollView.setBackgroundColor(Color.rgb(200, 200, 200));
+        //main page layout
+        LinearLayout pageLayout = new LinearLayout(this);
+        pageLayout.setOrientation(LinearLayout.VERTICAL);
+        pageLayout.setBackgroundColor(Color.rgb(200, 200, 200));
+        pageLayout.setPadding(50, 50, 50, 50);
 
-        //main layout
-        LinearLayout mainLayout = new LinearLayout(this);
-        mainLayout.setOrientation(LinearLayout.VERTICAL);
-        mainLayout.setPadding(50, 50, 50, 50);
-        mainLayout.setBackgroundColor(Color.rgb(200, 200, 200));
-
-        //title
+        //title stays at top
         TextView title = new TextView(this);
         title.setText("My Trips");
         title.setTextSize(32);
         title.setTextColor(Color.rgb(55, 90, 60));
         title.setGravity(Gravity.CENTER);
-        title.setPadding(0, 0, 0, 30);
+        title.setPadding(0, 0, 0, 10);
 
         //status text
         statusText = new TextView(this);
@@ -56,23 +52,32 @@ public class MyTrips extends AppCompatActivity {
         statusText.setGravity(Gravity.CENTER);
         statusText.setPadding(0, 0, 0, 20);
 
+        //scroll view only for trips
+        ScrollView scrollView = new ScrollView(this);
+        scrollView.setBackgroundColor(Color.rgb(200, 200, 200));
+
+        //make scroll view take remaining screen space
+        LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1);
+        scrollView.setLayoutParams(scrollParams);
+
         //layout that holds trip boxes
         tripsLayout = new LinearLayout(this);
         tripsLayout.setOrientation(LinearLayout.VERTICAL);
 
-        //home button
+        scrollView.addView(tripsLayout);
+
+        //home button stays at bottom
         homeButton = new Button(this);
         homeButton.setText("HOME");
         homeButton.setTextSize(18);
 
-        //add views
-        mainLayout.addView(title);
-        mainLayout.addView(statusText);
-        mainLayout.addView(tripsLayout);
-        mainLayout.addView(homeButton);
+        //add fixed title, scrolling trips, and fixed bottom button
+        pageLayout.addView(title);
+        pageLayout.addView(statusText);
+        pageLayout.addView(scrollView);
+        pageLayout.addView(homeButton);
 
-        scrollView.addView(mainLayout);
-        setContentView(scrollView);
+        setContentView(pageLayout);
 
         //get trips from database
         makeGetReq();

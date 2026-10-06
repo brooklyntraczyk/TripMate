@@ -102,7 +102,9 @@ public class SettingsActivity extends AppCompatActivity {
 
         //return to settings
         cancelButton.setOnClickListener(v -> {
-            finish();
+            //finish();
+            Intent intent = new Intent(SettingsActivity.this, HomeActivity.class);
+            startActivity(intent);
         });
     }
 }
