@@ -68,9 +68,9 @@ public class PrefActivity extends AppCompatActivity{
 
     private TextView submit_warning;
 
-    private Boolean profileExists;
+    private Boolean profileExists = false;
 
-    private String prefsURL = " http://coms-3090-044.class.las.iastate.edu:8080/preferences/accountId";
+    private String prefsURL = " http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + MainActivity.global_username;
 
 
     @Override
@@ -97,6 +97,8 @@ public class PrefActivity extends AppCompatActivity{
 
         ConstraintLayout background = findViewById(R.id.signup_background);
         background.setBackgroundColor(Color.rgb(200, 200, 200));
+
+        checkProfileExists();
 
         // Setting click listener on the button to the string request
         submit_button.setOnClickListener(new View.OnClickListener() {
@@ -172,11 +174,10 @@ public class PrefActivity extends AppCompatActivity{
                     submit_warning.setText("Please Set All Preferences");
                     submit_warning.setTextColor(Color.RED);
                 }  else {
-                    checkProfileExists();
-                    if (profileExists){
+                   if (profileExists){
                         makePutReq();
                     } else {
-                        makePostReq();
+                     makePostReq();
                     }
                     startActivity(new Intent(PrefActivity.this, SettingsActivity.class));
                 }
@@ -293,8 +294,8 @@ public class PrefActivity extends AppCompatActivity{
 
                 try {
                     jsonObject.put("countries", stored_countries);
-                    jsonObject.put("US_states", stored_states);
-                    jsonObject.put("group_size", stored_group);
+                    jsonObject.put("usStates", stored_states);
+                    jsonObject.put("groupSize", stored_group);
                     jsonObject.put("budget", stored_budget);
                     jsonObject.put("gender", stored_gender);
                     jsonObject.put("season", stored_season);
@@ -429,8 +430,8 @@ public class PrefActivity extends AppCompatActivity{
 
                 try {
                     jsonObject.put("countries", stored_countries);
-                    jsonObject.put("US_states", stored_states);
-                    jsonObject.put("group_size", stored_group);
+                    jsonObject.put("usStates", stored_states);
+                    jsonObject.put("groupSize", stored_group);
                     jsonObject.put("budget", stored_budget);
                     jsonObject.put("gender", stored_gender);
                     jsonObject.put("season", stored_season);
@@ -479,4 +480,5 @@ public class PrefActivity extends AppCompatActivity{
         VolleySingleton.getInstance(getApplicationContext())
                 .addToRequestQueue(getRequest);
     }
+
 }

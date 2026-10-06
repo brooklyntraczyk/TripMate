@@ -50,7 +50,8 @@
                 <TextView
                     android:id="@+id/pref_activities"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:autoText="false" />
 
                 <TextView
                     android:id="@+id/pref_age"

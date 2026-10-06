@@ -49,7 +49,7 @@ public class ProfileDisplay extends AppCompatActivity {
 
     private String userURL = "http://coms-3090-044.class.las.iastate.edu:8080/account/";
 
-    private String prefsURL = " http://coms-3090-044.class.las.iastate.edu:8080/preferences/accountId";
+    private String prefsURL = " http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + MainActivity.global_username;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
