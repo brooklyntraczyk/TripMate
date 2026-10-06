@@ -10,6 +10,9 @@ import __ps_5.group_planner.account.security.jwt.JwtUtils;
 import __ps_5.group_planner.account.service.AccountService;
 import __ps_5.group_planner.exception.AlreadyExistsException;
 import __ps_5.group_planner.response.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -29,12 +32,21 @@ import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/auth")
+@Tag(name = "Authentication Controller", description = "Endpoints for authentication")
 public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final AccountService accountService;
     private final JwtUtils jwtUtils;
 
     @PostMapping("/register")
+    @Operation(summary = "Register an account", description = "Creates an account given the request body.")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Account registered"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "Unique values for fields have already been taken in the database"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Auto-login attempt failed after registration"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "The request body sent is invalid"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Server error")
+    })
     public ResponseEntity<ApiResponse> register(@Valid @RequestBody CreateAccountRequest request) {
         try {
             accountService.createAccount(request);
@@ -62,6 +74,12 @@ public class AuthController {
     }
 
     @PostMapping("/login")
+    @Operation(summary = "Login an account", description = "Given a request body, logs in the user")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Login success"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Username or password is incorrect"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "The request body sent is invalid")
+    })
     public ResponseEntity<ApiResponse> login(@Valid @RequestBody AccountLoginRequest request) {
         try {
             Authentication auth = authenticationManager.authenticate(

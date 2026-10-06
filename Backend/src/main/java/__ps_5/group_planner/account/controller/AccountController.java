@@ -5,16 +5,11 @@ import __ps_5.group_planner.account.service.AccountService;
 import __ps_5.group_planner.response.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
-import __ps_5.group_planner.account.dto.AccountDto;
 import __ps_5.group_planner.account.request.UpdateAccountRequest;
-import __ps_5.group_planner.account.security.accounts.AccountDetails;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
+
+// TODO: setup swagger once finalized
 
 @RestController
 @RequestMapping("/account")
