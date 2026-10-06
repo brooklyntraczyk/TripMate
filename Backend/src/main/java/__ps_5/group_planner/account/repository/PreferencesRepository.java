@@ -7,4 +7,6 @@ import java.util.Optional;
 
 public interface PreferencesRepository extends JpaRepository<Preferences, Long> {
     Optional<Preferences> findByAccountId(Long accountId);
+
+    Optional<Preferences> findByAccountUsername(String username);
 }

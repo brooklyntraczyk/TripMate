@@ -11,16 +11,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class PreferencesService {
     private final PreferencesRepository preferencesRepository;
     private final AccountRepository accountRepository;
 
-    public PreferencesDto savePreferences(Long accountId, PreferencesRequest request) {
-        Preferences prefs = preferencesRepository.findByAccountId(accountId)
+    // Creates the preferences row if the user has none yet, otherwise updates it in place.
+    public PreferencesDto savePreferences(String username, PreferencesRequest request) {
+        Preferences prefs = preferencesRepository.findByAccountUsername(username)
                 .orElseGet(() -> {
-                    Account account = accountRepository.findById(accountId)
+                    Account account = accountRepository.findByUsername(username)
                             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found"));
                     Preferences newPrefs = new Preferences();
                     newPrefs.setAccount(account);
@@ -41,14 +44,20 @@ public class PreferencesService {
         return convertToDto(preferencesRepository.save(prefs));
     }
 
-    public PreferencesDto getPreferences(Long accountId) {
-        Preferences prefs = preferencesRepository.findByAccountId(accountId)
+    public PreferencesDto getPreferences(String username) {
+        Preferences prefs = preferencesRepository.findByAccountUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Preferences not set for this account"));
         return convertToDto(prefs);
     }
 
-    public void deletePreferences(Long accountId) {
-        Preferences prefs = preferencesRepository.findByAccountId(accountId)
+    public List<PreferencesDto> listAllPreferences() {
+        return preferencesRepository.findAll().stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    public void deletePreferences(String username) {
+        Preferences prefs = preferencesRepository.findByAccountUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Preferences not set for this account"));
         preferencesRepository.delete(prefs);
     }
