@@ -176,7 +176,7 @@ public class PrefActivity extends AppCompatActivity{
                    if (profileExists){
                         makePutReq();
                     } else {
-                     makePostReq();
+                         makePostReq();
                     }
                     startActivity(new Intent(PrefActivity.this, SettingsActivity.class));
                 }
