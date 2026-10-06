@@ -19,7 +19,6 @@ public class PreferencesService {
     private final PreferencesRepository preferencesRepository;
     private final AccountRepository accountRepository;
 
-    // Creates the preferences row if the user has none yet, otherwise updates it in place.
     public PreferencesDto savePreferences(String username, PreferencesRequest request) {
         Preferences prefs = preferencesRepository.findByAccountUsername(username)
                 .orElseGet(() -> {
