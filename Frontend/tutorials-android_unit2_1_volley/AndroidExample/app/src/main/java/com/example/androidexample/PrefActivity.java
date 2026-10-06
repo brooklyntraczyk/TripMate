@@ -19,7 +19,6 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 import com.google.android.material.textfield.TextInputEditText;
 
-import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -79,7 +78,7 @@ public class PrefActivity extends AppCompatActivity{
         setContentView(R.layout.activity_pref);
 
         submit_button = findViewById(R.id.submit_button);
-        cancel_button = findViewById(R.id.cancel_button);
+        cancel_button = findViewById(R.id.cancel_pref_button);
         countries_list = findViewById(R.id.countries_list);
         state_list = findViewById(R.id.states_list);
         activity_list = findViewById(R.id.activities_pref);

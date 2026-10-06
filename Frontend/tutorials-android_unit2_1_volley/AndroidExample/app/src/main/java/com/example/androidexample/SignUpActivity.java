@@ -71,7 +71,7 @@ public class SignUpActivity extends AppCompatActivity {
 
         //initialize UI elements
         submit_button = findViewById(R.id.submit_button);
-        cancel_button = findViewById(R.id.cancel_button);
+        cancel_button = findViewById(R.id.cancel_pref_button);
         email = findViewById(R.id.email_input);
         username = findViewById(R.id.username_input);
         password = findViewById(R.id.password_input);
