@@ -11,6 +11,7 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.android.volley.Request;
 import com.android.volley.Response;
@@ -23,8 +24,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 
 public class SignUpActivity extends AppCompatActivity {
@@ -64,6 +63,7 @@ public class SignUpActivity extends AppCompatActivity {
 
 
 
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -86,7 +86,8 @@ public class SignUpActivity extends AppCompatActivity {
         phone_number = findViewById(R.id.phone_input);
         favorite_activities = findViewById(R.id.activities_input);
         submit_warning = findViewById(R.id.submit_warning);
-
+        ConstraintLayout background = findViewById(R.id.signup_background);
+        background.setBackgroundColor(Color.rgb(200, 200, 200));
 
         cancel_button.setBackgroundColor(Color.rgb(55,90,60));
         submit_button.setBackgroundColor(Color.rgb(55,90,60));
@@ -105,6 +106,7 @@ public class SignUpActivity extends AppCompatActivity {
                 String stored_bio = Objects.requireNonNull(bio.getText()).toString();
                 String stored_phone_number = Objects.requireNonNull(phone_number.getText()).toString();
                 String stored_activity = Objects.requireNonNull(favorite_activities.getText()).toString();
+                MainActivity.global_username = stored_username;
 
                 //Get button responses
                 gender_choice = gender.getCheckedRadioButtonId();

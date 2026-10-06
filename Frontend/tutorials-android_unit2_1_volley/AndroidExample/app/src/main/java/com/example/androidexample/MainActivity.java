@@ -18,6 +18,9 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     // Declare button variables
     private Button strBtn, jsonObjBtn, jsonArrBtn, imgBtn;
 
+    public static String global_username;
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

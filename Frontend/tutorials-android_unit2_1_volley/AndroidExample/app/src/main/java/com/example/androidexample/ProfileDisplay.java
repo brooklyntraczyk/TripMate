@@ -1,6 +1,7 @@
 package com.example.androidexample;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -8,51 +9,99 @@ import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 
-import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 public class ProfileDisplay extends AppCompatActivity {
 
-    private Button home_button;
+    private Button back_button;
 
-    private TextView display_email;
+    private Button clear_button;
+
+    private TextView display_countries;
+
+    private TextView display_states;
+
+    private TextView display_activities;
+
+    private TextView display_time;
+
+    private TextView display_gender;
+
+    private TextView display_age;
+
+    private TextView display_season;
+
+    private TextView display_dogs;
+
+    private TextView display_budget;
+    private TextView display_group;
 
     private TextView display_username;
 
-    private String URL = "http://coms-3090-044.class.las.iastate.edu:8080/account/sarahw";
+
+    private String userURL = "http://coms-3090-044.class.las.iastate.edu:8080/account/";
+
+    private String prefsURL = " http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + MainActivity.global_username;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.display_profile);
 
-        home_button = findViewById(R.id.profile_home_button);
+        back_button = findViewById(R.id.profile_back_button);
+        clear_button = findViewById(R.id.clear_button);
         display_username = findViewById(R.id.profile_user);
-        display_email = findViewById(R.id.profile_email);
+        display_group = findViewById(R.id.pref_group);
+        display_age = findViewById(R.id.pref_age);
+        display_budget = findViewById(R.id.pref_budget);
+        display_activities = findViewById(R.id.pref_activities);
+        display_countries = findViewById(R.id.pref_countries);
+        display_states = findViewById(R.id.pref_states);
+        display_time = findViewById(R.id.pref_time);
+        display_gender = findViewById(R.id.pref_gender);
+        display_dogs = findViewById(R.id.pref_dogs);
+        display_season = findViewById(R.id.pref_season);
 
+        ConstraintLayout background = findViewById(R.id.profile_background);
+        background.setBackgroundColor(Color.rgb(200, 200, 200));
+
+        back_button.setText("Back");
+        back_button.setBackgroundColor(Color.rgb(55,90,60));
+        clear_button.setBackgroundColor(Color.rgb(55,90,60));
+
+        makeUserGetReq();
         makeGetReq();
 
-        //go back to home page
-        home_button.setOnClickListener(new View.OnClickListener() {
+        //go back to the settings page
+        back_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(ProfileDisplay.this, HomeActivity.class));
+                startActivity(new Intent(ProfileDisplay.this, SettingsActivity.class));
+            }
+        });
+
+        //clear prefs
+        clear_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                deletePrefs();
             }
         });
     }
 
-    private void makeGetReq() {
-
+    private void makeUserGetReq() {
+        String req_URL = userURL + MainActivity.global_username;
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
-                URL,
+                req_URL,
                 new Response.Listener<String>() {
                     @Override
                     public void onResponse(String response) {
@@ -65,11 +114,9 @@ public class ProfileDisplay extends AppCompatActivity {
                             JSONObject data = jsonObject.getJSONObject("data");
 
                             String username = data.getString("username");
-                            String email = data.getString("email");
 
                             //display username and email
-                            display_username.setText(username);
-                            display_email.setText(email);
+                            display_username.setText("Username: " + username);
 
 
                         } catch (JSONException e) {
@@ -88,5 +135,88 @@ public class ProfileDisplay extends AppCompatActivity {
         VolleySingleton.getInstance(getApplicationContext())
                 .addToRequestQueue(getRequest);
     }
+
+    private void makeGetReq() {
+        String req_URL = prefsURL;
+        StringRequest getRequest = new StringRequest(
+                Request.Method.GET,
+                req_URL,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+
+                        Log.d("GET Response", response);
+
+                        try {
+                            JSONObject jsonObject = new JSONObject(response);
+
+                            JSONObject data = jsonObject.getJSONObject("data");
+
+                            String countries = data.getString("countries");
+                            String states = data.getString("US_states");
+                            String activities = data.getString("activities");
+                            String time = data.getString("time");
+                            String group_size = data.getString("group_size");
+                            String gender = data.getString("gender");
+                            String budget = data.getString("budget");
+                            String season = data.getString("season");
+                            String dogs = data.getString("dogs");
+                            String age = data.getString("age");
+
+                            //display prefs
+                            display_countries.setText("Countries: " + countries);
+                            display_states.setText("US States: " + states);
+                            display_activities.setText("Activities: " + activities);
+                            display_time.setText("Time of Day: " + time);
+                            display_group.setText("Group Size: " + group_size);
+                            display_gender.setText("Same Gender or Coed?: " + gender);
+                            display_budget.setText("Budget: " + budget);
+                            display_season.setText("Season: " + season);
+                            display_dogs.setText("Do you travel with dogs?: " + dogs);
+                            display_age.setText("Group Age Range: " + age);
+
+
+                        } catch (JSONException e) {
+                            Log.e("JSON Error", e.toString());
+                        }
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        Log.e("GET Error", error.toString());
+                    }
+                }
+        );
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(getRequest);
+    }
+
+    //delete prefs
+    private void deletePrefs() {
+        String delete_url = prefsURL;
+
+        StringRequest deleteRequest = new StringRequest(
+                Request.Method.DELETE,
+                delete_url,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+                        Log.d("Delete Response", response);
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        Log.e("Delete Error", error.toString());
+                    }
+                }
+        );
+
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(deleteRequest);
+   }
+
+
 
 }

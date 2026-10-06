@@ -55,6 +55,12 @@ public class SettingsActivity extends AppCompatActivity {
         statusText.setGravity(Gravity.CENTER);
         statusText.setPadding(0, 30, 0, 0);
 
+        //update preferences button
+        Button update_pref_button = new Button(this);
+        update_pref_button.setText("UPDATE PREFERENCES");
+        update_pref_button.setTextSize(18);
+
+
         //create cancel button
         cancelButton = new Button(this);
         cancelButton.setText("CANCEL");
@@ -64,6 +70,7 @@ public class SettingsActivity extends AppCompatActivity {
         mainLayout.addView(title);
         mainLayout.addView(profileButton);
         mainLayout.addView(editProfileButton);
+        mainLayout.addView(update_pref_button);
         mainLayout.addView(deleteAccountButton);
         mainLayout.addView(cancelButton);
 
@@ -79,6 +86,12 @@ public class SettingsActivity extends AppCompatActivity {
         //open edit profile page
         editProfileButton.setOnClickListener(v -> {
             Intent intent = new Intent(SettingsActivity.this, EditProfileActivity.class);
+            startActivity(intent);
+        });
+
+        //go to pref form
+        update_pref_button.setOnClickListener(v -> {
+            Intent intent = new Intent(SettingsActivity.this, PrefActivity.class);
             startActivity(intent);
         });
 

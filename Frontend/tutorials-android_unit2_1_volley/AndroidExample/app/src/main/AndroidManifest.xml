@@ -36,6 +36,9 @@
             android:name=".ProfileDisplay"
             android:exported="false"/>
         <activity
+            android:name=".PrefActivity"
+            android:exported="false"/>
+        <activity
             android:name=".EditProfileActivity"
             android:exported="false" />
         <activity
