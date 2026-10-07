@@ -65,7 +65,7 @@ public class TripService {
         Account acc = accountRepository.findByUsername(accountUsername)
                 .orElseThrow(() -> new EntityNotFoundException("Account with username '" + accountUsername + "' was not found"));
 
-        Trip trip = tripRepository.findByName(tripName)
+        Trip trip = tripRepository.findByTripName(tripName)
                 .orElseThrow(() -> new EntityNotFoundException("Trip with name '" + tripName + "' was not found"));
 
         if (accountTripRepository.existsByTripIdAndAccountId(trip.getId(), acc.getId())) {
