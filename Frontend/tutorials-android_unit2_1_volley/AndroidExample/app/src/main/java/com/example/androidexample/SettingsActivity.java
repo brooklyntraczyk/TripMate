@@ -40,8 +40,8 @@ public class SettingsActivity extends AppCompatActivity {
 
         //create all user prefs
         Button alluserButton = new Button(this);
-        profileButton.setText("ALL USER PREFS");
-        profileButton.setTextSize(18);
+        alluserButton.setText("ALL USER PREFS");
+        alluserButton.setTextSize(18);
 
 
         //create edit profile button
