@@ -153,10 +153,10 @@ public class ProfileDisplay extends AppCompatActivity {
                             JSONObject data = jsonObject.getJSONObject("data");
 
                             String countries = data.getString("countries");
-                            String states = data.getString("US_states");
+                            String states = data.getString("usStates");
                             String activities = data.getString("activities");
                             String time = data.getString("time");
-                            String group_size = data.getString("group_size");
+                            String group_size = data.getString("groupSize");
                             String gender = data.getString("gender");
                             String budget = data.getString("budget");
                             String season = data.getString("season");

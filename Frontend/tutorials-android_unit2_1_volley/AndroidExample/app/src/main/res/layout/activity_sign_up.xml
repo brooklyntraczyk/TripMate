@@ -212,7 +212,7 @@
         app:layout_constraintStart_toStartOf="parent" />
 
     <Button
-        android:id="@+id/cancel_button"
+        android:id="@+id/cancel_pref_button"
         android:layout_width="118dp"
         android:layout_height="61dp"
         android:layout_marginEnd="25dp"

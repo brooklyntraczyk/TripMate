@@ -38,6 +38,12 @@ public class SettingsActivity extends AppCompatActivity {
         profileButton.setText("VIEW PROFILE");
         profileButton.setTextSize(18);
 
+        //create all user prefs
+        Button alluserButton = new Button(this);
+        alluserButton.setText("ALL USER PREFS");
+        alluserButton.setTextSize(18);
+
+
         //create edit profile button
         Button editProfileButton = new Button(this);
         editProfileButton.setText("UPDATE USER INFORMATION");
@@ -71,6 +77,7 @@ public class SettingsActivity extends AppCompatActivity {
         mainLayout.addView(profileButton);
         mainLayout.addView(editProfileButton);
         mainLayout.addView(update_pref_button);
+        mainLayout.addView(alluserButton);
         mainLayout.addView(deleteAccountButton);
         mainLayout.addView(cancelButton);
 
@@ -80,6 +87,11 @@ public class SettingsActivity extends AppCompatActivity {
 
         profileButton.setOnClickListener(v -> {
             Intent intent = new Intent(SettingsActivity.this, ProfileDisplay.class);
+            startActivity(intent);
+        });
+
+        alluserButton.setOnClickListener(v -> {
+            Intent intent = new Intent(SettingsActivity.this, AllUserPrefs.class);
             startActivity(intent);
         });
 
