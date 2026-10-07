@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -50,5 +51,10 @@ public class Account {
     private List<String> activities;
 
     @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<AccountTrip> trips;
+    private List<AccountTrip> trips = new ArrayList<>();
+
+    public void addAccountTrip(AccountTrip accountTrip) {
+        this.trips.add(accountTrip);
+        accountTrip.setAccount(this);
+    }
 }

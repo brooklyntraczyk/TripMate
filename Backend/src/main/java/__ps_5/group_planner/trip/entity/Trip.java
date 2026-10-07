@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -28,5 +29,10 @@ public class Trip {
     // private byte[] groupPicture;
 
     @OneToMany(mappedBy = "trip", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<AccountTrip> accounts;
+    private List<AccountTrip> accounts = new ArrayList<>();
+
+    public void addAccountTrip(AccountTrip accountTrip) {
+        this.accounts.add(accountTrip);
+        accountTrip.setTrip(this);
+    }
 }

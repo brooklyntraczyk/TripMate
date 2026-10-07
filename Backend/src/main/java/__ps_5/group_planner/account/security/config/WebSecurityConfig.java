@@ -74,7 +74,7 @@ public class WebSecurityConfig {
                         .requestMatchers("/v3/api-docs/**", "/v3/api-docs").permitAll()
                         .requestMatchers("/favicon.ico").permitAll()
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers("/prefrences").permitAll()
+                        .requestMatchers("/preferences/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .headers(headers -> headers
