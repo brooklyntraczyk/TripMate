@@ -32,9 +32,4 @@ public class AccountTrip {
 
     @Column
     private LocalDateTime joinedAt = LocalDateTime.now();
-
-    public AccountTrip(Account account, Trip trip) {
-        this.account = account;
-        this.trip = trip;
-    }
 }

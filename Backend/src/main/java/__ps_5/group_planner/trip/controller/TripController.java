@@ -75,6 +75,25 @@ public class TripController {
         }
     }
 
+    @PatchMapping("/{tripName}/{accountUsername}")
+    @Operation(summary = "Add account to trip", description = "Add account to trip given a trip name and account name")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Account added to trip"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Trip/account not found"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Account is already in trip")
+    })
+    public ResponseEntity<ApiResponse> addAccountToTrip(@PathVariable String tripName, @PathVariable String accountUsername) {
+        try {
+            tripService.addAccountToTrip(tripName, accountUsername);
+            return ResponseEntity.ok(new ApiResponse("Account with name " + accountUsername + " was successfully " +
+                    "added to trip " + tripName, null));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete trip by ID", description = "Deletes a trip given an ID.")
     @ApiResponses(value = {

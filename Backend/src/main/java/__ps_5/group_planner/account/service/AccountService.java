@@ -83,17 +83,6 @@ public class AccountService implements UserDetailsService {
         return dto;
     }
 
-    public void addAccountTrip(Long tripId, Long accountId) {
-        Trip trip = tripRepository.getReferenceById(tripId);
-        Account acc = accountRepository.getReferenceById(accountId);
-        AccountTrip accountTrip = new AccountTrip(acc, trip);
-        accountTripRepository.save(accountTrip);
-    }
-
-    public void removeAccountTrip(Long accountTripId) {
-        accountRepository.deleteById(accountTripId);
-    }
-
     @Transactional
     public void deleteAccountByUsername(String username) {
         accountRepository.deleteByUsername(username);
