@@ -39,6 +39,7 @@ public class EditTripActivity extends AppCompatActivity {
 
     private long tripId;
 
+    //PUT and DELETE requests
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

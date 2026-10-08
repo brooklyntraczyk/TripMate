@@ -41,6 +41,7 @@ public class CreateTripActivity extends AppCompatActivity {
 
     private TextView statusText;
 
+    //POST request
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -274,7 +275,7 @@ public class CreateTripActivity extends AppCompatActivity {
         int day = calendar.get(Calendar.DAY_OF_MONTH);
 
         DatePickerDialog datePicker = new DatePickerDialog(this, (view, selectedYear, selectedMonth, selectedDay) -> {
-            String date = selectedYear + "-" + String.format("%02d", selectedMonth + 1) + "-" + String.format("%02d", selectedDay);
+            String date = String.format("%02d/%02d/%04d", selectedMonth + 1, selectedDay, selectedYear);
             dateInput.setText(date);
         }, year, month, day);
 

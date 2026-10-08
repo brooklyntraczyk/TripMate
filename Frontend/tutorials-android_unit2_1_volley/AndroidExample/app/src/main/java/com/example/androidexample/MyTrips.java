@@ -26,6 +26,7 @@ public class MyTrips extends AppCompatActivity {
     private Button homeButton;
 
     private final String URL = "http://coms-3090-044.class.las.iastate.edu:8080/trip/all";
+    //GET request
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

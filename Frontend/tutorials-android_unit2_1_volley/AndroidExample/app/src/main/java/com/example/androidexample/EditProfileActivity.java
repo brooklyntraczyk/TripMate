@@ -34,6 +34,7 @@ public class EditProfileActivity extends AppCompatActivity {
 
     private TextView statusText;
 
+    //PUT request
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

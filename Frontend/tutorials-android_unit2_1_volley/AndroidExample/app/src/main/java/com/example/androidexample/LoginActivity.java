@@ -31,6 +31,7 @@ public class LoginActivity extends AppCompatActivity {
     private TextView signupLink;
 
     private static final String LOGIN_URL = "http://coms-3090-044.class.las.iastate.edu:8080/auth/login"; //mockoon is http://10.0.2.2:3000/login
+    //POST request
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -175,12 +176,12 @@ public class LoginActivity extends AppCompatActivity {
 
                             statusText.setText(message);
 
-                            //wait 2 seconds before opening homepage
+                            //wait a moment before opening homepage
                             new Handler(Looper.getMainLooper()).postDelayed(() -> {
                                 Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
                                 startActivity(intent);
                                 finish();
-                            }, 200);
+                            }, 150);
 
                         } catch (JSONException e) {
                             statusText.setText("Could not read server response.");
@@ -208,19 +209,13 @@ public class LoginActivity extends AppCompatActivity {
                     @Override
                     public void onErrorResponse(VolleyError error) {
 
-                        if (error.networkResponse != null &&
-                                error.networkResponse.statusCode == 401) {
-
+                        if (error.networkResponse != null && error.networkResponse.statusCode == 401) {
                             statusText.setText("Invalid username or password.");
 
                         } else if (error.networkResponse != null) {
-
-                            statusText.setText(
-                                    "Server error: " + error.networkResponse.statusCode
-                            );
+                            statusText.setText("Server error: " + error.networkResponse.statusCode);
 
                         } else {
-
                             statusText.setText("Could not connect to server.");
                         }
                     }
