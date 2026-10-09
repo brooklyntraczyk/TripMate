@@ -35,13 +35,41 @@ public class HomeActivity extends AppCompatActivity {
         welcomeText.setTextSize(22);
         welcomeText.setTextColor(Color.rgb(105, 75, 50));
         welcomeText.setGravity(Gravity.CENTER);
-        welcomeText.setPadding(0, 15, 0, 0);
+        welcomeText.setPadding(0, 15, 0, 20);
 
-        //empty space pushes navigation to bottom
+
+        //create announcements section
+        LinearLayout announcementsLayout = new LinearLayout(this);
+        announcementsLayout.setOrientation(LinearLayout.VERTICAL);
+        announcementsLayout.setBackgroundColor(Color.WHITE);
+        announcementsLayout.setPadding(25, 15, 25, 15);
+
+        LinearLayout.LayoutParams announcementParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        announcementParams.setMargins(20, 5, 20, 10);
+        announcementsLayout.setLayoutParams(announcementParams);
+
+        //announcements title
+        TextView announcementsTitle = new TextView(this);
+        announcementsTitle.setText("Announcements");
+        announcementsTitle.setTextSize(19);
+        announcementsTitle.setTextColor(Color.rgb(55, 90, 60));
+
+        //announcement message
+        TextView announcementText = new TextView(this);
+        announcementText.setText("Welcome to TripMate! Check here for future updates."); //implement backend here later
+        announcementText.setTextSize(14);
+        announcementText.setTextColor(Color.BLACK);
+        announcementText.setPadding(0, 5, 0, 0);
+
+        announcementsLayout.addView(announcementsTitle);
+        announcementsLayout.addView(announcementText);
+
+        //temporary empty space for future homepage things like featured trips
         Space space = new Space(this);
-
         LinearLayout.LayoutParams spaceParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1);
-
         space.setLayoutParams(spaceParams);
 
         //create bottom navigation bar
@@ -88,6 +116,7 @@ public class HomeActivity extends AppCompatActivity {
 
         //make all four sections equal width
         LinearLayout.LayoutParams navParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1);
+
         createTrip.setLayoutParams(navParams);
         myTrips.setLayoutParams(navParams);
         chat.setLayoutParams(navParams);
@@ -102,6 +131,7 @@ public class HomeActivity extends AppCompatActivity {
         //add everything to page
         mainLayout.addView(title);
         mainLayout.addView(welcomeText);
+        mainLayout.addView(announcementsLayout);
         mainLayout.addView(space);
         mainLayout.addView(bottomBar);
 
@@ -113,12 +143,13 @@ public class HomeActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        //my trips link
         myTrips.setOnClickListener(v -> {
             Intent intent = new Intent(HomeActivity.this, MyTrips.class);
             startActivity(intent);
         });
 
-        //open chat hub
+        //chat
         chat.setOnClickListener(v -> {
             Intent intent = new Intent(HomeActivity.this, ChatActivity.class);
             startActivity(intent);
