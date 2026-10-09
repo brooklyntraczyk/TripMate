@@ -68,6 +68,15 @@ public class HomeActivity extends AppCompatActivity {
         myTrips.setPadding(0, 25, 0, 25);
         myTrips.setClickable(true);
 
+        //create chat section
+        TextView chat = new TextView(this);
+        chat.setText("CHAT");
+        chat.setTextSize(14);
+        chat.setTextColor(Color.BLACK);
+        chat.setGravity(Gravity.CENTER);
+        chat.setPadding(0, 25, 0, 25);
+        chat.setClickable(true);
+
         //create settings section
         TextView settings = new TextView(this);
         settings.setText("SETTINGS");
@@ -77,17 +86,17 @@ public class HomeActivity extends AppCompatActivity {
         settings.setPadding(0, 25, 0, 25);
         settings.setClickable(true);
 
-        //make all three sections equal width
-        LinearLayout.LayoutParams navParams =
-                new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1);
-
+        //make all four sections equal width
+        LinearLayout.LayoutParams navParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1);
         createTrip.setLayoutParams(navParams);
         myTrips.setLayoutParams(navParams);
+        chat.setLayoutParams(navParams);
         settings.setLayoutParams(navParams);
 
         //add sections to navigation bar
         bottomBar.addView(createTrip);
         bottomBar.addView(myTrips);
+        bottomBar.addView(chat);
         bottomBar.addView(settings);
 
         //add everything to page
@@ -106,6 +115,12 @@ public class HomeActivity extends AppCompatActivity {
 
         myTrips.setOnClickListener(v -> {
             Intent intent = new Intent(HomeActivity.this, MyTrips.class);
+            startActivity(intent);
+        });
+
+        //open chat hub
+        chat.setOnClickListener(v -> {
+            Intent intent = new Intent(HomeActivity.this, ChatActivity.class);
             startActivity(intent);
         });
 
