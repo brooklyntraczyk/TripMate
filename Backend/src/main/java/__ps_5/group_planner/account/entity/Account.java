@@ -2,7 +2,7 @@ package __ps_5.group_planner.account.entity;
 
 import __ps_5.group_planner.account.enums.Gender;
 import __ps_5.group_planner.account.enums.Role;
-import __ps_5.group_planner.many_to_many_entities.AccountTrip;
+import __ps_5.group_planner.many_to_many_entities.AccountGroup;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -11,7 +11,6 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 @Entity
@@ -51,10 +50,10 @@ public class Account {
     private List<String> activities;
 
     @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<AccountTrip> trips = new ArrayList<>();
+    private List<AccountGroup> trips = new ArrayList<>();
 
-    public void addAccountTrip(AccountTrip accountTrip) {
-        this.trips.add(accountTrip);
-        accountTrip.setAccount(this);
+    public void addAccountGroup(AccountGroup accountGroup) {
+        this.trips.add(accountGroup);
+        accountGroup.setAccount(this);
     }
 }

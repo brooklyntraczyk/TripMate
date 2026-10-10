@@ -1,6 +1,7 @@
 package __ps_5.group_planner.group.entity;
 
 import __ps_5.group_planner.account.entity.Account;
+import __ps_5.group_planner.many_to_many_entities.AccountGroup;
 import __ps_5.group_planner.trip.entity.Trip;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -27,9 +28,14 @@ public class Group {
     private byte[] groupPicture;
 
     @OneToMany(mappedBy = "account_id", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Account> accounts = new ArrayList<>();
+    private List<AccountGroup> accounts = new ArrayList<>();
 
     @OneToOne
     @JoinColumn(name = "trip_id", unique = true)
     private Trip trip;
+
+    public void addAccountGroup(AccountGroup accountGroup) {
+        this.accounts.add(accountGroup);
+        accountGroup.setGroup(this);
+    }
 }

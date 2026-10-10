@@ -5,10 +5,6 @@ import __ps_5.group_planner.account.entity.Account;
 import __ps_5.group_planner.account.repository.AccountRepository;
 import __ps_5.group_planner.account.request.CreateAccountRequest;
 import __ps_5.group_planner.account.security.accounts.AccountDetails;
-import __ps_5.group_planner.many_to_many_entities.AccountTrip;
-import __ps_5.group_planner.many_to_many_entities.AccountTripRepository;
-import __ps_5.group_planner.trip.entity.Trip;
-import __ps_5.group_planner.trip.repository.TripRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,15 +13,11 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import __ps_5.group_planner.account.request.UpdateAccountRequest;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
 public class AccountService implements UserDetailsService {
     private final AccountRepository accountRepository;
-    private final TripRepository tripRepository;
-    private final AccountTripRepository accountTripRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
