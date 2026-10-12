@@ -46,6 +46,8 @@ public class ProfileDisplay extends AppCompatActivity {
 
     private TextView display_username;
 
+    private TextView display_bio;
+
 
     private String userURL = "http://coms-3090-044.class.las.iastate.edu:8080/account/";
 
@@ -59,6 +61,7 @@ public class ProfileDisplay extends AppCompatActivity {
         back_button = findViewById(R.id.profile_back_button);
         clear_button = findViewById(R.id.clear_button);
         display_username = findViewById(R.id.profile_user);
+        display_bio = findViewById(R.id.profile_bio);
         display_group = findViewById(R.id.pref_group);
         display_age = findViewById(R.id.pref_age);
         display_budget = findViewById(R.id.pref_budget);
@@ -114,9 +117,11 @@ public class ProfileDisplay extends AppCompatActivity {
                             JSONObject data = jsonObject.getJSONObject("data");
 
                             String username = data.getString("username");
+                            String bio = data.getString("bioDescription");
 
                             //display username and email
                             display_username.setText("Username: " + username);
+                            display_bio.setText(bio);
 
 
                         } catch (JSONException e) {
