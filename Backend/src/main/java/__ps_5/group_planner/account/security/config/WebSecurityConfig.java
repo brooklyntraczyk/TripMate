@@ -75,6 +75,7 @@ public class WebSecurityConfig {
                         .requestMatchers("/favicon.ico").permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/preferences/**").permitAll()
+                        .requestMatchers("/group/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .headers(headers -> headers

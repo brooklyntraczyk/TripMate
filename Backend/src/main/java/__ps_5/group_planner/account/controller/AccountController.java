@@ -9,8 +9,6 @@ import org.springframework.web.bind.annotation.*;
 import __ps_5.group_planner.account.request.UpdateAccountRequest;
 import jakarta.validation.Valid;
 
-// TODO: setup swagger once finalized
-
 @RestController
 @RequestMapping("/account")
 @RequiredArgsConstructor

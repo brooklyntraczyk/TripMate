@@ -13,6 +13,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -38,14 +39,16 @@ public class TripServiceTest {
     @Test
     void testGetTripById() {
         Long id = 1L;
-        when(tripRepository.getReferenceById(id)).thenReturn(mockTrip);
+
+        when(tripRepository.findById(id)).thenReturn(Optional.of(mockTrip));
         when(tripMapper.toDto(mockTrip)).thenReturn(mockTripDto);
 
         TripDto result = tripService.getTripById(id);
 
         assertNotNull(result);
         assertEquals(mockTripDto, result);
-        verify(tripRepository, times(1)).getReferenceById(id);
+
+        verify(tripRepository, times(1)).findById(id);
         verify(tripMapper, times(1)).toDto(mockTrip);
     }
 

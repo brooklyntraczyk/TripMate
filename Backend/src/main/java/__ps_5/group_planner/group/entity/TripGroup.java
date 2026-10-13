@@ -1,0 +1,52 @@
+package __ps_5.group_planner.group.entity;
+
+import __ps_5.group_planner.many_to_many_entities.AccountTripGroup;
+import __ps_5.group_planner.trip.entity.Trip;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Getter
+@Setter
+public class TripGroup {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @NotBlank
+    private String groupName;
+
+    private int numOfMembers;
+
+    private int maxMembers;
+
+    private int plannerId;
+
+    private String status;
+
+    private String createdAt;
+
+    private boolean isPrivate;
+
+    private String inviteCode;
+
+    @Lob
+    private byte[] groupPicture;
+
+    @OneToMany(mappedBy = "tripGroup", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<AccountTripGroup> accounts = new ArrayList<>();
+
+    @OneToOne
+    @JoinColumn(name = "trip_id", unique = true)
+    private Trip trip;
+
+    public void addAccountTripGroup(AccountTripGroup accountTripGroup) {
+        this.accounts.add(accountTripGroup);
+        accountTripGroup.setTripGroup(this);
+    }
+}

@@ -1,0 +1,84 @@
+package __ps_5.group_planner.group.service;
+
+import __ps_5.group_planner.account.entity.Account;
+import __ps_5.group_planner.account.repository.AccountRepository;
+import __ps_5.group_planner.group.dto.TripGroupDto;
+import __ps_5.group_planner.group.entity.TripGroup;
+import __ps_5.group_planner.group.mapper.TripGroupMapper;
+import __ps_5.group_planner.group.repository.TripGroupRepository;
+import __ps_5.group_planner.group.request.CreateTripGroupRequest;
+import __ps_5.group_planner.group.request.UpdateTripGroupRequest;
+import __ps_5.group_planner.many_to_many_entities.AccountTripGroup;
+import __ps_5.group_planner.many_to_many_entities.AccountTripGroupRepository;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class TripGroupService {
+    private final TripGroupRepository tripGroupRepository;
+    private final AccountTripGroupRepository accountTripGroupRepository;
+    private final AccountRepository accountRepository;
+    private final TripGroupMapper tripGroupMapper;
+
+    public TripGroupDto getGroupById(Long groupId) throws EntityNotFoundException {
+        TripGroup tripGroup = tripGroupRepository.findById(groupId)
+                .orElseThrow(() -> new EntityNotFoundException("Group with id " + groupId + " was not found"));
+        return convertToDto(tripGroup);
+    }
+
+    public List<TripGroupDto> getAllGroups() {
+        List<TripGroup> tripGroups = tripGroupRepository.findAll();
+        return tripGroups.stream().map(this::convertToDto).toList();
+    }
+
+    @Transactional
+    public Long createGroup(CreateTripGroupRequest request) {
+        TripGroup tripGroup = tripGroupMapper.toEntity(request);
+        tripGroupRepository.save(tripGroup);
+        return tripGroup.getId();
+    }
+
+    @Transactional
+    public void updateGroup(UpdateTripGroupRequest request) throws EntityNotFoundException{
+        TripGroup tripGroup = tripGroupRepository.findById(request.getId())
+                .orElseThrow(() -> new EntityNotFoundException("Group with id " + request.getId() + " was not found"));
+        tripGroupMapper.updateEntityFromRequest(request, tripGroup);
+        tripGroupRepository.save(tripGroup);
+    }
+
+    @Transactional
+    public void deleteById(Long id) {
+        tripGroupRepository.deleteById(id);
+    }
+
+    @Transactional
+    public void addAccountToGroup(String groupName, String accountUsername) {
+        Account acc = accountRepository.findByUsername(accountUsername)
+                .orElseThrow(() -> new EntityNotFoundException("Account with username '" + accountUsername + "' was not found"));
+
+        TripGroup tripGroup = tripGroupRepository.findByGroupName(groupName)
+                .orElseThrow(() -> new EntityNotFoundException("Trip with name '" + groupName + "' was not found"));
+
+        if (accountTripGroupRepository.existsByTripGroupIdAndAccountId(tripGroup.getId(), acc.getId())) {
+            throw new IllegalStateException("Account is already added to this trip.");
+        }
+
+        AccountTripGroup accGroup = new AccountTripGroup();
+        accGroup.setJoinedAt(LocalDateTime.now());
+
+        tripGroup.addAccountTripGroup(accGroup);
+        acc.addAccountGroup(accGroup);
+
+        accountTripGroupRepository.save(accGroup);
+    }
+
+    public TripGroupDto convertToDto(TripGroup tripGroup) {
+        return tripGroupMapper.toDto(tripGroup);
+    }
+}

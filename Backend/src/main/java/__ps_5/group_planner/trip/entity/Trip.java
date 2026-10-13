@@ -1,11 +1,10 @@
 package __ps_5.group_planner.trip.entity;
 
-import __ps_5.group_planner.many_to_many_entities.AccountTrip;
+import __ps_5.group_planner.group.entity.TripGroup;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -25,14 +24,6 @@ public class Trip {
     private String inviteCode;
     private List<String> activities;
 
-    // @Lob
-    // private byte[] groupPicture;
-
-    @OneToMany(mappedBy = "trip", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<AccountTrip> accounts = new ArrayList<>();
-
-    public void addAccountTrip(AccountTrip accountTrip) {
-        this.accounts.add(accountTrip);
-        accountTrip.setTrip(this);
-    }
+    @OneToOne(mappedBy = "trip")
+    private TripGroup tripGroup;
 }
