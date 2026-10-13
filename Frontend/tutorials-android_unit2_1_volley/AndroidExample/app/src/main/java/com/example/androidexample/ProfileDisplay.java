@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -48,6 +49,8 @@ public class ProfileDisplay extends AppCompatActivity {
 
     private TextView display_bio;
 
+    private ImageView profile_photo;
+
 
     private String userURL = "http://coms-3090-044.class.las.iastate.edu:8080/account/";
 
@@ -60,6 +63,7 @@ public class ProfileDisplay extends AppCompatActivity {
 
         back_button = findViewById(R.id.profile_back_button);
         clear_button = findViewById(R.id.clear_button);
+        profile_photo = findViewById(R.id.profile_image);
         display_username = findViewById(R.id.profile_user);
         display_bio = findViewById(R.id.profile_bio);
         display_group = findViewById(R.id.pref_group);
