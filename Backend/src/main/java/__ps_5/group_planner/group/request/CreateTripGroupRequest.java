@@ -1,0 +1,13 @@
+package __ps_5.group_planner.group.request;
+
+import lombok.Data;
+
+@Data
+public class CreateTripGroupRequest {
+    private String groupName;
+    private int numOfMembers;
+    private int maxMembers;
+    private int plannerId;
+    private String status;
+    private boolean isPrivate;
+}

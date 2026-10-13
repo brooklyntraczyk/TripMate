@@ -1,8 +1,7 @@
 package __ps_5.group_planner.many_to_many_entities;
 
 import __ps_5.group_planner.account.entity.Account;
-import __ps_5.group_planner.group.entity.Group;
-import __ps_5.group_planner.trip.entity.Trip;
+import __ps_5.group_planner.group.entity.TripGroup;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,7 +17,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
-public class AccountGroup {
+public class AccountTripGroup {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -29,7 +28,7 @@ public class AccountGroup {
 
     @ManyToOne
     @JoinColumn(name = "group_id", nullable = false)
-    private Group group;
+    private TripGroup tripGroup;
 
     @Column
     private LocalDateTime joinedAt = LocalDateTime.now();

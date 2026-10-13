@@ -1,6 +1,6 @@
 package __ps_5.group_planner.trip.entity;
 
-import __ps_5.group_planner.group.entity.Group;
+import __ps_5.group_planner.group.entity.TripGroup;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,6 +24,6 @@ public class Trip {
     private String inviteCode;
     private List<String> activities;
 
-    @OneToOne(mappedBy = "trip_id")
-    private Group group;
+    @OneToOne(mappedBy = "trip")
+    private TripGroup tripGroup;
 }
