@@ -26,6 +26,9 @@ public class Course {
     @OneToMany(mappedBy = "course")
     private Set<CourseRegistration> registrations;
 
+    @ManyToMany(mappedBy = "courseInstructor")
+    private Set<Instructor> instructors;
+
     // additional properties
 
     public Course() {
