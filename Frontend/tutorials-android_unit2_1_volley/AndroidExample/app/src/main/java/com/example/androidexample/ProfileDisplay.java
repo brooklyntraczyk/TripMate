@@ -26,6 +26,10 @@ public class ProfileDisplay extends AppCompatActivity {
 
     private Button clear_button;
 
+    private Button my_trips_button;
+
+    private Button home_button;
+
     private TextView display_countries;
 
     private TextView display_states;
@@ -63,6 +67,8 @@ public class ProfileDisplay extends AppCompatActivity {
 
         back_button = findViewById(R.id.profile_back_button);
         clear_button = findViewById(R.id.clear_button);
+        my_trips_button = findViewById(R.id.profile_mytrips);
+        home_button = findViewById(R.id.profile_home);
         profile_photo = findViewById(R.id.profile_image);
         display_username = findViewById(R.id.profile_user);
         display_bio = findViewById(R.id.profile_bio);
@@ -83,6 +89,8 @@ public class ProfileDisplay extends AppCompatActivity {
         back_button.setText("Back");
         back_button.setBackgroundColor(Color.rgb(55,90,60));
         clear_button.setBackgroundColor(Color.rgb(55,90,60));
+        home_button.setBackgroundColor(Color.rgb(55,90,60));
+        my_trips_button.setBackgroundColor(Color.rgb(55,90,60));
 
         makeUserGetReq();
         makeGetReq();
@@ -92,6 +100,22 @@ public class ProfileDisplay extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(ProfileDisplay.this, SettingsActivity.class));
+            }
+        });
+
+        //go back to the home page
+        home_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(ProfileDisplay.this, HomeActivity.class));
+            }
+        });
+
+        //go to the MyTrips page
+        my_trips_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(ProfileDisplay.this, MyTrips.class));
             }
         });
 
