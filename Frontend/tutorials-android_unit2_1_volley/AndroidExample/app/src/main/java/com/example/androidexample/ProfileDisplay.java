@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,6 +25,10 @@ public class ProfileDisplay extends AppCompatActivity {
     private Button back_button;
 
     private Button clear_button;
+
+    private Button my_trips_button;
+
+    private Button home_button;
 
     private TextView display_countries;
 
@@ -46,6 +51,10 @@ public class ProfileDisplay extends AppCompatActivity {
 
     private TextView display_username;
 
+    private TextView display_bio;
+
+    private ImageView profile_photo;
+
 
     private String userURL = "http://coms-3090-044.class.las.iastate.edu:8080/account/";
 
@@ -58,7 +67,11 @@ public class ProfileDisplay extends AppCompatActivity {
 
         back_button = findViewById(R.id.profile_back_button);
         clear_button = findViewById(R.id.clear_button);
+        my_trips_button = findViewById(R.id.profile_mytrips);
+        home_button = findViewById(R.id.profile_home);
+        profile_photo = findViewById(R.id.profile_image);
         display_username = findViewById(R.id.profile_user);
+        display_bio = findViewById(R.id.profile_bio);
         display_group = findViewById(R.id.pref_group);
         display_age = findViewById(R.id.pref_age);
         display_budget = findViewById(R.id.pref_budget);
@@ -76,6 +89,8 @@ public class ProfileDisplay extends AppCompatActivity {
         back_button.setText("Back");
         back_button.setBackgroundColor(Color.rgb(55,90,60));
         clear_button.setBackgroundColor(Color.rgb(55,90,60));
+        home_button.setBackgroundColor(Color.rgb(55,90,60));
+        my_trips_button.setBackgroundColor(Color.rgb(55,90,60));
 
         makeUserGetReq();
         makeGetReq();
@@ -85,6 +100,22 @@ public class ProfileDisplay extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(ProfileDisplay.this, SettingsActivity.class));
+            }
+        });
+
+        //go back to the home page
+        home_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(ProfileDisplay.this, HomeActivity.class));
+            }
+        });
+
+        //go to the MyTrips page
+        my_trips_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(ProfileDisplay.this, MyTrips.class));
             }
         });
 
@@ -114,9 +145,11 @@ public class ProfileDisplay extends AppCompatActivity {
                             JSONObject data = jsonObject.getJSONObject("data");
 
                             String username = data.getString("username");
+                            String bio = data.getString("bioDescription");
 
                             //display username and email
                             display_username.setText("Username: " + username);
+                            display_bio.setText(bio);
 
 
                         } catch (JSONException e) {
