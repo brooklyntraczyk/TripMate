@@ -35,7 +35,7 @@ public class MyTrips extends AppCompatActivity {
         //main page layout
         LinearLayout pageLayout = new LinearLayout(this);
         pageLayout.setOrientation(LinearLayout.VERTICAL);
-        pageLayout.setBackgroundColor(Color.rgb(200, 200, 200));
+        pageLayout.setBackgroundColor(Color.rgb(150, 170, 160));
         pageLayout.setPadding(50, 50, 50, 50);
 
         //title stays at top

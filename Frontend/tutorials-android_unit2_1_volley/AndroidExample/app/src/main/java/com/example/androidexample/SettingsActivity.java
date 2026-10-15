@@ -23,7 +23,7 @@ public class SettingsActivity extends AppCompatActivity {
         mainLayout.setOrientation(LinearLayout.VERTICAL);
         mainLayout.setGravity(Gravity.CENTER);
         mainLayout.setPadding(60, 60, 60, 60);
-        mainLayout.setBackgroundColor(Color.rgb(200, 200, 200));
+        mainLayout.setBackgroundColor(Color.rgb(150, 170, 160));
 
         //create title
         TextView title = new TextView(this);

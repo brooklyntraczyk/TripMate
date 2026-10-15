@@ -19,7 +19,7 @@ public class ChatActivity extends AppCompatActivity {
         mainLayout.setOrientation(LinearLayout.VERTICAL);
         mainLayout.setGravity(Gravity.CENTER);
         mainLayout.setPadding(40, 40, 40, 40);
-        mainLayout.setBackgroundColor(Color.rgb(200, 200, 200));
+        mainLayout.setBackgroundColor(Color.rgb(150, 170, 160));
 
         TextView title = new TextView(this);
         title.setText("Messaging Hub");

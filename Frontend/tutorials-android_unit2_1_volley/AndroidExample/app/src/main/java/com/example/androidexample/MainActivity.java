@@ -13,6 +13,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.graphics.Typeface;
 
 public class MainActivity extends AppCompatActivity implements View.OnClickListener {
 
@@ -41,7 +42,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         title.setText("TripMate");
         title.setTextSize(40);
         title.setTextColor(Color.WHITE);
-        title.setTypeface(null, 1);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
 
         //create subtitle
@@ -57,7 +58,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         loginButton.setText("Let's Go!");
         loginButton.setTextSize(18);
         loginButton.setTextColor(Color.rgb(23, 63, 50));
-        loginButton.setTypeface(null, 1);
+        loginButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         loginButton.setAllCaps(false);
         loginButton.setBackgroundResource(R.drawable.bg_orange_button);
         loginButton.setBackgroundTintList(null);

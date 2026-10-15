@@ -54,7 +54,7 @@ public class CreateTripActivity extends AppCompatActivity {
         LinearLayout mainLayout = new LinearLayout(this);
         mainLayout.setOrientation(LinearLayout.VERTICAL);
         mainLayout.setPadding(60, 60, 60, 60);
-        mainLayout.setBackgroundColor(Color.rgb(200, 200, 200));
+        mainLayout.setBackgroundColor(Color.rgb(150, 170, 160));
 
         //title
         TextView title = new TextView(this);

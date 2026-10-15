@@ -13,7 +13,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-
+import android.graphics.Typeface;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
@@ -42,7 +42,7 @@ public class LoginActivity extends AppCompatActivity {
         //main background
         LinearLayout mainLayout = new LinearLayout(this);
         mainLayout.setOrientation(LinearLayout.VERTICAL);
-        mainLayout.setBackgroundColor(Color.rgb(23, 63, 50));
+        mainLayout.setBackgroundColor(Color.rgb(55, 95, 79));
 
         //top green header
         LinearLayout header = new LinearLayout(this);
@@ -63,7 +63,7 @@ public class LoginActivity extends AppCompatActivity {
         title.setTextSize(34);
         title.setTextColor(Color.WHITE);
         title.setGravity(Gravity.CENTER);
-        title.setTypeface(null, 1);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setPadding(0, dp(8), 0, 0);
 
         //subtitle
@@ -96,7 +96,7 @@ public class LoginActivity extends AppCompatActivity {
         welcome.setText("Welcome back");
         welcome.setTextSize(24);
         welcome.setTextColor(Color.rgb(20, 44, 36));
-        welcome.setTypeface(null, 1);
+        welcome.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
 
         //welcome subtitle
         TextView welcomeSubtitle = new TextView(this);
@@ -133,7 +133,7 @@ public class LoginActivity extends AppCompatActivity {
         loginButton.setTextSize(17);
         loginButton.setTextColor(Color.rgb(23, 63, 50));
         loginButton.setAllCaps(false);
-        loginButton.setTypeface(null, 1);
+        loginButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         loginButton.setBackgroundResource(R.drawable.bg_orange_button);
         loginButton.setBackgroundTintList(null);
 
@@ -154,7 +154,7 @@ public class LoginActivity extends AppCompatActivity {
         signupLink.setText("New here? Create an account");
         signupLink.setTextSize(15);
         signupLink.setTextColor(Color.rgb(23, 98, 77));
-        signupLink.setTypeface(null, 1);
+        signupLink.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         signupLink.setGravity(Gravity.CENTER);
         signupLink.setPadding(0, dp(22), 0, dp(12));
         signupLink.setClickable(true);

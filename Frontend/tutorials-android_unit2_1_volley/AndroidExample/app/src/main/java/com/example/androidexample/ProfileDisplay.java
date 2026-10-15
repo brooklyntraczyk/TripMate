@@ -84,7 +84,7 @@ public class ProfileDisplay extends AppCompatActivity {
         display_season = findViewById(R.id.pref_season);
 
         ConstraintLayout background = findViewById(R.id.profile_background);
-        background.setBackgroundColor(Color.rgb(200, 200, 200));
+        background.setBackgroundColor(Color.rgb(150, 170, 160));
 
         back_button.setText("Back");
         back_button.setBackgroundColor(Color.rgb(55,90,60));
