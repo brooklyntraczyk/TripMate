@@ -19,4 +19,5 @@ public class UpdateAccountRequest {
     private String dob;
     private String bioDescription;
     private List<String> activities;
+    private byte[] profilePic;
 }

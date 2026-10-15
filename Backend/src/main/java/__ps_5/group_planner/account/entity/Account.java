@@ -40,6 +40,9 @@ public class Account {
 
     private String bioDescription;
 
+    @Lob
+    private byte[] profilePic;
+
     @NotBlank(message = "Phone number is required")
     @Pattern(
             regexp = "^\\+?[1-9]\\d{1,14}$",

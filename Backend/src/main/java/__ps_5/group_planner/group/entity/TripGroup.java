@@ -26,8 +26,6 @@ public class TripGroup {
 
     private int maxMembers;
 
-    private int plannerId;
-
     private String status;
 
     private String createdAt;
