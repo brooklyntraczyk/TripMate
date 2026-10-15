@@ -22,6 +22,8 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
     private EditText msgEtx;
     private TextView msgTv;
 
+    private TextView user;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -31,6 +33,10 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         sendBtn = (Button) findViewById(R.id.sendBtn);
         msgEtx = (EditText) findViewById(R.id.msgEdt);
         msgTv = (TextView) findViewById(R.id.tx1);
+        String username = getIntent().getStringExtra("username");
+        user = findViewById(R.id.username);
+
+        user.setText("Username: " + username);
 
         /* connect this activity to the websocket instance */
         WebSocketManager.getInstance().setWebSocketListener(ChatActivity.this);
