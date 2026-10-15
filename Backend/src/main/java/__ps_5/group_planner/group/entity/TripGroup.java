@@ -19,7 +19,8 @@ public class TripGroup {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank
+    @NotBlank(message = "Please provide a group name")
+    @Column(nullable = false)
     private String groupName;
 
     private int numOfMembers;
@@ -28,10 +29,12 @@ public class TripGroup {
 
     private String status;
 
+    @Column(nullable = false)
     private String createdAt;
 
     private boolean isPrivate;
 
+    @Column(unique = true)
     private String inviteCode;
 
     @Lob
