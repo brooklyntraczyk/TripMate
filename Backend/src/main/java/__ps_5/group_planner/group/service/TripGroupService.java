@@ -13,6 +13,7 @@ import __ps_5.group_planner.many_to_many_entities.AccountTripGroupRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -38,27 +39,43 @@ public class TripGroupService {
     }
 
     @Transactional
-    public Long createGroup(CreateTripGroupRequest request) {
+    public Long createGroup(CreateTripGroupRequest request, String ownerUsername) throws EntityNotFoundException {
+        Account owner = accountRepository.findByUsername(ownerUsername)
+                .orElseThrow(() -> new EntityNotFoundException("Account with username '" + ownerUsername + "' was not found"));
+
         TripGroup tripGroup = tripGroupMapper.toEntity(request);
+        tripGroup.setOwner(owner);
         tripGroupRepository.save(tripGroup);
         return tripGroup.getId();
     }
 
     @Transactional
-    public void updateGroup(UpdateTripGroupRequest request) throws EntityNotFoundException{
+    public void updateGroup(UpdateTripGroupRequest request, String username) throws EntityNotFoundException, AccessDeniedException {
         TripGroup tripGroup = tripGroupRepository.findById(request.getId())
                 .orElseThrow(() -> new EntityNotFoundException("Group with id " + request.getId() + " was not found"));
+
+        if (!tripGroup.getOwner().getUsername().equals(username)) {
+            throw new AccessDeniedException("You are not the owner of this group");
+        }
+
         tripGroupMapper.updateEntityFromRequest(request, tripGroup);
         tripGroupRepository.save(tripGroup);
     }
 
     @Transactional
-    public void deleteById(Long id) {
-        tripGroupRepository.deleteById(id);
+    public void deleteByIdIfOwner(Long id, String username) throws EntityNotFoundException {
+        TripGroup tripGroup = tripGroupRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Group with id " + id + " was not found"));
+
+        if (!tripGroup.getOwner().getUsername().equals(username)) {
+            throw new AccessDeniedException("You are not the owner of this group");
+        }
+
+        tripGroupRepository.delete(tripGroup);
     }
 
     @Transactional
-    public void addAccountToGroup(String groupName, String accountUsername) {
+    public void addAccountToGroup(String groupName, String accountUsername) throws EntityNotFoundException, IllegalStateException {
         Account acc = accountRepository.findByUsername(accountUsername)
                 .orElseThrow(() -> new EntityNotFoundException("Account with username '" + accountUsername + "' was not found"));
 

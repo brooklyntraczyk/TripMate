@@ -1,5 +1,6 @@
 package __ps_5.group_planner.group.entity;
 
+import __ps_5.group_planner.account.entity.Account;
 import __ps_5.group_planner.many_to_many_entities.AccountTripGroup;
 import __ps_5.group_planner.trip.entity.Trip;
 import jakarta.persistence.*;
@@ -37,6 +38,10 @@ public class TripGroup {
 
     @Lob
     private byte[] groupPicture;
+
+    @ManyToOne
+    @JoinColumn(name = "account_id", nullable = false)
+    private Account owner;
 
     @OneToMany(mappedBy = "tripGroup", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<AccountTripGroup> accounts = new ArrayList<>();

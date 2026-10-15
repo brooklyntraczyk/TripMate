@@ -1,5 +1,6 @@
 package __ps_5.group_planner.trip.controller;
 
+import __ps_5.group_planner.account.security.accounts.AccountDetails;
 import __ps_5.group_planner.response.ApiResponse;
 import __ps_5.group_planner.trip.dto.TripDto;
 import __ps_5.group_planner.trip.request.CreateTripRequest;
@@ -12,6 +13,8 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -65,13 +68,16 @@ public class TripController {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Trip updated"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Trip not found")
     })
-    public ResponseEntity<ApiResponse> updateTrip(@PathVariable Long id, @RequestBody UpdateTripRequest request) {
+    public ResponseEntity<ApiResponse> updateTrip(@PathVariable Long id,
+                                                  @RequestBody UpdateTripRequest request,
+                                                  @AuthenticationPrincipal AccountDetails currentUser) {
         try {
-            tripService.updateTrip(id, request);
+            tripService.updateTrip(id, request, currentUser.getUsername());
             return ResponseEntity.ok(new ApiResponse("Update trip success!", null));
         } catch (EntityNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse(e.getMessage(), null));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse(e.getMessage(), null));
         }
     }
 
@@ -81,13 +87,15 @@ public class TripController {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Trip deleted"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Trip not found")
     })
-    public ResponseEntity<ApiResponse> deleteTripById(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse> deleteTripById(@PathVariable Long id,
+                                                      @AuthenticationPrincipal AccountDetails currentUser) {
         try {
-            tripService.deleteTripById(id);
+            tripService.deleteTripById(id, currentUser.getUsername());
             return ResponseEntity.ok(new ApiResponse("Trip with id " + id + " was successfully deleted", null));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse("Trip with id " + id + " was not found!", null));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse(e.getMessage(), null));
         }
     }
 }
