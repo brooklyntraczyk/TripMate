@@ -9,14 +9,14 @@ import android.text.InputType;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 
 import org.json.JSONException;
@@ -26,205 +26,228 @@ public class LoginActivity extends AppCompatActivity {
 
     private EditText usernameInput;
     private EditText passwordInput;
-    private Button loginButton;
     private TextView statusText;
-    private TextView signupLink;
 
-    private static final String LOGIN_URL = "http://coms-3090-044.class.las.iastate.edu:8080/auth/login"; //mockoon is http://10.0.2.2:3000/login
-    //POST request
+    private static final String LOGIN_URL = "http://coms-3090-044.class.las.iastate.edu:8080/auth/login";
+
+    //convert dp to pixels
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        //create main layout
+        //main background
         LinearLayout mainLayout = new LinearLayout(this);
         mainLayout.setOrientation(LinearLayout.VERTICAL);
-        mainLayout.setGravity(Gravity.CENTER);
-        mainLayout.setPadding(60, 60, 60, 60);
-        mainLayout.setBackgroundColor(Color.rgb(200, 200, 200));
+        mainLayout.setBackgroundColor(Color.rgb(23, 63, 50));
 
-        //create title
+        //top green header
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setGravity(Gravity.CENTER);
+        header.setPadding(dp(20), dp(20), dp(20), dp(15));
+
+        //compass logo placeholder
+        TextView logo = new TextView(this);
+        logo.setText("✧✦");
+        logo.setTextSize(40);
+        logo.setTextColor(Color.WHITE);
+        logo.setGravity(Gravity.CENTER);
+
+        //app title
         TextView title = new TextView(this);
         title.setText("TripMate");
-        title.setTextSize(36);
-        title.setTextColor(Color.rgb(55, 90, 60));
+        title.setTextSize(34);
+        title.setTextColor(Color.WHITE);
         title.setGravity(Gravity.CENTER);
+        title.setTypeface(null, 1);
+        title.setPadding(0, dp(8), 0, 0);
 
-        //create subtitle
+        //subtitle
         TextView subtitle = new TextView(this);
-        subtitle.setText("Adventure starts here.");
-        subtitle.setTextSize(18);
-        subtitle.setTextColor(Color.rgb(105, 75, 50));
+        subtitle.setText("Adventure starts here");
+        subtitle.setTextSize(16);
+        subtitle.setTextColor(Color.rgb(255, 247, 235));
         subtitle.setGravity(Gravity.CENTER);
-        subtitle.setPadding(0, 10, 0, 40);
+        subtitle.setPadding(0, dp(4), 0, 0);
 
-        //create email input
+        header.addView(logo);
+        header.addView(title);
+        header.addView(subtitle);
+
+        mainLayout.addView(header, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(230)));
+
+        //cream card
+        ScrollView scrollView = new ScrollView(this);
+        scrollView.setFillViewport(true);
+        scrollView.setBackgroundResource(R.drawable.bg_card);
+        scrollView.setClipToOutline(true);
+
+        LinearLayout cardLayout = new LinearLayout(this);
+        cardLayout.setOrientation(LinearLayout.VERTICAL);
+        cardLayout.setPadding(dp(26), dp(28), dp(26), dp(25));
+
+        //welcome title
+        TextView welcome = new TextView(this);
+        welcome.setText("Welcome back");
+        welcome.setTextSize(24);
+        welcome.setTextColor(Color.rgb(20, 44, 36));
+        welcome.setTypeface(null, 1);
+
+        //welcome subtitle
+        TextView welcomeSubtitle = new TextView(this);
+        welcomeSubtitle.setText("Log in to pick up your trip plans");
+        welcomeSubtitle.setTextSize(14);
+        welcomeSubtitle.setTextColor(Color.rgb(105, 125, 115));
+        welcomeSubtitle.setPadding(0, dp(4), 0, dp(24));
+
+        //username input
         usernameInput = new EditText(this);
         usernameInput.setHint("Username");
-        usernameInput.setTextSize(18);
+        usernameInput.setTextSize(16);
         usernameInput.setSingleLine(true);
-        usernameInput.setInputType(InputType.TYPE_CLASS_TEXT); //type class variation designed specifically for entering e-mail addresses. I learned this.
+        usernameInput.setInputType(InputType.TYPE_CLASS_TEXT);
+        usernameInput.setPadding(dp(18), 0, dp(18), 0);
+        usernameInput.setBackgroundResource(R.drawable.bg_input);
 
-        //create password input
+        LinearLayout.LayoutParams inputParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(56));
+        inputParams.setMargins(0, 0, 0, dp(15));
+
+        //password input
         passwordInput = new EditText(this);
         passwordInput.setHint("Password");
-        passwordInput.setTextSize(18);
+        passwordInput.setTextSize(16);
         passwordInput.setSingleLine(true);
-        passwordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD); //Android input type constant used to hide secure text input like passwords
+        passwordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        passwordInput.setPadding(dp(18), 0, dp(18), 0);
+        passwordInput.setBackgroundResource(R.drawable.bg_input);
 
-        //create login button
-        loginButton = new Button(this);
-        loginButton.setText("LOGIN");
-        loginButton.setTextSize(18);
-        loginButton.setTextColor(Color.WHITE);
-        loginButton.setBackgroundColor(Color.rgb(55, 90, 60));
+        //login button
+        Button loginButton = new Button(this);
+        loginButton.setText("Log in");
+        loginButton.setTextSize(17);
+        loginButton.setTextColor(Color.rgb(23, 63, 50));
+        loginButton.setAllCaps(false);
+        loginButton.setTypeface(null, 1);
+        loginButton.setBackgroundResource(R.drawable.bg_orange_button);
+        loginButton.setBackgroundTintList(null);
 
-        //create status text
+        LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(58));
+        buttonParams.setMargins(0, dp(12), 0, 0);
+
+        //status message
         statusText = new TextView(this);
         statusText.setText("");
-        statusText.setTextSize(16);
-        statusText.setTextColor(Color.rgb(105, 75, 50));
+        statusText.setTextSize(14);
+        statusText.setTextColor(Color.rgb(160, 45, 45));
         statusText.setGravity(Gravity.CENTER);
-        statusText.setPadding(0, 30, 0, 0);
+        statusText.setPadding(0, dp(12), 0, 0);
 
-        //create signup link
-        signupLink = new TextView(this);
-        signupLink.setText("Don't have an account? Sign Up"); //basically whole message is a link
-        signupLink.setTextSize(16);
-        signupLink.setTextColor(Color.rgb(55, 90, 60));
+        //signup link
+        TextView signupLink = new TextView(this);
+        signupLink.setText("New here? Create an account");
+        signupLink.setTextSize(15);
+        signupLink.setTextColor(Color.rgb(23, 98, 77));
+        signupLink.setTypeface(null, 1);
         signupLink.setGravity(Gravity.CENTER);
-        signupLink.setPadding(0, 40, 0, 0);
+        signupLink.setPadding(0, dp(22), 0, dp(12));
         signupLink.setClickable(true);
 
-        //add everything to layout
-        mainLayout.addView(title);
-        mainLayout.addView(subtitle);
-        mainLayout.addView(usernameInput);
-        mainLayout.addView(passwordInput);
-        mainLayout.addView(loginButton);
-        mainLayout.addView(statusText);
-        mainLayout.addView(signupLink);
+        //add views to cream card
+        cardLayout.addView(welcome);
+        cardLayout.addView(welcomeSubtitle);
+        cardLayout.addView(usernameInput, inputParams);
 
-        //display layout
+        LinearLayout.LayoutParams passwordParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(56));
+        passwordParams.setMargins(0, 0, 0, dp(15));
+
+        cardLayout.addView(passwordInput, passwordParams);
+        cardLayout.addView(loginButton, buttonParams);
+        cardLayout.addView(statusText);
+        cardLayout.addView(signupLink);
+
+        scrollView.addView(cardLayout);
+
+        mainLayout.addView(scrollView, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+
         setContentView(mainLayout);
 
-        //no mock server, practice
-//        loginButton.setOnClickListener(v -> {
-//            String email = emailInput.getText().toString();
-//            String password = passwordInput.getText().toString();
-//
-//            if (email.isEmpty() || password.isEmpty()) {
-//                statusText.setText("Please enter your email and password.");
-//            } else {
-//                Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
-//                startActivity(intent);
-//            }
-//        });
-
-        //check login inputs when button is clicked
+        //login button
         loginButton.setOnClickListener(v -> {
-
-            String username = usernameInput.getText().toString();
+            String username = usernameInput.getText().toString().trim();
             String password = passwordInput.getText().toString();
 
             if (username.isEmpty() || password.isEmpty()) {
                 statusText.setText("Please enter your username and password.");
             } else {
                 loginUser(username, password);
-                //statusText.setText("Ready to login!");
             }
         });
 
+        //open signup page
         signupLink.setOnClickListener(v -> {
             Intent intent = new Intent(LoginActivity.this, SignUpActivity.class);
             startActivity(intent);
         });
-
-//        signupLink.setOnClickListener(v -> {
-//            Intent intent = new Intent(LoginActivity.this, SignupActivity.class);
-//            startActivity(intent);
-//        });
     }
+
+    //send login request to backend
     private void loginUser(String username, String password) {
 
-        //create JSON object to send to server
         JSONObject loginData = new JSONObject();
 
         try {
             loginData.put("username", username);
             loginData.put("password", password);
-            MainActivity.global_username = username;
         } catch (JSONException e) {
             statusText.setText("Error creating login request.");
             return;
         }
 
-        //create POST request
         JsonObjectRequest loginRequest = new JsonObjectRequest(
                 Request.Method.POST,
                 LOGIN_URL,
                 loginData,
 
-                //successful response
-                new Response.Listener<JSONObject>() {
-                    @Override
-                    public void onResponse(JSONObject response) {
+                //successful login
+                response -> {
+                    try {
+                        String message = response.getString("message");
+                        statusText.setText(message);
 
-                        try {
-                            String message = response.getString("message");
+                        MainActivity.global_username = username;
 
-                            statusText.setText(message);
+                        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                            Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
+                            startActivity(intent);
+                            finish();
+                        }, 150);
 
-                            //wait a moment before opening homepage
-                            new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                                Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
-                                startActivity(intent);
-                                finish();
-                            }, 150);
-
-                        } catch (JSONException e) {
-                            statusText.setText("Could not read server response.");
-                        }
+                    } catch (JSONException e) {
+                        statusText.setText("Could not read server response.");
                     }
                 },
 
-                //error response
-//                new Response.ErrorListener() {
-//                    @Override
-//                    public void onErrorResponse(VolleyError error) {
-//
-//                        if (error.networkResponse != null &&
-//                                error.networkResponse.statusCode == 401) {
-//
-//                            statusText.setText("Invalid username or password.");
-//
-//                        } else {
-//
-//                            statusText.setText("Could not connect to server.");
-//                        }
-//                    }
-//                }
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-
-                        if (error.networkResponse != null && error.networkResponse.statusCode == 401) {
-                            statusText.setText("Invalid username or password.");
-
-                        } else if (error.networkResponse != null) {
-                            statusText.setText("Server error: " + error.networkResponse.statusCode);
-
-                        } else {
-                            statusText.setText("Could not connect to server.");
-                        }
+                //login error
+                error -> {
+                    if (error.networkResponse != null && error.networkResponse.statusCode == 401) {
+                        statusText.setText("Invalid username or password.");
+                    } else if (error.networkResponse != null) {
+                        statusText.setText("Server error: " + error.networkResponse.statusCode);
+                    } else {
+                        statusText.setText("Could not connect to server: " + error.getClass().getSimpleName());
                     }
                 }
         );
 
-
-        //add request to Volley queue
-        VolleySingleton
-                .getInstance(getApplicationContext())
-                .addToRequestQueue(loginRequest);
-    }}
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(loginRequest);
+    }
+}
