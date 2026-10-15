@@ -15,13 +15,15 @@ public class Trip {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String location;
     private List<String> dates;
+    @Column(nullable = false)
     private String tripName;
     private String maxPeople;
     private String description;
+    @Column(nullable = false)
     private String isPrivate;
-    private String inviteCode;
     private List<String> activities;
 
     @OneToOne(mappedBy = "trip")

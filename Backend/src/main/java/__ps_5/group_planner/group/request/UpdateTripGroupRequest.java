@@ -11,4 +11,5 @@ public class UpdateTripGroupRequest {
     private int plannerId;
     private String status;
     private boolean isPrivate;
+    private byte[] groupPicture;
 }

@@ -23,12 +23,15 @@ public class Account {
 
     @NotBlank(message = "email is required")
     @Email(message = "Please provide a valid email address")
+    @Column(unique = true, nullable = false)
     private String email;
 
     @NotBlank(message = "username is required")
+    @Column(unique = true, nullable = false)
     private String username;
 
     @NotBlank(message = "password is required")
+    @Column(nullable = false)
     private String password;
 
     private Role role;
@@ -45,6 +48,7 @@ public class Account {
             regexp = "^\\+?[1-9]\\d{1,14}$",
             message = "Phone number must be a valid E.164 format (e.g., +1234567890)"
     )
+    @Column(nullable = false)
     private String phoneNumber;
 
     private List<String> activities;

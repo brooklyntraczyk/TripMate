@@ -1,5 +1,6 @@
 package __ps_5.group_planner.trip.service;
 
+import __ps_5.group_planner.group.entity.TripGroup;
 import __ps_5.group_planner.trip.dto.TripDto;
 import __ps_5.group_planner.trip.entity.Trip;
 import __ps_5.group_planner.trip.mapper.TripMapper;
@@ -9,6 +10,7 @@ import __ps_5.group_planner.trip.request.UpdateTripRequest;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -33,9 +35,12 @@ public class TripService {
     }
 
     @Transactional
-    public void updateTrip(Long id, UpdateTripRequest request) throws EntityNotFoundException {
+    public void updateTrip(Long id, UpdateTripRequest request, String username) throws EntityNotFoundException {
         Trip trip = tripRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Trip with id " + id + " was not found"));
+
+        verifyTripOwnership(trip, username);
+
         tripMapper.updateEntityFromRequest(request, trip);
         tripRepository.save(trip);
     }
@@ -48,8 +53,20 @@ public class TripService {
     }
 
     @Transactional
-    public void deleteTripById(Long id) throws IllegalArgumentException {
-        tripRepository.deleteById(id);
+    public void deleteTripById(Long id, String username) throws EntityNotFoundException {
+        Trip trip = tripRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Trip with id " + id + " was not found"));
+
+        verifyTripOwnership(trip, username);
+
+        tripRepository.delete(trip);
+    }
+
+    private void verifyTripOwnership(Trip trip, String username) {
+        TripGroup group = trip.getTripGroup();
+        if (group == null || group.getOwner() == null || !group.getOwner().getUsername().equals(username)) {
+            throw new AccessDeniedException("You are not authorized to modify or delete this trip");
+        }
     }
 
     public TripDto convertToDto(Trip trip) {

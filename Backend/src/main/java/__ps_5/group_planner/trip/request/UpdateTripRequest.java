@@ -12,6 +12,5 @@ public class UpdateTripRequest {
     private String maxPeople;
     private String description;
     private String isPrivate;
-    private String inviteCode;
     private List<String> activities;
 }

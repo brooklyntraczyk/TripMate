@@ -1,5 +1,6 @@
 package __ps_5.group_planner.group.controller;
 
+import __ps_5.group_planner.account.security.accounts.AccountDetails;
 import __ps_5.group_planner.group.dto.TripGroupDto;
 import __ps_5.group_planner.group.request.CreateTripGroupRequest;
 import __ps_5.group_planner.group.request.UpdateTripGroupRequest;
@@ -13,6 +14,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -42,40 +45,52 @@ public class TripGroupController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse> createGroup(@Valid @RequestBody CreateTripGroupRequest request) {
-        Long id = tripGroupService.createGroup(request);
+    public ResponseEntity<ApiResponse> createGroup(
+            @Valid @RequestBody CreateTripGroupRequest request,
+            @AuthenticationPrincipal AccountDetails currentUser) {
+        Long id = tripGroupService.createGroup(request, currentUser.getUsername());
         return ResponseEntity.ok(new ApiResponse("Group was created successfully", id));
     }
 
     @PutMapping
-    public ResponseEntity<ApiResponse> updateGroup(@RequestBody UpdateTripGroupRequest request) {
-        tripGroupService.updateGroup(request);
-        return ResponseEntity.ok(new ApiResponse("Group update was successful", null));
-    }
-
-    @PatchMapping("/{groupName}/{accountUsername}")
-    @Operation(summary = "Add account to group", description = "Add account to group given a group name and account name")
-    @ApiResponses(value = {
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Account added to group"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Account/group not found"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Account is already in group")
-    })
-    public ResponseEntity<ApiResponse> addAccountToTrip(@PathVariable String groupName, @PathVariable String accountUsername) {
+    public ResponseEntity<ApiResponse> updateGroup(
+            @RequestBody UpdateTripGroupRequest request,
+            @AuthenticationPrincipal AccountDetails currentUser) {
         try {
-            tripGroupService.addAccountToGroup(groupName, accountUsername);
-            return ResponseEntity.ok(new ApiResponse("Account with name " + accountUsername + " was successfully " +
-                    "added to group " + groupName, null));
+            tripGroupService.updateGroup(request, currentUser.getUsername());
+            return ResponseEntity.ok(new ApiResponse("Group update was successful", null));
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
-        } catch (IllegalArgumentException e) {
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
+    @PatchMapping("/{groupName}/join")
+    public ResponseEntity<ApiResponse> joinGroup(
+            @PathVariable String groupName,
+            @AuthenticationPrincipal AccountDetails currentUser) {
+        try {
+            tripGroupService.addAccountToGroup(groupName, currentUser.getUsername());
+            return ResponseEntity.ok(new ApiResponse("Successfully joined group " + groupName, null));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        } catch (IllegalArgumentException | IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse(e.getMessage(), null));
         }
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse> deleteGroupById(@PathVariable Long id) {
-        tripGroupService.deleteById(id);
-        return ResponseEntity.ok(new ApiResponse("Group was deleted", null));
+    public ResponseEntity<ApiResponse> deleteGroupById(
+            @PathVariable Long id,
+            @AuthenticationPrincipal AccountDetails currentUser) {
+        try {
+            tripGroupService.deleteByIdIfOwner(id, currentUser.getUsername());
+            return ResponseEntity.ok(new ApiResponse("Group was deleted", null));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse(e.getMessage(), null));
+        }
     }
-
 }

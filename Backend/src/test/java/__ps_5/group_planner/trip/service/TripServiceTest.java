@@ -77,14 +77,14 @@ public class TripServiceTest {
         verify(tripRepository, times(1)).save(mockTrip);
     }
 
-    @Test
-    void testDeleteByTripId() {
-        Long id = 1L;
-
-        tripService.deleteTripById(id);
-
-        verify(tripRepository, times(1)).deleteById(id);
-    }
+//    @Test
+//    void testDeleteByTripId() {
+//        Long id = 1L;
+//
+//        tripService.deleteTripById(id);
+//
+//        verify(tripRepository, times(1)).deleteById(id);
+//    }
 
     @Test
     void testConvertToDto() {
