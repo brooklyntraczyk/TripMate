@@ -1,8 +1,11 @@
 package com.example.androidexample;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Base64;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
@@ -146,10 +149,18 @@ public class ProfileDisplay extends AppCompatActivity {
 
                             String username = data.getString("username");
                             String bio = data.getString("bioDescription");
+                            String base64Image = jsonObject.getString("profilePic");
+
+                            byte[] imageBytes = Base64.decode(base64Image, Base64.DEFAULT);
+
+                            Bitmap bitmap = BitmapFactory.decodeByteArray(
+                                    imageBytes, 0, imageBytes.length
+                            );
 
                             //display username and email
                             display_username.setText("Username: " + username);
                             display_bio.setText(bio);
+                            profile_photo.setImageBitmap(bitmap);
 
 
                         } catch (JSONException e) {
