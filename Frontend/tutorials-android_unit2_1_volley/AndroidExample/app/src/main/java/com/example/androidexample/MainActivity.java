@@ -15,6 +15,16 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.graphics.Typeface;
 
+// TripMate's new not lame color scheme!!!!!!!!!!!!!!!!!!!!
+// Sage Gray (150, 170, 160) - Main background color.
+// Forest Green (55, 95, 79) - Titles, text, and navigation.
+// Cream (255, 247, 235) - Cards, input fields, and secondary buttons.
+// Orange (255, 157, 27) - Main action buttons.
+// Muted Gray-Green (105, 115, 105) - Placeholder text.
+// White (255, 255, 255) - Light text.
+// Dark Gray (68, 68, 68) - Secondary text.
+//theres a lot to update still to make it look happier
+
 public class MainActivity extends AppCompatActivity implements View.OnClickListener {
 
     public static String global_username;
