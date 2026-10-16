@@ -1,7 +1,12 @@
+
 package com.example.androidexample;
 
 import android.app.DatePickerDialog;
+import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.Button;
@@ -10,7 +15,6 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.content.Intent;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -41,6 +45,33 @@ public class CreateTripActivity extends AppCompatActivity {
 
     private TextView statusText;
 
+    //app colors to be more convenient in code
+    private final int green = Color.rgb(55, 95, 79);
+    private final int background = Color.rgb(150, 170, 160);
+    private final int cream = Color.rgb(255, 247, 235);
+    private final int orange = Color.rgb(255, 157, 27);
+
+
+    //rounded background for fields to use
+    private GradientDrawable roundedBackground(int color, int radius) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(radius);
+        return drawable;
+    }
+
+    //style the input fields
+    private void styleInput(EditText input) {
+        input.setTextColor(green);
+        input.setHintTextColor(Color.rgb(105, 115, 105));
+        input.setBackground(roundedBackground(cream, 20));
+        input.setPadding(25, 20, 25, 20);
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.setMargins(0, 0, 0, 20);
+        input.setLayoutParams(params);
+    }
+
     //POST request
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,19 +79,20 @@ public class CreateTripActivity extends AppCompatActivity {
 
         //create scroll view
         ScrollView scrollView = new ScrollView(this);
-        scrollView.setBackgroundColor(Color.rgb(200, 200, 200));
+        scrollView.setBackgroundColor(background);
 
         //create main layout
         LinearLayout mainLayout = new LinearLayout(this);
         mainLayout.setOrientation(LinearLayout.VERTICAL);
-        mainLayout.setPadding(60, 60, 60, 60);
-        mainLayout.setBackgroundColor(Color.rgb(200, 200, 200));
+        mainLayout.setPadding(40, 50, 40, 50);
+        mainLayout.setBackgroundColor(background);
 
         //title
         TextView title = new TextView(this);
         title.setText("Create Trip");
         title.setTextSize(32);
-        title.setTextColor(Color.rgb(55, 90, 60));
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        title.setTextColor(green);
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, 0, 0, 40);
 
@@ -69,12 +101,14 @@ public class CreateTripActivity extends AppCompatActivity {
         tripNameInput.setHint("Trip Name");
         tripNameInput.setTextSize(18);
         tripNameInput.setSingleLine(true);
+        styleInput(tripNameInput);
 
         //location
         locationInput = new EditText(this);
         locationInput.setHint("Location");
         locationInput.setTextSize(18);
         locationInput.setSingleLine(true);
+        styleInput(locationInput);
 
         //start date
         startDateInput = new EditText(this);
@@ -82,6 +116,8 @@ public class CreateTripActivity extends AppCompatActivity {
         startDateInput.setTextSize(18);
         startDateInput.setFocusable(false);
         startDateInput.setClickable(true);
+        styleInput(startDateInput);
+
         //open date picker
         startDateInput.setOnClickListener(v -> {
             showDatePicker(startDateInput);
@@ -93,6 +129,8 @@ public class CreateTripActivity extends AppCompatActivity {
         endDateInput.setTextSize(18);
         endDateInput.setFocusable(false);
         endDateInput.setClickable(true);
+        styleInput(endDateInput);
+
         //open date picker
         endDateInput.setOnClickListener(v -> {
             showDatePicker(endDateInput);
@@ -103,45 +141,57 @@ public class CreateTripActivity extends AppCompatActivity {
         maxPeopleInput.setHint("Max People");
         maxPeopleInput.setTextSize(18);
         maxPeopleInput.setSingleLine(true);
+        styleInput(maxPeopleInput);
 
         //description
         descriptionInput = new EditText(this);
         descriptionInput.setHint("Description");
         descriptionInput.setTextSize(18);
+        styleInput(descriptionInput);
 
         //activities
         activitiesInput = new EditText(this);
         activitiesInput.setHint("Activities (hiking, swimming, sightseeing)");
         activitiesInput.setTextSize(18);
+        styleInput(activitiesInput);
 
         //private trip checkbox
         privateCheckBox = new CheckBox(this);
         privateCheckBox.setText("Private Trip");
         privateCheckBox.setTextSize(18);
+        privateCheckBox.setTextColor(green);
+        privateCheckBox.setButtonTintList(ColorStateList.valueOf(green));
+        privateCheckBox.setPadding(0, 5, 0, 15);
 
         //invite code
         inviteCodeInput = new EditText(this);
         inviteCodeInput.setHint("Invite Code");
         inviteCodeInput.setTextSize(18);
         inviteCodeInput.setSingleLine(true);
+        styleInput(inviteCodeInput);
 
         //create trip button
         createButton = new Button(this);
         createButton.setText("CREATE TRIP");
         createButton.setTextSize(18);
-        createButton.setTextColor(Color.WHITE);
-        createButton.setBackgroundColor(Color.rgb(55, 90, 60));
+        createButton.setTextColor(green);
+        createButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        createButton.setBackground(roundedBackground(orange, 50));
+        createButton.setBackgroundTintList(null);
 
         //cancel button
         cancelButton = new Button(this);
         cancelButton.setText("CANCEL");
         cancelButton.setTextSize(18);
+        cancelButton.setTextColor(green);
+        cancelButton.setBackground(roundedBackground(cream, 50));
+        cancelButton.setBackgroundTintList(null);
 
         //status text
         statusText = new TextView(this);
         statusText.setText("");
         statusText.setTextSize(16);
-        statusText.setTextColor(Color.rgb(105, 75, 50));
+        statusText.setTextColor(green);
         statusText.setGravity(Gravity.CENTER);
         statusText.setPadding(0, 30, 0, 0);
 
@@ -202,6 +252,7 @@ public class CreateTripActivity extends AppCompatActivity {
 
             //String location
             body.put("location", locationInput.getText().toString());
+
             //List<String> dates
             JSONArray dates = new JSONArray();
             dates.put(startDateInput.getText().toString());
@@ -210,14 +261,19 @@ public class CreateTripActivity extends AppCompatActivity {
 
             //String tripName
             body.put("tripName", tripNameInput.getText().toString());
+
             //String maxPeople
             body.put("maxPeople", maxPeopleInput.getText().toString());
+
             //String description
             body.put("description", descriptionInput.getText().toString());
+
             //String isPrivate
             body.put("isPrivate", String.valueOf(privateCheckBox.isChecked()));
+
             //String inviteCode
             body.put("inviteCode", inviteCodeInput.getText().toString());
+
             //List<String> activities
             JSONArray activities = new JSONArray();
             String activitiesText = activitiesInput.getText().toString();

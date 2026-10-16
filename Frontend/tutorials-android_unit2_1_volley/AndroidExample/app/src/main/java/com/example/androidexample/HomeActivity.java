@@ -1,149 +1,135 @@
+
 package com.example.androidexample;
 
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.LinearLayout;
-import android.widget.Space;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 public class HomeActivity extends AppCompatActivity {
 
+    //app colors
+    private final int green = Color.rgb(55, 95, 79);
+    private final int cream = Color.rgb(255, 247, 235);
+
+    //convert dp to pixels
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density);
+    }
+
+    //create rounded background
+    private GradientDrawable roundedBackground(int color, int radius) {
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(color);
+        background.setCornerRadius(dp(radius));
+        return background;
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        //create main layout
+        //main layout
         LinearLayout mainLayout = new LinearLayout(this);
         mainLayout.setOrientation(LinearLayout.VERTICAL);
-        mainLayout.setBackgroundColor(Color.rgb(200, 200, 200));
+        mainLayout.setBackgroundColor(Color.rgb(150, 170, 160));
 
-        //create title
+        //scrollable content
+        ScrollView scrollView = new ScrollView(this);
+        scrollView.setFillViewport(true);
+
+        LinearLayout contentLayout = new LinearLayout(this);
+        contentLayout.setOrientation(LinearLayout.VERTICAL);
+        contentLayout.setPadding(dp(20), dp(25), dp(20), dp(20));
+
+        //title
         TextView title = new TextView(this);
         title.setText("TripMate");
         title.setTextSize(36);
-        title.setTextColor(Color.rgb(55, 90, 60));
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        title.setTextColor(Color.WHITE);
         title.setGravity(Gravity.CENTER);
-        title.setPadding(0, 40, 0, 0);
 
-        //create welcome text
+        //welcome text
         TextView welcomeText = new TextView(this);
         welcomeText.setText("Welcome to TripMate!");
-        welcomeText.setTextSize(22);
-        welcomeText.setTextColor(Color.rgb(105, 75, 50));
+        welcomeText.setTextSize(17);
+        welcomeText.setTextColor(cream);
         welcomeText.setGravity(Gravity.CENTER);
-        welcomeText.setPadding(0, 15, 0, 20);
+        welcomeText.setPadding(0, dp(8), 0, dp(25));
 
-
-        //create announcements section
+        //announcements card
         LinearLayout announcementsLayout = new LinearLayout(this);
         announcementsLayout.setOrientation(LinearLayout.VERTICAL);
-        announcementsLayout.setBackgroundColor(Color.WHITE);
-        announcementsLayout.setPadding(25, 15, 25, 15);
+        announcementsLayout.setPadding(dp(20), dp(18), dp(20), dp(18));
+        announcementsLayout.setBackground(roundedBackground(cream, 20));
 
-        LinearLayout.LayoutParams announcementParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        announcementParams.setMargins(20, 5, 20, 10);
-        announcementsLayout.setLayoutParams(announcementParams);
-
-        //announcements title
+        //announcement title
         TextView announcementsTitle = new TextView(this);
         announcementsTitle.setText("Announcements");
-        announcementsTitle.setTextSize(19);
-        announcementsTitle.setTextColor(Color.rgb(55, 90, 60));
+        announcementsTitle.setTextSize(20);
+        announcementsTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        announcementsTitle.setTextColor(green);
 
         //announcement message
         TextView announcementText = new TextView(this);
-        announcementText.setText("Welcome to TripMate! Check here for future updates."); //implement backend here later
-        announcementText.setTextSize(14);
-        announcementText.setTextColor(Color.BLACK);
-        announcementText.setPadding(0, 5, 0, 0);
+        announcementText.setText("Welcome to TripMate! Check here for future updates.");
+        announcementText.setTextSize(15);
+        announcementText.setTextColor(Color.DKGRAY);
+        announcementText.setPadding(0, dp(8), 0, 0);
 
         announcementsLayout.addView(announcementsTitle);
         announcementsLayout.addView(announcementText);
 
-        //temporary empty space for future homepage things like featured trips
-        Space space = new Space(this);
-        LinearLayout.LayoutParams spaceParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1);
-        space.setLayoutParams(spaceParams);
+        //add homepage content
+        contentLayout.addView(title);
+        contentLayout.addView(welcomeText);
+        contentLayout.addView(announcementsLayout);
 
-        //create bottom navigation bar
+        //featured trips will be added here later
+
+        scrollView.addView(contentLayout);
+
+        mainLayout.addView(scrollView, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+
+        //bottom navigation bar
         LinearLayout bottomBar = new LinearLayout(this);
         bottomBar.setOrientation(LinearLayout.HORIZONTAL);
         bottomBar.setGravity(Gravity.CENTER);
-        bottomBar.setBackgroundColor(Color.WHITE);
+        bottomBar.setBackgroundColor(cream);
+        bottomBar.setPadding(dp(5), dp(15), dp(5), dp(15));
 
-        //create trip section
-        TextView createTrip = new TextView(this);
-        createTrip.setText("CREATE\nTRIP");
-        createTrip.setTextSize(14);
-        createTrip.setTextColor(Color.BLACK);
-        createTrip.setGravity(Gravity.CENTER);
-        createTrip.setPadding(0, 25, 0, 25);
-        createTrip.setClickable(true);
+        //navigation buttons
+        TextView createTrip = createNavItem("CREATE\nTRIP");
+        TextView myTrips = createNavItem("MY\nTRIPS");
+        TextView chat = createNavItem("CHAT");
+        TextView settings = createNavItem("SETTINGS");
 
-        //create my trips section
-        TextView myTrips = new TextView(this);
-        myTrips.setText("MY\nTRIPS");
-        myTrips.setTextSize(14);
-        myTrips.setTextColor(Color.BLACK);
-        myTrips.setGravity(Gravity.CENTER);
-        myTrips.setPadding(0, 25, 0, 25);
-        myTrips.setClickable(true);
+        //make navigation sections equal width
+        bottomBar.addView(createTrip, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        bottomBar.addView(myTrips, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        bottomBar.addView(chat, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        bottomBar.addView(settings, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
 
-        //create chat section
-        TextView chat = new TextView(this);
-        chat.setText("CHAT");
-        chat.setTextSize(14);
-        chat.setTextColor(Color.BLACK);
-        chat.setGravity(Gravity.CENTER);
-        chat.setPadding(0, 25, 0, 25);
-        chat.setClickable(true);
-
-        //create settings section
-        TextView settings = new TextView(this);
-        settings.setText("SETTINGS");
-        settings.setTextSize(14);
-        settings.setTextColor(Color.BLACK);
-        settings.setGravity(Gravity.CENTER);
-        settings.setPadding(0, 25, 0, 25);
-        settings.setClickable(true);
-
-        //make all four sections equal width
-        LinearLayout.LayoutParams navParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1);
-
-        createTrip.setLayoutParams(navParams);
-        myTrips.setLayoutParams(navParams);
-        chat.setLayoutParams(navParams);
-        settings.setLayoutParams(navParams);
-
-        //add sections to navigation bar
-        bottomBar.addView(createTrip);
-        bottomBar.addView(myTrips);
-        bottomBar.addView(chat);
-        bottomBar.addView(settings);
-
-        //add everything to page
-        mainLayout.addView(title);
-        mainLayout.addView(welcomeText);
-        mainLayout.addView(announcementsLayout);
-        mainLayout.addView(space);
+        //add bottom navigation
         mainLayout.addView(bottomBar);
 
         setContentView(mainLayout);
 
-        //create trip link
+        //create trip
         createTrip.setOnClickListener(v -> {
             Intent intent = new Intent(HomeActivity.this, CreateTripActivity.class);
             startActivity(intent);
         });
 
-        //my trips link
+        //my trips
         myTrips.setOnClickListener(v -> {
             Intent intent = new Intent(HomeActivity.this, MyTrips.class);
             startActivity(intent);
@@ -155,10 +141,23 @@ public class HomeActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        //open settings
+        //settings
         settings.setOnClickListener(v -> {
             Intent intent = new Intent(HomeActivity.this, SettingsActivity.class);
             startActivity(intent);
         });
+    }
+
+    //create navigation text
+    private TextView createNavItem(String text) {
+        TextView item = new TextView(this);
+        item.setText(text);
+        item.setTextSize(13);
+        item.setTextColor(green);
+        item.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        item.setGravity(Gravity.CENTER);
+        item.setPadding(dp(2), dp(5), dp(2), dp(5));
+        item.setClickable(true);
+        return item;
     }
 }
