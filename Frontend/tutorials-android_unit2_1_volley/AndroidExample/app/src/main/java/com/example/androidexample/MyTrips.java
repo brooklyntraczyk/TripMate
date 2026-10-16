@@ -42,7 +42,8 @@ public class MyTrips extends AppCompatActivity {
         TextView title = new TextView(this);
         title.setText("My Trips");
         title.setTextSize(32);
-        title.setTextColor(Color.rgb(55, 90, 60));
+        title.setTextColor(Color.rgb(55, 95, 79));
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, 0, 0, 10);
 
@@ -55,7 +56,7 @@ public class MyTrips extends AppCompatActivity {
 
         //scroll view only for trips
         ScrollView scrollView = new ScrollView(this);
-        scrollView.setBackgroundColor(Color.rgb(200, 200, 200));
+        scrollView.setBackgroundColor(Color.rgb(150, 170, 160));
 
         //make scroll view take remaining screen space
         LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1);
@@ -71,6 +72,9 @@ public class MyTrips extends AppCompatActivity {
         homeButton = new Button(this);
         homeButton.setText("HOME");
         homeButton.setTextSize(18);
+        homeButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(55, 95, 79)));
+        homeButton.setTextColor(Color.WHITE);
+        homeButton.setAllCaps(false);
 
         //add fixed title, scrolling trips, and fixed bottom button
         pageLayout.addView(title);
@@ -185,7 +189,7 @@ public class MyTrips extends AppCompatActivity {
             LinearLayout tripBox = new LinearLayout(this);
             tripBox.setOrientation(LinearLayout.VERTICAL);
             tripBox.setPadding(35, 30, 35, 30);
-            tripBox.setBackgroundColor(Color.WHITE);
+            tripBox.setBackgroundColor(Color.rgb(255, 247, 235));
 
             //spacing between trip boxes
             LinearLayout.LayoutParams boxParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -196,7 +200,8 @@ public class MyTrips extends AppCompatActivity {
             TextView nameText = new TextView(this);
             nameText.setText(tripName);
             nameText.setTextSize(24);
-            nameText.setTextColor(Color.rgb(55, 90, 60));
+            nameText.setTextColor(Color.rgb(55, 95, 79));
+            nameText.setTypeface(null, android.graphics.Typeface.BOLD);
 
             //location
             TextView locationText = new TextView(this);
@@ -238,7 +243,7 @@ public class MyTrips extends AppCompatActivity {
             editButton.setText("EDIT TRIP");
             editButton.setTextSize(16);
             editButton.setTextColor(Color.WHITE);
-            editButton.setBackgroundColor(Color.rgb(55, 90, 60));
+            editButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(55, 95, 79)));
 
             //open edit trip page
             String finalDatesText = datesText;

@@ -1,3 +1,4 @@
+
 package com.example.androidexample;
 
 import android.content.Intent;
@@ -29,9 +30,10 @@ public class SettingsActivity extends AppCompatActivity {
         TextView title = new TextView(this);
         title.setText("Settings");
         title.setTextSize(32);
-        title.setTextColor(Color.rgb(55, 90, 60));
+        title.setTextColor(Color.rgb(55, 95, 79));
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, 0, 0, 40);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
 
         //create profile button
         Button profileButton = new Button(this);
@@ -71,6 +73,37 @@ public class SettingsActivity extends AppCompatActivity {
         cancelButton = new Button(this);
         cancelButton.setText("CANCEL");
         cancelButton.setTextSize(18);
+
+        //style buttons to match TripMate theme
+        Button[] buttons = {
+                profileButton,
+                editProfileButton,
+                update_pref_button,
+                alluserButton,
+                deleteAccountButton,
+                cancelButton
+        };
+        //instead of styling each, this will keep them consistent if we add more
+        for (Button button : buttons) {
+            button.setBackgroundTintList(
+                    android.content.res.ColorStateList.valueOf(Color.rgb(255, 247, 235))
+            );
+            button.setTextColor(Color.rgb(55, 95, 79));
+            button.setAllCaps(false);
+
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            params.setMargins(0, 8, 0, 8);
+            button.setLayoutParams(params);
+        }
+
+        //style cancel button
+        cancelButton.setBackgroundTintList(
+                android.content.res.ColorStateList.valueOf(Color.rgb(55, 95, 79))
+        );
+        cancelButton.setTextColor(Color.WHITE);
 
         //add everything to layout
         mainLayout.addView(title);
