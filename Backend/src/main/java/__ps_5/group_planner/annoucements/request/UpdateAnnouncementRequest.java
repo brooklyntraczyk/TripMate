@@ -4,5 +4,6 @@ import lombok.Data;
 
 @Data
 public class UpdateAnnouncementRequest {
-    private Long id;
+    private String title;
+    private String content;
 }
