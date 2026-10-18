@@ -1,6 +1,7 @@
 package __ps_5.group_planner.annoucements.entity;
 
 import __ps_5.group_planner.account.entity.Account;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -28,6 +29,7 @@ public class Announcement {
 
     @ManyToOne
     @JoinColumn(name = "account_id", nullable = false)
+    @JsonIgnore
     private Account creator;
 
     @PrePersist // right before insertion
