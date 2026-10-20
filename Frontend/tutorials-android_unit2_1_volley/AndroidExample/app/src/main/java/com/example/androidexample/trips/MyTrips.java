@@ -1,0 +1,300 @@
+package com.example.androidexample.trips;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import java.util.HashMap;
+import java.util.Map;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.HomeActivity;
+import com.example.androidexample.VolleySingleton;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+public class MyTrips extends AppCompatActivity {
+
+    private LinearLayout tripsLayout;
+    private TextView statusText;
+    private Button homeButton;
+
+    private final String URL = "http://coms-3090-044.class.las.iastate.edu:8080/trip/all";
+    //GET request
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        //main page layout
+        LinearLayout pageLayout = new LinearLayout(this);
+        pageLayout.setOrientation(LinearLayout.VERTICAL);
+        pageLayout.setBackgroundColor(Color.rgb(150, 170, 160));
+        pageLayout.setPadding(50, 50, 50, 50);
+
+        //title stays at top
+        TextView title = new TextView(this);
+        title.setText("My Trips");
+        title.setTextSize(32);
+        title.setTextColor(Color.rgb(55, 95, 79));
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setGravity(Gravity.CENTER);
+        title.setPadding(0, 0, 0, 10);
+
+        //status text
+        statusText = new TextView(this);
+        statusText.setText("Loading trips...");
+        statusText.setTextSize(16);
+        statusText.setGravity(Gravity.CENTER);
+        statusText.setPadding(0, 0, 0, 20);
+
+        //scroll view only for trips
+        ScrollView scrollView = new ScrollView(this);
+        scrollView.setBackgroundColor(Color.rgb(150, 170, 160));
+
+        //make scroll view take remaining screen space
+        LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1);
+        scrollView.setLayoutParams(scrollParams);
+
+        //layout that holds trip boxes
+        tripsLayout = new LinearLayout(this);
+        tripsLayout.setOrientation(LinearLayout.VERTICAL);
+
+        scrollView.addView(tripsLayout);
+
+        //home button stays at bottom
+        homeButton = new Button(this);
+        homeButton.setText("HOME");
+        homeButton.setTextSize(18);
+        homeButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(55, 95, 79)));
+        homeButton.setTextColor(Color.WHITE);
+        homeButton.setAllCaps(false);
+
+        //add fixed title, scrolling trips, and fixed bottom button
+        pageLayout.addView(title);
+        pageLayout.addView(statusText);
+        pageLayout.addView(scrollView);
+        pageLayout.addView(homeButton);
+
+        setContentView(pageLayout);
+
+        //get trips from database
+        makeGetReq();
+
+        //go home
+        homeButton.setOnClickListener(v -> {
+            Intent intent = new Intent(MyTrips.this, HomeActivity.class);
+            startActivity(intent);
+            finish();
+        });
+    }
+
+    private void makeGetReq() {
+
+        //GET all trips
+        StringRequest getRequest = new StringRequest(
+                Request.Method.GET,
+                URL,
+
+                response -> {
+                    Log.d("TRIP GET", response);
+
+                    try {
+                        JSONObject jsonObject = new JSONObject(response);
+
+                        //get trip array from response
+                        JSONArray data = jsonObject.getJSONArray("data");
+
+                        statusText.setText("");
+                        tripsLayout.removeAllViews();
+
+                        //no trips
+                        if (data.length() == 0) {
+                            statusText.setText("No trips to display yet.");
+                            return;
+                        }
+
+                        //display every trip
+                        for (int i = 0; i < data.length(); i++) {
+                            JSONObject trip = data.getJSONObject(i);
+                            addTripBox(trip);
+                        }
+
+                    } catch (JSONException e) {
+                        Log.e("TRIP JSON ERROR", e.toString());
+                        statusText.setText("Could not read trips.");
+                    }
+                },
+
+                error -> {
+                    if (error.networkResponse != null) {
+                        statusText.setText("Could not load trips: " + error.networkResponse.statusCode);
+                    } else {
+                        statusText.setText("Could not connect to server.");
+                    }
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+
+                //get saved JWT token
+                String token = getSharedPreferences("TripMate", MODE_PRIVATE)
+                        .getString("jwt", "");
+
+                headers.put("Authorization", "Bearer " + token);
+                return headers;
+            }
+        };
+
+        //send GET request
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(getRequest);
+    }
+
+    private void addTripBox(JSONObject trip) {
+
+        try {
+            //get trip id
+            long tripId = trip.getLong("id");
+
+            //get trip information
+            String tripName = trip.optString("tripName", "Unnamed Trip");
+            String location = trip.optString("location", "");
+            String maxPeople = trip.optString("maxPeople", "");
+            String description = trip.optString("description", "");
+            String isPrivate = trip.optString("isPrivate", "");
+            String inviteCode = trip.optString("inviteCode", "");
+
+            //get dates
+            JSONArray dates = trip.optJSONArray("dates");
+            String datesText = "";
+
+            if (dates != null) {
+                for (int i = 0; i < dates.length(); i++) {
+                    if (i > 0) {
+                        datesText += " - ";
+                    }
+                    datesText += dates.getString(i);
+                }
+            }
+
+            //get activities
+            JSONArray activities = trip.optJSONArray("activities");
+            String activitiesText = "";
+
+            if (activities != null) {
+                for (int i = 0; i < activities.length(); i++) {
+                    if (i > 0) {
+                        activitiesText += ", ";
+                    }
+                    activitiesText += activities.getString(i);
+                }
+            }
+
+            //create trip box
+            LinearLayout tripBox = new LinearLayout(this);
+            tripBox.setOrientation(LinearLayout.VERTICAL);
+            tripBox.setPadding(35, 30, 35, 30);
+            tripBox.setBackgroundColor(Color.rgb(255, 247, 235));
+
+            //spacing between trip boxes
+            LinearLayout.LayoutParams boxParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            boxParams.setMargins(0, 10, 0, 30);
+            tripBox.setLayoutParams(boxParams);
+
+            //trip name
+            TextView nameText = new TextView(this);
+            nameText.setText(tripName);
+            nameText.setTextSize(24);
+            nameText.setTextColor(Color.rgb(55, 95, 79));
+            nameText.setTypeface(null, android.graphics.Typeface.BOLD);
+
+            //location
+            TextView locationText = new TextView(this);
+            locationText.setText("Location: " + location);
+            locationText.setTextSize(17);
+
+            //dates
+            TextView dateText = new TextView(this);
+            dateText.setText("Dates: " + datesText);
+            dateText.setTextSize(17);
+
+            //max people
+            TextView peopleText = new TextView(this);
+            peopleText.setText("Max People: " + maxPeople);
+            peopleText.setTextSize(17);
+
+            //description
+            TextView descriptionText = new TextView(this);
+            descriptionText.setText("Description: " + description);
+            descriptionText.setTextSize(17);
+
+            //activities
+            TextView activitiesView = new TextView(this);
+            activitiesView.setText("Activities: " + activitiesText);
+            activitiesView.setTextSize(17);
+
+            //private status
+            TextView privateText = new TextView(this);
+            privateText.setText("Private: " + isPrivate);
+            privateText.setTextSize(17);
+
+            //invite code
+            TextView inviteText = new TextView(this);
+            inviteText.setText("Invite Code: " + inviteCode);
+            inviteText.setTextSize(17);
+
+            //edit button
+            Button editButton = new Button(this);
+            editButton.setText("EDIT TRIP");
+            editButton.setTextSize(16);
+            editButton.setTextColor(Color.WHITE);
+            editButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(55, 95, 79)));
+
+            //open edit trip page
+            String finalDatesText = datesText;
+            String finalActivitiesText = activitiesText;
+
+            editButton.setOnClickListener(v -> {
+                Intent intent = new Intent(MyTrips.this, EditTripActivity.class);
+                intent.putExtra("tripId", tripId);
+                intent.putExtra("tripName", tripName);
+                intent.putExtra("location", location);
+                intent.putExtra("maxPeople", maxPeople);
+                intent.putExtra("description", description);
+                intent.putExtra("isPrivate", isPrivate);
+                intent.putExtra("inviteCode", inviteCode);
+                intent.putExtra("dates", finalDatesText);
+                intent.putExtra("activities", finalActivitiesText);
+                startActivity(intent);
+            });
+
+            //add trip details to box
+            tripBox.addView(nameText);
+            tripBox.addView(locationText);
+            tripBox.addView(dateText);
+            tripBox.addView(peopleText);
+            tripBox.addView(descriptionText);
+            tripBox.addView(activitiesView);
+            tripBox.addView(privateText);
+            tripBox.addView(inviteText);
+            tripBox.addView(editButton);
+
+            //add trip box to page
+            tripsLayout.addView(tripBox);
+
+        } catch (JSONException e) {
+            Log.e("TRIP DISPLAY ERROR", e.toString());
+        }
+    }
+}

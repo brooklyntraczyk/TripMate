@@ -21,40 +21,40 @@
             android:name=".HomeActivity"
             android:exported="false" />
         <activity
-            android:name=".CreateTripActivity"
+            android:name=".trips.CreateTripActivity"
             android:exported="false" />
         <activity
-            android:name=".MyTrips"
+            android:name=".trips.MyTrips"
             android:exported="false" />
         <activity
-            android:name=".EditTripActivity"
+            android:name=".trips.EditTripActivity"
             android:exported="false" />
         <activity
-            android:name=".SettingsActivity"
+            android:name=".settings.SettingsActivity"
             android:exported="false" />
         <activity android:name=".ChatActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ProfileDisplay"
+            android:name=".settings.ProfileDisplay"
             android:exported="false"/>
         <activity
-            android:name=".PrefActivity"
+            android:name=".settings.PrefActivity"
             android:exported="false"/>
-        <activity android:name=".AllUserPrefs"
+        <activity android:name=".settings.AllUserPrefs"
             android:exported="false"
             />
         <activity
-            android:name=".EditProfileActivity"
+            android:name=".settings.EditProfileActivity"
             android:exported="false" />
         <activity
-            android:name=".DeleteProfileActivity"
+            android:name=".settings.DeleteProfileActivity"
             android:exported="false" />
         <activity
-            android:name=".LoginActivity"
+            android:name=".auth.LoginActivity"
             android:exported="false" />
         <activity
-            android:name="SignUpActivity"
+            android:name=".auth.SignUpActivity"
             android:exported="false" />
         <activity
             android:name=".MainActivity"
