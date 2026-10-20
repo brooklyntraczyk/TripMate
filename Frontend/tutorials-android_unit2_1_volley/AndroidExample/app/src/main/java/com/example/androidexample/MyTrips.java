@@ -9,6 +9,8 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import java.util.HashMap;
+import java.util.Map;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -139,7 +141,19 @@ public class MyTrips extends AppCompatActivity {
                         statusText.setText("Could not connect to server.");
                     }
                 }
-        );
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+
+                //get saved JWT token
+                String token = getSharedPreferences("TripMate", MODE_PRIVATE)
+                        .getString("jwt", "");
+
+                headers.put("Authorization", "Bearer " + token);
+                return headers;
+            }
+        };
 
         //send GET request
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(getRequest);
