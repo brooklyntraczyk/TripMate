@@ -15,6 +15,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.graphics.Typeface;
 
+import com.example.androidexample.auth.LoginActivity;
+
 // TripMate's new not lame color scheme!!!!!!!!!!!!!!!!!!!!
 // Sage Gray (150, 170, 160) - Main background color.
 // Forest Green (55, 95, 79) - Titles, text, and navigation.
