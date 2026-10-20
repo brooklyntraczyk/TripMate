@@ -23,11 +23,10 @@ public class AnnouncementSocket {
     private static Map<String, Session> usernameSessionMap = new Hashtable<>();
     private final Logger logger = LoggerFactory.getLogger(AnnouncementSocket.class);
     private static final ObjectMapper objectMapper = new ObjectMapper()
-            .registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());
+            .registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule()); // solve converting object (and dates) to JSON
 
     @OnOpen
     public void onOpen(Session session) throws IOException {
-        // Retrieve username and repository safely from session properties set by configurator
         String username = (String) session.getUserProperties().get("username");
         AnnouncementRepository repo = (AnnouncementRepository) session.getUserProperties().get("announcementRepository");
 
@@ -35,15 +34,14 @@ public class AnnouncementSocket {
         usernameSessionMap.put(username, session);
         logger.info("User connected to Announcements: " + username);
 
-        // Send past announcements history
         String historyJson = getAnnouncementHistory(repo);
         session.getBasicRemote().sendText(historyJson);
     }
 
     @OnMessage
-    public void onMessage(Session session, String message) {
+    public void onMessage(String message, Session session) {
         String username = sessionUsernameMap.get(session);
-        logger.info("Received message from " + username + " (Ignored as announcements are read-only)");
+        logger.info("Received message from " + username);
     }
 
     @OnClose
@@ -56,14 +54,9 @@ public class AnnouncementSocket {
         }
     }
 
-    @OnError
-    public void onError(Session session, Throwable throwable) {
-        logger.error("WebSocket error", throwable);
-    }
-
-    private String getAnnouncementHistory(AnnouncementRepository repo) {
+    private String getAnnouncementHistory(AnnouncementRepository announcementRepository) {
         try {
-            List<Announcement> announcements = repo.findAll();
+            List<Announcement> announcements = announcementRepository.findAll();
             return objectMapper.writeValueAsString(Map.of(
                     "action", "HISTORY",
                     "data", announcements
