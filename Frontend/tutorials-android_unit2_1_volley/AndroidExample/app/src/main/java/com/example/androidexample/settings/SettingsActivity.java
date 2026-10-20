@@ -1,5 +1,5 @@
 
-package com.example.androidexample;
+package com.example.androidexample.settings;
 
 import android.content.Intent;
 import android.graphics.Color;
@@ -10,6 +10,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.androidexample.HomeActivity;
 
 public class SettingsActivity extends AppCompatActivity {
     private Button cancelButton;

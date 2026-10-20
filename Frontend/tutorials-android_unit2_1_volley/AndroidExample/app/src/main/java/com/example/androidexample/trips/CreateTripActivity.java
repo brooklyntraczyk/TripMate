@@ -1,5 +1,5 @@
 
-package com.example.androidexample;
+package com.example.androidexample.trips;
 
 import android.app.DatePickerDialog;
 import android.content.Intent;
@@ -20,12 +20,16 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.example.androidexample.HomeActivity;
+import com.example.androidexample.VolleySingleton;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.Calendar;
+import java.util.HashMap;
+import java.util.Map;
 
 public class CreateTripActivity extends AppCompatActivity {
 
@@ -183,8 +187,8 @@ public class CreateTripActivity extends AppCompatActivity {
         cancelButton = new Button(this);
         cancelButton.setText("CANCEL");
         cancelButton.setTextSize(18);
-        cancelButton.setTextColor(green);
-        cancelButton.setBackground(roundedBackground(cream, 50));
+        cancelButton.setTextColor(Color.WHITE);
+        cancelButton.setBackground(roundedBackground(green, 50));
         cancelButton.setBackgroundTintList(null);
 
         //status text
@@ -207,7 +211,10 @@ public class CreateTripActivity extends AppCompatActivity {
         mainLayout.addView(privateCheckBox);
         mainLayout.addView(inviteCodeInput);
         mainLayout.addView(createButton);
-        mainLayout.addView(cancelButton);
+        //add spacing above cancel button
+        LinearLayout.LayoutParams cancelParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        cancelParams.setMargins(0, 50, 0, 0);
+        mainLayout.addView(cancelButton, cancelParams);
         mainLayout.addView(statusText);
 
         scrollView.addView(mainLayout);
@@ -311,7 +318,20 @@ public class CreateTripActivity extends AppCompatActivity {
                             statusText.setText("Could not connect to server.");
                         }
                     }
-            );
+            ) {
+                @Override
+                public Map<String, String> getHeaders() {
+                    Map<String, String> headers = new HashMap<>();
+
+                    //get saved JWT token
+                    String token = getSharedPreferences("TripMate", MODE_PRIVATE)
+                            .getString("jwt", "");
+
+                    headers.put("Authorization", "Bearer " + token);
+                    return headers;
+                }
+            };
+
 
             //send request
             VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(createTripRequest);

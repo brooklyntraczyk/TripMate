@@ -1,4 +1,4 @@
-package com.example.androidexample;
+package com.example.androidexample.settings;
 
 import android.graphics.Color;
 import android.os.Bundle;
@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.VolleySingleton;
 
 public class DeleteProfileActivity extends AppCompatActivity {
 
