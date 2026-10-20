@@ -1,5 +1,6 @@
 package __ps_5.group_planner.account.entity;
 
+import __ps_5.group_planner.account.enums.AccountStatus;
 import __ps_5.group_planner.account.enums.Gender;
 import __ps_5.group_planner.account.enums.Role;
 import __ps_5.group_planner.many_to_many_entities.AccountTripGroup;
@@ -35,6 +36,10 @@ public class Account {
     private String password;
 
     private Role role;
+    @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "varchar(20) default 'ACTIVE'")
+    private AccountStatus status = AccountStatus.ACTIVE;
+
     private Gender gender;
 
     private String dob;
