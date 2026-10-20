@@ -16,11 +16,11 @@ import java.net.URI;
  */
 public class WebSocketManagerChat {
 
-    private static WebSocketManager1 instance;
+    private static WebSocketManagerChat instance;
     private MyWebSocketClient webSocketClient;
     private WebSocketListener webSocketListener;
 
-    private WebSocketManager1() {}
+    private WebSocketManagerChat() {}
 
     /**
      * Retrieves a synchronized instance of the WebSocketManager, ensuring that
@@ -29,9 +29,9 @@ public class WebSocketManagerChat {
      *
      * @return A synchronized instance of WebSocketManager.
      */
-    public static synchronized WebSocketManager1 getInstance() {
+    public static synchronized WebSocketManagerChat getInstance() {
         if (instance == null) {
-            instance = new WebSocketManager1();
+            instance = new WebSocketManagerChat();
         }
         return instance;
     }
