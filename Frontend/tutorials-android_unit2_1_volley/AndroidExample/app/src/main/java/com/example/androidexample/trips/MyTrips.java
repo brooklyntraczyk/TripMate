@@ -1,4 +1,4 @@
-package com.example.androidexample;
+package com.example.androidexample.trips;
 
 import android.content.Intent;
 import android.graphics.Color;
@@ -16,6 +16,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.HomeActivity;
+import com.example.androidexample.VolleySingleton;
 
 import org.json.JSONArray;
 import org.json.JSONException;

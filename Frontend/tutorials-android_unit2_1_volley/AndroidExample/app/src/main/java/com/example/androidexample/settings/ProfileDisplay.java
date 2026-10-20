@@ -1,4 +1,4 @@
-package com.example.androidexample;
+package com.example.androidexample.settings;
 
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -19,6 +19,11 @@ import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.HomeActivity;
+import com.example.androidexample.MainActivity;
+import com.example.androidexample.R;
+import com.example.androidexample.VolleySingleton;
+import com.example.androidexample.trips.MyTrips;
 
 import org.json.JSONException;
 import org.json.JSONObject;

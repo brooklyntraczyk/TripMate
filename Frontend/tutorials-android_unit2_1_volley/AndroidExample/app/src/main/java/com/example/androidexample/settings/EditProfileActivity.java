@@ -1,4 +1,4 @@
-package com.example.androidexample;
+package com.example.androidexample.settings;
 
 import android.graphics.Color;
 import android.os.Bundle;
@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.example.androidexample.VolleySingleton;
 
 import org.json.JSONArray;
 import org.json.JSONException;
