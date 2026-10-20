@@ -217,11 +217,19 @@ public class LoginActivity extends AppCompatActivity {
                 LOGIN_URL,
                 loginData,
 
-                //successful login
+                //successful login - added jwt stuff here
                 response -> {
                     try {
                         String message = response.getString("message");
                         statusText.setText(message);
+
+                        //save JWT token for authenticated requests
+                        JSONObject data = response.getJSONObject("data");
+                        String token = data.getString("token");
+                        getSharedPreferences("TripMate", MODE_PRIVATE)
+                                .edit()
+                                .putString("jwt", token)
+                                .apply();
 
                         MainActivity.global_username = username;
 

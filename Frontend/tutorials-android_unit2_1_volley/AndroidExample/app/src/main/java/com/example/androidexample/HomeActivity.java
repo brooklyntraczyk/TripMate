@@ -10,14 +10,24 @@ import android.view.Gravity;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-
 import androidx.appcompat.app.AppCompatActivity;
+
+import android.app.AlertDialog;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class HomeActivity extends AppCompatActivity {
 
     //app colors
     private final int green = Color.rgb(55, 95, 79);
     private final int cream = Color.rgb(255, 247, 235);
+    //announcement UI
+    private LinearLayout announcementList;
+    private JSONArray announcements = new JSONArray();
 
     //convert dp to pixels
     private int dp(int value) {
@@ -78,15 +88,36 @@ public class HomeActivity extends AppCompatActivity {
         announcementsTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         announcementsTitle.setTextColor(green);
 
-        //announcement message
-        TextView announcementText = new TextView(this);
-        announcementText.setText("Welcome to TripMate! Check here for future updates.");
-        announcementText.setTextSize(15);
-        announcementText.setTextColor(Color.DKGRAY);
-        announcementText.setPadding(0, dp(8), 0, 0);
 
-        announcementsLayout.addView(announcementsTitle);
-        announcementsLayout.addView(announcementText);
+        //announcement add button
+        Button addAnnouncement = new Button(this);
+        addAnnouncement.setText("+");
+        addAnnouncement.setTextSize(22);
+        addAnnouncement.setTextColor(cream);
+        addAnnouncement.setBackground(roundedBackground(green, 12));
+
+        LinearLayout announcementHeader = new LinearLayout(this);
+        announcementHeader.setOrientation(LinearLayout.HORIZONTAL);
+        announcementHeader.setGravity(Gravity.CENTER_VERTICAL);
+
+        announcementHeader.addView(announcementsTitle, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+
+        announcementHeader.addView(addAnnouncement, new LinearLayout.LayoutParams(dp(55), dp(50)));
+
+        //announcement list
+        announcementList = new LinearLayout(this);
+        announcementList.setOrientation(LinearLayout.VERTICAL);
+        announcementList.setPadding(0, dp(15), 0, 0);
+
+        announcementsLayout.addView(announcementHeader);
+        announcementsLayout.addView(announcementList);
+
+        //load saved announcements
+        loadAnnouncements();
+        displayAnnouncements();
+
+        //add announcement
+        addAnnouncement.setOnClickListener(v -> showAnnouncementDialog(-1));
 
         //add homepage content
         contentLayout.addView(title);
@@ -159,5 +190,161 @@ public class HomeActivity extends AppCompatActivity {
         item.setPadding(dp(2), dp(5), dp(2), dp(5));
         item.setClickable(true);
         return item;
+    }
+
+    //load announcements from local storage
+    private void loadAnnouncements() {
+        String saved = getSharedPreferences("TripMate", MODE_PRIVATE).getString("announcements", "[]");
+
+        try {
+            announcements = new JSONArray(saved);
+        } catch (Exception e) {
+            announcements = new JSONArray();
+        }
+    }
+
+    //save announcements locally
+    private void saveAnnouncements() {
+        getSharedPreferences("TripMate", MODE_PRIVATE).edit().putString("announcements", announcements.toString()).apply();
+    }
+
+    //display all announcements
+    private void displayAnnouncements() {
+        announcementList.removeAllViews();
+
+        if (announcements.length() == 0) {
+            TextView emptyText = new TextView(this);
+            emptyText.setText("Welcome to TripMate! Check here for future updates.");
+            emptyText.setTextSize(15);
+            emptyText.setTextColor(Color.DKGRAY);
+            announcementList.addView(emptyText);
+            return;
+        }
+
+        for (int i = announcements.length() - 1; i >= 0; i--) {
+            JSONObject announcement = announcements.optJSONObject(i);
+
+            if (announcement == null) {
+                continue;
+            }
+
+            final int index = i;
+
+            LinearLayout card = new LinearLayout(this);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setPadding(dp(12), dp(12), dp(12), dp(12));
+            card.setBackground(roundedBackground(Color.rgb(235, 240, 235), 12));
+
+            LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            cardParams.bottomMargin = dp(12);
+
+            TextView titleText = new TextView(this);
+            titleText.setText(announcement.optString("title"));
+            titleText.setTextSize(18);
+            titleText.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+            titleText.setTextColor(green);
+
+            TextView contentText = new TextView(this);
+            contentText.setText(announcement.optString("content"));
+            contentText.setTextSize(15);
+            contentText.setTextColor(Color.DKGRAY);
+            contentText.setPadding(0, dp(8), 0, dp(8));
+
+            LinearLayout buttonRow = new LinearLayout(this);
+            buttonRow.setOrientation(LinearLayout.HORIZONTAL);
+
+            Button editButton = new Button(this);
+            editButton.setText("EDIT");
+
+            Button deleteButton = new Button(this);
+            deleteButton.setText("DELETE");
+
+            buttonRow.addView(editButton);
+            buttonRow.addView(deleteButton);
+
+            card.addView(titleText);
+            card.addView(contentText);
+            card.addView(buttonRow);
+
+            announcementList.addView(card, cardParams);
+
+            editButton.setOnClickListener(v -> showAnnouncementDialog(index));
+
+            deleteButton.setOnClickListener(v -> deleteAnnouncement(index));
+        }
+    }
+
+    //popup for adding or editing an announcement
+    private void showAnnouncementDialog(int index) {
+        boolean editing = index >= 0;
+
+        LinearLayout dialogLayout = new LinearLayout(this);
+        dialogLayout.setOrientation(LinearLayout.VERTICAL);
+        dialogLayout.setPadding(dp(20), dp(10), dp(20), 0);
+
+        EditText titleInput = new EditText(this);
+        titleInput.setHint("Announcement title");
+        titleInput.setSingleLine(true);
+
+        EditText contentInput = new EditText(this);
+        contentInput.setHint("Announcement content");
+        contentInput.setMinLines(3);
+        contentInput.setGravity(Gravity.TOP);
+
+        if (editing) {
+            JSONObject existing = announcements.optJSONObject(index);
+
+            if (existing != null) {
+                titleInput.setText(existing.optString("title"));
+                contentInput.setText(existing.optString("content"));
+            }
+        }
+
+        dialogLayout.addView(titleInput);
+        dialogLayout.addView(contentInput);
+
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(editing ? "Edit Announcement" : "New Announcement").setView(dialogLayout).setPositiveButton("SAVE", null).setNegativeButton("CANCEL", null).create();
+
+        dialog.setOnShowListener(v -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+                String title = titleInput.getText().toString().trim();
+                String content = contentInput.getText().toString().trim();
+
+                if (title.isEmpty() || content.isEmpty()) {
+                    Toast.makeText(this, "Please enter a title and content", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                try {
+                    JSONObject announcement = new JSONObject();
+                    announcement.put("title", title);
+                    announcement.put("content", content);
+
+                    if (editing) {
+                        announcements.put(index, announcement);
+                    } else {
+                        announcements.put(announcement);
+                    }
+
+                    saveAnnouncements();
+                    displayAnnouncements();
+                    dialog.dismiss();
+
+                } catch (Exception e) {
+                    Toast.makeText(this, "Could not save announcement", Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
+
+        dialog.show();
+    }
+
+    //delete an announcement
+    private void deleteAnnouncement(int index) {
+        new AlertDialog.Builder(this).setTitle("Delete Announcement").setMessage("Are you sure you want to delete this announcement?").setPositiveButton("DELETE", (dialog, which) -> {
+                    announcements.remove(index);
+                    saveAnnouncements();
+                    displayAnnouncements();
+                }).setNegativeButton("CANCEL", null).show();
     }
 }
