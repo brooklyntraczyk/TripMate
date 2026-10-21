@@ -173,7 +173,7 @@ public class MyTrips extends AppCompatActivity {
             String maxPeople = trip.optString("maxPeople", "");
             String description = trip.optString("description", "");
             String isPrivate = trip.optString("isPrivate", "");
-            String inviteCode = trip.optString("inviteCode", "");
+            String inviteCode = trip.isNull("inviteCode") ? "" : trip.optString("inviteCode", "");
 
             //get dates
             JSONArray dates = trip.optJSONArray("dates");

@@ -8,6 +8,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -302,6 +303,7 @@ public class CreateTripActivity extends AppCompatActivity {
                     body,
 
                     response -> {
+                        Log.d("CREATE TRIP", "POST response: " + response.toString());
                         statusText.setText("Trip created!");
 
                         //go back to home page after trip is successfully created
@@ -324,8 +326,10 @@ public class CreateTripActivity extends AppCompatActivity {
                     Map<String, String> headers = new HashMap<>();
 
                     //get saved JWT token
-                    String token = getSharedPreferences("TripMate", MODE_PRIVATE)
-                            .getString("jwt", "");
+                    String token = getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "");
+
+                    Log.d("CREATE TRIP", "JWT matches saved login token: " +
+                            token.equals(getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "")));
 
                     headers.put("Authorization", "Bearer " + token);
                     return headers;

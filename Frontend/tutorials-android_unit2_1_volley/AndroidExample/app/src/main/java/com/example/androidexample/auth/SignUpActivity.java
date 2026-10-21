@@ -110,7 +110,7 @@ public class SignUpActivity extends AppCompatActivity {
                 String stored_bio = Objects.requireNonNull(bio.getText()).toString();
                 String stored_phone_number = Objects.requireNonNull(phone_number.getText()).toString();
                 String stored_activity = Objects.requireNonNull(favorite_activities.getText()).toString();
-                MainActivity.global_username = stored_username;
+                //MainActivity.global_username = stored_username;
 
                 //Get button responses
                 gender_choice = gender.getCheckedRadioButtonId();
@@ -140,7 +140,7 @@ public class SignUpActivity extends AppCompatActivity {
                     submit_warning.setTextColor(Color.RED);
                 } else {
                     makePostReq();
-                    startActivity(new Intent(SignUpActivity.this, HomeActivity.class));
+                    //startActivity(new Intent(SignUpActivity.this, HomeActivity.class)); //conflicts with jwt rn so temp ignoring it
                 }
             }
         });

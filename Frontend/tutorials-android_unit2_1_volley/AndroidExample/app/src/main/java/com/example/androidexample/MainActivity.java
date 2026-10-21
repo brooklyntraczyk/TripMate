@@ -29,7 +29,7 @@ import com.example.androidexample.auth.LoginActivity;
 
 public class MainActivity extends AppCompatActivity implements View.OnClickListener {
 
-    public static String global_username;
+    //public static String global_username;
 
     //convert dp to pixels
     private int dp(int value) {

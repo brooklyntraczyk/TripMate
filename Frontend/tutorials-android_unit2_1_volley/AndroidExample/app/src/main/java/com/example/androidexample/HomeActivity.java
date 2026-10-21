@@ -21,6 +21,14 @@ import com.example.androidexample.settings.SettingsActivity;
 import com.example.androidexample.trips.CreateTripActivity;
 import com.example.androidexample.trips.MyTrips;
 
+import android.util.Log;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+
+import java.util.HashMap;
+import java.util.Map;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -32,6 +40,7 @@ public class HomeActivity extends AppCompatActivity {
     //announcement UI
     private LinearLayout announcementList;
     private JSONArray announcements = new JSONArray();
+    private final String announcementUrl = "http://coms-3090-044.class.las.iastate.edu:8080/announcement";
 
     //convert dp to pixels
     private int dp(int value) {
@@ -118,7 +127,6 @@ public class HomeActivity extends AppCompatActivity {
 
         //load saved announcements
         loadAnnouncements();
-        displayAnnouncements();
 
         //add announcement
         addAnnouncement.setOnClickListener(v -> showAnnouncementDialog(-1));
@@ -198,18 +206,103 @@ public class HomeActivity extends AppCompatActivity {
 
     //load announcements from local storage
     private void loadAnnouncements() {
-        String saved = getSharedPreferences("TripMate", MODE_PRIVATE).getString("announcements", "[]");
+        JsonObjectRequest request = new JsonObjectRequest( //long so not in line
+                Request.Method.GET,
+                announcementUrl + "/all",
+                null,
+                response -> {
+                    Log.d("ANNOUNCEMENTS", "GET response: " + response);
 
+                    Object data = response.opt("data");
+                    JSONArray result = null;
+
+                    if (data instanceof JSONArray) {
+                        result = (JSONArray) data;
+                    } else if (data instanceof JSONObject) {
+                        JSONObject object = (JSONObject) data;
+
+                        //support common response wrappers until backend format is confirmed
+                        result = object.optJSONArray("announcements");
+
+                        if (result == null) {
+                            result = object.optJSONArray("content");
+                        }
+                    }
+
+                    if (result != null) {
+                        announcements = result;
+                        displayAnnouncements();
+                    } else {
+                        Log.e("ANNOUNCEMENTS", "Unexpected GET response: " + response);
+                        Toast.makeText(this, "Could not read announcement list", Toast.LENGTH_SHORT).show();
+                    }
+                },
+                error -> {
+                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+
+                    Log.e("ANNOUNCEMENTS", "GET failed: " + code, error);
+
+                    Toast.makeText(this,
+                            "Could not load announcements: " + code,
+                            Toast.LENGTH_SHORT).show();
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(this).addToRequestQueue(request);
+    }
+
+    //create announcement on backend
+    private void createAnnouncement(String title, String content, AlertDialog dialog) {
         try {
-            announcements = new JSONArray(saved);
+            JSONObject body = new JSONObject();
+            body.put("title", title);
+            body.put("content", content);
+
+            JsonObjectRequest request = new JsonObjectRequest(
+                    Request.Method.POST,
+                    announcementUrl,
+                    body,
+                    response -> {
+                        Log.d("ANNOUNCEMENTS", "POST response: " + response);
+                        Toast.makeText(this, "Announcement created!", Toast.LENGTH_SHORT).show();
+                        dialog.dismiss();
+                        loadAnnouncements();
+                    },
+                    error -> {
+                        int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+
+                        Log.e("ANNOUNCEMENTS", "POST failed: " + code, error);
+
+                        Toast.makeText(this, "Could not create announcement: " + code, Toast.LENGTH_SHORT).show();
+                    }
+            ) {
+                @Override
+                public Map<String, String> getHeaders() {
+                    return getAuthHeaders();
+                }
+            };
+            VolleySingleton.getInstance(this).addToRequestQueue(request);
         } catch (Exception e) {
-            announcements = new JSONArray();
+            Log.e("ANNOUNCEMENTS", "Could not build announcement", e);
         }
     }
 
     //save announcements locally
     private void saveAnnouncements() {
         getSharedPreferences("TripMate", MODE_PRIVATE).edit().putString("announcements", announcements.toString()).apply();
+    }
+
+    //get authorization headers
+    private Map<String, String> getAuthHeaders() {
+        Map<String, String> headers = new HashMap<>();
+        String token = getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "");
+        headers.put("Authorization", "Bearer " + token);
+        return headers;
     }
 
     //display all announcements
@@ -326,13 +419,12 @@ public class HomeActivity extends AppCompatActivity {
 
                     if (editing) {
                         announcements.put(index, announcement);
+                        saveAnnouncements();
+                        displayAnnouncements();
+                        dialog.dismiss();
                     } else {
-                        announcements.put(announcement);
+                        createAnnouncement(title, content, dialog);
                     }
-
-                    saveAnnouncements();
-                    displayAnnouncements();
-                    dialog.dismiss();
 
                 } catch (Exception e) {
                     Toast.makeText(this, "Could not save announcement", Toast.LENGTH_SHORT).show();
