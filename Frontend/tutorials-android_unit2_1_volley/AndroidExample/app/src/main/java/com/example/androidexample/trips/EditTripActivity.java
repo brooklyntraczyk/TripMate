@@ -18,6 +18,8 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import java.util.HashMap;
 import java.util.Map;
+import android.util.Base64;
+import java.nio.charset.StandardCharsets;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -305,9 +307,7 @@ public class EditTripActivity extends AppCompatActivity {
                     error -> {
                         if (error.networkResponse != null) {
                             int code = error.networkResponse.statusCode;
-                            String errorBody = error.networkResponse.data == null
-                                    ? ""
-                                    : new String(error.networkResponse.data, java.nio.charset.StandardCharsets.UTF_8);
+                            String errorBody = error.networkResponse.data == null ? "" : new String(error.networkResponse.data, java.nio.charset.StandardCharsets.UTF_8);
 
                             Log.e("EDIT TRIP", "HTTP " + code + " response: " + errorBody);
                             statusText.setText("Update failed: " + code);
@@ -324,6 +324,26 @@ public class EditTripActivity extends AppCompatActivity {
                     //get saved JWT token
                     String token = getSharedPreferences("TripMate", MODE_PRIVATE)
                             .getString("jwt", "");
+
+                    try {
+                        String[] parts = token.split("\\.");
+
+                        if (parts.length >= 2) {
+                            byte[] decoded = Base64.decode(
+                                    parts[1],
+                                    Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING
+                            );
+
+                            JSONObject payload = new JSONObject(
+                                    new String(decoded, StandardCharsets.UTF_8)
+                            );
+
+                            Log.d("EDIT TRIP", "JWT subject: " + payload.optString("sub"));
+                            Log.d("EDIT TRIP", "JWT expiration: " + payload.optString("exp"));
+                        }
+                    } catch (Exception e) {
+                        Log.e("EDIT TRIP", "Could not decode JWT payload", e);
+                    }
 
                     headers.put("Authorization", "Bearer " + token);
                     return headers;

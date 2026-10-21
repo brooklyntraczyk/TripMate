@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
+import android.util.Log;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.EditText;
@@ -224,6 +225,8 @@ public class LoginActivity extends AppCompatActivity {
                 response -> {
                     try {
                         String message = response.getString("message");
+                        Log.d("LOGIN", "Login response received");
+                        Log.d("LOGIN", "Response contains data: " + response.has("data"));
                         statusText.setText(message);
 
                         //save JWT token for authenticated requests
@@ -232,9 +235,11 @@ public class LoginActivity extends AppCompatActivity {
                         getSharedPreferences("TripMate", MODE_PRIVATE)
                                 .edit()
                                 .putString("jwt", token)
+                                .putString("username", username)
                                 .apply();
 
-                        MainActivity.global_username = username;
+                        //MainActivity.global_username = username;
+                        Log.d("LOGIN", "Logged in username: " + username);
 
                         new Handler(Looper.getMainLooper()).postDelayed(() -> {
                             Intent intent = new Intent(LoginActivity.this, HomeActivity.class);

@@ -21,7 +21,16 @@ import com.example.androidexample.settings.SettingsActivity;
 import com.example.androidexample.trips.CreateTripActivity;
 import com.example.androidexample.trips.MyTrips;
 
+import android.util.Log;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+
+import java.util.HashMap;
+import java.util.Map;
+
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 public class HomeActivity extends AppCompatActivity {
@@ -32,6 +41,9 @@ public class HomeActivity extends AppCompatActivity {
     //announcement UI
     private LinearLayout announcementList;
     private JSONArray announcements = new JSONArray();
+    private final String announcementUrl = "http://coms-3090-044.class.las.iastate.edu:8080/announcement";
+    private AnnouncementWebSocketManager announcementWebSocketManager;
+
 
     //convert dp to pixels
     private int dp(int value) {
@@ -118,7 +130,6 @@ public class HomeActivity extends AppCompatActivity {
 
         //load saved announcements
         loadAnnouncements();
-        displayAnnouncements();
 
         //add announcement
         addAnnouncement.setOnClickListener(v -> showAnnouncementDialog(-1));
@@ -182,6 +193,68 @@ public class HomeActivity extends AppCompatActivity {
             startActivity(intent);
         });
     }
+//
+@Override
+protected void onStart() {
+    super.onStart();
+
+    String token = getSharedPreferences("TripMate", MODE_PRIVATE)
+            .getString("jwt", "");
+
+    announcementWebSocketManager = new AnnouncementWebSocketManager(new WebSocketListener() {
+
+        @Override
+        public void onWebSocketOpen(org.java_websocket.handshake.ServerHandshake handshake) {
+            Log.d("ANNOUNCEMENT_WS", "HomeActivity connected");
+        }
+
+        @Override
+        public void onWebSocketMessage(String message) {
+            try {
+                JSONObject json = new JSONObject(message);
+
+                runOnUiThread(() -> {
+                    String action = json.optString("action");
+
+                    if (action.equals("HISTORY")) {
+                        JSONArray data = json.optJSONArray("data");
+
+                        if (data != null) {
+                            announcements = data;
+                            displayAnnouncements();
+                        }
+                    } else {
+                        loadAnnouncements();
+                    }
+                });
+
+            } catch (Exception e) {
+                Log.e("ANNOUNCEMENT_WS", "Could not parse message", e);
+            }
+        }
+
+        @Override
+        public void onWebSocketClose(int code, String reason, boolean remote) {
+            Log.d("ANNOUNCEMENT_WS", "Disconnected");
+        }
+
+        @Override
+        public void onWebSocketError(Exception ex) {
+            Log.e("ANNOUNCEMENT_WS", "WebSocket error", ex);
+        }
+    });
+
+    announcementWebSocketManager.connect(token);
+    }
+    @Override
+    protected void onStop() {
+        if (announcementWebSocketManager != null) {
+            announcementWebSocketManager.disconnect();
+        }
+
+        super.onStop();
+    }
+
 
     //create navigation text
     private TextView createNavItem(String text) {
@@ -198,18 +271,117 @@ public class HomeActivity extends AppCompatActivity {
 
     //load announcements from local storage
     private void loadAnnouncements() {
-        String saved = getSharedPreferences("TripMate", MODE_PRIVATE).getString("announcements", "[]");
+        JsonObjectRequest request = new JsonObjectRequest( //long so not in line
+                Request.Method.GET,
+                announcementUrl + "/all",
+                null,
+                response -> {
+                    Log.d("ANNOUNCEMENTS", "GET response: " + response);
 
+                    Object data = response.opt("data");
+                    JSONArray result = null;
+
+                    if (data instanceof JSONArray) {
+                        result = (JSONArray) data;
+                    } else if (data instanceof JSONObject) {
+                        JSONObject object = (JSONObject) data;
+
+                        //support common response wrappers until backend format is confirmed
+                        result = object.optJSONArray("announcements");
+
+                        if (result == null) {
+                            result = object.optJSONArray("content");
+                        }
+                    }
+
+                    if (result != null) {
+                        announcements = result;
+                        displayAnnouncements();
+                    } else {
+                        Log.e("ANNOUNCEMENTS", "Unexpected GET response: " + response);
+                        Toast.makeText(this, "Could not read announcement list", Toast.LENGTH_SHORT).show();
+                    }
+                },
+                error -> {
+                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+
+                    Log.e("ANNOUNCEMENTS", "GET failed: " + code, error);
+
+                    Toast.makeText(this,
+                            "Could not load announcements: " + code,
+                            Toast.LENGTH_SHORT).show();
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(this).addToRequestQueue(request);
+    }
+
+    //create announcement on backend
+    private void createAnnouncement(String title, String content, AlertDialog dialog) {
         try {
-            announcements = new JSONArray(saved);
+            JSONObject body = new JSONObject();
+            body.put("title", title);
+            body.put("content", content);
+
+            String token = getSharedPreferences("TripMate", MODE_PRIVATE)
+                    .getString("jwt", "");
+
+            Log.d("ANNOUNCEMENTS", "JWT exists: " + !token.isEmpty());
+
+            JsonObjectRequest request = new JsonObjectRequest(
+                    Request.Method.POST,
+                    announcementUrl,
+                    body,
+                    response -> {
+                        Log.d("ANNOUNCEMENTS", "POST response: " + response);
+                        Toast.makeText(this, "Announcement created!", Toast.LENGTH_SHORT).show();
+                        dialog.dismiss();
+                        loadAnnouncements();
+                    },
+                    error -> {
+                        int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+
+                        Log.e("ANNOUNCEMENTS", "POST failed: " + code, error);
+                        if (error.networkResponse != null && error.networkResponse.data != null) {
+                            String errorBody = new String(
+                                    error.networkResponse.data,
+                                    java.nio.charset.StandardCharsets.UTF_8
+                            );
+
+                            Log.e("ANNOUNCEMENTS", "Backend error: " + errorBody);
+                        }
+
+                        Toast.makeText(this, "Could not create announcement: " + code, Toast.LENGTH_SHORT).show();
+                    }
+            ) {
+                @Override
+                public Map<String, String> getHeaders() {
+                    return getAuthHeaders();
+                }
+            };
+            VolleySingleton.getInstance(this).addToRequestQueue(request);
         } catch (Exception e) {
-            announcements = new JSONArray();
+            Log.e("ANNOUNCEMENTS", "Could not build announcement", e);
         }
     }
 
     //save announcements locally
     private void saveAnnouncements() {
         getSharedPreferences("TripMate", MODE_PRIVATE).edit().putString("announcements", announcements.toString()).apply();
+    }
+
+    //get authorization headers
+    private Map<String, String> getAuthHeaders() {
+        Map<String, String> headers = new HashMap<>();
+        String token = getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "");
+        headers.put("Authorization", "Bearer " + token);
+        Log.d("ANNOUNCEMENTS", "Sending JWT header: " + !token.isEmpty());
+        return headers;
     }
 
     //display all announcements
@@ -278,6 +450,7 @@ public class HomeActivity extends AppCompatActivity {
         }
     }
 
+
     //popup for adding or editing an announcement
     private void showAnnouncementDialog(int index) {
         boolean editing = index >= 0;
@@ -319,23 +492,11 @@ public class HomeActivity extends AppCompatActivity {
                     return;
                 }
 
-                try {
-                    JSONObject announcement = new JSONObject();
-                    announcement.put("title", title);
-                    announcement.put("content", content);
-
-                    if (editing) {
-                        announcements.put(index, announcement);
-                    } else {
-                        announcements.put(announcement);
-                    }
-
-                    saveAnnouncements();
-                    displayAnnouncements();
+                if (editing) {
+                    updateAnnouncement(index, title, content);
                     dialog.dismiss();
-
-                } catch (Exception e) {
-                    Toast.makeText(this, "Could not save announcement", Toast.LENGTH_SHORT).show();
+                } else {
+                    createAnnouncement(title, content, dialog);
                 }
             });
         });
@@ -343,12 +504,87 @@ public class HomeActivity extends AppCompatActivity {
         dialog.show();
     }
 
+
+    private void updateAnnouncement(int index, String title, String content) {
+        try {
+            JSONObject announcement = announcements.getJSONObject(index);
+            long id = announcement.getLong("id");
+
+            JSONObject body = new JSONObject();
+            body.put("id", id);
+            body.put("title", title);
+            body.put("content", content);
+
+            JsonObjectRequest request = new JsonObjectRequest(
+                    Request.Method.PUT,
+                    announcementUrl,
+                    body,
+                    response -> {
+                        Log.d("ANNOUNCEMENTS", "Announcement updated");
+                        loadAnnouncements();
+                    },
+                    error -> {
+                        Log.e("ANNOUNCEMENTS", "Update failed", error);
+                        Toast.makeText(this, "Could not update announcement", Toast.LENGTH_SHORT).show();
+                    }
+            ) {
+                @Override
+                public Map<String, String> getHeaders() {
+                    return getAuthHeaders();
+                }
+            };
+
+            VolleySingleton.getInstance(this).addToRequestQueue(request);
+
+        } catch (JSONException e) {
+            Log.e("ANNOUNCEMENTS", "Could not create update request", e);
+        }
+    }
+
+
     //delete an announcement
     private void deleteAnnouncement(int index) {
-        new AlertDialog.Builder(this).setTitle("Delete Announcement").setMessage("Are you sure you want to delete this announcement?").setPositiveButton("DELETE", (dialog, which) -> {
-                    announcements.remove(index);
-                    saveAnnouncements();
-                    displayAnnouncements();
-                }).setNegativeButton("CANCEL", null).show();
+        new AlertDialog.Builder(this)
+                .setTitle("Delete Announcement")
+                .setMessage("Are you sure you want to delete this announcement?")
+                .setPositiveButton("DELETE", (dialog, which) -> {
+                    JSONObject announcement = announcements.optJSONObject(index);
+
+                    if (announcement == null) {
+                        return;
+                    }
+
+                    long id = announcement.optLong("id", -1);
+
+                    if (id == -1) {
+                        Toast.makeText(this, "Could not find announcement ID", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    JsonObjectRequest request = new JsonObjectRequest(
+                            Request.Method.DELETE,
+                            announcementUrl + "/" + id,
+                            null,
+                            response -> {
+                                Toast.makeText(this, "Announcement deleted!", Toast.LENGTH_SHORT).show();
+                                loadAnnouncements();
+                            },
+                            error -> {
+                                int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+                                Log.e("ANNOUNCEMENTS", "DELETE failed: " + code, error);
+                                Toast.makeText(this, "Could not delete announcement: " + code, Toast.LENGTH_SHORT).show();
+                            }
+                    ) {
+                        @Override
+                        public Map<String, String> getHeaders() {
+                            return getAuthHeaders();
+                        }
+                    };
+
+                    VolleySingleton.getInstance(this).addToRequestQueue(request);
+                })
+                .setNegativeButton("CANCEL", null)
+                .show();
     }
+
 }

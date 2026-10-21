@@ -72,12 +72,15 @@ public class PrefActivity extends AppCompatActivity{
 
     private Boolean profileExists = false;
 
-    private String prefsURL = " http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + MainActivity.global_username;
-
+    //private String prefsURL = " http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + MainActivity.global_username;
+    private String prefsURL; //jwt stuff
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        String username = getSharedPreferences("TripMate", MODE_PRIVATE).getString("username", ""); //jwt
+        prefsURL = "http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + username; //jwt
+
         setContentView(R.layout.activity_pref);
 
         submit_button = findViewById(R.id.submit_button);
@@ -274,7 +277,8 @@ public class PrefActivity extends AppCompatActivity{
                         try {
                             JSONObject jsonObject = new JSONObject(response);
 
-                            String user_id = jsonObject.getString(MainActivity.global_username);
+                            //String user_id = jsonObject.getString(MainActivity.global_username); //jwt
+                            String user_id = jsonObject.optString("username", "");
 
                             Log.d("Username", user_id);
 
@@ -410,7 +414,8 @@ public class PrefActivity extends AppCompatActivity{
                         try {
                             JSONObject jsonObject = new JSONObject(response);
 
-                            String user_id = jsonObject.getString(MainActivity.global_username);
+                            //String user_id = jsonObject.getString(MainActivity.global_username); //jwt
+                            String user_id = jsonObject.optString("username", ""); //jwt
 
                             Log.d("Username", user_id);
 

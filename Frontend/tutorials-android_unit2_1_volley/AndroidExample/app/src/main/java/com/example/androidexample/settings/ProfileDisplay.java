@@ -66,11 +66,15 @@ public class ProfileDisplay extends AppCompatActivity {
 
     private String userURL = "http://coms-3090-044.class.las.iastate.edu:8080/account/";
 
-    private String prefsURL = " http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + MainActivity.global_username;
+    //private String prefsURL = " http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + MainActivity.global_username;
+    private String prefsURL; //jwt
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        String username = getSharedPreferences("TripMate", MODE_PRIVATE).getString("username", ""); //jwt
+        prefsURL = "http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + username; //jwt
+
         setContentView(R.layout.display_profile);
 
         back_button = findViewById(R.id.profile_back_button);
@@ -137,7 +141,9 @@ public class ProfileDisplay extends AppCompatActivity {
     }
 
     private void makeUserGetReq() {
-        String req_URL = userURL + MainActivity.global_username;
+        String username = getSharedPreferences("TripMate", MODE_PRIVATE).getString("username", ""); //jwt
+        String req_URL = userURL + username; //jwt
+
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
                 req_URL,
