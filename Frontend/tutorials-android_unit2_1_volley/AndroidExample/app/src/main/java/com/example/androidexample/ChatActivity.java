@@ -5,17 +5,28 @@ import android.os.Bundle;
 import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
+
 import org.java_websocket.handshake.ServerHandshake;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public class ChatActivity extends AppCompatActivity implements WebSocketListener {
     private Button sendBtn, backMainBtn;
     private EditText msgEtx;
-    private TextView msgTv;
+    private LinearLayout messages;
+
+    private String AccountURL = "http://coms-3090-044.class.las.iastate.edu:8080/account/";
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,11 +37,19 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         sendBtn = (Button) findViewById(R.id.send_chat_button);
         backMainBtn = (Button) findViewById(R.id.chat_back_button);
         msgEtx = (EditText) findViewById(R.id.chat_input);
-        msgTv = (TextView) findViewById(R.id.txt_msgs);
+        messages = (LinearLayout) findViewById(R.id.messages);
 
 
         /* connect this activity to the websocket instance */
         WebSocketManagerChat.getInstance().setWebSocketListener(ChatActivity.this);
+
+
+        //get converstion and username from prior screen
+        int conversationId = getIntent()
+                .getIntExtra("conversationId", -1);
+
+        String username = getIntent()
+                .getStringExtra("username");
 
         /* send button listener */
         sendBtn.setOnClickListener(v -> {
@@ -66,8 +85,7 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
          * to occur safely from a background or non-UI thread.
          */
         runOnUiThread(() -> {
-            String s = msgTv.getText().toString();
-            msgTv.setText(s + "\n"+message);
+            addMessageToLayout(message, -1);
         });
     }
 
@@ -75,8 +93,7 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
     public void onWebSocketClose(int code, String reason, boolean remote) {
         String closedBy = remote ? "server" : "local";
         runOnUiThread(() -> {
-            String s = msgTv.getText().toString();
-            msgTv.setText(s + "---\nconnection closed by " + closedBy + "\nreason: " + reason);
+            addMessageToLayout("Connection closed by " + closedBy + "\nReason: " + reason,-1);
         });
     }
 
@@ -85,4 +102,48 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
 
     @Override
     public void onWebSocketError(Exception ex) {}
+
+    //load conversation
+    //CHANGE URL
+    private void getMessages(int conversationId) {
+        String url = AccountURL + "/conversations/"
+                + conversationId + "/messages";
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+                response -> {
+                    try {
+                        JSONArray messageArray =
+                                response.getJSONArray("messages");
+
+                        // Clear the LinearLayout, not the JSON array.
+                        messages.removeAllViews();
+
+                        for (int i = 0; i < messageArray.length(); i++) {
+                            JSONObject message =
+                                    messageArray.getJSONObject(i);
+
+                            String text =
+                                    message.getString("message");
+
+                            int senderId =
+                                    message.getInt("senderId");
+
+                            addMessageToLayout(text, senderId);
+                        }
+
+                    } catch (JSONException e) {
+                        Log.e("ChatMessages", "JSON parsing failed", e);
+                    }
+                },
+                error -> Log.e("ChatMessages", "GET failed", error)
+        );
+
+        Volley.newRequestQueue(this).add(request);
+    }
+
+    private void addMessageToLayout(String text, int senderId) {
+    }
 }
