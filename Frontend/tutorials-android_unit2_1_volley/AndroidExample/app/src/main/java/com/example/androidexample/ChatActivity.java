@@ -1,50 +1,88 @@
 package com.example.androidexample;
 
-import android.graphics.Color;
+import android.content.Intent;
 import android.os.Bundle;
-import android.view.Gravity;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.util.Log;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-public class ChatActivity extends AppCompatActivity {
+import org.java_websocket.handshake.ServerHandshake;
+
+public class ChatActivity extends AppCompatActivity implements WebSocketListener {
+    private Button sendBtn, backMainBtn;
+    private EditText msgEtx;
+    private TextView msgTv;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setContentView(R.layout.chat_activity);
 
-        LinearLayout mainLayout = new LinearLayout(this);
-        mainLayout.setOrientation(LinearLayout.VERTICAL);
-        mainLayout.setGravity(Gravity.CENTER);
-        mainLayout.setPadding(40, 40, 40, 40);
-        mainLayout.setBackgroundColor(Color.rgb(150, 170, 160));
+        /* initialize UI elements */
+        sendBtn = (Button) findViewById(R.id.send_chat_button);
+        backMainBtn = (Button) findViewById(R.id.chat_back_button);
+        msgEtx = (EditText) findViewById(R.id.chat_input);
+        msgTv = (TextView) findViewById(R.id.txt_msgs);
 
-        TextView title = new TextView(this);
-        title.setText("Messaging Hub");
-        title.setTextSize(30);
-        title.setTextColor(Color.rgb(55, 90, 60));
-        title.setGravity(Gravity.CENTER);
 
-        TextView description = new TextView(this);
-        description.setText("Your trip conversations will appear here.");
-        description.setTextSize(18);
-        description.setTextColor(Color.rgb(105, 75, 50));
-        description.setGravity(Gravity.CENTER);
-        description.setPadding(0, 30, 0, 30);
+        /* connect this activity to the websocket instance */
+        WebSocketManagerChat.getInstance().setWebSocketListener(ChatActivity.this);
 
-        Button homeButton = new Button(this);
-        homeButton.setText("HOME");
-        homeButton.setTextColor(Color.WHITE);
-        homeButton.setBackgroundColor(Color.rgb(55, 90, 60));
+        /* send button listener */
+        sendBtn.setOnClickListener(v -> {
+            String message = msgEtx.getText().toString().trim();
+            if (message.isEmpty()) {
+                Toast.makeText(ChatActivity.this, "Message cannot be empty!", Toast.LENGTH_SHORT).show();
+            } else {
+                try {
+                    // send message
+                    WebSocketManagerChat.getInstance().sendMessage(msgEtx.getText().toString());
+                    msgEtx.setText(""); //clear text box
+                } catch (Exception e) {
+                    Log.d("ExceptionSendMessage:", e.getMessage().toString());
+                }
+            }
+        });
 
-        homeButton.setOnClickListener(v -> finish());
-
-        mainLayout.addView(title);
-        mainLayout.addView(description);
-        mainLayout.addView(homeButton);
-
-        setContentView(mainLayout);
+        /* back button listener */
+        backMainBtn.setOnClickListener(view -> {
+            // got to chat activity
+            Intent intent = new Intent(this, ChatMainActivity.class);
+            startActivity(intent);
+        });
     }
+
+
+    @Override
+    public void onWebSocketMessage(String message) {
+        /**
+         * In Android, all UI-related operations must be performed on the main UI thread
+         * to ensure smooth and responsive user interfaces. The 'runOnUiThread' method
+         * is used to post a runnable to the UI thread's message queue, allowing UI updates
+         * to occur safely from a background or non-UI thread.
+         */
+        runOnUiThread(() -> {
+            String s = msgTv.getText().toString();
+            msgTv.setText(s + "\n"+message);
+        });
+    }
+
+    @Override
+    public void onWebSocketClose(int code, String reason, boolean remote) {
+        String closedBy = remote ? "server" : "local";
+        runOnUiThread(() -> {
+            String s = msgTv.getText().toString();
+            msgTv.setText(s + "---\nconnection closed by " + closedBy + "\nreason: " + reason);
+        });
+    }
+
+    @Override
+    public void onWebSocketOpen(ServerHandshake handshakedata) {}
+
+    @Override
+    public void onWebSocketError(Exception ex) {}
 }

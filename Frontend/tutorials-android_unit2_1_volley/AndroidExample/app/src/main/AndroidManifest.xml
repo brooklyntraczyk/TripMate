@@ -32,7 +32,7 @@
         <activity
             android:name=".settings.SettingsActivity"
             android:exported="false" />
-        <activity android:name=".ChatActivity"
+        <activity android:name=".ChatMainActivity"
             android:exported="false" />
 
         <activity
