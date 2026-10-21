@@ -91,10 +91,35 @@ public class SignUpActivity extends AppCompatActivity {
         favorite_activities = findViewById(R.id.activities_input);
         submit_warning = findViewById(R.id.submit_warning);
         ConstraintLayout background = findViewById(R.id.signup_background);
-        background.setBackgroundColor(Color.rgb(200, 200, 200));
+        background.setBackgroundColor(Color.rgb(245, 248, 246)); //bt fixing the UI :3
 
-        cancel_button.setBackgroundColor(Color.rgb(55,90,60));
-        submit_button.setBackgroundColor(Color.rgb(55,90,60));
+        cancel_button.setBackgroundTintList(
+                android.content.res.ColorStateList.valueOf(Color.rgb(55, 95, 79)));
+
+        submit_button.setBackgroundTintList(
+                android.content.res.ColorStateList.valueOf(Color.rgb(55, 95, 79)));
+
+        cancel_button.setTextColor(Color.WHITE);
+        submit_button.setTextColor(Color.WHITE);
+
+        int forest = Color.rgb(55, 95, 79);
+        int sage = Color.rgb(150, 170, 160);
+
+        email.setTextColor(forest);
+        username.setTextColor(forest);
+        password.setTextColor(forest);
+        birthday.setTextColor(forest);
+        age.setTextColor(forest);
+        phone_number.setTextColor(forest);
+        bio.setTextColor(forest);
+        favorite_activities.setTextColor(forest);
+
+        gender.setBackgroundTintList(
+                android.content.res.ColorStateList.valueOf(sage));
+        role.setBackgroundTintList(
+                android.content.res.ColorStateList.valueOf(sage));
+
+        submit_warning.setTextColor(forest);     //until here :3
 
         // Setting click listener on the button to the string request
         submit_button.setOnClickListener(new View.OnClickListener() {
@@ -228,9 +253,18 @@ public class SignUpActivity extends AppCompatActivity {
                         try {
                             JSONObject jsonObject = new JSONObject(response);
 
-                            user_id = jsonObject.getString(stored_username);
+                            JSONObject data = jsonObject.getJSONObject("data");
+                            String token = data.getString("token");
 
-                            Log.d("Username", user_id);
+                            getSharedPreferences("TripMate", MODE_PRIVATE).edit()
+                                    .putString("jwt", token)
+                                    .putString("username", stored_username)
+                                    .apply();
+
+                            Log.d("SIGNUP", "Account created successfully: " + stored_username);
+
+                            startActivity(new Intent(SignUpActivity.this, HomeActivity.class));
+                            finish();
 
                         } catch (JSONException e) {
                             Log.e("JSON Error", e.toString());
