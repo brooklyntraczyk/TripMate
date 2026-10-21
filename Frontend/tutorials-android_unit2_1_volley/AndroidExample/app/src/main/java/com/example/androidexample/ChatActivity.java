@@ -144,6 +144,22 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         Volley.newRequestQueue(this).add(request);
     }
 
+    //helper method to add messages to linear layout chat
     private void addMessageToLayout(String text, int senderId) {
+        TextView messageView = new TextView(this);
+
+        messageView.setText(text);
+        messageView.setTextSize(18);
+        messageView.setPadding(16, 12, 16, 12);
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+
+        params.setMargins(0, 4, 0, 4);
+
+        messages.addView(messageView, params);
     }
 }

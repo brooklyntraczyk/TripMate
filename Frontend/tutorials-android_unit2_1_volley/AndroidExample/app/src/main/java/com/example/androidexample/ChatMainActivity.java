@@ -105,7 +105,7 @@ public class ChatMainActivity extends AppCompatActivity {
                             String username = user.getString("username");
 
                             // Add a clickable row to your users layout.
-                            addUserRow(userId, username);
+                            addNewChat(userId, username);
                         }
 
                     } catch (JSONException e) {
@@ -118,9 +118,29 @@ public class ChatMainActivity extends AppCompatActivity {
         Volley.newRequestQueue(this).add(request);
     }
 
-    private void addUserRow(int userId, String username) {
-        Button user = new Button();
+    //helper method to add user to linear layout of past chats
+    private void addNewChat(int userId, String username) {
+        TextView userView = new TextView(this);
 
+        userView.setText(username);
+        userView.setTextSize(18);
+        userView.setPadding(16, 20, 16, 20);
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+
+        params.setMargins(0, 4, 0, 4);
+
+        userView.setLayoutParams(params);
+
+        userView.setOnClickListener(v -> {
+            openConversation(userId, username);
+        });
+
+        user_list.addView(userView);
     }
 
     //Gets all users historic conversations
@@ -168,32 +188,104 @@ public class ChatMainActivity extends AppCompatActivity {
         Volley.newRequestQueue(this).add(request);
     }
 
-    private void addPastChat(String username, String lastMessage, int conversationId, int otherUserId) {
-    }
+    private void addPastChat(
+            String username,
+            String lastMessage,
+            int conversationId,
+            int otherUserId) {
 
+        // Create a vertical layout for this chat row
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(16, 16, 16, 16);
+
+        // Display username
+        TextView nameView = new TextView(this);
+        nameView.setText(username);
+        nameView.setTextSize(18);
+        nameView.setTypeface(null, android.graphics.Typeface.BOLD);
+
+        // Display last message
+        TextView lastMessageView = new TextView(this);
+        lastMessageView.setText(lastMessage);
+        lastMessageView.setTextSize(14);
+
+        row.addView(nameView);
+        row.addView(lastMessageView);
+
+        // Set row size and margins
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+
+        params.setMargins(0, 4, 0, 4);
+        row.setLayoutParams(params);
+
+        // Open the selected conversation
+        row.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    ChatMainActivity.this,
+                    ChatActivity.class
+            );
+
+            intent.putExtra("conversationId", conversationId);
+            intent.putExtra("otherUserId", otherUserId);
+            intent.putExtra("username", username);
+
+            startActivity(intent);
+        });
+
+        // Add the row to your past chats LinearLayout
+        user_list.addView(row);
+        user_list.addView(row);
+    }
     //When the user searches for a user to chat with
     //creates new conversstion
     //CHANGE URL
+    // Creates or retrieves a conversation with the selected user
     private void openConversation(int userId, String username) {
-        String url = AccountURL + "/conversations";
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080/conversations";
 
-        JSONObject body = new JSONObject();
+        JSONObject requestBody = new JSONObject();
 
         try {
-            body.put("otherUserId", userId);
+            requestBody.put("otherUserId", userId);
         } catch (JSONException e) {
-            e.printStackTrace();
+            Log.e("Conversation", "Could not create request body", e);
             return;
         }
 
         JsonObjectRequest request = new JsonObjectRequest(
                 Request.Method.POST,
                 url,
-                body,
+                requestBody,
+
                 response -> {
                     try {
-                        int conversationId = response.getInt("id");
+                        // Accept either response key, depending on your backend
+                        int conversationId = response.optInt("conversationId", -1);
 
+                        if (conversationId == -1) {
+                            conversationId = response.optInt("id", -1);
+                        }
+
+                        if (conversationId == -1) {
+                            Log.e("Conversation",
+                                    "No conversation ID returned: " + response);
+                            return;
+                        }
+
+                        // Add the conversation to the past chats list
+                        addPastChat(
+                                username,
+                                "",
+                                conversationId,
+                                userId
+                        );
+
+                        // Open the conversation screen
                         Intent intent = new Intent(
                                 ChatMainActivity.this,
                                 ChatActivity.class
@@ -205,12 +297,17 @@ public class ChatMainActivity extends AppCompatActivity {
 
                         startActivity(intent);
 
-                    } catch (JSONException e) {
-                        e.printStackTrace();
+                    } catch (Exception e) {
+                        Log.e("Conversation",
+                                "Error opening conversation", e);
                     }
                 },
-                error -> Log.e("CreateConversation",
-                        "POST failed", error)
+
+                error -> Log.e(
+                        "Conversation",
+                        "Failed to create or retrieve conversation",
+                        error
+                )
         );
 
         Volley.newRequestQueue(this).add(request);
