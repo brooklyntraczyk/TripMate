@@ -41,6 +41,8 @@ public class HomeActivity extends AppCompatActivity {
     private LinearLayout announcementList;
     private JSONArray announcements = new JSONArray();
     private final String announcementUrl = "http://coms-3090-044.class.las.iastate.edu:8080/announcement";
+    //private AnnouncementWebSocketManager announcementWebSocketManager;
+
 
     //convert dp to pixels
     private int dp(int value) {
@@ -190,6 +192,42 @@ public class HomeActivity extends AppCompatActivity {
             startActivity(intent);
         });
     }
+//
+//
+//    @Override
+//    protected void onStart() {
+//        super.onStart();
+//
+//        String token = getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "");
+//
+//        announcementWebSocketManager = new AnnouncementWebSocketManager(message -> {
+//            runOnUiThread(() -> {
+//                String action = message.optString("action");
+//
+//                if (action.equals("HISTORY")) {
+//                    JSONArray data = message.optJSONArray("data");
+//
+//                    if (data != null) {
+//                        announcements = data;
+//                        displayAnnouncements();
+//                    }
+//                } else {
+//                    // Refresh announcements when the server broadcasts an update
+//                    loadAnnouncements();
+//                }
+//            });
+//        });
+//        announcementWebSocketManager.connect(token);
+//    }
+//
+//    @Override
+//    protected void onStop() {
+//        if (announcementWebSocketManager != null) {
+//            announcementWebSocketManager.disconnect();
+//        }
+//
+//        super.onStop();
+//    }
 
     //create navigation text
     private TextView createNavItem(String text) {
