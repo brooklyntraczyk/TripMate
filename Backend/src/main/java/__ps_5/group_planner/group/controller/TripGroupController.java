@@ -36,7 +36,7 @@ public class TripGroupController {
         }
     }
 
-    @GetMapping("/me")
+    @GetMapping("/my-groups")
     public ResponseEntity<ApiResponse> getAllGroupsForAccount(@AuthenticationPrincipal AccountDetails currentUser) {
         try {
             List<TripGroupDto> dtos = tripGroupService.getAllUserGroups(currentUser.getUsername());

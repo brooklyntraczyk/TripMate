@@ -4,6 +4,7 @@ import __ps_5.group_planner.account.entity.Account;
 import __ps_5.group_planner.account.security.accounts.AccountDetails;
 import __ps_5.group_planner.account.service.AccountService;
 import __ps_5.group_planner.response.ApiResponse;
+import __ps_5.group_planner.trip.entity.Trip;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,6 +12,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import __ps_5.group_planner.account.request.UpdateAccountRequest;
 import jakarta.validation.Valid;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/account")
@@ -34,6 +37,12 @@ public class AccountController {
 
         Account acc = accountService.getAccountByUsername(username);
         return ResponseEntity.ok(new ApiResponse("Account found!", acc));
+    }
+
+    @GetMapping("/my-trips")
+    public ResponseEntity<ApiResponse> getAllUserTrips(@AuthenticationPrincipal AccountDetails user) {
+        List<Trip> trips = accountService.getTripsForAccount(user.getId());
+        return ResponseEntity.ok(new ApiResponse("All trips for user were found", trips));
     }
 
     @PutMapping
