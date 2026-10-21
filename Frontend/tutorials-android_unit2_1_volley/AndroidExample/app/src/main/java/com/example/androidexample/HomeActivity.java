@@ -30,6 +30,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 public class HomeActivity extends AppCompatActivity {
@@ -449,6 +450,7 @@ protected void onStart() {
         }
     }
 
+
     //popup for adding or editing an announcement
     private void showAnnouncementDialog(int index) {
         boolean editing = index >= 0;
@@ -490,22 +492,11 @@ protected void onStart() {
                     return;
                 }
 
-                try {
-                    JSONObject announcement = new JSONObject();
-                    announcement.put("title", title);
-                    announcement.put("content", content);
-
-                    if (editing) {
-                        announcements.put(index, announcement);
-                        saveAnnouncements();
-                        displayAnnouncements();
-                        dialog.dismiss();
-                    } else {
-                        createAnnouncement(title, content, dialog);
-                    }
-
-                } catch (Exception e) {
-                    Toast.makeText(this, "Could not save announcement", Toast.LENGTH_SHORT).show();
+                if (editing) {
+                    updateAnnouncement(index, title, content);
+                    dialog.dismiss();
+                } else {
+                    createAnnouncement(title, content, dialog);
                 }
             });
         });
@@ -513,12 +504,87 @@ protected void onStart() {
         dialog.show();
     }
 
+
+    private void updateAnnouncement(int index, String title, String content) {
+        try {
+            JSONObject announcement = announcements.getJSONObject(index);
+            long id = announcement.getLong("id");
+
+            JSONObject body = new JSONObject();
+            body.put("id", id);
+            body.put("title", title);
+            body.put("content", content);
+
+            JsonObjectRequest request = new JsonObjectRequest(
+                    Request.Method.PUT,
+                    announcementUrl,
+                    body,
+                    response -> {
+                        Log.d("ANNOUNCEMENTS", "Announcement updated");
+                        loadAnnouncements();
+                    },
+                    error -> {
+                        Log.e("ANNOUNCEMENTS", "Update failed", error);
+                        Toast.makeText(this, "Could not update announcement", Toast.LENGTH_SHORT).show();
+                    }
+            ) {
+                @Override
+                public Map<String, String> getHeaders() {
+                    return getAuthHeaders();
+                }
+            };
+
+            VolleySingleton.getInstance(this).addToRequestQueue(request);
+
+        } catch (JSONException e) {
+            Log.e("ANNOUNCEMENTS", "Could not create update request", e);
+        }
+    }
+
+
     //delete an announcement
     private void deleteAnnouncement(int index) {
-        new AlertDialog.Builder(this).setTitle("Delete Announcement").setMessage("Are you sure you want to delete this announcement?").setPositiveButton("DELETE", (dialog, which) -> {
-                    announcements.remove(index);
-                    saveAnnouncements();
-                    displayAnnouncements();
-                }).setNegativeButton("CANCEL", null).show();
+        new AlertDialog.Builder(this)
+                .setTitle("Delete Announcement")
+                .setMessage("Are you sure you want to delete this announcement?")
+                .setPositiveButton("DELETE", (dialog, which) -> {
+                    JSONObject announcement = announcements.optJSONObject(index);
+
+                    if (announcement == null) {
+                        return;
+                    }
+
+                    long id = announcement.optLong("id", -1);
+
+                    if (id == -1) {
+                        Toast.makeText(this, "Could not find announcement ID", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    JsonObjectRequest request = new JsonObjectRequest(
+                            Request.Method.DELETE,
+                            announcementUrl + "/" + id,
+                            null,
+                            response -> {
+                                Toast.makeText(this, "Announcement deleted!", Toast.LENGTH_SHORT).show();
+                                loadAnnouncements();
+                            },
+                            error -> {
+                                int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+                                Log.e("ANNOUNCEMENTS", "DELETE failed: " + code, error);
+                                Toast.makeText(this, "Could not delete announcement: " + code, Toast.LENGTH_SHORT).show();
+                            }
+                    ) {
+                        @Override
+                        public Map<String, String> getHeaders() {
+                            return getAuthHeaders();
+                        }
+                    };
+
+                    VolleySingleton.getInstance(this).addToRequestQueue(request);
+                })
+                .setNegativeButton("CANCEL", null)
+                .show();
     }
+
 }
