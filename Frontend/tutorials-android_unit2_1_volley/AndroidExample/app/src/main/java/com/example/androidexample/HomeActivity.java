@@ -41,7 +41,7 @@ public class HomeActivity extends AppCompatActivity {
     private LinearLayout announcementList;
     private JSONArray announcements = new JSONArray();
     private final String announcementUrl = "http://coms-3090-044.class.las.iastate.edu:8080/announcement";
-    //private AnnouncementWebSocketManager announcementWebSocketManager;
+    private AnnouncementWebSocketManager announcementWebSocketManager;
 
 
     //convert dp to pixels
@@ -193,41 +193,67 @@ public class HomeActivity extends AppCompatActivity {
         });
     }
 //
-//
-//    @Override
-//    protected void onStart() {
-//        super.onStart();
-//
-//        String token = getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "");
-//
-//        announcementWebSocketManager = new AnnouncementWebSocketManager(message -> {
-//            runOnUiThread(() -> {
-//                String action = message.optString("action");
-//
-//                if (action.equals("HISTORY")) {
-//                    JSONArray data = message.optJSONArray("data");
-//
-//                    if (data != null) {
-//                        announcements = data;
-//                        displayAnnouncements();
-//                    }
-//                } else {
-//                    // Refresh announcements when the server broadcasts an update
-//                    loadAnnouncements();
-//                }
-//            });
-//        });
-//        announcementWebSocketManager.connect(token);
-//    }
-//
-//    @Override
-//    protected void onStop() {
-//        if (announcementWebSocketManager != null) {
-//            announcementWebSocketManager.disconnect();
-//        }
-//
-//        super.onStop();
-//    }
+@Override
+protected void onStart() {
+    super.onStart();
+
+    String token = getSharedPreferences("TripMate", MODE_PRIVATE)
+            .getString("jwt", "");
+
+    announcementWebSocketManager = new AnnouncementWebSocketManager(new WebSocketListener() {
+
+        @Override
+        public void onWebSocketOpen(org.java_websocket.handshake.ServerHandshake handshake) {
+            Log.d("ANNOUNCEMENT_WS", "HomeActivity connected");
+        }
+
+        @Override
+        public void onWebSocketMessage(String message) {
+            try {
+                JSONObject json = new JSONObject(message);
+
+                runOnUiThread(() -> {
+                    String action = json.optString("action");
+
+                    if (action.equals("HISTORY")) {
+                        JSONArray data = json.optJSONArray("data");
+
+                        if (data != null) {
+                            announcements = data;
+                            displayAnnouncements();
+                        }
+                    } else {
+                        loadAnnouncements();
+                    }
+                });
+
+            } catch (Exception e) {
+                Log.e("ANNOUNCEMENT_WS", "Could not parse message", e);
+            }
+        }
+
+        @Override
+        public void onWebSocketClose(int code, String reason, boolean remote) {
+            Log.d("ANNOUNCEMENT_WS", "Disconnected");
+        }
+
+        @Override
+        public void onWebSocketError(Exception ex) {
+            Log.e("ANNOUNCEMENT_WS", "WebSocket error", ex);
+        }
+    });
+
+    announcementWebSocketManager.connect(token);
+    }
+    @Override
+    protected void onStop() {
+        if (announcementWebSocketManager != null) {
+            announcementWebSocketManager.disconnect();
+        }
+
+        super.onStop();
+    }
+
 
     //create navigation text
     private TextView createNavItem(String text) {
@@ -301,6 +327,11 @@ public class HomeActivity extends AppCompatActivity {
             body.put("title", title);
             body.put("content", content);
 
+            String token = getSharedPreferences("TripMate", MODE_PRIVATE)
+                    .getString("jwt", "");
+
+            Log.d("ANNOUNCEMENTS", "JWT exists: " + !token.isEmpty());
+
             JsonObjectRequest request = new JsonObjectRequest(
                     Request.Method.POST,
                     announcementUrl,
@@ -315,6 +346,14 @@ public class HomeActivity extends AppCompatActivity {
                         int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
 
                         Log.e("ANNOUNCEMENTS", "POST failed: " + code, error);
+                        if (error.networkResponse != null && error.networkResponse.data != null) {
+                            String errorBody = new String(
+                                    error.networkResponse.data,
+                                    java.nio.charset.StandardCharsets.UTF_8
+                            );
+
+                            Log.e("ANNOUNCEMENTS", "Backend error: " + errorBody);
+                        }
 
                         Toast.makeText(this, "Could not create announcement: " + code, Toast.LENGTH_SHORT).show();
                     }
@@ -340,6 +379,7 @@ public class HomeActivity extends AppCompatActivity {
         Map<String, String> headers = new HashMap<>();
         String token = getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "");
         headers.put("Authorization", "Bearer " + token);
+        Log.d("ANNOUNCEMENTS", "Sending JWT header: " + !token.isEmpty());
         return headers;
     }
 
