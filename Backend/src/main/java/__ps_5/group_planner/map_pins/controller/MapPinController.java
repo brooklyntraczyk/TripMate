@@ -1,34 +1,73 @@
 package __ps_5.group_planner.map_pins.controller;
 
+import __ps_5.group_planner.account.security.accounts.AccountDetails;
+import __ps_5.group_planner.map_pins.dto.MapPinDto;
+import __ps_5.group_planner.map_pins.request.CreateMapPinRequest;
+import __ps_5.group_planner.map_pins.request.UpdateMapPinRequest;
+import __ps_5.group_planner.map_pins.service.MapPinService;
 import __ps_5.group_planner.response.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/map-pin")
 @Tag(name = "Map Pin Controller", description = "Endpoints for managing map pins")
 public class MapPinController {
+    private final MapPinService mapPinService;
 
     @GetMapping("/all")
     public ResponseEntity<ApiResponse> getAllMapPins() {
-        return null;
+        List<MapPinDto> pins = mapPinService.getAllPins();
+        return ResponseEntity.ok(new ApiResponse("All map pins were found", pins));
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse> createMapPin() {
-        return null;
+    @PreAuthorize("hasRole('GUIDE')")
+    public ResponseEntity<ApiResponse> createMapPin(
+            @Valid @RequestBody CreateMapPinRequest request,
+            @AuthenticationPrincipal AccountDetails currentUser) {
+        try {
+            Long pinId = mapPinService.createMapPin(currentUser.getId(), request);
+            return ResponseEntity.ok(new ApiResponse("Map pin successfully created", pinId));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
     }
 
-    @PutMapping
-    public ResponseEntity<ApiResponse> updateMapPin() {
-        return null;
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('GUIDE')")
+    public ResponseEntity<ApiResponse> updateMapPin(
+            @PathVariable Long pinId,
+            @Valid @RequestBody UpdateMapPinRequest request,
+            @AuthenticationPrincipal AccountDetails currentUser) {
+        try {
+            mapPinService.updateMapPin(pinId, currentUser.getUsername(), request);
+            return ResponseEntity.ok(new ApiResponse("Map pin with id " + pinId + " was successfully updated", null));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
     }
 
     @DeleteMapping
-    public ResponseEntity<ApiResponse> deleteMapPin() {
-        return null;
+    public ResponseEntity<ApiResponse> deleteMapPin(
+            @PathVariable Long pinId,
+            @AuthenticationPrincipal AccountDetails currentUser
+    ) {
+        try {
+            mapPinService.deleteMapPinById(pinId, currentUser.getUsername());
+            return ResponseEntity.ok(new ApiResponse("Map pin with id " + pinId + " was successfully removed", null));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
     }
 }

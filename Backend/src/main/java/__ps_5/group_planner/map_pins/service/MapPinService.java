@@ -1,5 +1,7 @@
 package __ps_5.group_planner.map_pins.service;
 
+import __ps_5.group_planner.account.entity.Account;
+import __ps_5.group_planner.account.repository.AccountRepository;
 import __ps_5.group_planner.map_pins.dto.MapPinDto;
 import __ps_5.group_planner.map_pins.entity.MapPin;
 import __ps_5.group_planner.map_pins.mapper.MapPinMapper;
@@ -19,6 +21,7 @@ import java.util.List;
 public class MapPinService {
     private final MapPinRepository mapPinRepository;
     private final MapPinMapper mapPinMapper;
+    private final AccountRepository accountRepository;
 
     public List<MapPinDto> getAllPins() {
         List<MapPin> pins = mapPinRepository.findAll();
@@ -26,8 +29,12 @@ public class MapPinService {
     }
 
     @Transactional
-    public Long createMapPin(CreateMapPinRequest request) {
+    public Long createMapPin(Long guideId, CreateMapPinRequest request) {
+        Account creator = accountRepository.findById(guideId)
+                .orElseThrow(() -> new EntityNotFoundException("Guide with id " + guideId + " was not found"));
+
         MapPin pin = mapPinMapper.toEntity(request);
+        pin.setCreator(creator);
         mapPinRepository.save(pin);
         return pin.getId();
     }
@@ -54,7 +61,7 @@ public class MapPinService {
     }
 
     private void verifyPinOwnership(MapPin pin, String username) {
-        if (pin.getAccount().getUsername() != username) {
+        if (!pin.getCreator().getUsername().equals(username)) {
             throw new AccessDeniedException("You are not authorized to modify or delete this map pin");
         }
     }

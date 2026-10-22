@@ -4,4 +4,11 @@ import lombok.Data;
 
 @Data
 public class MapPinDto {
+    private Long id;
+    private double latitude;
+    private double longitude;
+    private String title;
+    private String description;
+    private String category;
+    private byte[] locationPicture;
 }
