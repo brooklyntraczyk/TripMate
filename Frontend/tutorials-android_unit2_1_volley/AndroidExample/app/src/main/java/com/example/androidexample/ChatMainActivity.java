@@ -44,7 +44,7 @@ public class ChatMainActivity extends AppCompatActivity {
 
     private String AccountURL = "http://coms-3090-044.class.las.iastate.edu:8080/account/";
 
-    private String serverURL = "ws://10.0.2.2:8080/chat/1/";
+    private String serverURL = "ws://coms-3090-044.class.las.iastate.edu:8080/chat";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -146,7 +146,7 @@ public class ChatMainActivity extends AppCompatActivity {
     //Gets all users historic conversations
     //CHANGE URL
     private void GetConversations() {
-        String url = AccountURL + "/conversations";
+        String url = serverURL;
 
         JsonObjectRequest request = new JsonObjectRequest(
                 Request.Method.GET,
@@ -246,7 +246,7 @@ public class ChatMainActivity extends AppCompatActivity {
     //CHANGE URL
     // Creates or retrieves a conversation with the selected user
     private void openConversation(int userId, String username) {
-        String url = "http://coms-3090-044.class.las.iastate.edu:8080/conversations";
+        String url = serverURL;
 
         JSONObject requestBody = new JSONObject();
 

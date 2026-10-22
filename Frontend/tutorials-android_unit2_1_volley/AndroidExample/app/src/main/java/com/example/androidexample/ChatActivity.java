@@ -25,7 +25,8 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
     private EditText msgEtx;
     private LinearLayout messages;
 
-    private String AccountURL = "http://coms-3090-044.class.las.iastate.edu:8080/account/";
+    private String serverURL = "ws://coms-3090-044.class.las.iastate.edu:8080/chat";
+    ;
 
 
     @Override
@@ -106,8 +107,7 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
     //load conversation
     //CHANGE URL
     private void getMessages(int conversationId) {
-        String url = AccountURL + "/conversations/"
-                + conversationId + "/messages";
+        String url = serverURL + conversationId + "/messages";
 
         JsonObjectRequest request = new JsonObjectRequest(
                 Request.Method.GET,
