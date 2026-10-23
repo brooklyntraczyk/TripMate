@@ -20,6 +20,7 @@ import com.android.volley.Request;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.androidexample.HomeActivity;
 import com.example.androidexample.MainActivity;
+import com.example.androidexample.NotificationService;
 import com.example.androidexample.R;
 import com.example.androidexample.VolleySingleton;
 
@@ -241,6 +242,8 @@ public class LoginActivity extends AppCompatActivity {
                         //MainActivity.global_username = username;
                         Log.d("LOGIN", "Logged in username: " + username);
 
+                        Intent notificationIntent = new Intent(this, NotificationService.class);
+                        startService(notificationIntent);
                         new Handler(Looper.getMainLooper()).postDelayed(() -> {
                             Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
                             startActivity(intent);
