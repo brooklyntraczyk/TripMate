@@ -169,6 +169,17 @@ public class HomeActivity extends AppCompatActivity {
 
         setContentView(mainLayout);
 
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+
+                requestPermissions(
+                        new String[]{android.Manifest.permission.POST_NOTIFICATIONS},
+                        100
+                );
+            }
+        }
+
         //create trip
         createTrip.setOnClickListener(v -> {
             Intent intent = new Intent(HomeActivity.this, CreateTripActivity.class);
@@ -225,6 +236,12 @@ protected void onStart() {
                         }
                     } else {
                         loadAnnouncements();
+
+                        Log.d("ANNOUNCEMENT_WS", "Notification action: " + action);
+
+                        Toast.makeText(HomeActivity.this,
+                                "TripMate announcement updated!",
+                                Toast.LENGTH_LONG).show();
                     }
                 });
 
