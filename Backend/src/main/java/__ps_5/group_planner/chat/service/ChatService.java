@@ -65,6 +65,26 @@ public class ChatService {
                 });
         return toChatDto(chat);
     }
+    @Transactional
+    public MessageDto editMessage(Long messageId, Long accountId, String newContent) {
+        Message message = messageRepository.findById(messageId)
+                .orElseThrow(() -> new EntityNotFoundException("Message with id " + messageId + " was not found"));
+        if (!message.getSender().getId().equals(accountId)) {
+            throw new AccessDeniedException("You can only edit your own messages");
+        }
+        message.setContent(newContent);
+        return toMessageDto(messageRepository.save(message));
+    }
+
+    @Transactional
+    public void deleteMessage(Long messageId, Long accountId) {
+        Message message = messageRepository.findById(messageId)
+                .orElseThrow(() -> new EntityNotFoundException("Message with id " + messageId + " was not found"));
+        if (!message.getSender().getId().equals(accountId)) {
+            throw new AccessDeniedException("You can only delete your own messages");
+        }
+        messageRepository.delete(message);
+    }
 
     private ChatDto toChatDto(Chat chat) {
         ChatDto dto = new ChatDto();
@@ -84,4 +104,5 @@ public class ChatService {
         dto.setTimestamp(message.getTimestamp().toString());
         return dto;
     }
+
 }
