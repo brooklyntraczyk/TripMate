@@ -4,6 +4,7 @@ import __ps_5.group_planner.account.security.accounts.AccountDetails;
 import __ps_5.group_planner.chat.dto.ChatDto;
 import __ps_5.group_planner.chat.dto.MessageDto;
 import __ps_5.group_planner.chat.request.CreateDirectChatRequest;
+import __ps_5.group_planner.chat.request.UpdateMessageRequest;
 import __ps_5.group_planner.chat.service.ChatService;
 import __ps_5.group_planner.response.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -56,6 +57,34 @@ public class ChatController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+        @PutMapping("/messages/{messageId}")
+        public ResponseEntity<ApiResponse> editMessage(
+                @PathVariable Long messageId,
+                @Valid @RequestBody UpdateMessageRequest request,
+                @AuthenticationPrincipal AccountDetails currentUser) {
+        try {
+            MessageDto dto = chatService.editMessage(messageId, currentUser.getId(), request.getContent());
+            return ResponseEntity.ok(new ApiResponse("Message updated", dto));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
+    @DeleteMapping("/messages/{messageId}")
+    public ResponseEntity<ApiResponse> deleteMessage(
+            @PathVariable Long messageId,
+            @AuthenticationPrincipal AccountDetails currentUser) {
+        try {
+            chatService.deleteMessage(messageId, currentUser.getId());
+            return ResponseEntity.ok(new ApiResponse("Message deleted", null));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse(e.getMessage(), null));
         }
     }
 }
