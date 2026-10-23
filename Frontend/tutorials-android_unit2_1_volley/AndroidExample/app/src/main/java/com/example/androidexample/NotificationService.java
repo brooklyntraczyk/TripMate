@@ -7,12 +7,13 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
-import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.IBinder;
 import android.util.Log;
 
 import androidx.core.app.NotificationCompat;
+
+import com.example.androidexample.admin.AnnouncementWebSocketManager;
 
 import org.java_websocket.handshake.ServerHandshake;
 import org.json.JSONObject;
