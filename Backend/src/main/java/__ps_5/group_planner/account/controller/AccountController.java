@@ -1,9 +1,11 @@
 package __ps_5.group_planner.account.controller;
 
 import __ps_5.group_planner.account.entity.Account;
+import __ps_5.group_planner.account.enums.Role;
 import __ps_5.group_planner.account.security.accounts.AccountDetails;
 import __ps_5.group_planner.account.service.AccountService;
 import __ps_5.group_planner.response.ApiResponse;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,6 +36,16 @@ public class AccountController {
 
         Account acc = accountService.getAccountByUsername(username);
         return ResponseEntity.ok(new ApiResponse("Account found!", acc));
+    }
+
+    @GetMapping("/my-role")
+    public ResponseEntity<ApiResponse> getAccountRole(@AuthenticationPrincipal AccountDetails user) {
+        try {
+            String role = accountService.getAccountRole(user.getId()).toString();
+            return ResponseEntity.ok(new ApiResponse("Role for account " + user.getUsername() + " was found", role));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
     }
 
     @PutMapping
