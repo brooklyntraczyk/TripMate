@@ -2,9 +2,11 @@ package __ps_5.group_planner.account.service;
 
 import __ps_5.group_planner.account.dto.AccountDto;
 import __ps_5.group_planner.account.entity.Account;
+import __ps_5.group_planner.account.enums.Role;
 import __ps_5.group_planner.account.repository.AccountRepository;
 import __ps_5.group_planner.account.request.CreateAccountRequest;
 import __ps_5.group_planner.account.security.accounts.AccountDetails;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -30,6 +32,12 @@ public class AccountService implements UserDetailsService {
 
     public Account getAccountByUsername(String username) {
         return accountRepository.getByUsername(username);
+    }
+
+    public Role getAccountRole(Long accountId) {
+        Account acc = accountRepository.findById(accountId)
+                .orElseThrow(() -> new EntityNotFoundException("User with id " + accountId + " was not found"));
+        return acc.getRole();
     }
 
     public void createAccount(CreateAccountRequest request) {
