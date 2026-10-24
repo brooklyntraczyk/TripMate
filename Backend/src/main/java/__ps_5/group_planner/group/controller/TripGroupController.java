@@ -1,13 +1,13 @@
 package __ps_5.group_planner.group.controller;
 
+import __ps_5.group_planner.account.dto.AccountDto;
 import __ps_5.group_planner.account.security.accounts.AccountDetails;
 import __ps_5.group_planner.group.dto.TripGroupDto;
 import __ps_5.group_planner.group.request.CreateTripGroupRequest;
 import __ps_5.group_planner.group.request.UpdateTripGroupRequest;
 import __ps_5.group_planner.group.service.TripGroupService;
 import __ps_5.group_planner.response.ApiResponse;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import __ps_5.group_planner.trip.request.CreateTripRequest;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
@@ -38,6 +38,26 @@ public class TripGroupController {
         }
     }
 
+    @GetMapping("/my-groups")
+    public ResponseEntity<ApiResponse> getAllGroupsForAccount(@AuthenticationPrincipal AccountDetails currentUser) {
+        try {
+            List<TripGroupDto> dtos = tripGroupService.getAllUserGroups(currentUser.getUsername());
+            return ResponseEntity.ok(new ApiResponse("All user groups found", dtos));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
+    @GetMapping("/{groupId}/accounts")
+    public ResponseEntity<ApiResponse> getAccountsForGroup(@PathVariable Long groupId) {
+        try {
+            List<AccountDto> accounts = tripGroupService.getAccountsForGroup(groupId);
+            return ResponseEntity.ok(new ApiResponse("Group accounts found", accounts));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
     @GetMapping("/all")
     public ResponseEntity<ApiResponse> getAllGroups() {
         List<TripGroupDto> dtos = tripGroupService.getAllGroups();
@@ -52,12 +72,28 @@ public class TripGroupController {
         return ResponseEntity.ok(new ApiResponse("Group was created successfully", id));
     }
 
-    @PutMapping
+    @PostMapping("/{groupId}/trip")
+    public ResponseEntity<ApiResponse> createTripForGroup(
+            @PathVariable Long groupId,
+            @Valid @RequestBody CreateTripRequest request,
+            @AuthenticationPrincipal AccountDetails currentUser) {
+        try {
+            Long tripId = tripGroupService.createTripForGroup(groupId, request, currentUser.getUsername());
+            return ResponseEntity.ok(new ApiResponse("Trip successfully added to group", tripId));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
+    @PutMapping("/{groupId}")
     public ResponseEntity<ApiResponse> updateGroup(
+            @PathVariable Long groupId,
             @RequestBody UpdateTripGroupRequest request,
             @AuthenticationPrincipal AccountDetails currentUser) {
         try {
-            tripGroupService.updateGroup(request, currentUser.getUsername());
+            tripGroupService.updateGroup(groupId, request, currentUser.getUsername());
             return ResponseEntity.ok(new ApiResponse("Group update was successful", null));
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
@@ -66,13 +102,28 @@ public class TripGroupController {
         }
     }
 
-    @PatchMapping("/{groupName}/join")
+    @PatchMapping("/{groupId}/join")
     public ResponseEntity<ApiResponse> joinGroup(
-            @PathVariable String groupName,
+            @PathVariable Long groupId,
             @AuthenticationPrincipal AccountDetails currentUser) {
         try {
-            tripGroupService.addAccountToGroup(groupName, currentUser.getUsername());
-            return ResponseEntity.ok(new ApiResponse("Successfully joined group " + groupName, null));
+            tripGroupService.addAccountToGroup(groupId, currentUser.getUsername());
+            return ResponseEntity.ok(new ApiResponse("Successfully joined group", null));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
+    @PatchMapping("/{groupId}/remove/{username}")
+    public ResponseEntity<ApiResponse> removePersonFromGroup(
+            @PathVariable Long groupId,
+            @PathVariable String username,
+            @AuthenticationPrincipal AccountDetails currentUser) {
+        try {
+            tripGroupService.removeAccountFromGroup(groupId, username, currentUser.getUsername());
+            return ResponseEntity.ok(new ApiResponse("Successfully removed user " + username + " from group with id " + groupId, null));
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
         } catch (IllegalArgumentException | IllegalStateException e) {

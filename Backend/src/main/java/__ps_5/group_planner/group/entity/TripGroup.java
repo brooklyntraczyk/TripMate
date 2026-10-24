@@ -47,9 +47,8 @@ public class TripGroup {
     @OneToMany(mappedBy = "tripGroup", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<AccountTripGroup> accounts = new ArrayList<>();
 
-    @OneToOne
-    @JoinColumn(name = "trip_id", unique = true)
-    private Trip trip;
+    @OneToMany(mappedBy = "tripGroup", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Trip> trips;
 
     public void addAccountTripGroup(AccountTripGroup accountTripGroup) {
         this.accounts.add(accountTripGroup);

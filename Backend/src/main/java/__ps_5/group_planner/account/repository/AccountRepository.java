@@ -8,7 +8,7 @@ import java.util.Optional;
 public interface AccountRepository extends JpaRepository<Account, Long> {
     Optional<Account> findByUsername(String username);
 
-    Account getByUsername(String username);
+    Optional<Account> getByUsername(String username);
 
     void deleteByUsername(String username);
 

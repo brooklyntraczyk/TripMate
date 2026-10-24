@@ -41,6 +41,7 @@ public class HomeActivity extends AppCompatActivity {
     //announcement UI
     private LinearLayout announcementList;
     private JSONArray announcements = new JSONArray();
+    private boolean showOlderAnnouncements = false;
     private final String announcementUrl = "http://coms-3090-044.class.las.iastate.edu:8080/announcement";
     private AnnouncementWebSocketManager announcementWebSocketManager;
 
@@ -89,18 +90,18 @@ public class HomeActivity extends AppCompatActivity {
         welcomeText.setTextSize(17);
         welcomeText.setTextColor(cream);
         welcomeText.setGravity(Gravity.CENTER);
-        welcomeText.setPadding(0, dp(8), 0, dp(25));
+        welcomeText.setPadding(0, dp(5), 0, dp(8));
 
         //announcements card
         LinearLayout announcementsLayout = new LinearLayout(this);
         announcementsLayout.setOrientation(LinearLayout.VERTICAL);
-        announcementsLayout.setPadding(dp(20), dp(18), dp(20), dp(18));
+        announcementsLayout.setPadding(dp(15), dp(6), dp(15), dp(8));
         announcementsLayout.setBackground(roundedBackground(cream, 20));
 
         //announcement title
         TextView announcementsTitle = new TextView(this);
         announcementsTitle.setText("Announcements");
-        announcementsTitle.setTextSize(20);
+        announcementsTitle.setTextSize(18);
         announcementsTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         announcementsTitle.setTextColor(green);
 
@@ -108,9 +109,16 @@ public class HomeActivity extends AppCompatActivity {
         //announcement add button
         Button addAnnouncement = new Button(this);
         addAnnouncement.setText("+");
-        addAnnouncement.setTextSize(22);
+        addAnnouncement.setTextSize(20);
         addAnnouncement.setTextColor(cream);
-        addAnnouncement.setBackground(roundedBackground(green, 12));
+        addAnnouncement.setGravity(Gravity.CENTER);
+        addAnnouncement.setIncludeFontPadding(false);
+        addAnnouncement.setPadding(0, 0, 0, 0);
+        addAnnouncement.setMinWidth(0);
+        addAnnouncement.setMinHeight(0);
+        addAnnouncement.setMinimumWidth(0);
+        addAnnouncement.setMinimumHeight(0);
+        addAnnouncement.setBackground(roundedBackground(green, 10));
 
         LinearLayout announcementHeader = new LinearLayout(this);
         announcementHeader.setOrientation(LinearLayout.HORIZONTAL);
@@ -118,12 +126,12 @@ public class HomeActivity extends AppCompatActivity {
 
         announcementHeader.addView(announcementsTitle, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
 
-        announcementHeader.addView(addAnnouncement, new LinearLayout.LayoutParams(dp(55), dp(50)));
+        announcementHeader.addView(addAnnouncement, new LinearLayout.LayoutParams(dp(38), dp(38)));
 
         //announcement list
         announcementList = new LinearLayout(this);
         announcementList.setOrientation(LinearLayout.VERTICAL);
-        announcementList.setPadding(0, dp(15), 0, 0);
+        announcementList.setPadding(0, dp(8), 0, 0);
 
         announcementsLayout.addView(announcementHeader);
         announcementsLayout.addView(announcementList);
@@ -168,6 +176,17 @@ public class HomeActivity extends AppCompatActivity {
         mainLayout.addView(bottomBar);
 
         setContentView(mainLayout);
+
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+
+                requestPermissions(
+                        new String[]{android.Manifest.permission.POST_NOTIFICATIONS},
+                        100
+                );
+            }
+        }
 
         //create trip
         createTrip.setOnClickListener(v -> {
@@ -225,6 +244,12 @@ protected void onStart() {
                         }
                     } else {
                         loadAnnouncements();
+
+                        Log.d("ANNOUNCEMENT_WS", "Notification action: " + action);
+
+                        Toast.makeText(HomeActivity.this,
+                                "TripMate announcement updated!",
+                                Toast.LENGTH_LONG).show();
                     }
                 });
 
@@ -397,7 +422,13 @@ protected void onStart() {
             return;
         }
 
+        //show newest announcement first
         for (int i = announcements.length() - 1; i >= 0; i--) {
+
+            //hide older announcements unless dropdown is expanded
+            if (i < announcements.length() - 1 && !showOlderAnnouncements) {
+                continue;
+            }
             JSONObject announcement = announcements.optJSONObject(i);
 
             if (announcement == null) {
@@ -408,11 +439,11 @@ protected void onStart() {
 
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.VERTICAL);
-            card.setPadding(dp(12), dp(12), dp(12), dp(12));
+            card.setPadding(dp(10), dp(8), dp(10), dp(8));
             card.setBackground(roundedBackground(Color.rgb(235, 240, 235), 12));
 
             LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            cardParams.bottomMargin = dp(12);
+            cardParams.bottomMargin = dp(6);
 
             TextView titleText = new TextView(this);
             titleText.setText(announcement.optString("title"));
@@ -422,9 +453,9 @@ protected void onStart() {
 
             TextView contentText = new TextView(this);
             contentText.setText(announcement.optString("content"));
-            contentText.setTextSize(15);
+            contentText.setTextSize(14);
             contentText.setTextColor(Color.DKGRAY);
-            contentText.setPadding(0, dp(8), 0, dp(8));
+            contentText.setPadding(0, dp(3), 0, dp(3));
 
             LinearLayout buttonRow = new LinearLayout(this);
             buttonRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -435,8 +466,25 @@ protected void onStart() {
             Button deleteButton = new Button(this);
             deleteButton.setText("DELETE");
 
-            buttonRow.addView(editButton);
-            buttonRow.addView(deleteButton);
+            //customize edit/delete buttons on announcements
+            editButton.setTextSize(11);
+            deleteButton.setTextSize(11);
+
+            editButton.setMinHeight(0);
+            deleteButton.setMinHeight(0);
+
+            editButton.setMinimumHeight(0);
+            deleteButton.setMinimumHeight(0);
+
+            editButton.setMinWidth(0);
+            deleteButton.setMinWidth(0);
+
+            editButton.setPadding(dp(8), 0, dp(8), 0);
+            deleteButton.setPadding(dp(8), 0, dp(8), 0);
+
+            buttonRow.addView(editButton, new LinearLayout.LayoutParams(dp(65), dp(34)));
+            LinearLayout.LayoutParams deleteParams = new LinearLayout.LayoutParams(dp(75), dp(34));deleteParams.leftMargin = dp(6);
+            buttonRow.addView(deleteButton, deleteParams);
 
             card.addView(titleText);
             card.addView(contentText);
@@ -447,6 +495,30 @@ protected void onStart() {
             editButton.setOnClickListener(v -> showAnnouncementDialog(index));
 
             deleteButton.setOnClickListener(v -> deleteAnnouncement(index));
+        }
+
+        //dropdown button for older announcements
+        if (announcements.length() > 1) {
+            TextView dropdownButton = new TextView(this);
+
+            if (showOlderAnnouncements) {
+                dropdownButton.setText("Hide older announcements ▲");
+            } else {
+                dropdownButton.setText("View older announcements ▼");
+            }
+
+            dropdownButton.setTextSize(14);
+            dropdownButton.setTextColor(green);
+            dropdownButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+            dropdownButton.setGravity(Gravity.CENTER);
+            dropdownButton.setPadding(dp(5), dp(6), dp(5), dp(2));
+            dropdownButton.setClickable(true);
+
+            dropdownButton.setOnClickListener(v -> {
+                showOlderAnnouncements = !showOlderAnnouncements;
+                displayAnnouncements();
+            });
+            announcementList.addView(dropdownButton);
         }
     }
 

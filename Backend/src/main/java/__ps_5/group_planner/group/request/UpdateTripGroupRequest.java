@@ -4,7 +4,6 @@ import lombok.Data;
 
 @Data
 public class UpdateTripGroupRequest {
-    private Long id;
     private String groupName;
     private int numOfMembers;
     private int maxMembers;

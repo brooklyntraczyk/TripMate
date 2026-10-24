@@ -1,9 +1,13 @@
 package __ps_5.group_planner.account.controller;
 
+import __ps_5.group_planner.account.dto.AccountDto;
 import __ps_5.group_planner.account.entity.Account;
 import __ps_5.group_planner.account.security.accounts.AccountDetails;
 import __ps_5.group_planner.account.service.AccountService;
 import __ps_5.group_planner.response.ApiResponse;
+import __ps_5.group_planner.trip.dto.TripDto;
+import __ps_5.group_planner.trip.entity.Trip;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,6 +15,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import __ps_5.group_planner.account.request.UpdateAccountRequest;
 import jakarta.validation.Valid;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/account")
@@ -20,8 +26,14 @@ public class AccountController {
 
     @GetMapping
     public ResponseEntity<ApiResponse> getCurrentAccount(@AuthenticationPrincipal AccountDetails currentUser) {
-        Account acc = accountService.getAccountByUsername(currentUser.getUsername());
+        AccountDto acc = accountService.getAccountByUsername(currentUser.getUsername());
         return ResponseEntity.ok(new ApiResponse("Account found!", acc));
+    }
+
+    @GetMapping("/my-trips")
+    public ResponseEntity<ApiResponse> getAllUserTrips(@AuthenticationPrincipal AccountDetails user) {
+        List<TripDto> trips = accountService.getTripsForAccount(user.getId());
+        return ResponseEntity.ok(new ApiResponse("All trips for user were found", trips));
     }
 
     @GetMapping("/{username}")
@@ -32,8 +44,18 @@ public class AccountController {
                     .body(new ApiResponse("Access denied", null));
         }
 
-        Account acc = accountService.getAccountByUsername(username);
+        AccountDto acc = accountService.getAccountByUsername(username);
         return ResponseEntity.ok(new ApiResponse("Account found!", acc));
+    }
+
+    @GetMapping("/my-role")
+    public ResponseEntity<ApiResponse> getAccountRole(@AuthenticationPrincipal AccountDetails user) {
+        try {
+            String role = accountService.getAccountRole(user.getId()).toString();
+            return ResponseEntity.ok(new ApiResponse("Role for account " + user.getUsername() + " was found", role));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
     }
 
     @PutMapping
