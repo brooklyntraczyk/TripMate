@@ -6,8 +6,6 @@ import __ps_5.group_planner.group.request.CreateTripGroupRequest;
 import __ps_5.group_planner.group.request.UpdateTripGroupRequest;
 import __ps_5.group_planner.group.service.TripGroupService;
 import __ps_5.group_planner.response.ApiResponse;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
@@ -35,6 +33,16 @@ public class TripGroupController {
         } catch(EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ApiResponse("Group with id " + id + " was not found", null));
+        }
+    }
+
+    @GetMapping("/my-groups")
+    public ResponseEntity<ApiResponse> getAllGroupsForAccount(@AuthenticationPrincipal AccountDetails currentUser) {
+        try {
+            List<TripGroupDto> dtos = tripGroupService.getAllUserGroups(currentUser.getUsername());
+            return ResponseEntity.ok(new ApiResponse("All user groups found", dtos));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
         }
     }
 

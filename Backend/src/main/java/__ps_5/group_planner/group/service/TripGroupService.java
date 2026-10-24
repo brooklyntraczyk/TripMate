@@ -10,6 +10,7 @@ import __ps_5.group_planner.group.request.CreateTripGroupRequest;
 import __ps_5.group_planner.group.request.UpdateTripGroupRequest;
 import __ps_5.group_planner.many_to_many_entities.AccountTripGroup;
 import __ps_5.group_planner.many_to_many_entities.AccountTripGroupRepository;
+import jakarta.persistence.Entity;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,14 @@ public class TripGroupService {
         TripGroup tripGroup = tripGroupRepository.findById(groupId)
                 .orElseThrow(() -> new EntityNotFoundException("Group with id " + groupId + " was not found"));
         return convertToDto(tripGroup);
+    }
+
+    public List<TripGroupDto> getAllUserGroups(String username) throws EntityNotFoundException {
+        accountRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException("Account with username " + username + " was not found"));
+
+        List<TripGroup> tripGroups = tripGroupRepository.findAllByUsername(username);
+        return tripGroups.stream().map(this::convertToDto).toList();
     }
 
     public List<TripGroupDto> getAllGroups() {

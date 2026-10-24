@@ -6,6 +6,9 @@ import __ps_5.group_planner.account.enums.Role;
 import __ps_5.group_planner.account.repository.AccountRepository;
 import __ps_5.group_planner.account.request.CreateAccountRequest;
 import __ps_5.group_planner.account.security.accounts.AccountDetails;
+import __ps_5.group_planner.group.entity.TripGroup;
+import __ps_5.group_planner.many_to_many_entities.AccountTripGroup;
+import __ps_5.group_planner.trip.entity.Trip;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +18,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import __ps_5.group_planner.account.request.UpdateAccountRequest;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -90,5 +95,17 @@ public class AccountService implements UserDetailsService {
 
     public Account getAccountById(Long id) {
         return accountRepository.getReferenceById(id);
+    }
+
+    @Transactional
+    public List<Trip> getTripsForAccount(Long accountId) {
+        Account acc = accountRepository.findById(accountId)
+                .orElseThrow(() -> new EntityNotFoundException("Account with id " + accountId + " was not found"));
+
+        return acc.getTrips().stream()
+                .map(AccountTripGroup::getTripGroup)
+                .filter(group -> group != null && group.getTrip() != null)
+                .map(TripGroup::getTrip)
+                .toList();
     }
 }
