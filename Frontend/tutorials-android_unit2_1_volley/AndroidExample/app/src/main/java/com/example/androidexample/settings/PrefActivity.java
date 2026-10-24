@@ -1,4 +1,4 @@
-package com.example.androidexample;
+package com.example.androidexample.settings;
 
 import android.content.Intent;
 import android.graphics.Color;
@@ -17,6 +17,9 @@ import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.MainActivity;
+import com.example.androidexample.R;
+import com.example.androidexample.VolleySingleton;
 import com.google.android.material.textfield.TextInputEditText;
 
 import org.json.JSONException;
@@ -69,12 +72,15 @@ public class PrefActivity extends AppCompatActivity{
 
     private Boolean profileExists = false;
 
-    private String prefsURL = " http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + MainActivity.global_username;
-
+    //private String prefsURL = " http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + MainActivity.global_username;
+    private String prefsURL; //jwt stuff
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        String username = getSharedPreferences("TripMate", MODE_PRIVATE).getString("username", ""); //jwt
+        prefsURL = "http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + username; //jwt
+
         setContentView(R.layout.activity_pref);
 
         submit_button = findViewById(R.id.submit_button);
@@ -271,7 +277,8 @@ public class PrefActivity extends AppCompatActivity{
                         try {
                             JSONObject jsonObject = new JSONObject(response);
 
-                            String user_id = jsonObject.getString(MainActivity.global_username);
+                            //String user_id = jsonObject.getString(MainActivity.global_username); //jwt
+                            String user_id = jsonObject.optString("username", "");
 
                             Log.d("Username", user_id);
 
@@ -407,7 +414,8 @@ public class PrefActivity extends AppCompatActivity{
                         try {
                             JSONObject jsonObject = new JSONObject(response);
 
-                            String user_id = jsonObject.getString(MainActivity.global_username);
+                            //String user_id = jsonObject.getString(MainActivity.global_username); //jwt
+                            String user_id = jsonObject.optString("username", ""); //jwt
 
                             Log.d("Username", user_id);
 

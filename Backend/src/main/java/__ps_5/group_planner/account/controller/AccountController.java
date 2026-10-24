@@ -1,10 +1,12 @@
 package __ps_5.group_planner.account.controller;
 
 import __ps_5.group_planner.account.entity.Account;
+import __ps_5.group_planner.account.enums.Role;
 import __ps_5.group_planner.account.security.accounts.AccountDetails;
 import __ps_5.group_planner.account.service.AccountService;
 import __ps_5.group_planner.response.ApiResponse;
 import __ps_5.group_planner.trip.entity.Trip;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -43,6 +45,16 @@ public class AccountController {
     public ResponseEntity<ApiResponse> getAllUserTrips(@AuthenticationPrincipal AccountDetails user) {
         List<Trip> trips = accountService.getTripsForAccount(user.getId());
         return ResponseEntity.ok(new ApiResponse("All trips for user were found", trips));
+    }
+
+    @GetMapping("/my-role")
+    public ResponseEntity<ApiResponse> getAccountRole(@AuthenticationPrincipal AccountDetails user) {
+        try {
+            String role = accountService.getAccountRole(user.getId()).toString();
+            return ResponseEntity.ok(new ApiResponse("Role for account " + user.getUsername() + " was found", role));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
     }
 
     @PutMapping

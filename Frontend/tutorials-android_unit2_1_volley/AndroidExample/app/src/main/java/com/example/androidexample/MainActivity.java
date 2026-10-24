@@ -15,6 +15,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.graphics.Typeface;
 
+import com.example.androidexample.auth.LoginActivity;
+
 // TripMate's new not lame color scheme!!!!!!!!!!!!!!!!!!!!
 // Sage Gray (150, 170, 160) - Main background color.
 // Forest Green (55, 95, 79) - Titles, text, and navigation.
@@ -27,7 +29,7 @@ import android.graphics.Typeface;
 
 public class MainActivity extends AppCompatActivity implements View.OnClickListener {
 
-    public static String global_username;
+    //public static String global_username;
 
     //convert dp to pixels
     private int dp(int value) {
@@ -74,8 +76,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         loginButton.setBackgroundTintList(null);
 
         //button sizing
-        LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(58));
+        LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(58));
 
         //add centered content
         centerLayout.addView(title);

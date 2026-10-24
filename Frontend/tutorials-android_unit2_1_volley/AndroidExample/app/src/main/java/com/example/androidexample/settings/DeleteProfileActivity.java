@@ -1,4 +1,5 @@
-package com.example.androidexample;
+
+package com.example.androidexample.settings;
 
 import android.graphics.Color;
 import android.os.Bundle;
@@ -12,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.VolleySingleton;
 
 public class DeleteProfileActivity extends AppCompatActivity {
 
@@ -29,13 +31,13 @@ public class DeleteProfileActivity extends AppCompatActivity {
         mainLayout.setOrientation(LinearLayout.VERTICAL);
         mainLayout.setGravity(Gravity.CENTER);
         mainLayout.setPadding(60, 60, 60, 60);
-        mainLayout.setBackgroundColor(Color.rgb(200, 200, 200));
+        mainLayout.setBackgroundColor(Color.rgb(245, 248, 246));
 
         //create title
         TextView title = new TextView(this);
         title.setText("Delete Account");
         title.setTextSize(32);
-        title.setTextColor(Color.rgb(55, 90, 60));
+        title.setTextColor(Color.rgb(55, 95, 79));
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, 0, 0, 40);
 
@@ -43,6 +45,7 @@ public class DeleteProfileActivity extends AppCompatActivity {
         TextView warningText = new TextView(this);
         warningText.setText("Enter your username to delete your account.");
         warningText.setTextSize(18);
+        warningText.setTextColor(Color.rgb(55, 95, 79));
         warningText.setGravity(Gravity.CENTER);
         warningText.setPadding(0, 0, 0, 30);
 
@@ -50,6 +53,8 @@ public class DeleteProfileActivity extends AppCompatActivity {
         usernameInput = new EditText(this);
         usernameInput.setHint("Username");
         usernameInput.setTextSize(18);
+        usernameInput.setTextColor(Color.rgb(55, 95, 79));
+        usernameInput.setHintTextColor(Color.rgb(150, 170, 160));
         usernameInput.setSingleLine(true);
 
         //delete button
@@ -57,18 +62,20 @@ public class DeleteProfileActivity extends AppCompatActivity {
         deleteButton.setText("DELETE ACCOUNT");
         deleteButton.setTextSize(18);
         deleteButton.setTextColor(Color.WHITE);
-        deleteButton.setBackgroundColor(Color.rgb(105, 75, 50));
+        deleteButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(55, 95, 79)));
 
         //cancel button
         cancelButton = new Button(this);
         cancelButton.setText("CANCEL");
         cancelButton.setTextSize(18);
+        cancelButton.setTextColor(Color.WHITE);
+        cancelButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(150, 170, 160)));
 
         //status text
         statusText = new TextView(this);
         statusText.setText("");
         statusText.setTextSize(16);
-        statusText.setTextColor(Color.rgb(105, 75, 50));
+        statusText.setTextColor(Color.rgb(55, 95, 79));
         statusText.setGravity(Gravity.CENTER);
         statusText.setPadding(0, 30, 0, 0);
 
@@ -100,10 +107,6 @@ public class DeleteProfileActivity extends AppCompatActivity {
             finish();
         });
     }
-
-
-
-
 
     private void makeDeleteReq(String username) {
 

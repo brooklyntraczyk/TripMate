@@ -1,4 +1,4 @@
-package com.example.androidexample;
+package com.example.androidexample.auth;
 
 import android.content.Intent;
 import android.graphics.Color;
@@ -6,10 +6,10 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
+import android.util.Log;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -18,6 +18,11 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.example.androidexample.HomeActivity;
+import com.example.androidexample.MainActivity;
+import com.example.androidexample.NotificationService;
+import com.example.androidexample.R;
+import com.example.androidexample.VolleySingleton;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -217,14 +222,28 @@ public class LoginActivity extends AppCompatActivity {
                 LOGIN_URL,
                 loginData,
 
-                //successful login
+                //successful login - added jwt stuff here
                 response -> {
                     try {
                         String message = response.getString("message");
+                        Log.d("LOGIN", "Login response received");
+                        Log.d("LOGIN", "Response contains data: " + response.has("data"));
                         statusText.setText(message);
 
-                        MainActivity.global_username = username;
+                        //save JWT token for authenticated requests
+                        JSONObject data = response.getJSONObject("data");
+                        String token = data.getString("token");
+                        getSharedPreferences("TripMate", MODE_PRIVATE)
+                                .edit()
+                                .putString("jwt", token)
+                                .putString("username", username)
+                                .apply();
 
+                        //MainActivity.global_username = username;
+                        Log.d("LOGIN", "Logged in username: " + username);
+
+                        Intent notificationIntent = new Intent(this, NotificationService.class);
+                        startService(notificationIntent);
                         new Handler(Looper.getMainLooper()).postDelayed(() -> {
                             Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
                             startActivity(intent);

@@ -1,4 +1,4 @@
-package com.example.androidexample;
+package com.example.androidexample.settings;
 
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -19,6 +19,11 @@ import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.HomeActivity;
+import com.example.androidexample.MainActivity;
+import com.example.androidexample.R;
+import com.example.androidexample.VolleySingleton;
+import com.example.androidexample.trips.MyTrips;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -61,11 +66,15 @@ public class ProfileDisplay extends AppCompatActivity {
 
     private String userURL = "http://coms-3090-044.class.las.iastate.edu:8080/account/";
 
-    private String prefsURL = " http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + MainActivity.global_username;
+    //private String prefsURL = " http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + MainActivity.global_username;
+    private String prefsURL; //jwt
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        String username = getSharedPreferences("TripMate", MODE_PRIVATE).getString("username", ""); //jwt
+        prefsURL = "http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + username; //jwt
+
         setContentView(R.layout.display_profile);
 
         back_button = findViewById(R.id.profile_back_button);
@@ -132,7 +141,9 @@ public class ProfileDisplay extends AppCompatActivity {
     }
 
     private void makeUserGetReq() {
-        String req_URL = userURL + MainActivity.global_username;
+        String username = getSharedPreferences("TripMate", MODE_PRIVATE).getString("username", ""); //jwt
+        String req_URL = userURL + username; //jwt
+
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
                 req_URL,
