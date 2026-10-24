@@ -1,10 +1,11 @@
 package __ps_5.group_planner.account.controller;
 
+import __ps_5.group_planner.account.dto.AccountDto;
 import __ps_5.group_planner.account.entity.Account;
-import __ps_5.group_planner.account.enums.Role;
 import __ps_5.group_planner.account.security.accounts.AccountDetails;
 import __ps_5.group_planner.account.service.AccountService;
 import __ps_5.group_planner.response.ApiResponse;
+import __ps_5.group_planner.trip.dto.TripDto;
 import __ps_5.group_planner.trip.entity.Trip;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -25,8 +26,14 @@ public class AccountController {
 
     @GetMapping
     public ResponseEntity<ApiResponse> getCurrentAccount(@AuthenticationPrincipal AccountDetails currentUser) {
-        Account acc = accountService.getAccountByUsername(currentUser.getUsername());
+        AccountDto acc = accountService.getAccountByUsername(currentUser.getUsername());
         return ResponseEntity.ok(new ApiResponse("Account found!", acc));
+    }
+
+    @GetMapping("/my-trips")
+    public ResponseEntity<ApiResponse> getAllUserTrips(@AuthenticationPrincipal AccountDetails user) {
+        List<TripDto> trips = accountService.getTripsForAccount(user.getId());
+        return ResponseEntity.ok(new ApiResponse("All trips for user were found", trips));
     }
 
     @GetMapping("/{username}")
@@ -37,14 +44,8 @@ public class AccountController {
                     .body(new ApiResponse("Access denied", null));
         }
 
-        Account acc = accountService.getAccountByUsername(username);
+        AccountDto acc = accountService.getAccountByUsername(username);
         return ResponseEntity.ok(new ApiResponse("Account found!", acc));
-    }
-
-    @GetMapping("/my-trips")
-    public ResponseEntity<ApiResponse> getAllUserTrips(@AuthenticationPrincipal AccountDetails user) {
-        List<Trip> trips = accountService.getTripsForAccount(user.getId());
-        return ResponseEntity.ok(new ApiResponse("All trips for user were found", trips));
     }
 
     @GetMapping("/my-role")

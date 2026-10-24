@@ -46,13 +46,6 @@ public class TripService {
     }
 
     @Transactional
-    public Long createTrip(CreateTripRequest request) {
-        Trip trip = tripMapper.toEntity(request);
-        tripRepository.save(trip);
-        return trip.getId();
-    }
-
-    @Transactional
     public void deleteTripById(Long id, String username) throws EntityNotFoundException {
         Trip trip = tripRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Trip with id " + id + " was not found"));
