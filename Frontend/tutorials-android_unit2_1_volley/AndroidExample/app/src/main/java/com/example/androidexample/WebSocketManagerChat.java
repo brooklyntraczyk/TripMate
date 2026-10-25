@@ -57,16 +57,22 @@ public class WebSocketManagerChat {
     /**
      * Initiates a WebSocket connection to the specified server URL. This method
      * establishes a connection with the WebSocket server located at the given URL.
-     *
-     * @param serverUrl The URL of the WebSocket server to connect to.
      */
-    public void connectWebSocket(String serverUrl) {
+    public void connectWebSocket(int chatId, int userId, String token) {
+
         try {
-            URI serverUri = URI.create(serverUrl);
+            String url =
+                    "ws://coms-3090-044.class.las.iastate.edu:8080/chat/"
+                            + chatId + "/" + userId
+                            + "?token="
+                            + java.net.URLEncoder.encode(token, "UTF-8");
+
+            URI serverUri = URI.create(url);
             webSocketClient = new MyWebSocketClient(serverUri);
             webSocketClient.connect();
+
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.e("WebSocket", "Connection failed", e);
         }
     }
 

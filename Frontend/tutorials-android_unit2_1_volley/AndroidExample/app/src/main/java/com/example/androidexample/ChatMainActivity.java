@@ -28,6 +28,9 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class ChatMainActivity extends AppCompatActivity {
 
     private Button home_button;
@@ -42,13 +45,10 @@ public class ChatMainActivity extends AppCompatActivity {
 
     private TextInputEditText new_user;
 
-    //private String AccountURL = "http://coms-3090-044.class.las.iastate.edu:8080/account/";
-
-   // private String serverURL = "ws://coms-3090-044.class.las.iastate.edu:8080/chat";
-
     private String token;
     private int myUserId = -1;
 
+    private String myUsername;
     private String baseURL = "http://coms-3090-044.class.las.iastate.edu:8080";
 
     @Override
@@ -61,7 +61,7 @@ public class ChatMainActivity extends AppCompatActivity {
                 getSharedPreferences("TripMate", MODE_PRIVATE);
 
         token = prefs.getString("jwt", null);
-        String myUsername = prefs.getString("username", null);
+        myUsername = prefs.getString("username", null);
 
         /* initialize UI elements */
         home_button = findViewById(R.id.main_chat_home);
@@ -89,136 +89,258 @@ public class ChatMainActivity extends AppCompatActivity {
 
         /* search button listener */
         search_button.setOnClickListener(view -> {
-            // got to chat activity
-           // makeGetReq();
-            Intent intent = new Intent(this, HomeActivity.class);
-            startActivity(intent);
+            String username = new_user.getText().toString().trim();
+
+            if (username.isEmpty()) {
+                new_user.setError("Enter a username");
+                return;
+            }
+
+            if (token == null || token.isEmpty()) {
+                new_user.setError("Please log in again");
+                return;
+            }
+
+            if (myUserId == -1) {
+                new_user.setError("Account is still loading");
+                return;
+            }
+
+            if (username.equalsIgnoreCase(myUsername)) {
+                new_user.setError("You cannot chat with yourself");
+                return;
+            }
+
+            openConversation(username);
         });
 
+        if (token == null || token.isEmpty()) {
+            Log.e("ChatMain", "No saved JWT. Please log in.");
+            return;
+        }
+
+        getMyAccount();
     }
 
-    
-    //searches for user
-    private void GetSearchUser(String query) {
-        String url = AccountURL + "/users/search?query="
-                + Uri.encode(query);
-
-        StringRequest request = new StringRequest(
-                Request.Method.GET,
-                url,
-                response -> {
-                    try {
-                        JSONObject json = new JSONObject(response);
-                        JSONArray users = json.getJSONArray("users");
-
-                        for (int i = 0; i < users.length(); i++) {
-                            JSONObject user = users.getJSONObject(i);
-
-                            int userId = user.getInt("id");
-                            String username = user.getString("username");
-
-                            // Add a clickable row to your users layout.
-                            addNewChat(userId, username);
-                        }
-
-                    } catch (JSONException e) {
-                        e.printStackTrace();
-                    }
-                },
-                error -> Log.e("UserSearch", "Search failed", error)
-        );
-
-        Volley.newRequestQueue(this).add(request);
+    // Adds the JWT to authenticated REST requests.
+    private Map<String, String> getAuthHeaders() {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Authorization", "Bearer " + token);
+        return headers;
     }
 
-    //helper method to add user to linear layout of past chats
-    private void addNewChat(int userId, String username) {
-        TextView userView = new TextView(this);
-
-        userView.setText(username);
-        userView.setTextSize(18);
-        userView.setPadding(16, 20, 16, 20);
-
-        LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-
-        params.setMargins(0, 4, 0, 4);
-
-        userView.setLayoutParams(params);
-
-        userView.setOnClickListener(v -> {
-            openConversation(userId, username);
-        });
-
-        user_list.addView(userView);
-    }
-
-    //Gets all users historic conversations
-    //CHANGE URL
-    private void GetConversations() {
-        String url = serverURL;
-
+    //find account using jwt
+    private void getMyAccount() {
         JsonObjectRequest request = new JsonObjectRequest(
                 Request.Method.GET,
-                url,
+                baseURL + "/account",
                 null,
                 response -> {
                     try {
-                        JSONArray conversations =
-                                response.getJSONArray("conversations");
+                        Log.d("MyAccount", response.toString());
 
-                        user_list.removeAllViews();
+                        JSONObject account = response;
 
-                        for (int i = 0; i < conversations.length(); i++) {
-                            JSONObject chat =
-                                    conversations.getJSONObject(i);
-
-                            int conversationId = chat.getInt("id");
-                            int otherUserId = chat.getInt("otherUserId");
-                            String username =
-                                    chat.getString("otherUsername");
-                            String lastMessage =
-                                    chat.optString("lastMessage", "");
-
-                            addPastChat(
-                                    username,
-                                    lastMessage,
-                                    conversationId,
-                                    otherUserId
-                            );
+                        if (response.has("data")
+                                && response.optJSONObject("data") != null) {
+                            account = response.getJSONObject("data");
                         }
 
+                        myUserId = account.optInt("id", -1);
+
+                        if (myUserId == -1) {
+                            Log.e("MyAccount",
+                                    "Account ID not found in response");
+                            return;
+                        }
+
+                        // Load past chats after the account ID is known.
+                        getConversations();
+
                     } catch (JSONException e) {
-                        e.printStackTrace();
+                        Log.e("MyAccount", "Could not parse account", e);
                     }
                 },
-                error -> Log.e("Conversations", "GET failed", error)
-        );
+                error -> Log.e("MyAccount",
+                        "Account request failed", error)
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
 
         Volley.newRequestQueue(this).add(request);
     }
 
+    //gets all of the users historic conversations
+    private void getConversations() {
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                baseURL + "/chats",
+                null,
+                response -> {
+                    try {
+                        Log.d("Chats", response.toString());
+
+                        JSONArray chats = response.optJSONArray("chats");
+
+                        if (chats == null) {
+                            chats = response.optJSONArray("conversations");
+                        }
+
+                        if (chats == null) {
+                            JSONObject data =
+                                    response.optJSONObject("data");
+
+                            if (data != null) {
+                                chats = data.optJSONArray("chats");
+                            } else {
+                                chats = response.optJSONArray("data");
+                            }
+                        }
+
+                        if (chats == null) {
+                            Log.e("Chats",
+                                    "Could not find chat array in response");
+                            return;
+                        }
+
+                        user_list.removeAllViews();
+
+                        for (int i = 0; i < chats.length(); i++) {
+                            JSONObject chat = chats.getJSONObject(i);
+
+                            int chatId = chat.optInt(
+                                    "id", chat.optInt("chatId", -1));
+
+                            String username =
+                                    chat.optString("otherUsername", "");
+
+                            int otherUserId =
+                                    chat.optInt("otherUserId", -1);
+
+                            String lastMessage =
+                                    chat.optString("lastMessage", "");
+
+                            if (chatId == -1 || username.isEmpty()) {
+                                // The response may use a different schema.
+                                Log.w("Chats",
+                                        "Skipping chat with missing fields: "
+                                                + chat);
+                                continue;
+                            }
+
+                            addPastChat(
+                                    username, lastMessage,
+                                    chatId, otherUserId);
+                        }
+
+                    } catch (JSONException e) {
+                        Log.e("Chats", "Could not parse chats", e);
+                    }
+                },
+                error -> Log.e("Chats", "GET /chats failed", error)
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        Volley.newRequestQueue(this).add(request);
+    }
+
+    // Starts a direct chat or retrieves the existing one.
+    private void openConversation(String username) {
+        String url = baseURL + "/chats/direct";
+
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("username", username);
+        } catch (JSONException e) {
+            Log.e("Conversation", "Could not create request", e);
+            return;
+        }
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.POST,
+                url,
+                body,
+                response -> {
+                    Log.d("Conversation", response.toString());
+
+                    int chatId = response.optInt(
+                            "id",
+                            response.optInt(
+                                    "chatId",
+                                    response.optInt("conversationId", -1)));
+
+                    if (chatId == -1) {
+                        Log.e("Conversation",
+                                "Chat ID missing from response");
+                        return;
+                    }
+
+                    int otherUserId = response.optInt("otherUserId", -1);
+                    String returnedUsername =
+                            response.optString("username", username);
+
+                    // Add to the past-chat list only after success.
+                    addPastChat(returnedUsername, "", chatId, otherUserId);
+
+                    Intent intent = new Intent(
+                            ChatMainActivity.this, ChatActivity.class);
+
+                    intent.putExtra("conversationId", chatId);
+                    intent.putExtra("myUserId", myUserId);
+                    intent.putExtra("otherUserId", otherUserId);
+                    intent.putExtra("username", returnedUsername);
+                    intent.putExtra("token", token);
+
+                    startActivity(intent);
+                },
+                error -> Log.e("Conversation",
+                        "POST /chats/direct failed", error)
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        Volley.newRequestQueue(this).add(request);
+    }
+
+    // Displays existing chats and chats started successfully.
     private void addPastChat(
             String username,
             String lastMessage,
-            int conversationId,
+            int chatId,
             int otherUserId) {
 
-        // Create a vertical layout for this chat row
+        // Prevent duplicate rows for the same chat.
+        for (int i = 0; i < user_list.getChildCount(); i++) {
+            android.view.View child = user_list.getChildAt(i);
+            Object existingId = child.getTag();
+
+            if (existingId != null
+                    && existingId.toString().equals(String.valueOf(chatId))) {
+                return;
+            }
+        }
+
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.VERTICAL);
         row.setPadding(16, 16, 16, 16);
+        row.setTag(chatId);
 
-        // Display username
         TextView nameView = new TextView(this);
         nameView.setText(username);
         nameView.setTextSize(18);
         nameView.setTypeface(null, android.graphics.Typeface.BOLD);
 
-        // Display last message
         TextView lastMessageView = new TextView(this);
         lastMessageView.setText(lastMessage);
         lastMessageView.setTextSize(14);
@@ -226,104 +348,38 @@ public class ChatMainActivity extends AppCompatActivity {
         row.addView(nameView);
         row.addView(lastMessageView);
 
-        // Set row size and margins
         LinearLayout.LayoutParams params =
                 new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
 
         params.setMargins(0, 4, 0, 4);
         row.setLayoutParams(params);
 
-        // Open the selected conversation
         row.setOnClickListener(v -> {
             Intent intent = new Intent(
-                    ChatMainActivity.this,
-                    ChatActivity.class
-            );
+                    ChatMainActivity.this, ChatActivity.class);
 
-            intent.putExtra("conversationId", conversationId);
+            intent.putExtra("conversationId", chatId);
+            intent.putExtra("myUserId", myUserId);
             intent.putExtra("otherUserId", otherUserId);
             intent.putExtra("username", username);
+            intent.putExtra("token", token);
 
             startActivity(intent);
         });
 
-        // Add the row to your past chats LinearLayout
-        user_list.addView(row);
         user_list.addView(row);
     }
-    //When the user searches for a user to chat with
-    //creates new conversstion
-    //CHANGE URL
-    // Creates or retrieves a conversation with the selected user
-    private void openConversation(int userId, String username) {
-        String url = serverURL;
 
-        JSONObject requestBody = new JSONObject();
+    @Override
+    protected void onResume() {
+        super.onResume();
 
-        try {
-            requestBody.put("otherUserId", userId);
-        } catch (JSONException e) {
-            Log.e("Conversation", "Could not create request body", e);
-            return;
+        // Refresh past chats when returning from a conversation.
+        if (token != null && myUserId != -1) {
+            getConversations();
         }
-
-        JsonObjectRequest request = new JsonObjectRequest(
-                Request.Method.POST,
-                url,
-                requestBody,
-
-                response -> {
-                    try {
-                        // Accept either response key, depending on your backend
-                        int conversationId = response.optInt("conversationId", -1);
-
-                        if (conversationId == -1) {
-                            conversationId = response.optInt("id", -1);
-                        }
-
-                        if (conversationId == -1) {
-                            Log.e("Conversation",
-                                    "No conversation ID returned: " + response);
-                            return;
-                        }
-
-                        // Add the conversation to the past chats list
-                        addPastChat(
-                                username,
-                                "",
-                                conversationId,
-                                userId
-                        );
-
-                        // Open the conversation screen
-                        Intent intent = new Intent(
-                                ChatMainActivity.this,
-                                ChatActivity.class
-                        );
-
-                        intent.putExtra("conversationId", conversationId);
-                        intent.putExtra("otherUserId", userId);
-                        intent.putExtra("username", username);
-
-                        startActivity(intent);
-
-                    } catch (Exception e) {
-                        Log.e("Conversation",
-                                "Error opening conversation", e);
-                    }
-                },
-
-                error -> Log.e(
-                        "Conversation",
-                        "Failed to create or retrieve conversation",
-                        error
-                )
-        );
-
-        Volley.newRequestQueue(this).add(request);
     }
 
 }

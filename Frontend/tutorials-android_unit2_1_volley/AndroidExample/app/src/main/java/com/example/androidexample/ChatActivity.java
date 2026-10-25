@@ -3,6 +3,7 @@ package com.example.androidexample;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.Gravity;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -20,19 +21,40 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class ChatActivity extends AppCompatActivity implements WebSocketListener {
     private Button sendBtn, backMainBtn;
     private EditText msgEtx;
     private LinearLayout messages;
-
-    private String serverURL = "ws://coms-3090-044.class.las.iastate.edu:8080/chat";
-    ;
+    private int conversationId = -1;
+    private int myUserId = -1;
+    private String token;
+    private String baseURL = "http://coms-3090-044.class.las.iastate.edu:8080";
+    private String username;
 
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.chat_activity);
+
+        //jwt stuff
+        conversationId = getIntent().getIntExtra("conversationId", -1);
+
+        myUserId = getIntent().getIntExtra("myUserId", -1);
+
+        token = getIntent().getStringExtra("token");
+
+        username = getIntent().getStringExtra("username");
+
+        if (token == null || token.isEmpty()
+                || conversationId == -1 || myUserId == -1) {
+            Log.e("ChatActivity",
+                    "Missing token, chat ID, or user ID");
+            return;
+        }
 
         /* initialize UI elements */
         sendBtn = (Button) findViewById(R.id.send_chat_button);
@@ -44,28 +66,27 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         /* connect this activity to the websocket instance */
         WebSocketManagerChat.getInstance().setWebSocketListener(ChatActivity.this);
 
+        // Connect to this specific conversation.
+        WebSocketManagerChat.getInstance()
+                .connectWebSocket(conversationId, myUserId, token);
 
-        //get converstion and username from prior screen
-        int conversationId = getIntent()
-                .getIntExtra("conversationId", -1);
+        // Load previous messages.
+        getMessages(conversationId);
 
-        String username = getIntent()
-                .getStringExtra("username");
 
         /* send button listener */
         sendBtn.setOnClickListener(v -> {
             String message = msgEtx.getText().toString().trim();
             if (message.isEmpty()) {
-                Toast.makeText(ChatActivity.this, "Message cannot be empty!", Toast.LENGTH_SHORT).show();
-            } else {
-                try {
-                    // send message
-                    WebSocketManagerChat.getInstance().sendMessage(msgEtx.getText().toString());
-                    msgEtx.setText(""); //clear text box
-                } catch (Exception e) {
-                    Log.d("ExceptionSendMessage:", e.getMessage().toString());
-                }
+                msgEtx.setError("Enter a message");
+                return;
             }
+
+            // Sends raw text. Confirm the backend's expected format.
+            WebSocketManagerChat.getInstance().sendMessage(message);
+
+            // Clear the input after attempting to send.
+            msgEtx.setText("");
         });
 
         /* back button listener */
@@ -76,6 +97,11 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         });
     }
 
+    private Map<String, String> getAuthHeaders() {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Authorization", "Bearer " + token);
+        return headers;
+    }
 
     @Override
     public void onWebSocketMessage(String message) {
@@ -92,22 +118,29 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
 
     @Override
     public void onWebSocketClose(int code, String reason, boolean remote) {
-        String closedBy = remote ? "server" : "local";
-        runOnUiThread(() -> {
-            addMessageToLayout("Connection closed by " + closedBy + "\nReason: " + reason,-1);
-        });
+        Log.d("ChatWebSocket", "Connection closed: " + reason);
     }
 
     @Override
-    public void onWebSocketOpen(ServerHandshake handshakedata) {}
+    public void onWebSocketOpen(ServerHandshake handshakedata) {
+        Log.d("ChatWebSocket", "Connected to chat " + conversationId);
+    }
 
     @Override
-    public void onWebSocketError(Exception ex) {}
+    public void onWebSocketError(Exception ex) {
+        Log.e("ChatWebSocket", "WebSocket error", ex);
+    }
+
+    @Override
+    protected void onDestroy() {
+        WebSocketManagerChat.getInstance().removeWebSocketListener();
+        super.onDestroy();
+    }
 
     //load conversation
-    //CHANGE URL
     private void getMessages(int conversationId) {
-        String url = serverURL + conversationId + "/messages";
+        String url = baseURL + "/chats/"
+                + conversationId + "/messages";
 
         JsonObjectRequest request = new JsonObjectRequest(
                 Request.Method.GET,
@@ -115,31 +148,62 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
                 null,
                 response -> {
                     try {
-                        JSONArray messageArray =
-                                response.getJSONArray("messages");
+                        Log.d("ChatMessages", response.toString());
 
-                        // Clear the LinearLayout, not the JSON array.
+                        JSONArray messageArray =
+                                response.optJSONArray("messages");
+
+                        if (messageArray == null) {
+                            JSONObject data =
+                                    response.optJSONObject("data");
+
+                            if (data != null) {
+                                messageArray =
+                                        data.optJSONArray("messages");
+                            } else {
+                                messageArray =
+                                        response.optJSONArray("data");
+                            }
+                        }
+
+                        if (messageArray == null) {
+                            Log.e("ChatMessages",
+                                    "Messages array not found");
+                            return;
+                        }
+
                         messages.removeAllViews();
 
                         for (int i = 0; i < messageArray.length(); i++) {
                             JSONObject message =
                                     messageArray.getJSONObject(i);
 
-                            String text =
-                                    message.getString("message");
+                            String content =
+                                    message.optString(
+                                            "content",
+                                            message.optString("message", ""));
 
                             int senderId =
-                                    message.getInt("senderId");
+                                    message.optInt(
+                                            "senderId",
+                                            message.optInt("sender_id", -1));
 
-                            addMessageToLayout(text, senderId);
+                            addMessageToLayout(content, senderId);
                         }
 
                     } catch (JSONException e) {
-                        Log.e("ChatMessages", "JSON parsing failed", e);
+                        Log.e("ChatMessages",
+                                "Could not parse messages", e);
                     }
                 },
-                error -> Log.e("ChatMessages", "GET failed", error)
-        );
+                error -> Log.e("ChatMessages",
+                        "GET messages failed", error)
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
 
         Volley.newRequestQueue(this).add(request);
     }
@@ -155,11 +219,16 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         LinearLayout.LayoutParams params =
                 new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+
+        if (senderId == myUserId) {
+            messageView.setGravity(Gravity.END);
+        } else {
+            messageView.setGravity(Gravity.START);
+        }
 
         params.setMargins(0, 4, 0, 4);
-
         messages.addView(messageView, params);
     }
+
 }
