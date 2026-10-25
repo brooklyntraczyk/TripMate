@@ -11,6 +11,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.content.Intent;
+import com.example.androidexample.settings.SettingsActivity;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -133,8 +135,11 @@ public class AdminActivity extends AppCompatActivity {
         usersNav.setOnClickListener(v ->
                 Toast.makeText(this, "Manage Users coming soon", Toast.LENGTH_SHORT).show());
 
-        settingsNav.setOnClickListener(v ->
-                Toast.makeText(this, "Settings coming soon", Toast.LENGTH_SHORT).show());
+        //open settings
+        settingsNav.setOnClickListener(v -> {
+            Intent intent = new Intent(AdminActivity.this, SettingsActivity.class);
+            startActivity(intent);
+        });
     }
 
     //create dashboard section

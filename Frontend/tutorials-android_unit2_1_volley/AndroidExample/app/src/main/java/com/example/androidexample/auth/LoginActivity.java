@@ -20,6 +20,7 @@ import com.android.volley.Request;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.androidexample.HomeActivity;
 import com.example.androidexample.MainActivity;
+import com.example.androidexample.admin.AdminActivity;
 import com.example.androidexample.NotificationService;
 import com.example.androidexample.R;
 import com.example.androidexample.VolleySingleton;
@@ -244,11 +245,18 @@ public class LoginActivity extends AppCompatActivity {
 
                         Intent notificationIntent = new Intent(this, NotificationService.class);
                         startService(notificationIntent);
-                        new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                            Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
+                        new Handler(Looper.getMainLooper()).postDelayed(() -> { //temp solution
+                            Intent intent;
+
+                            if (username.equalsIgnoreCase("admin")) {
+                                intent = new Intent(LoginActivity.this, AdminActivity.class);
+                            } else {
+                                intent = new Intent(LoginActivity.this, HomeActivity.class);
+                            }
+
                             startActivity(intent);
                             finish();
-                        }, 150);
+                        }, 150); //temp ends
 
                     } catch (JSONException e) {
                         statusText.setText("Could not read server response.");
