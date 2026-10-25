@@ -24,6 +24,7 @@ import com.example.androidexample.MainActivity;
 import com.example.androidexample.R;
 import com.example.androidexample.VolleySingleton;
 import com.example.androidexample.trips.MyTrips;
+import com.example.androidexample.admin.AdminActivity;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -108,19 +109,24 @@ public class ProfileDisplay extends AppCompatActivity {
         makeGetReq();
 
         //go back to the settings page
-        back_button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(ProfileDisplay.this, SettingsActivity.class));
-            }
+        back_button.setOnClickListener(v -> {
+            finish();
         });
 
-        //go back to the home page
-        home_button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(ProfileDisplay.this, HomeActivity.class));
+
+        //go back to the correct home page
+        home_button.setOnClickListener(v -> {
+            String username2 = getSharedPreferences("TripMate", MODE_PRIVATE).getString("username", "");
+            Intent intent;
+            if (username2.equalsIgnoreCase("admin")) {
+                intent = new Intent(ProfileDisplay.this, AdminActivity.class);
+            } else {
+                intent = new Intent(ProfileDisplay.this, HomeActivity.class);
             }
+
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
         });
 
         //go to the MyTrips page

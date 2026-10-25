@@ -45,11 +45,8 @@ public class AllUserPrefs extends AppCompatActivity {
         makeGetReq();
 
         //go back to the settings page
-        back_button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(AllUserPrefs.this, SettingsActivity.class));
-            }
+        back_button.setOnClickListener(v -> {
+            finish();
         });
     }
     private void makeGetReq() {

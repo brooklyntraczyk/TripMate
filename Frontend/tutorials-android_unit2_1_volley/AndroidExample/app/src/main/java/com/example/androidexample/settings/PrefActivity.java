@@ -184,17 +184,13 @@ public class PrefActivity extends AppCompatActivity{
                     } else {
                          makePostReq();
                     }
-                    startActivity(new Intent(PrefActivity.this, SettingsActivity.class));
-                }
+                    finish();                }    //*************************************8
             }
 
         });
 
-        cancel_button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(PrefActivity.this, SettingsActivity.class));
-            }
+        cancel_button.setOnClickListener(v -> {
+            finish();
         });
 
     }
