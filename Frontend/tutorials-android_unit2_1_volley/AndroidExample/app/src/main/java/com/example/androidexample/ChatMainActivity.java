@@ -42,14 +42,26 @@ public class ChatMainActivity extends AppCompatActivity {
 
     private TextInputEditText new_user;
 
-    private String AccountURL = "http://coms-3090-044.class.las.iastate.edu:8080/account/";
+    //private String AccountURL = "http://coms-3090-044.class.las.iastate.edu:8080/account/";
 
-    private String serverURL = "ws://coms-3090-044.class.las.iastate.edu:8080/chat";
+   // private String serverURL = "ws://coms-3090-044.class.las.iastate.edu:8080/chat";
+
+    private String token;
+    private int myUserId = -1;
+
+    private String baseURL = "http://coms-3090-044.class.las.iastate.edu:8080";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main_chat_activity);
+
+        //jwt stuff
+        android.content.SharedPreferences prefs =
+                getSharedPreferences("TripMate", MODE_PRIVATE);
+
+        token = prefs.getString("jwt", null);
+        String myUsername = prefs.getString("username", null);
 
         /* initialize UI elements */
         home_button = findViewById(R.id.main_chat_home);
@@ -85,6 +97,7 @@ public class ChatMainActivity extends AppCompatActivity {
 
     }
 
+    
     //searches for user
     private void GetSearchUser(String query) {
         String url = AccountURL + "/users/search?query="
