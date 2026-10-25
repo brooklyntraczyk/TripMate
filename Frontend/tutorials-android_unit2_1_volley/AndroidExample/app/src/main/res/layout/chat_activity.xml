@@ -16,8 +16,8 @@
 
     <ScrollView
         android:id="@+id/chat_scroll"
-        android:layout_width="391dp"
-        android:layout_height="574dp"
+        android:layout_width="356dp"
+        android:layout_height="524dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/chat_back_button">

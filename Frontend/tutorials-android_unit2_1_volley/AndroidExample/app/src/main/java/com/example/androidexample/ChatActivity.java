@@ -103,18 +103,24 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         return headers;
     }
 
+
     @Override
     public void onWebSocketMessage(String message) {
-        /**
-         * In Android, all UI-related operations must be performed on the main UI thread
-         * to ensure smooth and responsive user interfaces. The 'runOnUiThread' method
-         * is used to post a runnable to the UI thread's message queue, allowing UI updates
-         * to occur safely from a background or non-UI thread.
-         */
         runOnUiThread(() -> {
-            addMessageToLayout(message, -1);
+            try {
+                JSONObject json = new JSONObject(message);
+
+                String content = json.getString("content");
+                int senderId = json.optInt("senderId", -1);
+
+                addMessageToLayout(content, senderId);
+
+            } catch (JSONException e) {
+                Log.e("CHAT_WS", "Could not parse message: " + message, e);
+            }
         });
     }
+
 
     @Override
     public void onWebSocketClose(int code, String reason, boolean remote) {

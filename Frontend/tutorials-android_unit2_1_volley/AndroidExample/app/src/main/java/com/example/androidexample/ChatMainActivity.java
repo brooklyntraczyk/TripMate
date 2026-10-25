@@ -254,6 +254,7 @@ public class ChatMainActivity extends AppCompatActivity {
     // Starts a direct chat or retrieves the existing one.
     private void openConversation(String username) {
         Log.d("CHAT_SEARCH", "openConversation called");
+
         String url = baseURL + "/chats/direct";
 
         JSONObject body = new JSONObject();
@@ -272,25 +273,29 @@ public class ChatMainActivity extends AppCompatActivity {
                 response -> {
                     Log.d("Conversation", response.toString());
 
-                    int chatId = response.optInt(
-                            "id",
-                            response.optInt(
-                                    "chatId",
-                                    response.optInt("conversationId", -1)));
+                    // The chat information is inside "data".
+                    JSONObject data = response.optJSONObject("data");
 
-                    if (chatId == -1) {
-                        Log.e("Conversation",
-                                "Chat ID missing from response");
+                    if (data == null) {
+                        Log.e("Conversation", "Chat data missing from response");
                         return;
                     }
 
-                    int otherUserId = response.optInt("otherUserId", -1);
-                    String returnedUsername =
-                            response.optString("username", username);
+                    int chatId = data.optInt("id", -1);
 
-                    // Add to the past-chat list only after success.
+                    if (chatId == -1) {
+                        Log.e("Conversation", "Chat ID missing from response");
+                        return;
+                    }
+
+                    // The response gives usernames, not numeric user IDs.
+                    int otherUserId = -1;
+                    String returnedUsername = username;
+
+                    // Add the conversation to the list after success.
                     addPastChat(returnedUsername, "", chatId, otherUserId);
 
+                    // Open the chat screen.
                     Intent intent = new Intent(
                             ChatMainActivity.this, ChatActivity.class);
 
@@ -302,8 +307,24 @@ public class ChatMainActivity extends AppCompatActivity {
 
                     startActivity(intent);
                 },
-                error -> Log.e("Conversation",
-                        "POST /chats/direct failed", error)
+                error -> {
+                    if (error.networkResponse != null) {
+                        int statusCode = error.networkResponse.statusCode;
+                        String responseBody = "";
+
+                        if (error.networkResponse.data != null) {
+                            responseBody = new String(
+                                    error.networkResponse.data,
+                                    java.nio.charset.StandardCharsets.UTF_8
+                            );
+                        }
+
+                        Log.e("Conversation", "Status: " + statusCode);
+                        Log.e("Conversation", "Response: " + responseBody);
+                    } else {
+                        Log.e("Conversation", "Network error", error);
+                    }
+                }
         ) {
             @Override
             public Map<String, String> getHeaders() {
@@ -311,8 +332,10 @@ public class ChatMainActivity extends AppCompatActivity {
             }
         };
 
-        Volley.newRequestQueue(this).add(request);
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
     }
+
 
     // Displays existing chats and chats started successfully.
     private void addPastChat(
