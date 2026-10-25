@@ -14,6 +14,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.graphics.Typeface;
+import android.widget.Toast;
+
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
@@ -24,6 +26,13 @@ import com.example.androidexample.admin.AdminActivity;
 import com.example.androidexample.NotificationService;
 import com.example.androidexample.R;
 import com.example.androidexample.VolleySingleton;
+import com.android.volley.Request;
+import com.android.volley.toolbox.StringRequest;
+import org.json.JSONObject;
+import org.json.JSONException;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -205,6 +214,68 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
+    private void checkUserRole(String token) {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080/account/my-role";
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> {
+                    try {
+                        JSONObject json = new JSONObject(response);
+
+                        // Temporary: inspect the backend's actual response
+                        Log.d("USER ROLE", response);
+
+                        Object data = json.get("data");
+
+                        String role;
+
+                        if (data instanceof String) {
+                            role = (String) data;
+                        } else if (data instanceof JSONObject) {
+                            role = ((JSONObject) data).optString("role", "");
+                        } else {
+                            role = "";
+                        }
+
+                        Intent intent;
+
+                        if (role.equalsIgnoreCase("ADMIN") || role.equalsIgnoreCase("ROLE_ADMIN")) {
+                            intent = new Intent(LoginActivity.this, AdminActivity.class);
+                        } else {
+                            intent = new Intent(LoginActivity.this, HomeActivity.class);
+                        }
+
+                        startActivity(intent);
+                        finish();
+
+                    } catch (JSONException e) {
+                        Log.e("USER ROLE", "Could not read role", e);
+                    }
+                },
+
+                error -> {
+                    Log.e("USER ROLE", "Could not retrieve role: " + error);
+
+                    // Don't grant admin access if role lookup fails
+                    // Show an error instead of guessing the user's role
+                    Toast.makeText(this, "Could not verify account role.", Toast.LENGTH_LONG).show();
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Authorization", "Bearer " + token);
+                return headers;
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);
+    }
+
+
     //send login request to backend
     private void loginUser(String username, String password) {
 
@@ -246,15 +317,9 @@ public class LoginActivity extends AppCompatActivity {
                         Intent notificationIntent = new Intent(this, NotificationService.class);
                         startService(notificationIntent);
                         new Handler(Looper.getMainLooper()).postDelayed(() -> { //temp solution
-                            Intent intent;
 
-                            if (username.equalsIgnoreCase("admin")) {
-                                intent = new Intent(LoginActivity.this, AdminActivity.class);
-                            } else {
-                                intent = new Intent(LoginActivity.this, HomeActivity.class);
-                            }
+                            checkUserRole(token);
 
-                            startActivity(intent);
                             finish();
                         }, 150); //temp ends
 
