@@ -19,46 +19,48 @@
 
     <ScrollView
         android:id="@+id/message_scroll"
-        android:layout_width="405dp"
-        android:layout_height="578dp"
-        android:layout_marginTop="5dp"
+        android:layout_width="409dp"
+        android:layout_height="466dp"
+        app:layout_constraintBottom_toTopOf="@+id/textInputLayout"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/chat_title">
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintStart_toStartOf="parent">
 
         <LinearLayout
             android:id="@+id/chat_user_list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" >
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="horizontal">
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="203dp"
-                    android:layout_height="44dp">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/find_user_input"
-                        android:layout_width="235dp"
-                        android:layout_height="44dp"
-                        android:hint="Find User" />
-
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <Button
-                    android:id="@+id/search_user"
-                    android:layout_width="86dp"
-                    android:layout_height="54dp"
-                    android:layout_weight="1"
-                    android:text="Search" />
-            </LinearLayout>
+            android:orientation="vertical">
 
         </LinearLayout>
     </ScrollView>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/textInputLayout"
+        android:layout_width="383dp"
+        android:layout_height="61dp"
+        app:layout_constraintBottom_toTopOf="@+id/search_user"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.071"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/find_user_input"
+            android:layout_width="match_parent"
+            android:layout_height="61dp"
+            android:hint="Find User" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <Button
+        android:id="@+id/search_user"
+        android:layout_width="382dp"
+        android:layout_height="53dp"
+        android:layout_weight="1"
+        android:text="Search"
+        app:layout_constraintBottom_toTopOf="@+id/main_chat_home"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.068"
+        app:layout_constraintStart_toStartOf="parent" />
 
     <Button
         android:id="@+id/main_chat_home"
@@ -70,4 +72,5 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

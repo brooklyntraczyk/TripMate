@@ -110,7 +110,7 @@ public class ChatMainActivity extends AppCompatActivity {
                 new_user.setError("You cannot chat with yourself");
                 return;
             }
-
+            Log.d("CHAT_SEARCH", "Opening conversation with: " + username);
             openConversation(username);
         });
 
@@ -253,6 +253,7 @@ public class ChatMainActivity extends AppCompatActivity {
 
     // Starts a direct chat or retrieves the existing one.
     private void openConversation(String username) {
+        Log.d("CHAT_SEARCH", "openConversation called");
         String url = baseURL + "/chats/direct";
 
         JSONObject body = new JSONObject();
