@@ -1,50 +1,240 @@
 package com.example.androidexample;
 
-import android.graphics.Color;
+import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Gravity;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Button;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-public class ChatActivity extends AppCompatActivity {
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
+
+import org.java_websocket.handshake.ServerHandshake;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class ChatActivity extends AppCompatActivity implements WebSocketListener {
+    private Button sendBtn, backMainBtn;
+    private EditText msgEtx;
+    private LinearLayout messages;
+    private int conversationId = -1;
+    private int myUserId = -1;
+    private String token;
+    private String baseURL = "http://coms-3090-044.class.las.iastate.edu:8080";
+    private String username;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setContentView(R.layout.chat_activity);
 
-        LinearLayout mainLayout = new LinearLayout(this);
-        mainLayout.setOrientation(LinearLayout.VERTICAL);
-        mainLayout.setGravity(Gravity.CENTER);
-        mainLayout.setPadding(40, 40, 40, 40);
-        mainLayout.setBackgroundColor(Color.rgb(150, 170, 160));
+        //jwt stuff
+        conversationId = getIntent().getIntExtra("conversationId", -1);
 
-        TextView title = new TextView(this);
-        title.setText("Messaging Hub");
-        title.setTextSize(30);
-        title.setTextColor(Color.rgb(55, 90, 60));
-        title.setGravity(Gravity.CENTER);
+        myUserId = getIntent().getIntExtra("myUserId", -1);
 
-        TextView description = new TextView(this);
-        description.setText("Your trip conversations will appear here.");
-        description.setTextSize(18);
-        description.setTextColor(Color.rgb(105, 75, 50));
-        description.setGravity(Gravity.CENTER);
-        description.setPadding(0, 30, 0, 30);
+        token = getIntent().getStringExtra("token");
 
-        Button homeButton = new Button(this);
-        homeButton.setText("HOME");
-        homeButton.setTextColor(Color.WHITE);
-        homeButton.setBackgroundColor(Color.rgb(55, 90, 60));
+        username = getIntent().getStringExtra("username");
 
-        homeButton.setOnClickListener(v -> finish());
+        if (token == null || token.isEmpty()
+                || conversationId == -1 || myUserId == -1) {
+            Log.e("ChatActivity",
+                    "Missing token, chat ID, or user ID");
+            return;
+        }
 
-        mainLayout.addView(title);
-        mainLayout.addView(description);
-        mainLayout.addView(homeButton);
+        /* initialize UI elements */
+        sendBtn = (Button) findViewById(R.id.send_chat_button);
+        backMainBtn = (Button) findViewById(R.id.chat_back_button);
+        msgEtx = (EditText) findViewById(R.id.chat_input);
+        messages = (LinearLayout) findViewById(R.id.messages);
 
-        setContentView(mainLayout);
+
+        /* connect this activity to the websocket instance */
+        WebSocketManagerChat.getInstance().setWebSocketListener(ChatActivity.this);
+
+        // Connect to this specific conversation.
+        WebSocketManagerChat.getInstance()
+                .connectWebSocket(conversationId, myUserId, token);
+
+        // Load previous messages.
+        getMessages(conversationId);
+
+
+        /* send button listener */
+        sendBtn.setOnClickListener(v -> {
+            String message = msgEtx.getText().toString().trim();
+            if (message.isEmpty()) {
+                msgEtx.setError("Enter a message");
+                return;
+            }
+
+            // Sends raw text. Confirm the backend's expected format.
+            WebSocketManagerChat.getInstance().sendMessage(message);
+
+            // Clear the input after attempting to send.
+            msgEtx.setText("");
+        });
+
+        /* back button listener */
+        backMainBtn.setOnClickListener(view -> {
+            // got to chat activity
+            Intent intent = new Intent(this, ChatMainActivity.class);
+            startActivity(intent);
+        });
     }
+
+    private Map<String, String> getAuthHeaders() {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Authorization", "Bearer " + token);
+        return headers;
+    }
+
+
+    @Override
+    public void onWebSocketMessage(String message) {
+        runOnUiThread(() -> {
+            try {
+                JSONObject json = new JSONObject(message);
+
+                String content = json.getString("content");
+                int senderId = json.optInt("senderId", -1);
+
+                addMessageToLayout(content, senderId);
+
+            } catch (JSONException e) {
+                Log.e("CHAT_WS", "Could not parse message: " + message, e);
+            }
+        });
+    }
+
+
+    @Override
+    public void onWebSocketClose(int code, String reason, boolean remote) {
+        Log.d("ChatWebSocket", "Connection closed: " + reason);
+    }
+
+    @Override
+    public void onWebSocketOpen(ServerHandshake handshakedata) {
+        Log.d("ChatWebSocket", "Connected to chat " + conversationId);
+    }
+
+    @Override
+    public void onWebSocketError(Exception ex) {
+        Log.e("ChatWebSocket", "WebSocket error", ex);
+    }
+
+    @Override
+    protected void onDestroy() {
+        WebSocketManagerChat.getInstance().removeWebSocketListener();
+        super.onDestroy();
+    }
+
+    //load conversation
+    private void getMessages(int conversationId) {
+        String url = baseURL + "/chats/"
+                + conversationId + "/messages";
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+                response -> {
+                    try {
+                        Log.d("ChatMessages", response.toString());
+
+                        JSONArray messageArray =
+                                response.optJSONArray("messages");
+
+                        if (messageArray == null) {
+                            JSONObject data =
+                                    response.optJSONObject("data");
+
+                            if (data != null) {
+                                messageArray =
+                                        data.optJSONArray("messages");
+                            } else {
+                                messageArray =
+                                        response.optJSONArray("data");
+                            }
+                        }
+
+                        if (messageArray == null) {
+                            Log.e("ChatMessages",
+                                    "Messages array not found");
+                            return;
+                        }
+
+                        messages.removeAllViews();
+
+                        for (int i = 0; i < messageArray.length(); i++) {
+                            JSONObject message =
+                                    messageArray.getJSONObject(i);
+
+                            String content =
+                                    message.optString(
+                                            "content",
+                                            message.optString("message", ""));
+
+                            int senderId =
+                                    message.optInt(
+                                            "senderId",
+                                            message.optInt("sender_id", -1));
+
+                            addMessageToLayout(content, senderId);
+                        }
+
+                    } catch (JSONException e) {
+                        Log.e("ChatMessages",
+                                "Could not parse messages", e);
+                    }
+                },
+                error -> Log.e("ChatMessages",
+                        "GET messages failed", error)
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        Volley.newRequestQueue(this).add(request);
+    }
+
+    //helper method to add messages to linear layout chat
+    private void addMessageToLayout(String text, int senderId) {
+        TextView messageView = new TextView(this);
+
+        messageView.setText(text);
+        messageView.setTextSize(18);
+        messageView.setPadding(16, 12, 16, 12);
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+
+        if (senderId == myUserId) {
+            messageView.setGravity(Gravity.END);
+        } else {
+            messageView.setGravity(Gravity.START);
+        }
+
+        params.setMargins(0, 4, 0, 4);
+        messages.addView(messageView, params);
+    }
+
 }

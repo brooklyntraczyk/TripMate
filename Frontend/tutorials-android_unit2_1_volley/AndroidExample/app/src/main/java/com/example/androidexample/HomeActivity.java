@@ -202,7 +202,7 @@ public class HomeActivity extends AppCompatActivity {
 
         //chat
         chat.setOnClickListener(v -> {
-            Intent intent = new Intent(HomeActivity.this, ChatActivity.class);
+            Intent intent = new Intent(HomeActivity.this, ChatMainActivity.class);
             startActivity(intent);
         });
 
