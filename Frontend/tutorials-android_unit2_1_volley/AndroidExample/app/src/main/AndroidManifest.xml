@@ -22,6 +22,12 @@
 <!--            android:name=".JsonArrReqActivity"-->
 <!--            android:exported="false" />-->
         <activity
+            android:name=".admin.ManageAnnouncementsActivity"
+            android:exported="false"/>
+        <activity
+            android:name=".admin.AdminActivity"
+            android:exported="false" />
+        <activity
             android:name=".HomeActivity"
             android:exported="false" />
         <activity
@@ -33,6 +39,10 @@
         <activity
             android:name=".trips.EditTripActivity"
             android:exported="false" />
+        <activity android:name=".trips.MyGroupsActivity"
+            android:exported="false"/>
+        <activity android:name=".trips.CreateGroupActivity"
+            android:exported="false"/>
         <activity
             android:name=".settings.SettingsActivity"
             android:exported="false" />

@@ -14,15 +14,25 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.graphics.Typeface;
+import android.widget.Toast;
+
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.androidexample.HomeActivity;
 import com.example.androidexample.MainActivity;
+import com.example.androidexample.admin.AdminActivity;
 import com.example.androidexample.NotificationService;
 import com.example.androidexample.R;
 import com.example.androidexample.VolleySingleton;
+import com.android.volley.Request;
+import com.android.volley.toolbox.StringRequest;
+import org.json.JSONObject;
+import org.json.JSONException;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -204,6 +214,112 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
+    private void checkUserRole(String token) {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080/account/my-role";
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> {
+                    try {
+                        JSONObject json = new JSONObject(response);
+
+                        // Temporary: inspect the backend's actual response
+                        Log.d("USER ROLE", response);
+
+                        Object data = json.get("data");
+
+                        String role;
+
+                        if (data instanceof String) {
+                            role = (String) data;
+                        } else if (data instanceof JSONObject) {
+                            role = ((JSONObject) data).optString("role", "");
+                        } else {
+                            role = "";
+                        }
+
+                        Intent intent;
+
+                        if (role.equalsIgnoreCase("ADMIN") || role.equalsIgnoreCase("ROLE_ADMIN")) {
+                            intent = new Intent(LoginActivity.this, AdminActivity.class);
+                        } else {
+                            intent = new Intent(LoginActivity.this, HomeActivity.class);
+                        }
+
+                        startActivity(intent);
+                        finish();
+
+                    } catch (JSONException e) {
+                        Log.e("USER ROLE", "Could not read role", e);
+                    }
+                },
+
+                error -> {
+                    Log.e("USER ROLE", "Could not retrieve role: " + error);
+
+                    // Don't grant admin access if role lookup fails
+                    // Show an error instead of guessing the user's role
+                    Toast.makeText(this, "Could not verify account role.", Toast.LENGTH_LONG).show();
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Authorization", "Bearer " + token);
+                return headers;
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);
+    }
+
+    private void getAccountId(String token) {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080/account";
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+
+                response -> {
+                    JSONObject data = response.optJSONObject("data");
+
+                    if (data != null) {
+                        Log.d("ACCOUNT DATA", "Fields: " + data.names());
+
+                        if (data.has("id")) {
+                            long userId = data.optLong("id", -1);
+
+                            getSharedPreferences("TripMate", MODE_PRIVATE)
+                                    .edit()
+                                    .putLong("userId", userId)
+                                    .apply();
+
+                            Log.d("ACCOUNT DATA", "Saved user ID: " + userId);
+                        }
+                    } else {
+                        Log.d("ACCOUNT DATA", "Response: " + response);
+                    }
+                },
+
+                error -> Log.e("ACCOUNT DATA", "Failed to get account", error)
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Authorization", "Bearer " + token);
+                return headers;
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+
     //send login request to backend
     private void loginUser(String username, String password) {
 
@@ -233,6 +349,10 @@ public class LoginActivity extends AppCompatActivity {
                         //save JWT token for authenticated requests
                         JSONObject data = response.getJSONObject("data");
                         String token = data.getString("token");
+                        Log.d("LOGIN DATA", "Response fields: " + data.names());
+                        Log.d("LOGIN DATA", "Has id: " + data.has("id"));
+                        Log.d("LOGIN DATA", "Has accountId: " + data.has("accountId"));
+                        Log.d("LOGIN DATA", "Has userId: " + data.has("userId"));
                         getSharedPreferences("TripMate", MODE_PRIVATE)
                                 .edit()
                                 .putString("jwt", token)
@@ -241,14 +361,16 @@ public class LoginActivity extends AppCompatActivity {
 
                         //MainActivity.global_username = username;
                         Log.d("LOGIN", "Logged in username: " + username);
+                        getAccountId(token);
 
                         Intent notificationIntent = new Intent(this, NotificationService.class);
                         startService(notificationIntent);
-                        new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                            Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
-                            startActivity(intent);
+                        new Handler(Looper.getMainLooper()).postDelayed(() -> { //temp solution
+
+                            checkUserRole(token);
+
                             finish();
-                        }, 150);
+                        }, 150); //temp ends
 
                     } catch (JSONException e) {
                         statusText.setText("Could not read server response.");

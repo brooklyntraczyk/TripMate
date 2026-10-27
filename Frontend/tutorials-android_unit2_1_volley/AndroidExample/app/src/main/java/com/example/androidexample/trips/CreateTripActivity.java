@@ -252,8 +252,12 @@ public class CreateTripActivity extends AppCompatActivity {
     }
 
     private void makeCreateTripReq() {
-        //POST directly to /trip
-        String URL = "http://coms-3090-044.class.las.iastate.edu:8080/trip";
+        long groupId = getIntent().getLongExtra("groupId", -1);
+        if (groupId == -1) {
+            statusText.setText("No group selected.");
+            return;
+        }
+        String URL = "http://coms-3090-044.class.las.iastate.edu:8080/group/" + groupId + "/trip";
 
         try {
             JSONObject body = new JSONObject();
@@ -278,9 +282,6 @@ public class CreateTripActivity extends AppCompatActivity {
 
             //String isPrivate
             body.put("isPrivate", String.valueOf(privateCheckBox.isChecked()));
-
-            //String inviteCode
-            body.put("inviteCode", inviteCodeInput.getText().toString());
 
             //List<String> activities
             JSONArray activities = new JSONArray();

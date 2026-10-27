@@ -1,7 +1,9 @@
 
-package com.example.androidexample;
+package com.example.androidexample.admin;
 
 import android.util.Log;
+
+import com.example.androidexample.WebSocketListener;
 
 import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.handshake.ServerHandshake;

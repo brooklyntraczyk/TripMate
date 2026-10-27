@@ -22,6 +22,9 @@ import com.example.androidexample.MainActivity;
 import com.example.androidexample.R;
 import com.example.androidexample.VolleySingleton;
 import com.google.android.material.textfield.TextInputEditText;
+import com.android.volley.toolbox.JsonObjectRequest;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -258,12 +261,12 @@ public class SignUpActivity extends AppCompatActivity {
                             getSharedPreferences("TripMate", MODE_PRIVATE).edit()
                                     .putString("jwt", token)
                                     .putString("username", stored_username)
+                                    .remove("userId")
                                     .apply();
 
                             Log.d("SIGNUP", "Account created successfully: " + stored_username);
 
-                            startActivity(new Intent(SignUpActivity.this, HomeActivity.class));
-                            finish();
+                            fetchNewAccountId(token);
 
                         } catch (JSONException e) {
                             Log.e("JSON Error", e.toString());
@@ -309,4 +312,86 @@ public class SignUpActivity extends AppCompatActivity {
         // Adding request to the Volley request queue
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(postRequest);
     }
+    private void fetchNewAccountId(String token) {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080/account";
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+
+                response -> {
+                    JSONObject data = response.optJSONObject("data");
+
+                    if (data == null || !data.has("id")) {
+                        Log.e("SIGNUP", "Account ID missing: " + response);
+                        submit_warning.setText("Account created, but could not load account ID.");
+                        return;
+                    }
+
+                    long userId = data.optLong("id", -1);
+
+                    if (userId < 1) {
+                        submit_warning.setText("Could not find new account ID.");
+                        return;
+                    }
+
+                    getSharedPreferences("TripMate", MODE_PRIVATE)
+                            .edit()
+                            .putLong("userId", userId)
+                            .apply();
+
+                    Log.d("SIGNUP", "Saved new user ID: " + userId);
+
+                    startActivity(new Intent(SignUpActivity.this, HomeActivity.class));
+                    finish();
+                },
+
+                error -> {
+                    int code = error.networkResponse != null
+                            ? error.networkResponse.statusCode : -1;
+
+                    Log.e("SIGNUP", "Account lookup failed: " + code, error);
+                    submit_warning.setText("Account created, but account lookup failed: " + code);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Authorization", "Bearer " + token);
+                return headers;
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+
+
+
+    //delete user request
+//    private void deleteUser() {
+//        String delete_url = URL + "/" + user_id;
+//
+//        StringRequest deleteRequest = new StringRequest(
+//                Request.Method.DELETE,
+//                delete_url,
+//                new Response.Listener<String>() {
+//                    @Override
+//                    public void onResponse(String response) {
+//                        Log.d("Delete Response", response);
+//                    }
+//                },
+//                new Response.ErrorListener() {
+//                    @Override
+//                    public void onErrorResponse(VolleyError error) {
+//                        Log.e("Delete Error", error.toString());
+//                    }
+//                }
+//        );
+//
+//        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(deleteRequest);
+//   }
 }
