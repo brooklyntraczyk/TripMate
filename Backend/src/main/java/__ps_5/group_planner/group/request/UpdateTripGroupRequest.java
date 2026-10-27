@@ -7,7 +7,6 @@ public class UpdateTripGroupRequest {
     private String groupName;
     private int numOfMembers;
     private int maxMembers;
-    private int plannerId;
     private String status;
     private boolean isPrivate;
     private byte[] groupPicture;
