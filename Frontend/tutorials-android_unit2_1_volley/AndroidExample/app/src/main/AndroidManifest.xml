@@ -15,6 +15,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AndroidExample"
         tools:targetApi="31">
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyCDxSDABsapNp7wle24kHw1MCyg9aeMCqs" />
         <service
             android:name=".NotificationService"
             android:exported="false" />
