@@ -57,7 +57,7 @@ public class Account {
     @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<AccountTripGroup> trips = new ArrayList<>();
 
-    @OneToMany(mappedBy = "mapPin", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "creator", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MapPin> mapPins;
 
     public void addAccountGroup(AccountTripGroup accountTripGroup) {

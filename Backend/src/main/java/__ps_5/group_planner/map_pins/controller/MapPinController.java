@@ -25,6 +25,16 @@ import java.util.List;
 public class MapPinController {
     private final MapPinService mapPinService;
 
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse> getMapPinById(@PathVariable Long id) {
+        try {
+            MapPinDto pin = mapPinService.getMapPinById(id);
+            return ResponseEntity.ok(new ApiResponse("Map pin successfully found", pin));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
     @GetMapping("/all")
     public ResponseEntity<ApiResponse> getAllMapPins() {
         List<MapPinDto> pins = mapPinService.getAllPins();
@@ -47,25 +57,25 @@ public class MapPinController {
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('GUIDE')")
     public ResponseEntity<ApiResponse> updateMapPin(
-            @PathVariable Long pinId,
+            @PathVariable Long id,
             @Valid @RequestBody UpdateMapPinRequest request,
             @AuthenticationPrincipal AccountDetails currentUser) {
         try {
-            mapPinService.updateMapPin(pinId, currentUser.getUsername(), request);
-            return ResponseEntity.ok(new ApiResponse("Map pin with id " + pinId + " was successfully updated", null));
+            mapPinService.updateMapPin(id, currentUser.getUsername(), request);
+            return ResponseEntity.ok(new ApiResponse("Map pin with id " + id + " was successfully updated", null));
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
         }
     }
 
-    @DeleteMapping
+    @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse> deleteMapPin(
-            @PathVariable Long pinId,
+            @PathVariable Long id,
             @AuthenticationPrincipal AccountDetails currentUser
     ) {
         try {
-            mapPinService.deleteMapPinById(pinId, currentUser.getUsername());
-            return ResponseEntity.ok(new ApiResponse("Map pin with id " + pinId + " was successfully removed", null));
+            mapPinService.deleteMapPinById(id, currentUser.getUsername());
+            return ResponseEntity.ok(new ApiResponse("Map pin with id " + id + " was successfully removed", null));
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
         }

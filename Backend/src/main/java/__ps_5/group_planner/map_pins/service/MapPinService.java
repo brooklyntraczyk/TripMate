@@ -23,6 +23,12 @@ public class MapPinService {
     private final MapPinMapper mapPinMapper;
     private final AccountRepository accountRepository;
 
+    public MapPinDto getMapPinById(Long id) {
+        MapPin pin = mapPinRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Map pin with id " + id + " was not found"));
+        return mapPinMapper.toDto(pin);
+    }
+
     public List<MapPinDto> getAllPins() {
         List<MapPin> pins = mapPinRepository.findAll();
         return pins.stream().map(this::convertToDto).toList();
