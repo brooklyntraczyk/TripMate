@@ -19,6 +19,8 @@ public class TripGroup {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private Long ownerId;
+
     @NotBlank(message = "Please provide a group name")
     @Column(nullable = false)
     private String groupName;

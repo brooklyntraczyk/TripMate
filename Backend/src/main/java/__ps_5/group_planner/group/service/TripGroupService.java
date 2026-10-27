@@ -71,6 +71,7 @@ public class TripGroupService {
 
         TripGroup tripGroup = tripGroupMapper.toEntity(request);
         tripGroup.setOwner(owner);
+        tripGroup.setOwnerId(owner.getId());
         tripGroup.setCreatedAt(LocalDateTime.now().toString());
 
         tripGroupRepository.save(tripGroup);
