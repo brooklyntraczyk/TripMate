@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 public enum Role {
     USER("TRAVELER"),
     ADMIN("ADMIN"),
-    PLANNER("GUIDE");
+    GUIDE("GUIDE");
 
     private String label;
 
