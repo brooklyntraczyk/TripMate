@@ -2,156 +2,203 @@
 package com.example.androidexample.settings;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.androidexample.HomeActivity;
+import com.example.androidexample.auth.LoginActivity;
 
 public class SettingsActivity extends AppCompatActivity {
-    private Button cancelButton;
+    //app colors
+    private final int green = Color.rgb(55, 95, 79);
+    private final int cream = Color.rgb(255, 247, 235);
+    private final int sage = Color.rgb(150, 170, 160);
+    private final int red = Color.rgb(170, 65, 65);
 
+    //convert dp to pixels
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density);
+    }
+
+    //rounded background
+    private GradientDrawable roundedBackground(int color, int radius) {
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(color);
+        background.setCornerRadius(dp(radius));
+        return background;
+    }
+
+    //create styled settings button
+    private Button createButton(String text) {
+        Button button = new Button(this);
+        button.setText(text);
+        button.setTextSize(15);
+        button.setTextColor(green);
+        button.setAllCaps(false);
+        button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        button.setBackground(roundedBackground(cream, 12));
+        button.setBackgroundTintList(null);
+        return button;
+    }
+
+    //add button with consistent spacing
+    private void addButton(LinearLayout layout, Button button) {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, dp(55));
+
+        params.bottomMargin = dp(12);
+        layout.addView(button, params);
+    }
+
+    //section heading
+    private TextView createSectionTitle(String text) {
+        TextView title = new TextView(this);
+        title.setText(text);
+        title.setTextSize(20);
+        title.setTextColor(Color.WHITE);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        title.setPadding(0, dp(18), 0, dp(12));
+        return title;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        //create main layout
+        //main layout
         LinearLayout mainLayout = new LinearLayout(this);
         mainLayout.setOrientation(LinearLayout.VERTICAL);
-        mainLayout.setGravity(Gravity.CENTER);
-        mainLayout.setPadding(60, 60, 60, 60);
-        mainLayout.setBackgroundColor(Color.rgb(150, 170, 160));
+        mainLayout.setBackgroundColor(sage);
 
-        //create title
+        ScrollView scrollView = new ScrollView(this);
+
+        LinearLayout contentLayout = new LinearLayout(this);
+        contentLayout.setOrientation(LinearLayout.VERTICAL);
+        contentLayout.setPadding(dp(20), dp(25), dp(20), dp(25));
+
+        //title
         TextView title = new TextView(this);
         title.setText("Settings");
-        title.setTextSize(32);
-        title.setTextColor(Color.rgb(55, 95, 79));
+        title.setTextSize(30);
+        title.setTextColor(Color.WHITE);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
-        title.setPadding(0, 0, 0, 40);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
 
-        //create profile button
-        Button profileButton = new Button(this);
-        profileButton.setText("VIEW PROFILE");
-        profileButton.setTextSize(18);
+        TextView subtitle = new TextView(this);
+        subtitle.setText("Manage your TripMate account");
+        subtitle.setTextSize(15);
+        subtitle.setTextColor(cream);
+        subtitle.setGravity(Gravity.CENTER);
+        subtitle.setPadding(0, dp(6), 0, dp(20));
 
-        //create all user prefs
-        Button alluserButton = new Button(this);
-        alluserButton.setText("ALL USER PREFS");
-        alluserButton.setTextSize(18);
+        contentLayout.addView(title);
+        contentLayout.addView(subtitle);
 
+        //profile section
+        contentLayout.addView(createSectionTitle("My Account"));
 
-        //create edit profile button
-        Button editProfileButton = new Button(this);
-        editProfileButton.setText("UPDATE USER INFORMATION");
-        editProfileButton.setTextSize(18);
+        Button profileButton = createButton("VIEW PROFILE");
+        Button editProfileButton = createButton("UPDATE USER INFORMATION");
 
-        //create delete account button
-        Button deleteAccountButton = new Button(this);
-        deleteAccountButton.setText("DELETE ACCOUNT");
-        deleteAccountButton.setTextSize(18);
+        addButton(contentLayout, profileButton);
+        addButton(contentLayout, editProfileButton);
 
-        //create status message
-        TextView statusText = new TextView(this);
-        statusText.setText("");
-        statusText.setTextSize(16);
-        statusText.setGravity(Gravity.CENTER);
-        statusText.setPadding(0, 30, 0, 0);
+        //preferences section
+        contentLayout.addView(createSectionTitle("Preferences"));
 
-        //update preferences button
-        Button update_pref_button = new Button(this);
-        update_pref_button.setText("UPDATE PREFERENCES");
-        update_pref_button.setTextSize(18);
+        Button updatePrefButton = createButton("UPDATE PREFERENCES");
+        Button allUserButton = createButton("ALL USER PREFS");
 
+        addButton(contentLayout, updatePrefButton);
+        addButton(contentLayout, allUserButton);
 
-        //create cancel button
-        cancelButton = new Button(this);
-        cancelButton.setText("CANCEL");
-        cancelButton.setTextSize(18);
+        //account actions section
+        contentLayout.addView(createSectionTitle("Account Actions"));
 
-        //style buttons to match TripMate theme
-        Button[] buttons = {
-                profileButton,
-                editProfileButton,
-                update_pref_button,
-                alluserButton,
-                deleteAccountButton,
-                cancelButton
-        };
-        //instead of styling each, this will keep them consistent if we add more
-        for (Button button : buttons) {
-            button.setBackgroundTintList(
-                    android.content.res.ColorStateList.valueOf(Color.rgb(255, 247, 235))
-            );
-            button.setTextColor(Color.rgb(55, 95, 79));
-            button.setAllCaps(false);
+        Button logoutButton = createButton("LOG OUT");
+        logoutButton.setTextColor(Color.WHITE);
+        logoutButton.setBackground(roundedBackground(green, 12));
 
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-            );
-            params.setMargins(0, 8, 0, 8);
-            button.setLayoutParams(params);
-        }
+        Button deleteAccountButton = createButton("DELETE ACCOUNT");
+        deleteAccountButton.setTextColor(Color.WHITE);
+        deleteAccountButton.setBackground(roundedBackground(red, 12));
 
-        //style cancel button
-        cancelButton.setBackgroundTintList(
-                android.content.res.ColorStateList.valueOf(Color.rgb(55, 95, 79))
-        );
+        addButton(contentLayout, logoutButton);
+        addButton(contentLayout, deleteAccountButton);
+
+        scrollView.addView(contentLayout);
+
+        mainLayout.addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        //bottom cancel button
+        Button cancelButton = createButton("BACK");
         cancelButton.setTextColor(Color.WHITE);
+        cancelButton.setBackground(roundedBackground(green, 12));
 
-        //add everything to layout
-        mainLayout.addView(title);
-        mainLayout.addView(profileButton);
-        mainLayout.addView(editProfileButton);
-        mainLayout.addView(update_pref_button);
-        mainLayout.addView(alluserButton);
-        mainLayout.addView(deleteAccountButton);
-        mainLayout.addView(cancelButton);
+        LinearLayout.LayoutParams backParams = new LinearLayout.LayoutParams(-1, dp(50));
+        backParams.setMargins(dp(20), dp(5), dp(20), dp(15));
 
-        mainLayout.addView(statusText);
+        mainLayout.addView(cancelButton, backParams);
 
         setContentView(mainLayout);
 
+        //view profile
         profileButton.setOnClickListener(v -> {
             Intent intent = new Intent(SettingsActivity.this, ProfileDisplay.class);
             startActivity(intent);
         });
 
-        alluserButton.setOnClickListener(v -> {
-            Intent intent = new Intent(SettingsActivity.this, AllUserPrefs.class);
-            startActivity(intent);
-        });
-
-        //open edit profile page
+        //edit profile
         editProfileButton.setOnClickListener(v -> {
             Intent intent = new Intent(SettingsActivity.this, EditProfileActivity.class);
             startActivity(intent);
         });
 
-        //go to pref form
-        update_pref_button.setOnClickListener(v -> {
+        //update preferences
+        updatePrefButton.setOnClickListener(v -> {
             Intent intent = new Intent(SettingsActivity.this, PrefActivity.class);
             startActivity(intent);
         });
 
+        //all user preferences
+        allUserButton.setOnClickListener(v -> {
+            Intent intent = new Intent(SettingsActivity.this, AllUserPrefs.class);
+            startActivity(intent);
+        });
+
+        //delete account
         deleteAccountButton.setOnClickListener(v -> {
             Intent intent = new Intent(SettingsActivity.this, DeleteProfileActivity.class);
             startActivity(intent);
         });
 
-        //return to settings
-        cancelButton.setOnClickListener(v -> {
-            finish();
-//            Intent intent = new Intent(SettingsActivity.this, HomeActivity.class);
-//            startActivity(intent);
-        });
+        //log out
+        logoutButton.setOnClickListener(v -> logout());
+
+        //return to previous screen
+        cancelButton.setOnClickListener(v -> finish());
+    }
+
+    //log out current user
+    private void logout() {
+
+        SharedPreferences preferences = getSharedPreferences("TripMate", MODE_PRIVATE);
+
+        preferences.edit().remove("jwt").remove("username").remove("userId").apply();
+
+        Intent intent = new Intent(SettingsActivity.this, LoginActivity.class);
+
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+
+        startActivity(intent);
+        finish();
     }
 }
