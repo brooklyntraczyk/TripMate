@@ -155,7 +155,7 @@ public class AdminActivity extends AppCompatActivity {
         setContentView(mainLayout);
     }
 
-    //statistic card
+    //statistic card for something fun at the top to track
     private void addStatCard(LinearLayout parent, String value, String label) {
 
         LinearLayout card = new LinearLayout(this);
@@ -179,7 +179,7 @@ public class AdminActivity extends AppCompatActivity {
         parent.addView(card, params);
     }
 
-    //admin tool card
+    //admin tool card, using grid cause
     private void addToolCard(GridLayout grid, String symbol, String label, boolean available) {
 
         LinearLayout card = new LinearLayout(this);

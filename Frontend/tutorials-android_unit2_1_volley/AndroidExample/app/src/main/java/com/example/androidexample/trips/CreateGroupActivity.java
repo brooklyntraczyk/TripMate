@@ -29,6 +29,14 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Activity that allows users to create a new TripMate group.
+ * Users can enter a group name, set the maximum number of members,
+ * and choose whether the group is private.
+ * Sends group information to the backend using a POST request.
+ *
+ * @author Brooklyn Traczyk
+ */
 public class CreateGroupActivity extends AppCompatActivity {
 
     private EditText groupNameInput;
@@ -45,7 +53,13 @@ public class CreateGroupActivity extends AppCompatActivity {
 
     private static final String GROUP_URL = "http://coms-3090-044.class.las.iastate.edu:8080/group";
 
-    //rounded background
+    /**
+     * Creates a rounded background for UI elements.
+     *
+     * @param color the background color
+     * @param radius the corner radius
+     * @return a GradientDrawable with the specified color and radius
+     */
     private GradientDrawable roundedBackground(int color, int radius) {
         GradientDrawable drawable = new GradientDrawable();
         drawable.setColor(color);
@@ -53,7 +67,12 @@ public class CreateGroupActivity extends AppCompatActivity {
         return drawable;
     }
 
-    //style input fields
+    /**
+     * Applies consistent styling to an input field.
+     * Sets the text color, background, padding, and margins.
+     *
+     * @param input the EditText field to style
+     */
     private void styleInput(EditText input) {
         input.setTextColor(green);
         input.setHintTextColor(Color.rgb(105, 115, 105));
@@ -67,6 +86,14 @@ public class CreateGroupActivity extends AppCompatActivity {
         input.setLayoutParams(params);
     }
 
+    /**
+     * Initializes the Create Group screen and its UI components.
+     * Creates input fields for group name, maximum members, and privacy.
+     * Sets up buttons for creating a group or canceling the operation.
+     * Validates user input before sending a group creation request.
+     *
+     * @param savedInstanceState the previously saved activity state, or null if the activity is newly created
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -189,7 +216,15 @@ public class CreateGroupActivity extends AppCompatActivity {
         cancelButton.setOnClickListener(v -> finish());
     }
 
-    //POST /group
+    /**
+     * Sends a POST request to the backend to create a new group.
+     * Includes the group name, maximum members, privacy setting,
+     * and the user's JWT token for authentication.
+     * Handles successful creation and displays error messages if needed.
+     *
+     * @param groupName the name of the group being created
+     * @param maxMembers the maximum number of members allowed in the group
+     */
     private void makeCreateGroupReq(String groupName, int maxMembers) {
 
         String token = getSharedPreferences("TripMate", MODE_PRIVATE)
@@ -240,6 +275,11 @@ public class CreateGroupActivity extends AppCompatActivity {
                         }
                     }
             ) {
+                /**
+                 * Creates the HTTP headers for the group creation request.
+                 * Includes the JWT token to authenticate the current user.
+                 * @return a map containing the Authorization header
+                 */
                 @Override
                 public Map<String, String> getHeaders() {
                     Map<String, String> headers = new HashMap<>();
