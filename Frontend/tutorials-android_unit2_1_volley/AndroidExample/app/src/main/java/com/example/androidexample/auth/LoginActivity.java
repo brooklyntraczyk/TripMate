@@ -275,6 +275,50 @@ public class LoginActivity extends AppCompatActivity {
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);
     }
 
+    private void getAccountId(String token) {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080/account";
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+
+                response -> {
+                    JSONObject data = response.optJSONObject("data");
+
+                    if (data != null) {
+                        Log.d("ACCOUNT DATA", "Fields: " + data.names());
+
+                        if (data.has("id")) {
+                            long userId = data.optLong("id", -1);
+
+                            getSharedPreferences("TripMate", MODE_PRIVATE)
+                                    .edit()
+                                    .putLong("userId", userId)
+                                    .apply();
+
+                            Log.d("ACCOUNT DATA", "Saved user ID: " + userId);
+                        }
+                    } else {
+                        Log.d("ACCOUNT DATA", "Response: " + response);
+                    }
+                },
+
+                error -> Log.e("ACCOUNT DATA", "Failed to get account", error)
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Authorization", "Bearer " + token);
+                return headers;
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
 
     //send login request to backend
     private void loginUser(String username, String password) {
@@ -305,6 +349,10 @@ public class LoginActivity extends AppCompatActivity {
                         //save JWT token for authenticated requests
                         JSONObject data = response.getJSONObject("data");
                         String token = data.getString("token");
+                        Log.d("LOGIN DATA", "Response fields: " + data.names());
+                        Log.d("LOGIN DATA", "Has id: " + data.has("id"));
+                        Log.d("LOGIN DATA", "Has accountId: " + data.has("accountId"));
+                        Log.d("LOGIN DATA", "Has userId: " + data.has("userId"));
                         getSharedPreferences("TripMate", MODE_PRIVATE)
                                 .edit()
                                 .putString("jwt", token)
@@ -313,6 +361,7 @@ public class LoginActivity extends AppCompatActivity {
 
                         //MainActivity.global_username = username;
                         Log.d("LOGIN", "Logged in username: " + username);
+                        getAccountId(token);
 
                         Intent notificationIntent = new Intent(this, NotificationService.class);
                         startService(notificationIntent);

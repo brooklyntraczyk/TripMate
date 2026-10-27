@@ -13,6 +13,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import android.content.Intent;
 import com.example.androidexample.settings.SettingsActivity;
+import com.example.androidexample.admin.ManageAnnouncementsActivity;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -93,12 +94,7 @@ public class AdminActivity extends AppCompatActivity {
 
         scrollView.addView(contentLayout);
 
-        mainLayout.addView(scrollView,
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        0,
-                        1
-                ));
+        mainLayout.addView(scrollView, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
 
         //bottom navigation
         LinearLayout bottomBar = new LinearLayout(this);
@@ -173,10 +169,17 @@ public class AdminActivity extends AppCompatActivity {
         actionButton.setTextColor(cream);
         actionButton.setBackground(roundedBackground(green, 10));
 
-        actionButton.setOnClickListener(v ->
-                Toast.makeText(this,
-                        heading + " coming soon",
-                        Toast.LENGTH_SHORT).show());
+        actionButton.setOnClickListener(v -> {
+
+            if (heading.equals("Manage Announcements")) {
+                Intent intent = new Intent(AdminActivity.this, ManageAnnouncementsActivity.class
+                );
+                startActivity(intent);
+            } else {
+                Toast.makeText(this, heading + " coming soon", Toast.LENGTH_SHORT).show();
+            }
+
+        });
 
         section.addView(headingText);
         section.addView(descriptionText);

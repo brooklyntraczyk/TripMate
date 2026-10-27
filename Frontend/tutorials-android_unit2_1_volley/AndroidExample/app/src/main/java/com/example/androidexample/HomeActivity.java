@@ -1,4 +1,3 @@
-
 package com.example.androidexample;
 
 import android.content.Intent;
@@ -12,15 +11,13 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
-import android.app.AlertDialog;
-import android.widget.Button;
-import android.widget.EditText;
 import android.widget.Toast;
 
 import com.example.androidexample.admin.AnnouncementWebSocketManager;
 import com.example.androidexample.settings.SettingsActivity;
 import com.example.androidexample.trips.CreateTripActivity;
 import com.example.androidexample.trips.MyTrips;
+import com.example.androidexample.trips.MyGroupsActivity;
 
 import android.util.Log;
 
@@ -31,7 +28,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.json.JSONArray;
-import org.json.JSONException;
 import org.json.JSONObject;
 
 public class HomeActivity extends AppCompatActivity {
@@ -107,27 +103,11 @@ public class HomeActivity extends AppCompatActivity {
         announcementsTitle.setTextColor(green);
 
 
-        //announcement add button
-        Button addAnnouncement = new Button(this);
-        addAnnouncement.setText("+");
-        addAnnouncement.setTextSize(20);
-        addAnnouncement.setTextColor(cream);
-        addAnnouncement.setGravity(Gravity.CENTER);
-        addAnnouncement.setIncludeFontPadding(false);
-        addAnnouncement.setPadding(0, 0, 0, 0);
-        addAnnouncement.setMinWidth(0);
-        addAnnouncement.setMinHeight(0);
-        addAnnouncement.setMinimumWidth(0);
-        addAnnouncement.setMinimumHeight(0);
-        addAnnouncement.setBackground(roundedBackground(green, 10));
-
         LinearLayout announcementHeader = new LinearLayout(this);
         announcementHeader.setOrientation(LinearLayout.HORIZONTAL);
         announcementHeader.setGravity(Gravity.CENTER_VERTICAL);
 
         announcementHeader.addView(announcementsTitle, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-
-        announcementHeader.addView(addAnnouncement, new LinearLayout.LayoutParams(dp(38), dp(38)));
 
         //announcement list
         announcementList = new LinearLayout(this);
@@ -139,9 +119,6 @@ public class HomeActivity extends AppCompatActivity {
 
         //load saved announcements
         loadAnnouncements();
-
-        //add announcement
-        addAnnouncement.setOnClickListener(v -> showAnnouncementDialog(-1));
 
         //add homepage content
         contentLayout.addView(title);
@@ -162,7 +139,7 @@ public class HomeActivity extends AppCompatActivity {
         bottomBar.setPadding(dp(5), dp(15), dp(5), dp(15));
 
         //navigation buttons
-        TextView createTrip = createNavItem("CREATE\nTRIP");
+        TextView createTrip = createNavItem("GROUPS");
         TextView myTrips = createNavItem("MY\nTRIPS");
         TextView chat = createNavItem("CHAT");
         TextView settings = createNavItem("SETTINGS");
@@ -189,9 +166,9 @@ public class HomeActivity extends AppCompatActivity {
             }
         }
 
-        //create trip
+        //open groups before creating a trip
         createTrip.setOnClickListener(v -> {
-            Intent intent = new Intent(HomeActivity.this, CreateTripActivity.class);
+            Intent intent = new Intent(HomeActivity.this, MyGroupsActivity.class);
             startActivity(intent);
         });
 
@@ -213,64 +190,64 @@ public class HomeActivity extends AppCompatActivity {
             startActivity(intent);
         });
     }
-//
-@Override
-protected void onStart() {
-    super.onStart();
+    //
+    @Override
+    protected void onStart() {
+        super.onStart();
 
-    String token = getSharedPreferences("TripMate", MODE_PRIVATE)
-            .getString("jwt", "");
+        String token = getSharedPreferences("TripMate", MODE_PRIVATE)
+                .getString("jwt", "");
 
-    announcementWebSocketManager = new AnnouncementWebSocketManager(new WebSocketListener() {
+        announcementWebSocketManager = new AnnouncementWebSocketManager(new WebSocketListener() {
 
-        @Override
-        public void onWebSocketOpen(org.java_websocket.handshake.ServerHandshake handshake) {
-            Log.d("ANNOUNCEMENT_WS", "HomeActivity connected");
-        }
-
-        @Override
-        public void onWebSocketMessage(String message) {
-            try {
-                JSONObject json = new JSONObject(message);
-
-                runOnUiThread(() -> {
-                    String action = json.optString("action");
-
-                    if (action.equals("HISTORY")) {
-                        JSONArray data = json.optJSONArray("data");
-
-                        if (data != null) {
-                            announcements = data;
-                            displayAnnouncements();
-                        }
-                    } else {
-                        loadAnnouncements();
-
-                        Log.d("ANNOUNCEMENT_WS", "Notification action: " + action);
-
-                        Toast.makeText(HomeActivity.this,
-                                "TripMate announcement updated!",
-                                Toast.LENGTH_LONG).show();
-                    }
-                });
-
-            } catch (Exception e) {
-                Log.e("ANNOUNCEMENT_WS", "Could not parse message", e);
+            @Override
+            public void onWebSocketOpen(org.java_websocket.handshake.ServerHandshake handshake) {
+                Log.d("ANNOUNCEMENT_WS", "HomeActivity connected");
             }
-        }
 
-        @Override
-        public void onWebSocketClose(int code, String reason, boolean remote) {
-            Log.d("ANNOUNCEMENT_WS", "Disconnected");
-        }
+            @Override
+            public void onWebSocketMessage(String message) {
+                try {
+                    JSONObject json = new JSONObject(message);
 
-        @Override
-        public void onWebSocketError(Exception ex) {
-            Log.e("ANNOUNCEMENT_WS", "WebSocket error", ex);
-        }
-    });
+                    runOnUiThread(() -> {
+                        String action = json.optString("action");
 
-    announcementWebSocketManager.connect(token);
+                        if (action.equals("HISTORY")) {
+                            JSONArray data = json.optJSONArray("data");
+
+                            if (data != null) {
+                                announcements = data;
+                                displayAnnouncements();
+                            }
+                        } else {
+                            loadAnnouncements();
+
+                            Log.d("ANNOUNCEMENT_WS", "Notification action: " + action);
+
+                            Toast.makeText(HomeActivity.this,
+                                    "TripMate announcement updated!",
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    });
+
+                } catch (Exception e) {
+                    Log.e("ANNOUNCEMENT_WS", "Could not parse message", e);
+                }
+            }
+
+            @Override
+            public void onWebSocketClose(int code, String reason, boolean remote) {
+                Log.d("ANNOUNCEMENT_WS", "Disconnected");
+            }
+
+            @Override
+            public void onWebSocketError(Exception ex) {
+                Log.e("ANNOUNCEMENT_WS", "WebSocket error", ex);
+            }
+        });
+
+        announcementWebSocketManager.connect(token);
     }
     @Override
     protected void onStop() {
@@ -347,60 +324,6 @@ protected void onStart() {
         VolleySingleton.getInstance(this).addToRequestQueue(request);
     }
 
-    //create announcement on backend
-    private void createAnnouncement(String title, String content, AlertDialog dialog) {
-        try {
-            JSONObject body = new JSONObject();
-            body.put("title", title);
-            body.put("content", content);
-
-            String token = getSharedPreferences("TripMate", MODE_PRIVATE)
-                    .getString("jwt", "");
-
-            Log.d("ANNOUNCEMENTS", "JWT exists: " + !token.isEmpty());
-
-            JsonObjectRequest request = new JsonObjectRequest(
-                    Request.Method.POST,
-                    announcementUrl,
-                    body,
-                    response -> {
-                        Log.d("ANNOUNCEMENTS", "POST response: " + response);
-                        Toast.makeText(this, "Announcement created!", Toast.LENGTH_SHORT).show();
-                        dialog.dismiss();
-                        loadAnnouncements();
-                    },
-                    error -> {
-                        int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
-
-                        Log.e("ANNOUNCEMENTS", "POST failed: " + code, error);
-                        if (error.networkResponse != null && error.networkResponse.data != null) {
-                            String errorBody = new String(
-                                    error.networkResponse.data,
-                                    java.nio.charset.StandardCharsets.UTF_8
-                            );
-
-                            Log.e("ANNOUNCEMENTS", "Backend error: " + errorBody);
-                        }
-
-                        Toast.makeText(this, "Could not create announcement: " + code, Toast.LENGTH_SHORT).show();
-                    }
-            ) {
-                @Override
-                public Map<String, String> getHeaders() {
-                    return getAuthHeaders();
-                }
-            };
-            VolleySingleton.getInstance(this).addToRequestQueue(request);
-        } catch (Exception e) {
-            Log.e("ANNOUNCEMENTS", "Could not build announcement", e);
-        }
-    }
-
-    //save announcements locally
-    private void saveAnnouncements() {
-        getSharedPreferences("TripMate", MODE_PRIVATE).edit().putString("announcements", announcements.toString()).apply();
-    }
-
     //get authorization headers
     private Map<String, String> getAuthHeaders() {
         Map<String, String> headers = new HashMap<>();
@@ -436,7 +359,6 @@ protected void onStart() {
                 continue;
             }
 
-            final int index = i;
 
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.VERTICAL);
@@ -458,44 +380,11 @@ protected void onStart() {
             contentText.setTextColor(Color.DKGRAY);
             contentText.setPadding(0, dp(3), 0, dp(3));
 
-            LinearLayout buttonRow = new LinearLayout(this);
-            buttonRow.setOrientation(LinearLayout.HORIZONTAL);
-
-            Button editButton = new Button(this);
-            editButton.setText("EDIT");
-
-            Button deleteButton = new Button(this);
-            deleteButton.setText("DELETE");
-
-            //customize edit/delete buttons on announcements
-            editButton.setTextSize(11);
-            deleteButton.setTextSize(11);
-
-            editButton.setMinHeight(0);
-            deleteButton.setMinHeight(0);
-
-            editButton.setMinimumHeight(0);
-            deleteButton.setMinimumHeight(0);
-
-            editButton.setMinWidth(0);
-            deleteButton.setMinWidth(0);
-
-            editButton.setPadding(dp(8), 0, dp(8), 0);
-            deleteButton.setPadding(dp(8), 0, dp(8), 0);
-
-            buttonRow.addView(editButton, new LinearLayout.LayoutParams(dp(65), dp(34)));
-            LinearLayout.LayoutParams deleteParams = new LinearLayout.LayoutParams(dp(75), dp(34));deleteParams.leftMargin = dp(6);
-            buttonRow.addView(deleteButton, deleteParams);
-
             card.addView(titleText);
             card.addView(contentText);
-            card.addView(buttonRow);
 
             announcementList.addView(card, cardParams);
 
-            editButton.setOnClickListener(v -> showAnnouncementDialog(index));
-
-            deleteButton.setOnClickListener(v -> deleteAnnouncement(index));
         }
 
         //dropdown button for older announcements
@@ -522,142 +411,4 @@ protected void onStart() {
             announcementList.addView(dropdownButton);
         }
     }
-
-
-    //popup for adding or editing an announcement
-    private void showAnnouncementDialog(int index) {
-        boolean editing = index >= 0;
-
-        LinearLayout dialogLayout = new LinearLayout(this);
-        dialogLayout.setOrientation(LinearLayout.VERTICAL);
-        dialogLayout.setPadding(dp(20), dp(10), dp(20), 0);
-
-        EditText titleInput = new EditText(this);
-        titleInput.setHint("Announcement title");
-        titleInput.setSingleLine(true);
-
-        EditText contentInput = new EditText(this);
-        contentInput.setHint("Announcement content");
-        contentInput.setMinLines(3);
-        contentInput.setGravity(Gravity.TOP);
-
-        if (editing) {
-            JSONObject existing = announcements.optJSONObject(index);
-
-            if (existing != null) {
-                titleInput.setText(existing.optString("title"));
-                contentInput.setText(existing.optString("content"));
-            }
-        }
-
-        dialogLayout.addView(titleInput);
-        dialogLayout.addView(contentInput);
-
-        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(editing ? "Edit Announcement" : "New Announcement").setView(dialogLayout).setPositiveButton("SAVE", null).setNegativeButton("CANCEL", null).create();
-
-        dialog.setOnShowListener(v -> {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
-                String title = titleInput.getText().toString().trim();
-                String content = contentInput.getText().toString().trim();
-
-                if (title.isEmpty() || content.isEmpty()) {
-                    Toast.makeText(this, "Please enter a title and content", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                if (editing) {
-                    updateAnnouncement(index, title, content);
-                    dialog.dismiss();
-                } else {
-                    createAnnouncement(title, content, dialog);
-                }
-            });
-        });
-
-        dialog.show();
-    }
-
-
-    private void updateAnnouncement(int index, String title, String content) {
-        try {
-            JSONObject announcement = announcements.getJSONObject(index);
-            long id = announcement.getLong("id");
-
-            JSONObject body = new JSONObject();
-            body.put("id", id);
-            body.put("title", title);
-            body.put("content", content);
-
-            JsonObjectRequest request = new JsonObjectRequest(
-                    Request.Method.PUT,
-                    announcementUrl,
-                    body,
-                    response -> {
-                        Log.d("ANNOUNCEMENTS", "Announcement updated");
-                        loadAnnouncements();
-                    },
-                    error -> {
-                        Log.e("ANNOUNCEMENTS", "Update failed", error);
-                        Toast.makeText(this, "Could not update announcement", Toast.LENGTH_SHORT).show();
-                    }
-            ) {
-                @Override
-                public Map<String, String> getHeaders() {
-                    return getAuthHeaders();
-                }
-            };
-
-            VolleySingleton.getInstance(this).addToRequestQueue(request);
-
-        } catch (JSONException e) {
-            Log.e("ANNOUNCEMENTS", "Could not create update request", e);
-        }
-    }
-
-
-    //delete an announcement
-    private void deleteAnnouncement(int index) {
-        new AlertDialog.Builder(this)
-                .setTitle("Delete Announcement")
-                .setMessage("Are you sure you want to delete this announcement?")
-                .setPositiveButton("DELETE", (dialog, which) -> {
-                    JSONObject announcement = announcements.optJSONObject(index);
-
-                    if (announcement == null) {
-                        return;
-                    }
-
-                    long id = announcement.optLong("id", -1);
-
-                    if (id == -1) {
-                        Toast.makeText(this, "Could not find announcement ID", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-
-                    JsonObjectRequest request = new JsonObjectRequest(
-                            Request.Method.DELETE,
-                            announcementUrl + "/" + id,
-                            null,
-                            response -> {
-                                Toast.makeText(this, "Announcement deleted!", Toast.LENGTH_SHORT).show();
-                                loadAnnouncements();
-                            },
-                            error -> {
-                                int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
-                                Log.e("ANNOUNCEMENTS", "DELETE failed: " + code, error);
-                                Toast.makeText(this, "Could not delete announcement: " + code, Toast.LENGTH_SHORT).show();
-                            }
-                    ) {
-                        @Override
-                        public Map<String, String> getHeaders() {
-                            return getAuthHeaders();
-                        }
-                    };
-
-                    VolleySingleton.getInstance(this).addToRequestQueue(request);
-                })
-                .setNegativeButton("CANCEL", null)
-                .show();
-    }
-
 }
