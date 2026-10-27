@@ -143,7 +143,6 @@ public class MyGroupsActivity extends AppCompatActivity {
         super.onResume();
         //refresh when returning from another page
         loadGroups();
-        testGetGroup(); //********************test debug
     }
 
     //get saved JWT
@@ -268,9 +267,9 @@ public class MyGroupsActivity extends AppCompatActivity {
 
             long currentUserId = getSharedPreferences("TripMate", MODE_PRIVATE).getLong("userId", -1);
 
-            long plannerId = group.optLong("plannerId", -1);
+            long ownerId = group.optLong("ownerId", -1);
 
-            boolean isLeader = currentUserId != -1 && currentUserId == plannerId;
+            boolean isLeader = currentUserId != -1 && currentUserId == ownerId;
 
             Button createTripButton = createButton("CREATE TRIP");
             createTripButton.setEnabled(isLeader);
@@ -290,33 +289,5 @@ public class MyGroupsActivity extends AppCompatActivity {
 
             groupsList.addView(card, cardParams);
         }
-    }
-    private void testGetGroup() {
-
-        String url = "http://coms-3090-044.class.las.iastate.edu:8080/group/3";
-
-        JsonObjectRequest request = new JsonObjectRequest(
-                Request.Method.GET,
-                url,
-                null,
-
-                response -> {
-                    Log.d("GROUP_BY_ID", "Response: " + response);
-                },
-
-                error -> {
-                    int code = error.networkResponse != null
-                            ? error.networkResponse.statusCode : -1;
-
-                    Log.e("GROUP_BY_ID", "GET failed: " + code, error);
-                }
-        ) {
-            @Override
-            public Map<String, String> getHeaders() {
-                return getAuthHeaders();
-            }
-        };
-
-        VolleySingleton.getInstance(this).addToRequestQueue(request);
     }
 }

@@ -43,8 +43,7 @@ public class CreateGroupActivity extends AppCompatActivity {
     private final int cream = Color.rgb(255, 247, 235);
     private final int orange = Color.rgb(255, 157, 27);
 
-    private static final String GROUP_URL =
-            "http://coms-3090-044.class.las.iastate.edu:8080/group";
+    private static final String GROUP_URL = "http://coms-3090-044.class.las.iastate.edu:8080/group";
 
     //rounded background
     private GradientDrawable roundedBackground(int color, int radius) {
@@ -62,10 +61,7 @@ public class CreateGroupActivity extends AppCompatActivity {
         input.setPadding(25, 20, 25, 20);
 
         LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
+                new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
 
         params.setMargins(0, 0, 0, 20);
         input.setLayoutParams(params);
@@ -133,11 +129,7 @@ public class CreateGroupActivity extends AppCompatActivity {
         cancelButton.setBackground(roundedBackground(green, 50));
         cancelButton.setBackgroundTintList(null);
 
-        LinearLayout.LayoutParams cancelParams =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
+        LinearLayout.LayoutParams cancelParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         cancelParams.setMargins(0, 40, 0, 0);
 
         //status text
@@ -200,16 +192,8 @@ public class CreateGroupActivity extends AppCompatActivity {
     //POST /group
     private void makeCreateGroupReq(String groupName, int maxMembers) {
 
-        long plannerId = getSharedPreferences("TripMate", MODE_PRIVATE)
-                .getLong("userId", -1);
-
         String token = getSharedPreferences("TripMate", MODE_PRIVATE)
                 .getString("jwt", "");
-
-        if (plannerId == -1) {
-            statusText.setText("Could not find your account ID. Log in again.");
-            return;
-        }
 
         if (token.isEmpty()) {
             statusText.setText("Please log in again.");
@@ -222,7 +206,6 @@ public class CreateGroupActivity extends AppCompatActivity {
             body.put("groupName", groupName);
             body.put("numOfMembers", 1);
             body.put("maxMembers", maxMembers);
-            body.put("plannerId", plannerId);
             body.put("status", "PLANNING");
             body.put("private", privateCheckBox.isChecked());
 
