@@ -1,7 +1,5 @@
 package __ps_5.group_planner.account.controller;
 
-import __ps_5.group_planner.account.dto.AccountDto;
-import __ps_5.group_planner.account.entity.Account;
 import __ps_5.group_planner.account.request.AccountLoginRequest;
 import __ps_5.group_planner.account.request.CreateAccountRequest;
 import __ps_5.group_planner.account.security.accounts.AccountDetails;

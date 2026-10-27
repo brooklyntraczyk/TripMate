@@ -67,26 +67,6 @@ public class TripServiceTest {
     }
 
     @Test
-    void testCreateTrip() {
-        CreateTripRequest request = new CreateTripRequest();
-        when(tripMapper.toEntity(request)).thenReturn(mockTrip);
-
-        tripService.createTrip(request);
-
-        verify(tripMapper, times(1)).toEntity(request);
-        verify(tripRepository, times(1)).save(mockTrip);
-    }
-
-//    @Test
-//    void testDeleteByTripId() {
-//        Long id = 1L;
-//
-//        tripService.deleteTripById(id);
-//
-//        verify(tripRepository, times(1)).deleteById(id);
-//    }
-
-    @Test
     void testConvertToDto() {
         when(tripMapper.toDto(mockTrip)).thenReturn(mockTripDto);
 

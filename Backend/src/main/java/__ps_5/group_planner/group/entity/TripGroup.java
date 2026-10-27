@@ -19,6 +19,8 @@ public class TripGroup {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private Long ownerId;
+
     @NotBlank(message = "Please provide a group name")
     @Column(nullable = false)
     private String groupName;
@@ -47,9 +49,8 @@ public class TripGroup {
     @OneToMany(mappedBy = "tripGroup", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<AccountTripGroup> accounts = new ArrayList<>();
 
-    @OneToOne
-    @JoinColumn(name = "trip_id", unique = true)
-    private Trip trip;
+    @OneToMany(mappedBy = "tripGroup", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Trip> trips;
 
     public void addAccountTripGroup(AccountTripGroup accountTripGroup) {
         this.accounts.add(accountTripGroup);

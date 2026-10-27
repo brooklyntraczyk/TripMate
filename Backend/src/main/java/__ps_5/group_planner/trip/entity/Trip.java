@@ -26,6 +26,7 @@ public class Trip {
     private String isPrivate;
     private List<String> activities;
 
-    @OneToOne(mappedBy = "trip")
+    @ManyToOne
+    @JoinColumn(name = "trip_group_id")
     private TripGroup tripGroup;
 }

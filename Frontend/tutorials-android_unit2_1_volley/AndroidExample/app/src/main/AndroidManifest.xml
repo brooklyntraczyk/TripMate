@@ -46,6 +46,8 @@
         <activity
             android:name=".settings.SettingsActivity"
             android:exported="false" />
+        <activity android:name=".ChatMainActivity"
+            android:exported="false" />
         <activity android:name=".ChatActivity"
             android:exported="false" />
 

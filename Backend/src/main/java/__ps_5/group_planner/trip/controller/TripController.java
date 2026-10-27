@@ -52,16 +52,6 @@ public class TripController {
         return ResponseEntity.ok(new ApiResponse("All trips successfully found!", dtos));
     }
 
-    @PostMapping
-    @Operation(summary = "Create trip", description = "Create a trip given the request body.")
-    @ApiResponses(value = {
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Trip created")
-    })
-    public ResponseEntity<ApiResponse> createTrip(@RequestBody CreateTripRequest request) {
-        Long id = tripService.createTrip(request);
-        return ResponseEntity.ok(new ApiResponse("Create trip success!", id));
-    }
-
     @PutMapping("/{id}")
     @Operation(summary = "Update a trip", description = "Update a trip given an ID and a request body.")
     @ApiResponses(value = {

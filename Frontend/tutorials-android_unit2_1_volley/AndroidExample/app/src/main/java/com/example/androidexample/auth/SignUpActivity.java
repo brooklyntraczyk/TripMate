@@ -69,8 +69,6 @@ public class SignUpActivity extends AppCompatActivity {
     private TextView submit_warning;
 
 
-
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -145,25 +143,25 @@ public class SignUpActivity extends AppCompatActivity {
                 role_choice = role.getCheckedRadioButtonId();
                 String stored_gender;
                 String stored_role;
-                RadioButton selected_gender =  findViewById(gender_choice);
-                if(gender_choice != -1){
+                RadioButton selected_gender = findViewById(gender_choice);
+                if (gender_choice != -1) {
                     stored_gender = selected_gender.getText().toString();
                 } else {
                     stored_gender = null;
                 }
-                RadioButton selected_role =  findViewById(role_choice);
-                if(role_choice != -1){
+                RadioButton selected_role = findViewById(role_choice);
+                if (role_choice != -1) {
                     stored_role = selected_role.getText().toString();
                 } else {
                     stored_role = null;
                 }
                 //check responses
-                if (stored_email.isEmpty() || stored_username.isEmpty() ||stored_password.isEmpty() ||stored_birthday.isEmpty() ||
-                        stored_age.isEmpty() ||stored_bio.isEmpty() ||stored_phone_number.isEmpty() ||
-                        stored_activity.isEmpty() ||(stored_gender == null) || (stored_role == null)) {
+                if (stored_email.isEmpty() || stored_username.isEmpty() || stored_password.isEmpty() || stored_birthday.isEmpty() ||
+                        stored_age.isEmpty() || stored_bio.isEmpty() || stored_phone_number.isEmpty() ||
+                        stored_activity.isEmpty() || (stored_gender == null) || (stored_role == null)) {
                     submit_warning.setText("Please Complete Entire Form");
                     submit_warning.setTextColor(Color.RED);
-                } else if (!checkPasswordStrength(stored_password)){
+                } else if (!checkPasswordStrength(stored_password)) {
                     submit_warning.setText("Create a Stronger Password");
                     submit_warning.setTextColor(Color.RED);
                 } else {
@@ -177,14 +175,14 @@ public class SignUpActivity extends AppCompatActivity {
         cancel_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-               // deleteUser();
+                // deleteUser();
                 startActivity(new Intent(SignUpActivity.this, LoginActivity.class));
             }
         });
     }
 
-    private boolean checkPasswordStrength(String password){
-        if (password.length() < 7){
+    private boolean checkPasswordStrength(String password) {
+        if (password.length() < 7) {
             return false;
         } else if (password.contains("*") || password.contains("$") ||
                 password.contains("!") || password.contains("@") || password.contains("#") ||
@@ -194,6 +192,7 @@ public class SignUpActivity extends AppCompatActivity {
             return false;
         }
     }
+
     private void makePostReq() {
 
         //get Text Input
@@ -212,31 +211,31 @@ public class SignUpActivity extends AppCompatActivity {
         role_choice = role.getCheckedRadioButtonId();
         String stored_gender;
         String stored_role;
-        RadioButton selected_gender =  findViewById(gender_choice);
-        if(gender_choice != -1){
+        RadioButton selected_gender = findViewById(gender_choice);
+        if (gender_choice != -1) {
             stored_gender = selected_gender.getText().toString();
         } else {
             stored_gender = null;
         }
-        RadioButton selected_role =  findViewById(role_choice);
-        if(role_choice != -1){
+        RadioButton selected_role = findViewById(role_choice);
+        if (role_choice != -1) {
             stored_role = selected_role.getText().toString();
         } else {
             stored_role = null;
         }
         assert stored_role != null;
-        if (stored_role.equals("Admin")){
+        if (stored_role.equals("Admin")) {
             stored_role = "ADMIN";
-        } else if (stored_role.equals("Traveler")){
+        } else if (stored_role.equals("Traveler")) {
             stored_role = "TRAVELER";
         } else {
             stored_role = "GUIDE";
         }
 
         assert stored_gender != null;
-        if (stored_gender.equals("Female")){
+        if (stored_gender.equals("Female")) {
             stored_gender = "FEMALE";
-        } else if (stored_gender.equals("Male")){
+        } else if (stored_gender.equals("Male")) {
             stored_gender = "MALE";
         } else {
             stored_gender = "OTHER";
@@ -275,10 +274,10 @@ public class SignUpActivity extends AppCompatActivity {
                     }
                 },
                 new Response.ErrorListener() {
-                   @Override
-                   public void onErrorResponse(VolleyError error) {
-                       Log.e("Volley Error", error.toString());
-                   }
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        Log.e("Volley Error", error.toString());
+                    }
                 }
         ) {
             @Override

@@ -4,10 +4,11 @@ import lombok.Data;
 
 @Data
 public class TripGroupDto {
+    private Long id;
+    private Long ownerId;
     private String groupName;
     private int numOfMembers;
     private int maxMembers;
-    private int plannerId;
     private String status;
     private String createdAt;
     private boolean isPrivate;
