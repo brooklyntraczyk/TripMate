@@ -25,6 +25,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 public class CreateMapPin extends AppCompatActivity {
@@ -66,10 +68,15 @@ public class CreateMapPin extends AppCompatActivity {
     private byte[] stored_image;
     private String stored_category;
 
+    private String token;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.map_pin_form);
+        //jwt stuff
+        android.content.SharedPreferences prefs = getSharedPreferences("TripMate", MODE_PRIVATE);
+        token = prefs.getString("jwt", null);
 
         //set UI vars
         back = findViewById(R.id.map_form_back);
@@ -179,6 +186,11 @@ public class CreateMapPin extends AppCompatActivity {
             public String getBodyContentType() {
                 return "application/json; charset=UTF-8";
             }
+
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
         };
 
         // Adding request to the Volley request queue
@@ -187,9 +199,10 @@ public class CreateMapPin extends AppCompatActivity {
 
     private void makePutReq(){
         // Creating a new PUT request
+        String url = mapURL + token;
         StringRequest putRequest = new StringRequest(
                 Request.Method.PUT,
-                mapURL,
+                url,
                 new Response.Listener<String>() {
                     @Override
                     public void onResponse(String response) {
@@ -237,13 +250,25 @@ public class CreateMapPin extends AppCompatActivity {
             public String getBodyContentType() {
                 return "application/json; charset=UTF-8";
             }
+
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+
         };
+
 
         // Adding request to the Volley request queue
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(putRequest);
     }
 
-
+    // Adds the JWT to authenticated REST requests.
+    private Map<String, String> getAuthHeaders() {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Authorization", "Bearer " + token);
+        return headers;
+    }
     private void checkMapPinExists() {
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,

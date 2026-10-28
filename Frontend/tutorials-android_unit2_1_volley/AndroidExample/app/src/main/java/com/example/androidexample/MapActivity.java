@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.TextView;
@@ -18,6 +19,10 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.StringRequest;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
@@ -28,6 +33,13 @@ import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.tasks.CancellationTokenSource;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class MapActivity extends AppCompatActivity  implements OnMapReadyCallback {
 
@@ -46,10 +58,18 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
     private FusedLocationProviderClient locationClient;
     private static final int LOCATION_REQUEST = 1;
 
+    private String token;
+
+    private String mapURL = "http://coms-3090-044.class.las.iastate.edu:8080/map-pin/";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.map_activity);
+
+        //jwt stuff
+        android.content.SharedPreferences prefs = getSharedPreferences("TripMate", MODE_PRIVATE);
+        token = prefs.getString("jwt", null);
 
         locationClient = LocationServices.getFusedLocationProviderClient(this);
         mapView = findViewById(R.id.mapView);
@@ -90,29 +110,30 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
     public void onMapReady(GoogleMap map) {
         googleMap = map;
 
-        // Example location: Iowa State University
-        LatLng location = new LatLng(42.0267, -93.6465);
+        //adds all markers in database
+        makeGetReq();
 
-        // Add a marker
-        googleMap.addMarker(new MarkerOptions()
-                .position(location)
-                .title("Iowa State University"));
-
-        //when marker is clicked
         googleMap.setOnMarkerClickListener(marker -> {
-            String placeName = marker.getTitle();
+            Object locationObject = marker.getTag();
 
-            location_info.setText("LOCATION: " + placeName);
+            if (locationObject != null) {
+                JSONObject selectedLocation = (JSONObject) locationObject;
 
-            return true;
+                try {
+                     String locationTitle = selectedLocation.getString("title");
+                     String locationDescription = selectedLocation.getString("description");
+                     location_info.setText("LOCATION: " + locationTitle + "\n" + locationDescription);
+
+
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
+            }
+
+            return false;
         });
 
-        // Move the camera to the location
-        googleMap.moveCamera(
-                CameraUpdateFactory.newLatLngZoom(location, 15)
-        );
-
-       //center to phone location
+        // Center the camera on the phone's current location
         getPhoneLocation();
     }
 
@@ -160,6 +181,67 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
         }
     }
 
+    private void makeGetReq() {
+        String req_URL = mapURL + "all";
+
+        StringRequest getRequest = new StringRequest(
+                Request.Method.GET,
+                req_URL,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+
+                        Log.d("GET Response", response);
+
+                        try {
+                            JSONObject jsonObject = new JSONObject(response);
+
+                            JSONArray locations = jsonObject.getJSONArray("data");
+
+                            for (int i = 0; i < locations.length(); i++) {
+                                JSONObject locationObject = locations.getJSONObject(i);
+
+                                double latitude = locationObject.getDouble("latitude");
+                                double longitude = locationObject.getDouble("longitude");
+                                String title = locationObject.getString("title");
+
+                                LatLng location = new LatLng(latitude, longitude);
+
+                                // Add a marker
+                                googleMap.addMarker(new MarkerOptions()
+                                        .position(location)
+                                        .title(title));
+                            }
+
+                        } catch (JSONException e) {
+                            Log.e("JSON Error", e.toString());
+                        }
+                    }
+                },
+
+
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        Log.e("GET Error", error.toString());
+                    }
+
+
+                }
+
+
+        );
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(getRequest);
+    }
+
+
+    private Map<String, String> getAuthHeaders() {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Authorization", "Bearer " + token);
+        return headers;
+    }
     @Override
     public void onRequestPermissionsResult(int requestCode,
                                            @NonNull String[] permissions,
