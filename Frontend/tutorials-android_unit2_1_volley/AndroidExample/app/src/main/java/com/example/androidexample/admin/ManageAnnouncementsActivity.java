@@ -31,6 +31,14 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Activity that allows TripMate admins to manage announcements.
+ * Admins can create, view, edit, and delete announcements.
+ * Uses REST API requests and WebSocket connections to keep
+ * announcement information updated.
+ *
+ * @author Brooklyn Traczyk
+ */
 public class ManageAnnouncementsActivity extends AppCompatActivity {
 
     //app colors
@@ -46,12 +54,23 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
 
     private AnnouncementWebSocketManager announcementWebSocketManager;
 
-    //convert dp to pixels
+    /**
+     * Converts density-independent pixels into screen pixels.
+     *
+     * @param value the measurement in dp
+     * @return the converted measurement in pixels
+     */
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density);
     }
 
-    //create rounded background
+    /**
+     * Creates a rounded background for UI elements.
+     *
+     * @param color the background color
+     * @param radius the corner radius in dp
+     * @return a GradientDrawable with the specified color and radius
+     */
     private GradientDrawable roundedBackground(int color, int radius) {
         GradientDrawable background = new GradientDrawable();
         background.setColor(color);
@@ -59,7 +78,12 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
         return background;
     }
 
-    //create styled button
+    /**
+     * Creates a button styled with the TripMate color scheme.
+     *
+     * @param text the text displayed on the button
+     * @return a styled Button
+     */
     private Button createButton(String text) {
         Button button = new Button(this);
         button.setText(text);
@@ -69,6 +93,13 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
         return button;
     }
 
+    /**
+     * Initializes the Manage Announcements screen and its UI components.
+     * Creates buttons for adding announcements and returning to the dashboard.
+     * Sets up the announcement list and loads existing announcements.
+     *
+     * @param savedInstanceState the previously saved activity state, or null if the activity is newly created
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -131,12 +162,7 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
 
         scrollView.addView(contentLayout);
 
-        mainLayout.addView(scrollView,
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        0,
-                        1
-                ));
+        mainLayout.addView(scrollView, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
 
         mainLayout.addView(backButton);
 
@@ -146,19 +172,27 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
         loadAnnouncements();
     }
 
-    //get JWT authorization header
+    /**
+     * Retrieves the saved JWT token and creates authorization headers.
+     * These headers are used to authenticate requests to the backend.
+     *
+     * @return a map containing the Authorization header
+     */
     private Map<String, String> getAuthHeaders() {
         Map<String, String> headers = new HashMap<>();
 
-        String token = getSharedPreferences("TripMate", MODE_PRIVATE)
-                .getString("jwt", "");
+        String token = getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "");
 
         headers.put("Authorization", "Bearer " + token);
 
         return headers;
     }
 
-    //get all announcements
+    /**
+     * Sends a GET request to retrieve all announcements from the backend.
+     * Processes the returned JSON data and updates the announcement list.
+     * Displays an error message if the request fails.
+     */
     private void loadAnnouncements() {
 
         JsonObjectRequest request = new JsonObjectRequest(
@@ -205,6 +239,11 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
                             Toast.LENGTH_SHORT).show();
                 }
         ) {
+            /**
+             * Provides authorization headers for the GET announcement request.
+             *
+             * @return a map containing the JWT authorization header
+             */
             @Override
             public Map<String, String> getHeaders() {
                 return getAuthHeaders();
@@ -214,7 +253,11 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
         VolleySingleton.getInstance(this).addToRequestQueue(request);
     }
 
-    //display announcements
+    /**
+     * Displays existing announcements as cards on the screen.
+     * Shows each announcement's title, content, and management buttons.
+     * Allows admins to edit or delete individual announcements.
+     */
     private void displayAnnouncements() {
 
         announcementList.removeAllViews();
@@ -301,7 +344,13 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
         }
     }
 
-    //popup for creating or editing announcements
+    /**
+     * Opens a dialog for creating or editing an announcement.
+     * Pre-fills the fields when editing an existing announcement.
+     * Validates the title and content before saving.
+     *
+     * @param existing the announcement to edit, or null when creating a new one
+     */
     private void showAnnouncementDialog(JSONObject existing) {
 
         boolean editing = existing != null;
@@ -370,7 +419,15 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    //create announcement using POST
+    /**
+     * Sends a POST request to create a new announcement.
+     * Includes the announcement title and content in the request body.
+     * Refreshes the announcement list after successful creation.
+     *
+     * @param title the title of the new announcement
+     * @param content the content of the new announcement
+     * @param dialog the dialog to close after successful creation
+     */
     private void createAnnouncement(
             String title,
             String content,
@@ -406,6 +463,11 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
                                 Toast.LENGTH_SHORT).show();
                     }
             ) {
+                /**
+                 * Provides authorization headers for the POST announcement request.
+                 *
+                 * @return a map containing the JWT authorization header
+                 */
                 @Override
                 public Map<String, String> getHeaders() {
                     return getAuthHeaders();
@@ -419,7 +481,16 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
         }
     }
 
-    //update announcement using PUT
+    /**
+     * Sends a PUT request to update an existing announcement.
+     * Includes the announcement ID, title, and content in the request body.
+     * Refreshes the announcement list after a successful update.
+     *
+     * @param id the ID of the announcement being updated
+     * @param title the updated announcement title
+     * @param content the updated announcement content
+     * @param dialog the dialog to close after a successful update
+     */
     private void updateAnnouncement(
             long id,
             String title,
@@ -453,11 +524,14 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
 
                         Log.e("ADMIN_ANNOUNCEMENTS", "PUT failed", error);
 
-                        Toast.makeText(this,
-                                "Could not update announcement: " + code,
-                                Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Could not update announcement: " + code, Toast.LENGTH_SHORT).show();
                     }
             ) {
+                /**
+                 * Provides authorization headers for the PUT announcement request.
+                 *
+                 * @return a map containing the JWT authorization header
+                 */
                 @Override
                 public Map<String, String> getHeaders() {
                     return getAuthHeaders();
@@ -471,7 +545,12 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
         }
     }
 
-    //confirm before deleting
+    /**
+     * Displays a confirmation dialog before deleting an announcement.
+     * Checks that the announcement ID is valid before continuing.
+     *
+     * @param id the ID of the announcement to delete
+     */
     private void confirmDelete(long id) {
 
         if (id == -1) {
@@ -490,7 +569,13 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
                 .show();
     }
 
-    //delete announcement using DELETE
+    /**
+     * Sends a DELETE request to remove an announcement from the backend.
+     * Uses the announcement ID to identify which announcement to delete.
+     * Refreshes the announcement list after successful deletion.
+     *
+     * @param id the ID of the announcement to delete
+     */
     private void deleteAnnouncement(long id) {
 
         JsonObjectRequest request = new JsonObjectRequest(
@@ -517,6 +602,11 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
                             Toast.LENGTH_SHORT).show();
                 }
         ) {
+            /**
+             * Provides authorization headers for the DELETE announcement request.
+             *
+             * @return a map containing the JWT authorization header
+             */
             @Override
             public Map<String, String> getHeaders() {
                 return getAuthHeaders();
@@ -526,7 +616,11 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
         VolleySingleton.getInstance(this).addToRequestQueue(request);
     }
 
-    //connect to announcement websocket
+    /**
+     * Starts the WebSocket connection when the activity becomes visible.
+     * Uses the saved JWT token to connect to the announcement WebSocket.
+     * Registers listeners for connection events and announcement updates.
+     */
     @Override
     protected void onStart() {
         super.onStart();
@@ -537,11 +631,24 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
         announcementWebSocketManager =
                 new AnnouncementWebSocketManager(new WebSocketListener() {
 
+                    /**
+                     * Handles a successful WebSocket connection.
+                     * Logs a message when the connection is established.
+                     *
+                     * @param handshake the server handshake information
+                     */
                     @Override
                     public void onWebSocketOpen(ServerHandshake handshake) {
                         Log.d("ADMIN_ANNOUNCEMENTS", "WebSocket connected");
                     }
 
+                    /**
+                     * Handles incoming WebSocket messages containing announcement updates.
+                     * Processes JSON messages and refreshes the displayed announcements.
+                     * Updates the UI on the main thread.
+                     *
+                     * @param message the message received from the WebSocket server
+                     */
                     @Override
                     public void onWebSocketMessage(String message) {
                         try {
@@ -569,6 +676,14 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
                         }
                     }
 
+                    /**
+                     * Handles the closing of the WebSocket connection.
+                     * Logs when the connection has been disconnected.
+                     *
+                     * @param code the WebSocket closing status code
+                     * @param reason the reason the connection was closed
+                     * @param remote true if the server initiated the close
+                     */
                     @Override
                     public void onWebSocketClose(
                             int code,
@@ -579,6 +694,12 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
                                 "WebSocket disconnected");
                     }
 
+                    /**
+                     * Handles errors that occur during WebSocket communication.
+                     * Logs the exception for debugging.
+                     *
+                     * @param ex the exception that caused the WebSocket error
+                     */
                     @Override
                     public void onWebSocketError(Exception ex) {
                         Log.e("ADMIN_ANNOUNCEMENTS",
@@ -589,7 +710,10 @@ public class ManageAnnouncementsActivity extends AppCompatActivity {
         announcementWebSocketManager.connect(token);
     }
 
-    //disconnect websocket when leaving page
+    /**
+     * Disconnects the WebSocket when the activity is no longer visible.
+     * Releases the WebSocket manager to prevent unnecessary connections.
+     */
     @Override
     protected void onStop() {
 

@@ -26,6 +26,13 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Activity that displays the groups a user belongs to in TripMate.
+ * Allows users to create new groups and view existing groups.
+ * Group leaders can create trips for groups they own.
+ *
+ * @author Brooklyn Traczyk
+ */
 public class MyGroupsActivity extends AppCompatActivity {
 
     //app colors
@@ -38,12 +45,21 @@ public class MyGroupsActivity extends AppCompatActivity {
     private LinearLayout groupsList;
     private TextView statusText;
 
-    //convert dp to pixels
+    /**
+     * Converts density-independent pixels into screen pixels.
+     * @param value the measurement in dp
+     * @return the converted measurement in pixels
+     */
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density);
     }
 
-    //rounded background
+    /**
+     * Creates a rounded background for UI elements.
+     * @param color the background color
+     * @param radius the corner radius in dp
+     * @return a GradientDrawable with the specified color and radius
+     */
     private GradientDrawable roundedBackground(int color, int radius) {
         GradientDrawable background = new GradientDrawable();
         background.setColor(color);
@@ -51,7 +67,12 @@ public class MyGroupsActivity extends AppCompatActivity {
         return background;
     }
 
-    //styled button
+    /**
+     * Creates a button styled with the TripMate color scheme.
+     *
+     * @param text the text displayed on the button
+     * @return a styled Button
+     */
     private Button createButton(String text) {
         Button button = new Button(this);
         button.setText(text);
@@ -61,6 +82,14 @@ public class MyGroupsActivity extends AppCompatActivity {
         return button;
     }
 
+    /**
+     * Initializes the My Groups screen and its UI components.
+     * Creates the group list, navigation buttons, and page layout.
+     * Allows users to open the Create Group screen.
+     *
+     * @param savedInstanceState the previously saved activity state,
+     *                           or null if the activity is newly created
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -138,6 +167,10 @@ public class MyGroupsActivity extends AppCompatActivity {
         setContentView(mainLayout);
     }
 
+    /**
+     * Refreshes the user's groups whenever the activity resumes.
+     * Ensures newly created groups appear when returning to this screen.
+     */
     @Override
     protected void onResume() {
         super.onResume();
@@ -145,7 +178,12 @@ public class MyGroupsActivity extends AppCompatActivity {
         loadGroups();
     }
 
-    //get saved JWT
+    /**
+     * Retrieves the saved JWT token and creates authorization headers.
+     * These headers are used to authenticate requests to the backend.
+     *
+     * @return a map containing the Authorization header
+     */
     private Map<String, String> getAuthHeaders() {
         Map<String, String> headers = new HashMap<>();
         String token = getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "");
@@ -154,7 +192,11 @@ public class MyGroupsActivity extends AppCompatActivity {
         return headers;
     }
 
-    //load groups from backend
+    /**
+     * Sends a GET request to the backend to retrieve the user's groups.
+     * Uses JWT authentication and processes the returned JSON response.
+     * Displays the groups or an error message if the request fails.
+     */
     private void loadGroups() {
 
         statusText.setText("Loading groups...");
@@ -200,6 +242,10 @@ public class MyGroupsActivity extends AppCompatActivity {
                     statusText.setText("Could not load groups: " + code);
                 }
         ) {
+            /**
+             * Provides the authorization headers for the group retrieval request.
+             * @return a map containing the JWT authorization header
+             */
             @Override
             public Map<String, String> getHeaders() {
                 return getAuthHeaders();
@@ -209,7 +255,13 @@ public class MyGroupsActivity extends AppCompatActivity {
         VolleySingleton.getInstance(this).addToRequestQueue(request);
     }
 
-    //display group cards
+    /**
+     * Displays the user's groups as individual cards on the screen.
+     * Shows group names, member counts, and privacy settings.
+     * Checks group ownership to determine whether the user can create trips.
+     *
+     * @param groups the JSON array containing the user's group information
+     */
     private void displayGroups(JSONArray groups) {
 
         groupsList.removeAllViews();
