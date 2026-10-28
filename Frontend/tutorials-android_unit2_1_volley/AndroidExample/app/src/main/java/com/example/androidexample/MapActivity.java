@@ -39,6 +39,8 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
 
    private ConstraintLayout background;
 
+   private Button createPin;
+
     private MapView mapView;
     private GoogleMap googleMap;
     private FusedLocationProviderClient locationClient;
@@ -55,6 +57,7 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
         home = findViewById(R.id.map_home);
         title = findViewById(R.id.map_title);
         location_info = findViewById(R.id.location_info);
+        createPin = findViewById(R.id.create_pin);
 
         //set UI
         background.setBackgroundColor(Color.rgb(150, 170, 160));
@@ -72,8 +75,13 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
 
         //home button listener
         home.setOnClickListener(view -> {
-            // got to chat activity
             Intent intent = new Intent(this, HomeActivity.class);
+            startActivity(intent);
+        });
+
+        //map pin button listener
+        createPin.setOnClickListener(view -> {
+            Intent intent = new Intent(this, CreateMapPin.class);
             startActivity(intent);
         });
     }

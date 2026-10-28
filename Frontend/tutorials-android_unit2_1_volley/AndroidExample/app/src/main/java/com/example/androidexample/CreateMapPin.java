@@ -1,14 +1,293 @@
 package com.example.androidexample;
 
+import static android.graphics.Typeface.DEFAULT_BOLD;
+
+import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.StringRequest;
+import com.google.android.material.textfield.TextInputEditText;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 
 public class CreateMapPin extends AppCompatActivity {
+
+    private Button back;
+
+    private Button create;
+
+    private TextView title;
+
+    private TextView category_prompt;
+
+    private TextInputEditText loc_title;
+    private TextInputEditText loc_description;
+    private TextInputEditText loc_lat;
+    private TextInputEditText loc_long;
+    private TextInputEditText loc_image;
+
+    private RadioGroup category;
+
+    private RadioButton nationalPark;
+
+    private RadioButton forestReserve;
+
+    private RadioButton other;
+    private ConstraintLayout background;
+
+    private int category_choice;
+
+    private Boolean pinExists = false;
+
+    private String mapURL = "http://coms-3090-044.class.las.iastate.edu:8080/map-pin/";
+
+    private double stored_lat = -1;
+    private double stored_long = -1;
+
+    private String stored_title;
+    private String stored_description;
+    private byte[] stored_image;
+    private String stored_category;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.map_activity);
+        setContentView(R.layout.map_pin_form);
+
+        //set UI vars
+        back = findViewById(R.id.map_form_back);
+        create = findViewById(R.id.map_form_create);
+        title = findViewById(R.id.map_form_title);
+        category_prompt = findViewById(R.id.category_title);
+        loc_title = findViewById(R.id.location_title);
+        loc_description = findViewById(R.id.location_description);
+        loc_lat = findViewById(R.id.location_lat);
+        loc_long = findViewById(R.id.location_long);
+        loc_image = findViewById(R.id.location_image);
+        category = findViewById(R.id.category_group);
+        nationalPark = findViewById(R.id.cat_park);
+        forestReserve = findViewById(R.id.cat_reserve);
+        other = findViewById(R.id.cat_other);
+        background = findViewById(R.id.map_form_background);
+
+        //set UI
+        background.setBackgroundColor(Color.rgb(150, 170, 160));
+        title.setGravity(Gravity.CENTER);
+        title.setTextSize(25);
+        title.setTypeface(DEFAULT_BOLD);
+        title.setTextColor(Color.rgb(55, 95, 79));
+        category_prompt.setTextSize(15);
+        category_prompt.setTextColor(Color.BLACK);
+
+        //check is this is create or edit
+        checkMapPinExists();
+
+        //back button listener
+        back.setOnClickListener(view -> {
+            Intent intent = new Intent(this, MapActivity.class);
+            startActivity(intent);
+        });
+
+        //create button listener
+        create.setOnClickListener(view -> {
+            //get responses
+            getInputInformation();
+
+            //check if responded AND put or post request
+            if (stored_title.isEmpty() || stored_description.isEmpty() ||stored_image.length == 0
+                    ||(stored_category == null) || (stored_lat == -1) || (stored_long == -1)) {
+                title.append("\n PLEASE FILL OUT FULL FORM");
+            }  else {
+                if (pinExists) {
+                    makePutReq();
+                } else {
+                    makePostReq();
+                }
+            }
+            Intent intent = new Intent(this, MapActivity.class);
+            startActivity(intent);
+        });
+
+        }
+
+    private void makePostReq(){
+        getInputInformation();
+        StringRequest postRequest = new StringRequest(
+                Request.Method.POST,
+                mapURL,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+                        Log.d("Volley Response", response);
+
+                        try {
+                            JSONObject jsonObject = new JSONObject(response);
+
+                            String user_id = jsonObject.optString("username", "");
+
+                            Log.d("Username", user_id);
+
+                        } catch (JSONException e) {
+                            Log.e("JSON Error", e.toString());
+                        }
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        Log.e("Volley Error", error.toString());
+                    }
+                }
+        ) {
+            @Override
+            public byte[] getBody() {
+                JSONObject jsonObject = new JSONObject();
+
+                try {
+                    jsonObject.put("latitude", stored_lat);
+                    jsonObject.put("longitude", stored_long);
+                    jsonObject.put("title", stored_title);
+                    jsonObject.put("description", stored_description);
+                    jsonObject.put("category", stored_category);
+                    jsonObject.put("locationPicture", stored_image);
+
+                } catch (JSONException e) {
+                    Log.e("JSON Error", e.toString());
+                }
+
+                return jsonObject.toString().getBytes(StandardCharsets.UTF_8);
+            }
+
+            @Override
+            public String getBodyContentType() {
+                return "application/json; charset=UTF-8";
+            }
+        };
+
+        // Adding request to the Volley request queue
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(postRequest);
+    }
+
+    private void makePutReq(){
+        // Creating a new PUT request
+        StringRequest putRequest = new StringRequest(
+                Request.Method.PUT,
+                mapURL,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+                        Log.d("Volley Response", response);
+
+                        try {
+                            JSONObject jsonObject = new JSONObject(response);
+
+                            String user_id = jsonObject.optString("username", ""); //jwt
+
+                            Log.d("Username", user_id);
+
+                        } catch (JSONException e) {
+                            Log.e("JSON Error", e.toString());
+                        }
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        Log.e("Volley Error", error.toString());
+                    }
+                }
+        ) {
+            @Override
+            public byte[] getBody() {
+                JSONObject jsonObject = new JSONObject();
+
+                try {
+                    jsonObject.put("latitude", stored_lat);
+                    jsonObject.put("longitude", stored_long);
+                    jsonObject.put("title", stored_title);
+                    jsonObject.put("description", stored_description);
+                    jsonObject.put("category", stored_category);
+                    jsonObject.put("locationPicture", stored_image);
+
+                } catch (JSONException e) {
+                    Log.e("JSON Error", e.toString());
+                }
+
+                return jsonObject.toString().getBytes(StandardCharsets.UTF_8);
+            }
+
+            @Override
+            public String getBodyContentType() {
+                return "application/json; charset=UTF-8";
+            }
+        };
+
+        // Adding request to the Volley request queue
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(putRequest);
+    }
+
+
+    private void checkMapPinExists() {
+        StringRequest getRequest = new StringRequest(
+                Request.Method.GET,
+                mapURL,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+                        pinExists = true;
+                        Log.d("Profile", "Profile exists");
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        pinExists = false;
+                        Log.d("Profile", "Profile does not exist");
+                    }
+                }
+        );
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(getRequest);
+    }
+
+    private void getInputInformation(){
+        stored_title = Objects.requireNonNull(loc_title.getText()).toString();
+        stored_description = Objects.requireNonNull(loc_description.getText()).toString();
+        stored_lat = Double.parseDouble(Objects.requireNonNull(loc_lat.getText()).toString());
+        stored_long = Double.parseDouble(Objects.requireNonNull(loc_long.getText()).toString());
+        String imageText = Objects.requireNonNull(loc_image.getText().toString());
+        //get image
+        String[] values = imageText.split(",");
+        stored_image = new byte[values.length];
+
+        for (int i = 0; i < values.length; i++) {
+            stored_image[i] = Byte.parseByte(values[i].trim());
+        }
+        //get radio button category choice
+        category_choice = category.getCheckedRadioButtonId();
+        RadioButton selected_gender =  findViewById(category_choice);
+        if(category_choice != -1){
+            stored_category = selected_gender.getText().toString();
+        } else {
+            stored_category = null;
+        }
     }
 }
