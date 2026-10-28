@@ -2,6 +2,7 @@
 package com.example.androidexample.admin;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -16,15 +17,33 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.android.volley.AuthFailureError;
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
 import com.example.androidexample.settings.SettingsActivity;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
+
 public class AdminActivity extends AppCompatActivity {
+
+    private static final String BASE_URL =
+            "http://coms-3090-044.class.las.iastate.edu:8080";
 
     //app colors
     private final int green = Color.rgb(55, 95, 79);
     private final int cream = Color.rgb(255, 247, 235);
     private final int sage = Color.rgb(150, 170, 160);
     private final int lightSage = Color.rgb(230, 238, 232);
+
+    //statistics text views
+    private TextView usersCount;
+    private TextView tripsCount;
+    private TextView groupsCount;
 
     //convert dp to pixels
     private int dp(int value) {
@@ -39,7 +58,7 @@ public class AdminActivity extends AppCompatActivity {
         return background;
     }
 
-    //create text
+    //create styled text
     private TextView createText(String text, int size, int color, boolean bold) {
         TextView textView = new TextView(this);
         textView.setText(text);
@@ -51,6 +70,17 @@ public class AdminActivity extends AppCompatActivity {
         }
 
         return textView;
+    }
+
+    //styled button
+    private Button createButton(String text) {
+        Button button = new Button(this);
+        button.setText(text);
+        button.setTextSize(14);
+        button.setTextColor(cream);
+        button.setBackground(roundedBackground(green, 12));
+        button.setBackgroundTintList(null);
+        return button;
     }
 
     @Override
@@ -71,6 +101,7 @@ public class AdminActivity extends AppCompatActivity {
 
         //dashboard heading
         TextView title = createText("Admin Dashboard", 28, Color.WHITE, true);
+
         TextView subtitle = createText("TripMate Management", 15, cream, false);
         subtitle.setPadding(0, dp(3), 0, dp(18));
 
@@ -81,9 +112,9 @@ public class AdminActivity extends AppCompatActivity {
         LinearLayout statsRow = new LinearLayout(this);
         statsRow.setOrientation(LinearLayout.HORIZONTAL);
 
-        addStatCard(statsRow, "—", "Total Trips");
-        addStatCard(statsRow, "—", "Featured");
-        addStatCard(statsRow, "—", "Admins");
+        usersCount = addStatCard(statsRow, "Total Users");
+        tripsCount = addStatCard(statsRow, "Total Trips");
+        groupsCount = addStatCard(statsRow, "Total Groups");
 
         contentLayout.addView(statsRow);
 
@@ -100,26 +131,28 @@ public class AdminActivity extends AppCompatActivity {
         tripsTitle.setPadding(0, 0, 0, dp(12));
         tripsSection.addView(tripsTitle);
 
-        //placeholder until admin trip endpoints are available
-        LinearLayout placeholder = new LinearLayout(this);
-        placeholder.setOrientation(LinearLayout.VERTICAL);
-        placeholder.setPadding(dp(14), dp(18), dp(14), dp(18));
-        placeholder.setBackground(roundedBackground(lightSage, 14));
+        LinearLayout tripCard = new LinearLayout(this);
+        tripCard.setOrientation(LinearLayout.VERTICAL);
+        tripCard.setPadding(dp(14), dp(18), dp(14), dp(18));
+        tripCard.setBackground(roundedBackground(lightSage, 14));
 
-        TextView placeholderTitle = createText("Trip Management", 18, green, true);
+        TextView tripCardTitle = createText("Trip Management", 18, green, true);
 
-        TextView placeholderDescription = createText("Trip listings, featured trips, and management controls will appear here.", 14, Color.DKGRAY, false);
-        placeholderDescription.setPadding(0, dp(8), 0, dp(12));
+        TextView tripDescription = createText("View all trips, filter by status, and manage trip records.", 14, Color.DKGRAY, false);
+        tripDescription.setPadding(0, dp(8), 0, dp(12));
 
         Button viewTripsButton = createButton("VIEW ALL TRIPS");
-        viewTripsButton.setOnClickListener(v ->
-                showComingSoon("Manage Trips"));
 
-        placeholder.addView(placeholderTitle);
-        placeholder.addView(placeholderDescription);
-        placeholder.addView(viewTripsButton);
+        viewTripsButton.setOnClickListener(v -> {
+            Intent intent = new Intent(AdminActivity.this, ManageTripsActivity.class);
+            startActivity(intent);
+        });
 
-        tripsSection.addView(placeholder);
+        tripCard.addView(tripCardTitle);
+        tripCard.addView(tripDescription);
+        tripCard.addView(viewTripsButton);
+
+        tripsSection.addView(tripCard);
         contentLayout.addView(tripsSection, tripsParams);
 
         //admin tools heading
@@ -130,15 +163,13 @@ public class AdminActivity extends AppCompatActivity {
         //two-column admin tools grid
         GridLayout toolsGrid = new GridLayout(this);
         toolsGrid.setColumnCount(2);
-        toolsGrid.setRowCount(2);
-
         toolsGrid.setRowCount(3);
 
         addToolCard(toolsGrid, "✉", "Announcements", true);
+        addToolCard(toolsGrid, "♙", "Manage Users", true);
+        addToolCard(toolsGrid, "♧", "Manage Groups", true);
+        addToolCard(toolsGrid, "✈", "Manage Trips", true);
         addToolCard(toolsGrid, "📍", "Manage Map", false);
-        addToolCard(toolsGrid, "♙", "Manage Users", false);
-        addToolCard(toolsGrid, "◷", "Admin Activity", false);
-        addToolCard(toolsGrid, "⚑", "Reports", false);
         addToolCard(toolsGrid, "⚙", "Settings & Logout", true);
 
         contentLayout.addView(toolsGrid);
@@ -147,16 +178,11 @@ public class AdminActivity extends AppCompatActivity {
 
         mainLayout.addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1));
 
-
-        LinearLayout.LayoutParams backParams = new LinearLayout.LayoutParams(-1, dp(50));
-        backParams.setMargins(dp(14), dp(5), dp(14), dp(12));
-
-
         setContentView(mainLayout);
     }
 
-    //statistic card for something fun at the top to track
-    private void addStatCard(LinearLayout parent, String value, String label) {
+    //create a statistic card and return its number text view
+    private TextView addStatCard(LinearLayout parent, String label) {
 
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -167,7 +193,7 @@ public class AdminActivity extends AppCompatActivity {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(85), 1);
         params.setMargins(dp(3), 0, dp(3), 0);
 
-        TextView numberText = createText(value, 24, green, true);
+        TextView numberText = createText("—", 24, green, true);
         numberText.setGravity(Gravity.CENTER);
 
         TextView labelText = createText(label, 12, green, false);
@@ -177,16 +203,19 @@ public class AdminActivity extends AppCompatActivity {
         card.addView(labelText);
 
         parent.addView(card, params);
+
+        return numberText;
     }
 
-    //admin tool card, using grid cause
+    //create an admin tool card
     private void addToolCard(GridLayout grid, String symbol, String label, boolean available) {
 
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER);
         card.setPadding(dp(8), dp(15), dp(8), dp(15));
-        card.setBackground(roundedBackground(cream, 14));
+
+        card.setBackground(roundedBackground(available ? cream : lightSage, 14));
 
         TextView iconText = createText(symbol, 25, green, true);
         iconText.setGravity(Gravity.CENTER);
@@ -209,32 +238,115 @@ public class AdminActivity extends AppCompatActivity {
         card.setClickable(true);
 
         card.setOnClickListener(v -> {
+
             if (label.equals("Announcements")) {
-                Intent intent = new Intent(AdminActivity.this, ManageAnnouncementsActivity.class);
-                startActivity(intent);
+                startActivity(new Intent(AdminActivity.this, ManageAnnouncementsActivity.class));
+            }
+            else if (label.equals("Manage Users")) {startActivity(new Intent(AdminActivity.this, ManageUsersActivity.class));
+            }
+            else if (label.equals("Manage Groups")) {startActivity(new Intent(AdminActivity.this, ManageGroupsActivity.class));
+            }
+            else if (label.equals("Manage Trips")) {startActivity(new Intent(AdminActivity.this, ManageTripsActivity.class));
             }
             else if (label.equals("Settings & Logout")) {
-                Intent intent = new Intent(AdminActivity.this, SettingsActivity.class);
-                startActivity(intent);
-
-            } else {
+                startActivity(new Intent(AdminActivity.this, SettingsActivity.class));
+            }
+            else {
                 showComingSoon(label);
             }
         });
     }
 
-    //styled button
-    private Button createButton(String text) {
-        Button button = new Button(this);
-        button.setText(text);
-        button.setTextSize(14);
-        button.setTextColor(cream);
-        button.setBackground(roundedBackground(green, 12));
-        button.setBackgroundTintList(null);
-        return button;
+    //get JWT authorization headers
+    private Map<String, String> getAuthHeaders() {
+        SharedPreferences preferences = getSharedPreferences("TripMate", MODE_PRIVATE);
+
+        String token = preferences.getString("jwt", "");
+
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Authorization", "Bearer " + token);
+
+        return headers;
     }
 
-    //placeholder message
+    //get the list from the backend response
+    private JSONArray extractArray(JSONObject response) {
+        String[] keys = {"data", "result", "content"};
+
+        for (String key : keys) {
+            JSONArray array = response.optJSONArray(key);
+
+            if (array != null) {
+                return array;
+            }
+
+            JSONObject nested = response.optJSONObject(key);
+
+            if (nested != null) {
+                for (String nestedKey : keys) {
+                    array = nested.optJSONArray(nestedKey);
+
+                    if (array != null) {
+                        return array;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    //load a statistic from an admin endpoint
+    private void loadStat(String endpoint, TextView countView) {
+
+        countView.setText("—");
+
+        String url = BASE_URL + endpoint;
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+                response -> {
+                    JSONArray items = extractArray(response);
+
+                    if (items != null) {
+                        countView.setText(String.valueOf(items.length()));
+                    } else {
+                        countView.setText("—");
+                    }
+                },
+                error -> {
+                    countView.setText("—");
+
+                    int code = error.networkResponse == null ? -1 : error.networkResponse.statusCode;
+
+                    android.util.Log.w("AdminActivity", "Could not load " + endpoint + " (HTTP " + code + ")");
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                return getAuthHeaders();
+            }
+        };
+
+        Volley.newRequestQueue(this).add(request);
+    }
+
+    //refresh dashboard statistics
+    private void loadStatistics() {
+        loadStat("/admin/users", usersCount);
+        loadStat("/admin/trips", tripsCount);
+        loadStat("/admin/groups", groupsCount);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadStatistics();
+    }
+
+    //placeholder message for unfinished tools
     private void showComingSoon(String feature) {
         Toast.makeText(this, feature + " coming soon", Toast.LENGTH_SHORT).show();
     }
