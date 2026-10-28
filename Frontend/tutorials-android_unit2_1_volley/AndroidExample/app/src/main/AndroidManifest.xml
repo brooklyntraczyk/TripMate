@@ -3,6 +3,11 @@
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission
+        android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <uses-permission
+        android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
         android:usesCleartextTraffic="true"
@@ -52,6 +57,12 @@
             android:name=".settings.PrefActivity"
             android:exported="false"/>
         <activity android:name=".settings.AllUserPrefs"
+            android:exported="false"
+            />
+        <activity android:name=".GuideLocationActivity"
+            android:exported="false"
+            />
+        <activity android:name=".CreateMapPin"
             android:exported="false"
             />
         <activity
