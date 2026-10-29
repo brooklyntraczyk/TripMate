@@ -143,12 +143,15 @@ public class HomeActivity extends AppCompatActivity {
         TextView myTrips = createNavItem("MY\nTRIPS");
         TextView chat = createNavItem("CHAT");
         TextView settings = createNavItem("SETTINGS");
+        //adding map to nav bar
+        TextView map = createNavItem("MAP");
 
         //make navigation sections equal width
         bottomBar.addView(createTrip, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         bottomBar.addView(myTrips, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         bottomBar.addView(chat, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         bottomBar.addView(settings, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        bottomBar.addView(map, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
 
         //add bottom navigation
         mainLayout.addView(bottomBar);
@@ -169,6 +172,12 @@ public class HomeActivity extends AppCompatActivity {
         //open groups before creating a trip
         createTrip.setOnClickListener(v -> {
             Intent intent = new Intent(HomeActivity.this, MyGroupsActivity.class);
+            startActivity(intent);
+        });
+
+        //map page
+        map.setOnClickListener(v -> {
+            Intent intent = new Intent(HomeActivity.this, MapActivity.class);
             startActivity(intent);
         });
 

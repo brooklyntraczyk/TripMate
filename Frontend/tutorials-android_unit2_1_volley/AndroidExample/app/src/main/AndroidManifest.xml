@@ -3,6 +3,11 @@
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission
+        android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <uses-permission
+        android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
         android:usesCleartextTraffic="true"
@@ -15,6 +20,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AndroidExample"
         tools:targetApi="31">
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyCDxSDABsapNp7wle24kHw1MCyg9aeMCqs" />
         <service
             android:name=".NotificationService"
             android:exported="false" />
@@ -59,7 +67,8 @@
             android:exported="false" />
         <activity android:name=".ChatActivity"
             android:exported="false" />
-
+        <activity android:name=".MapActivity"
+            android:exported="false" />
         <activity
             android:name=".settings.ProfileDisplay"
             android:exported="false"/>
@@ -67,6 +76,12 @@
             android:name=".settings.PrefActivity"
             android:exported="false"/>
         <activity android:name=".settings.AllUserPrefs"
+            android:exported="false"
+            />
+        <activity android:name=".GuideLocationActivity"
+            android:exported="false"
+            />
+        <activity android:name=".CreateMapPin"
             android:exported="false"
             />
         <activity

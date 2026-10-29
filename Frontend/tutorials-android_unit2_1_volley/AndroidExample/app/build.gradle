@@ -27,6 +27,7 @@ android {
 dependencies {
     implementation files('C:\\Users\\brook\\AppData\\Local\\Android\\Sdk\\platforms\\android-35\\android.jar ')
     implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'com.google.android.gms:play-services-maps:20.1.0'
     implementation 'com.google.android.material:material:1.14.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
     testImplementation 'junit:junit:4.13.2'
@@ -34,4 +35,5 @@ dependencies {
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
     implementation 'com.android.volley:volley:1.2.1'
     implementation 'org.java-websocket:Java-WebSocket:1.6.0'
+    implementation 'com.google.android.gms:play-services-location:21.4.0'
 }
