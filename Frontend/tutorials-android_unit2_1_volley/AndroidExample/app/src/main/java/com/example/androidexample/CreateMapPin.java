@@ -58,7 +58,7 @@ public class CreateMapPin extends AppCompatActivity {
 
     private Boolean pinExists = false;
 
-    private String mapURL = "http://coms-3090-044.class.las.iastate.edu:8080/map-pin/";
+    private String mapURL = "http://coms-3090-044.class.las.iastate.edu:8080/map-pin";
 
     private double stored_lat = -1;
     private double stored_long = -1;
@@ -199,7 +199,7 @@ public class CreateMapPin extends AppCompatActivity {
 
     private void makePutReq(){
         // Creating a new PUT request
-        String url = mapURL + token;
+        String url = mapURL + "/" + token;
         StringRequest putRequest = new StringRequest(
                 Request.Method.PUT,
                 url,

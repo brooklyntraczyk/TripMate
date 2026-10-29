@@ -31,6 +31,7 @@ import com.google.android.gms.maps.MapView;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.tasks.CancellationTokenSource;
 
@@ -183,54 +184,82 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
 
     private void makeGetReq() {
         String req_URL = mapURL + "all";
-
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
                 req_URL,
-                new Response.Listener<String>() {
-                    @Override
-                    public void onResponse(String response) {
 
-                        Log.d("GET Response", response);
+                response -> {
+                    Log.d("GET Response", response);
 
-                        try {
-                            JSONObject jsonObject = new JSONObject(response);
+                    try {
+                        JSONObject jsonObject = new JSONObject(response);
+                        JSONArray locations = jsonObject.getJSONArray("data");
 
-                            JSONArray locations = jsonObject.getJSONArray("data");
+                        Log.d("MAP_PIN", "Response received: " + response);
 
-                            for (int i = 0; i < locations.length(); i++) {
-                                JSONObject locationObject = locations.getJSONObject(i);
+                        for (int i = 0; i < locations.length(); i++) {
+                            JSONObject locationObject = locations.getJSONObject(i);
 
-                                double latitude = locationObject.getDouble("latitude");
-                                double longitude = locationObject.getDouble("longitude");
-                                String title = locationObject.getString("title");
+                            double latitude = locationObject.getDouble("latitude");
+                            double longitude = locationObject.getDouble("longitude");
+                            String title = locationObject.getString("title");
 
-                                LatLng location = new LatLng(latitude, longitude);
+                            LatLng location = new LatLng(latitude, longitude);
 
-                                // Add a marker
-                                googleMap.addMarker(new MarkerOptions()
-                                        .position(location)
-                                        .title(title));
+                            Marker marker = googleMap.addMarker(
+                                    new MarkerOptions()
+                                            .position(location)
+                                            .title(title)
+                                            .icon(com.google.android.gms.maps.model.BitmapDescriptorFactory
+                                                    .defaultMarker(
+                                                            com.google.android.gms.maps.model.BitmapDescriptorFactory.HUE_RED
+                                                    )
+                                            )
+                                            .anchor(0.5f, 1.0f)
+                                            .visible(true)
+                            );
+
+                            if (marker != null) {
+                                marker.setTag(locationObject);
+                                marker.setVisible(true);
+
+                                Log.d("MAP_PIN", "Marker visible: " + marker.isVisible());
                             }
 
-                        } catch (JSONException e) {
-                            Log.e("JSON Error", e.toString());
+                            Log.d("MAP_PIN", "Marker created: " + marker);
+                            Log.d("MAP_PIN", "Coordinates: " + latitude + ", " + longitude);
+
+                            // Save the location's information for the marker click listener
+                            if (marker != null) {
+                                marker.setTag(locationObject);
+                            }
                         }
+
+
+                    } catch (JSONException e) {
+                        Log.e("JSON Error", "Could not parse map locations", e);
                     }
                 },
 
+                error -> {
+                    Log.e("GET Error", error.toString());
 
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-                        Log.e("GET Error", error.toString());
+                    if (error.networkResponse != null) {
+                        Log.e("GET Status Code",
+                                String.valueOf(error.networkResponse.statusCode));
+
+                        if (error.networkResponse.data != null) {
+                            String errorBody = new String(error.networkResponse.data);
+                            Log.e("GET Error Response", errorBody);
+                        }
                     }
-
-
                 }
-
-
-        );
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
 
         VolleySingleton.getInstance(getApplicationContext())
                 .addToRequestQueue(getRequest);
