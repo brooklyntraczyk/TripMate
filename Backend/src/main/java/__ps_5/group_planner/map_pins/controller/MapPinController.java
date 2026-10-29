@@ -41,6 +41,16 @@ public class MapPinController {
         return ResponseEntity.ok(new ApiResponse("All map pins were found", pins));
     }
 
+    @GetMapping("/nearby")
+    public ResponseEntity<ApiResponse> getPinsWithinRadius(
+            @RequestParam double latitude,
+            @RequestParam double longitude,
+            @RequestParam double distance
+    ) {
+        List<MapPinDto> pins = mapPinService.getPinsWithinRadius(latitude, longitude, distance);
+        return ResponseEntity.ok(new ApiResponse("Nearby map pins successfully found", pins));
+    }
+
     @PostMapping
     @PreAuthorize("hasRole('GUIDE')")
     public ResponseEntity<ApiResponse> createMapPin(
