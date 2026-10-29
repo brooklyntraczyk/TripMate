@@ -24,6 +24,10 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Screen for 1 on 1 user chats
+ * @author Jessica Kabat
+ */
 public class ChatActivity extends AppCompatActivity implements WebSocketListener {
     private Button sendBtn, backMainBtn;
     private EditText msgEtx;
@@ -34,7 +38,10 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
     private String baseURL = "http://coms-3090-044.class.las.iastate.edu:8080";
     private String username;
 
-
+    /**
+     * creates screen and initializes UI elements
+     * @param savedInstanceState
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -97,13 +104,20 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         });
     }
 
+    /**
+     * adds JWT to authenticated REST requests
+     * @return headers
+     */
     private Map<String, String> getAuthHeaders() {
         Map<String, String> headers = new HashMap<>();
         headers.put("Authorization", "Bearer " + token);
         return headers;
     }
 
-
+    /**
+     * attempts of send user message
+     * @param message The received WebSocket message.
+     */
     @Override
     public void onWebSocketMessage(String message) {
         runOnUiThread(() -> {
