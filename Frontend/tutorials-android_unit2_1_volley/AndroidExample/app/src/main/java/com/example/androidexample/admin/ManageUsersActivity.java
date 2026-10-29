@@ -261,12 +261,46 @@ public class ManageUsersActivity extends AppCompatActivity {
     }
 
     private void deleteUser(long id) {
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, URL + "/" + id, null,
-                response -> { Toast.makeText(this, "User deleted", Toast.LENGTH_SHORT).show(); loadUsers(); },
-                error -> showError("Delete user", error)) {
-            @Override
-            public Map<String, String> getHeaders() { return headers(); }
-        };
+
+        String url = URL + "/" + id;
+
+        com.android.volley.toolbox.StringRequest request =
+                new com.android.volley.toolbox.StringRequest(
+                        Request.Method.DELETE,
+                        url,
+                        response -> {
+                            Toast.makeText(this, "User deleted", Toast.LENGTH_SHORT).show();
+
+                            loadUsers();
+                        },
+                        error -> {
+                            int code = errorCode(error);
+
+                            String message = "";
+
+                            if (error.networkResponse != null && error.networkResponse.data != null) {
+                                message = new String(error.networkResponse.data, java.nio.charset.StandardCharsets.UTF_8);
+                            }
+
+                            android.util.Log.e("ADMIN_DELETE", "HTTP " + code + ": " + message);
+
+                            if (code == 409) {
+                                new AlertDialog.Builder(this)
+                                        .setTitle("Cannot Delete User")
+                                        .setMessage("This user still owns groups, pins, or messages. Suspend the account instead.")
+                                        .setPositiveButton("OK", null)
+                                        .show();
+                            } else {
+                                Toast.makeText(this, "Delete failed: HTTP " + code, Toast.LENGTH_LONG).show();
+                            }
+                        }
+                ) {
+                    @Override
+                    public Map<String, String> getHeaders() {
+                        return headers();
+                    }
+                };
+
         VolleySingleton.getInstance(this).addToRequestQueue(request);
     }
 
