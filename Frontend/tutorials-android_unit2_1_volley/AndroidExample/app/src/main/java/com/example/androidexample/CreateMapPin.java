@@ -118,7 +118,7 @@ public class CreateMapPin extends AppCompatActivity {
             getInputInformation();
 
             //check if responded AND put or post request
-            if (stored_title.isEmpty() || stored_description.isEmpty() ||stored_image.length == 0
+            if (stored_title.isEmpty() || stored_description.isEmpty()
                     ||(stored_category == null) || (stored_lat == -1) || (stored_long == -1)) {
                 title.append("\n PLEASE FILL OUT FULL FORM");
             }  else {
@@ -301,10 +301,10 @@ public class CreateMapPin extends AppCompatActivity {
         String imageText = Objects.requireNonNull(loc_image.getText().toString());
         //get image
         String[] values = imageText.split(",");
-        stored_image = new byte[values.length];
+        byte[] image = new byte[values.length];
 
         for (int i = 0; i < values.length; i++) {
-            stored_image[i] = Byte.parseByte(values[i].trim());
+            image[i] = (byte) Integer.parseInt(values[i].trim());
         }
         //get radio button category choice
         category_choice = category.getCheckedRadioButtonId();

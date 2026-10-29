@@ -114,6 +114,9 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
         //adds all markers in database
         makeGetReq();
 
+        // Center the camera on the phone's current location
+        getPhoneLocation();
+
         googleMap.setOnMarkerClickListener(marker -> {
             Object locationObject = marker.getTag();
 
@@ -134,8 +137,6 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
             return false;
         });
 
-        // Center the camera on the phone's current location
-        getPhoneLocation();
     }
 
     private void getPhoneLocation() {
@@ -218,6 +219,7 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
                                             .anchor(0.5f, 1.0f)
                                             .visible(true)
                             );
+
 
                             if (marker != null) {
                                 marker.setTag(locationObject);
