@@ -12,6 +12,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.app.AlertDialog;
+import android.content.Intent;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -170,13 +172,24 @@ public class ManageUsersActivity extends AppCompatActivity {
             Button details = button("VIEW DETAILS");
             Button changeRole = button("CHANGE ROLE");
             Button changeStatus = button("CHANGE STATUS");
+            Button chat = button("CHAT");
             Button delete = button("DELETE USER");
 
             boolean validId = id >= 0;
-            details.setEnabled(validId);
-            changeRole.setEnabled(validId);
-            changeStatus.setEnabled(validId);
-            delete.setEnabled(validId);
+            details.setOnClickListener(v -> loadUserDetails(id));
+            changeRole.setOnClickListener(v -> chooseRole(id));
+            changeStatus.setOnClickListener(v -> chooseStatus(id));
+
+            chat.setOnClickListener(v -> {
+                Intent intent = new Intent(ManageUsersActivity.this, com.example.androidexample.ChatMainActivity.class);
+
+                intent.putExtra("chatUsername", name);
+                intent.putExtra("fromAdmin", true);
+
+                startActivity(intent);
+            });
+
+            delete.setOnClickListener(v -> confirmDelete(id, name));
             details.setOnClickListener(v -> loadUserDetails(id));
             changeRole.setOnClickListener(v -> chooseRole(id));
             changeStatus.setOnClickListener(v -> chooseStatus(id));
@@ -185,6 +198,7 @@ public class ManageUsersActivity extends AppCompatActivity {
             card.addView(details);
             card.addView(changeRole);
             card.addView(changeStatus);
+            card.addView(chat);
             card.addView(delete);
             usersList.addView(card, params);
         }
@@ -207,7 +221,7 @@ public class ManageUsersActivity extends AppCompatActivity {
     }
 
     private void chooseRole(long id) {
-        String[] roles = {"USER", "GUIDE", "ADMIN"};
+        String[] roles = {"TRAVELER", "GUIDE", "ADMIN"};
         new AlertDialog.Builder(this).setTitle("Change User Role").setItems(roles, (dialog, which) ->
                         confirmPatch(id, "role", roles[which])).setNegativeButton("CANCEL", null).show();
     }

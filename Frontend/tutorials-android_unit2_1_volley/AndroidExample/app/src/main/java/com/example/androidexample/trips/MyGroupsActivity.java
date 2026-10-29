@@ -317,27 +317,13 @@ public class MyGroupsActivity extends AppCompatActivity {
             card.addView(nameText);
             card.addView(detailsText);
 
-            long currentUserId = getSharedPreferences("TripMate", MODE_PRIVATE).getLong("userId", -1);
-
-            long ownerId = group.optLong("ownerId", -1);
-
-            boolean isLeader = currentUserId != -1 && currentUserId == ownerId;
-
-            Button createTripButton = createButton("CREATE TRIP");
-            createTripButton.setEnabled(isLeader);
-
-            createTripButton.setOnClickListener(v -> {
-                Intent intent = new Intent(MyGroupsActivity.this, CreateTripActivity.class);
+            //open group details when the card is clicked
+            card.setOnClickListener(v -> {
+                Intent intent = new Intent(MyGroupsActivity.this, GroupDetailsActivity.class);
                 intent.putExtra("groupId", groupId);
+                intent.putExtra("groupName", groupName);
                 startActivity(intent);
             });
-
-            card.addView(createTripButton);
-
-            TextView permissionText = new TextView(this);
-            permissionText.setText(isLeader ? "You are the group leader." : "Only the group leader can create trips.");            permissionText.setTextSize(12);
-            permissionText.setTextColor(Color.DKGRAY);
-            card.addView(permissionText);
 
             groupsList.addView(card, cardParams);
         }

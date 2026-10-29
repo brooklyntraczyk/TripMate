@@ -42,6 +42,7 @@ public class CreateGroupActivity extends AppCompatActivity {
     private EditText groupNameInput;
     private EditText maxMembersInput;
     private CheckBox privateCheckBox;
+    private EditText inviteCodeInput;
     private TextView statusText;
     private Button createButton;
 
@@ -131,6 +132,13 @@ public class CreateGroupActivity extends AppCompatActivity {
         maxMembersInput.setInputType(InputType.TYPE_CLASS_NUMBER);
         styleInput(maxMembersInput);
 
+        //invite code
+        inviteCodeInput = new EditText(this);
+        inviteCodeInput.setHint("Invite Code");
+        inviteCodeInput.setTextSize(18);
+        inviteCodeInput.setSingleLine(true);
+        styleInput(inviteCodeInput);
+
         //private group checkbox
         privateCheckBox = new CheckBox(this);
         privateCheckBox.setText("Private Group");
@@ -138,6 +146,13 @@ public class CreateGroupActivity extends AppCompatActivity {
         privateCheckBox.setTextColor(green);
         privateCheckBox.setButtonTintList(ColorStateList.valueOf(green));
         privateCheckBox.setPadding(0, 5, 0, 20);
+
+        //invite code information
+        TextView inviteCodeInfo = new TextView(this);
+        inviteCodeInfo.setText("A group invite code will be generated when the group is created.");
+        inviteCodeInfo.setTextSize(14);
+        inviteCodeInfo.setTextColor(green);
+        inviteCodeInfo.setPadding(0, 0, 0, 25);
 
         //create group button
         createButton = new Button(this);
@@ -171,6 +186,7 @@ public class CreateGroupActivity extends AppCompatActivity {
         mainLayout.addView(title);
         mainLayout.addView(groupNameInput);
         mainLayout.addView(maxMembersInput);
+        mainLayout.addView(inviteCodeInput);
         mainLayout.addView(privateCheckBox);
         mainLayout.addView(createButton);
         mainLayout.addView(cancelButton, cancelParams);
@@ -194,8 +210,13 @@ public class CreateGroupActivity extends AppCompatActivity {
                 statusText.setText("Enter the maximum number of members.");
                 return;
             }
-
             int maxMembers;
+
+            String inviteCode = inviteCodeInput.getText().toString().trim();
+            if (inviteCode.isEmpty()) {
+                statusText.setText("Enter an invite code.");
+                return;
+            }
 
             try {
                 maxMembers = Integer.parseInt(maxText);
@@ -243,6 +264,7 @@ public class CreateGroupActivity extends AppCompatActivity {
             body.put("maxMembers", maxMembers);
             body.put("status", "PLANNING");
             body.put("private", privateCheckBox.isChecked());
+            body.put("inviteCode", inviteCodeInput.getText().toString().trim());
 
             Log.d("CREATE_GROUP", "Request body: " + body.toString());
 

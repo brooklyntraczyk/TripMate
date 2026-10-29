@@ -37,6 +37,9 @@
             android:name=".admin.ManageGroupsActivity"
             android:exported="false" />
         <activity
+            android:name=".trips.GroupDetailsActivity"
+            android:exported="false" />
+        <activity
             android:name=".HomeActivity"
             android:exported="false" />
         <activity

@@ -92,8 +92,9 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         /* back button listener */
         backMainBtn.setOnClickListener(view -> {
             // got to chat activity
-            Intent intent = new Intent(this, ChatMainActivity.class);
-            startActivity(intent);
+//            Intent intent = new Intent(this, ChatMainActivity.class);
+//            startActivity(intent);
+            finish(); //hehehe, brook and her admin struggles were here
         });
     }
 

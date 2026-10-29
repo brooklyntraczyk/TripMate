@@ -168,7 +168,7 @@ public class AdminActivity extends AppCompatActivity {
         addToolCard(toolsGrid, "✉", "Announcements", true);
         addToolCard(toolsGrid, "♙", "Manage Users", true);
         addToolCard(toolsGrid, "♧", "Manage Groups", true);
-        addToolCard(toolsGrid, "✈", "Manage Trips", true);
+        addToolCard(toolsGrid, "✉", "Reports", true);
         addToolCard(toolsGrid, "📍", "Manage Map", false);
         addToolCard(toolsGrid, "⚙", "Settings & Logout", true);
 
@@ -242,11 +242,14 @@ public class AdminActivity extends AppCompatActivity {
             if (label.equals("Announcements")) {
                 startActivity(new Intent(AdminActivity.this, ManageAnnouncementsActivity.class));
             }
-            else if (label.equals("Manage Users")) {startActivity(new Intent(AdminActivity.this, ManageUsersActivity.class));
+            else if (label.equals("Manage Users")) {
+                startActivity(new Intent(AdminActivity.this, ManageUsersActivity.class));
             }
-            else if (label.equals("Manage Groups")) {startActivity(new Intent(AdminActivity.this, ManageGroupsActivity.class));
+            else if (label.equals("Manage Groups")) {
+                startActivity(new Intent(AdminActivity.this, ManageGroupsActivity.class));
             }
-            else if (label.equals("Manage Trips")) {startActivity(new Intent(AdminActivity.this, ManageTripsActivity.class));
+            else if (label.equals("Reports")) {
+                showComingSoon("Reports");
             }
             else if (label.equals("Settings & Logout")) {
                 startActivity(new Intent(AdminActivity.this, SettingsActivity.class));
