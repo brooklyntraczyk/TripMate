@@ -20,4 +20,18 @@ public interface MapPinRepository extends JpaRepository<MapPin, Long> {
             @Param("longitude") double longitude,
             @Param("distanceInMiles") double distanceInMiles
     );
+
+    @Query(value = "SELECT * FROM map_pin p " +
+            "WHERE p.category = :category AND (" + // added category filter
+            "3959 * acos(cos(radians(:latitude)) * cos(radians(p.latitude)) * " +
+            "cos(radians(p.longitude) - radians(:longitude)) + " +
+            "sin(radians(:latitude)) * sin(radians(p.latitude)))" +
+            ") <= :distanceInMiles",
+            nativeQuery = true)
+    List<MapPin> findPinsWithinRadiusAndCategory(
+            @Param("latitude") double latitude,
+            @Param("longitude") double longitude,
+            @Param("distanceInMiles") double distanceInMiles,
+            @Param("category") String category
+    );
 }

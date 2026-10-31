@@ -3,9 +3,14 @@ package __ps_5.group_planner.map_pins.controller;
 import __ps_5.group_planner.account.security.accounts.AccountDetails;
 import __ps_5.group_planner.map_pins.dto.MapPinDto;
 import __ps_5.group_planner.map_pins.request.CreateMapPinRequest;
+import __ps_5.group_planner.map_pins.request.GetNearbyCategoryPinsRequest;
 import __ps_5.group_planner.map_pins.request.UpdateMapPinRequest;
 import __ps_5.group_planner.map_pins.service.MapPinService;
 import __ps_5.group_planner.response.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
@@ -42,13 +47,31 @@ public class MapPinController {
     }
 
     @GetMapping("/nearby")
+    @Operation(summary = "Get nearby map pins", description = "Given latitude, longitude, and radius (in miles), grab all nearby map pins")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    description = "Map pins found!",
+                    content = @Content(schema = @Schema(implementation = MapPinDto.class)))
+    })
     public ResponseEntity<ApiResponse> getPinsWithinRadius(
             @RequestParam double latitude,
             @RequestParam double longitude,
-            @RequestParam double distance
+            @RequestParam double radius
     ) {
-        List<MapPinDto> pins = mapPinService.getPinsWithinRadius(latitude, longitude, distance);
+        List<MapPinDto> pins = mapPinService.getPinsWithinRadius(latitude, longitude, radius);
         return ResponseEntity.ok(new ApiResponse("Nearby map pins successfully found", pins));
+    }
+
+    @GetMapping("/nearby/category/{category}")
+    @Operation(summary = "Get nearby map pins and filter by category", description = "Given latitude, longitude, and radius (in miles), grab all nearby map pins and filter by category")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    description = "Map pins found!",
+                    content = @Content(schema = @Schema(implementation = MapPinDto.class)))
+    })
+    public ResponseEntity<ApiResponse> getNearbyPinsByCategory(@RequestBody GetNearbyCategoryPinsRequest request) {
+        List<MapPinDto> pins = mapPinService.getPinsWithinRadiusAndCategory(request);
+        return ResponseEntity.ok(new ApiResponse("Nearby map pins with category " + request.getCategory() + " were found", pins));
     }
 
     @PostMapping
