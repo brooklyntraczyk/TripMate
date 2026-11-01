@@ -87,7 +87,10 @@
         <activity android:name=".guide.GuideSettings"
             android:exported="false"
             />
-        <activity android:name=".guide.GuidePanel"
+        <activity android:name=".guide.TravellerLocationActivity"
+            android:exported="false"
+            />
+        <activity android:name=".guide.GuideLocationForm"
             android:exported="false"
             />
         <activity

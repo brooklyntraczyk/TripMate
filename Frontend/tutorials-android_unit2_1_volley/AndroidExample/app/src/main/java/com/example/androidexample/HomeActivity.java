@@ -13,7 +13,11 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import android.widget.Toast;
 
+import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.admin.AdminActivity;
 import com.example.androidexample.admin.AnnouncementWebSocketManager;
+import com.example.androidexample.auth.LoginActivity;
+import com.example.androidexample.guide.GuideSettings;
 import com.example.androidexample.guide.MapActivity;
 import com.example.androidexample.settings.SettingsActivity;
 import com.example.androidexample.trips.MyTrips;
@@ -28,6 +32,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 public class HomeActivity extends AppCompatActivity {
@@ -41,6 +46,8 @@ public class HomeActivity extends AppCompatActivity {
     private boolean showOlderAnnouncements = false;
     private final String announcementUrl = "http://coms-3090-044.class.las.iastate.edu:8080/announcement";
     private AnnouncementWebSocketManager announcementWebSocketManager;
+
+    private String token;
 
 
     //convert dp to pixels
@@ -59,6 +66,10 @@ public class HomeActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        //jwt
+        token = getSharedPreferences("TripMate", MODE_PRIVATE)
+                .getString("jwt", "");
 
         //main layout
         LinearLayout mainLayout = new LinearLayout(this);
@@ -195,8 +206,7 @@ public class HomeActivity extends AppCompatActivity {
 
         //settings
         settings.setOnClickListener(v -> {
-            Intent intent = new Intent(HomeActivity.this, SettingsActivity.class);
-            startActivity(intent);
+            checkUserRole(token);
         });
     }
     //
@@ -420,4 +430,67 @@ public class HomeActivity extends AppCompatActivity {
             announcementList.addView(dropdownButton);
         }
     }
+
+    private void checkUserRole(String token) {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080/account/my-role";
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> {
+                    try {
+                        JSONObject json = new JSONObject(response);
+
+                        // Temporary: inspect the backend's actual response
+                        Log.d("USER ROLE", response);
+
+                        Object data = json.get("data");
+
+                        String role;
+
+                        if (data instanceof String) {
+                            role = (String) data;
+                        } else if (data instanceof JSONObject) {
+                            role = ((JSONObject) data).optString("role", "");
+                        } else {
+                            role = "";
+                        }
+
+                        Intent intent;
+
+                        if (role.equalsIgnoreCase("GUIDE") || role.equalsIgnoreCase("ROLE_GUIDE")) {
+                            intent = new Intent(HomeActivity.this, GuideSettings.class);
+                        } else {
+                            intent = new Intent(HomeActivity.this, SettingsActivity.class);
+                        }
+
+                        startActivity(intent);
+                        finish();
+
+                    } catch (JSONException e) {
+                        Log.e("USER ROLE", "Could not read role", e);
+                    }
+                },
+
+                error -> {
+                    Log.e("USER ROLE", "Could not retrieve role: " + error);
+
+                    // Don't grant admin access if role lookup fails
+                    // Show an error instead of guessing the user's role
+                    Toast.makeText(this, "Could not verify account role.", Toast.LENGTH_LONG).show();
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Authorization", "Bearer " + token);
+                return headers;
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);
+    }
+
+
 }

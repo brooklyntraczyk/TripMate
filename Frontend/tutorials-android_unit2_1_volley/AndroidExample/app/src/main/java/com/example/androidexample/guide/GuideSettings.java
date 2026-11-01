@@ -20,7 +20,7 @@ import com.example.androidexample.settings.DeleteProfileActivity;
 import com.example.androidexample.settings.EditProfileActivity;
 import com.example.androidexample.settings.PrefActivity;
 import com.example.androidexample.settings.ProfileDisplay;
-import com.example.androidexample.settings.SettingsActivity;
+
 
 public class GuideSettings extends AppCompatActivity {
     //app colors
@@ -125,6 +125,15 @@ public class GuideSettings extends AppCompatActivity {
         addButton(contentLayout, updatePrefButton);
         addButton(contentLayout, allUserButton);
 
+        //guide section
+        contentLayout.addView(createSectionTitle("Guide"));
+
+        Button createLocationButton = createButton("CREATE/EDIT LOCATION");
+        Button viewLocationButton = createButton("VIEW LOCATION");
+
+        addButton(contentLayout, createLocationButton);
+        addButton(contentLayout, viewLocationButton);
+
         //account actions section
         contentLayout.addView(createSectionTitle("Account Actions"));
 
@@ -170,6 +179,18 @@ public class GuideSettings extends AppCompatActivity {
         //update preferences
         updatePrefButton.setOnClickListener(v -> {
             Intent intent = new Intent(GuideSettings.this, PrefActivity.class);
+            startActivity(intent);
+        });
+
+        //Create Location
+        updatePrefButton.setOnClickListener(v -> {
+            Intent intent = new Intent(GuideSettings.this, GuideLocationForm.class);
+            startActivity(intent);
+        });
+
+        //View Location
+        updatePrefButton.setOnClickListener(v -> {
+            Intent intent = new Intent(GuideSettings.this, GuideLocationActivity.class);
             startActivity(intent);
         });
 
