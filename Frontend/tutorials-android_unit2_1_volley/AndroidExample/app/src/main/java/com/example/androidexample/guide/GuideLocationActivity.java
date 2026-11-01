@@ -1,4 +1,4 @@
-package com.example.androidexample;
+package com.example.androidexample.guide;
 
 import androidx.appcompat.app.AppCompatActivity;
 

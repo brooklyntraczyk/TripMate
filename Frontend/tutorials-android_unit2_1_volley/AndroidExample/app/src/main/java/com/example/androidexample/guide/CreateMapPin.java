@@ -1,4 +1,4 @@
-package com.example.androidexample;
+package com.example.androidexample.guide;
 
 import static android.graphics.Typeface.DEFAULT_BOLD;
 
@@ -19,6 +19,8 @@ import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.R;
+import com.example.androidexample.VolleySingleton;
 import com.google.android.material.textfield.TextInputEditText;
 
 import org.json.JSONException;

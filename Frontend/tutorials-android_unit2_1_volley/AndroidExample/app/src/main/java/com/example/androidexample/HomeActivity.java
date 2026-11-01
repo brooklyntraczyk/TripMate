@@ -14,8 +14,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import android.widget.Toast;
 
 import com.example.androidexample.admin.AnnouncementWebSocketManager;
+import com.example.androidexample.guide.MapActivity;
 import com.example.androidexample.settings.SettingsActivity;
-import com.example.androidexample.trips.CreateTripActivity;
 import com.example.androidexample.trips.MyTrips;
 import com.example.androidexample.trips.MyGroupsActivity;
 
