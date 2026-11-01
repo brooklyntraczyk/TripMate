@@ -3,7 +3,6 @@ package __ps_5.group_planner.map_pins.controller;
 import __ps_5.group_planner.account.security.accounts.AccountDetails;
 import __ps_5.group_planner.map_pins.dto.MapPinDto;
 import __ps_5.group_planner.map_pins.request.CreateMapPinRequest;
-import __ps_5.group_planner.map_pins.request.GetNearbyCategoryPinsRequest;
 import __ps_5.group_planner.map_pins.request.UpdateMapPinRequest;
 import __ps_5.group_planner.map_pins.service.MapPinService;
 import __ps_5.group_planner.response.ApiResponse;
@@ -69,9 +68,14 @@ public class MapPinController {
                     description = "Map pins found!",
                     content = @Content(schema = @Schema(implementation = MapPinDto.class)))
     })
-    public ResponseEntity<ApiResponse> getNearbyPinsByCategory(@RequestBody GetNearbyCategoryPinsRequest request) {
-        List<MapPinDto> pins = mapPinService.getPinsWithinRadiusAndCategory(request);
-        return ResponseEntity.ok(new ApiResponse("Nearby map pins with category " + request.getCategory() + " were found", pins));
+    public ResponseEntity<ApiResponse> getNearbyPinsByCategory(
+            @PathVariable String category,
+            @RequestParam double latitude,
+            @RequestParam double longitude,
+            @RequestParam double radius
+    ) {
+        List<MapPinDto> pins = mapPinService.getPinsWithinRadiusAndCategory(category, latitude, longitude, radius);
+        return ResponseEntity.ok(new ApiResponse("Nearby map pins with category " + category + " were found", pins));
     }
 
     @PostMapping

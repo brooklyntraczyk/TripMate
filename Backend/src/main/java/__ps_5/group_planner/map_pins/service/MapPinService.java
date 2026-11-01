@@ -7,7 +7,6 @@ import __ps_5.group_planner.map_pins.entity.MapPin;
 import __ps_5.group_planner.map_pins.mapper.MapPinMapper;
 import __ps_5.group_planner.map_pins.repository.MapPinRepository;
 import __ps_5.group_planner.map_pins.request.CreateMapPinRequest;
-import __ps_5.group_planner.map_pins.request.GetNearbyCategoryPinsRequest;
 import __ps_5.group_planner.map_pins.request.UpdateMapPinRequest;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
@@ -40,13 +39,8 @@ public class MapPinService {
         return pins.stream().map(this::convertToDto).toList();
     }
 
-    public List<MapPinDto> getPinsWithinRadiusAndCategory(GetNearbyCategoryPinsRequest request) {
-        List<MapPin> pins = mapPinRepository.findPinsWithinRadiusAndCategory(
-                request.getLatitude(),
-                request.getLongitude(),
-                request.getRadius(),
-                request.getCategory()
-        );
+    public List<MapPinDto> getPinsWithinRadiusAndCategory(String category, double latitude, double longitude, double radius) {
+        List<MapPin> pins = mapPinRepository.findPinsWithinRadiusAndCategory(latitude, longitude, radius, category);
         return pins.stream().map(this::convertToDto).toList();
     }
 
