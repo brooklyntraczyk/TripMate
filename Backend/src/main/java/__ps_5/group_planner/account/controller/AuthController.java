@@ -9,6 +9,8 @@ import __ps_5.group_planner.account.service.AccountService;
 import __ps_5.group_planner.exception.AlreadyExistsException;
 import __ps_5.group_planner.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -39,7 +41,11 @@ public class AuthController {
     @PostMapping("/register")
     @Operation(summary = "Register an account", description = "Creates an account given the request body.")
     @ApiResponses(value = {
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Account registered"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200",
+                    description = "Account registered",
+                    content = @Content(schema = @Schema(implementation = JwtAuthenticationResponse.class))
+            ),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "Unique values for fields have already been taken in the database"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Auto-login attempt failed after registration"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "The request body sent is invalid"),
@@ -74,7 +80,11 @@ public class AuthController {
     @PostMapping("/login")
     @Operation(summary = "Login an account", description = "Given a request body, logs in the user")
     @ApiResponses(value = {
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Login success"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200",
+                    description = "Login success",
+                    content = @Content(schema = @Schema(implementation = JwtAuthenticationResponse.class))
+            ),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Username or password is incorrect"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "The request body sent is invalid")
     })
