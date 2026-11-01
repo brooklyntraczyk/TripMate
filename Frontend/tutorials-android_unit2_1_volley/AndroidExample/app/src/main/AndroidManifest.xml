@@ -84,6 +84,12 @@
         <activity android:name=".guide.CreateMapPin"
             android:exported="false"
             />
+        <activity android:name=".guide.GuideSettings"
+            android:exported="false"
+            />
+        <activity android:name=".guide.GuidePanel"
+            android:exported="false"
+            />
         <activity
             android:name=".settings.EditProfileActivity"
             android:exported="false" />
