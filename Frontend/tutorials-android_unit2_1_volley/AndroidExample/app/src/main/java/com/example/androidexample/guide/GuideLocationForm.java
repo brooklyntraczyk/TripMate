@@ -94,7 +94,7 @@ public class GuideLocationForm extends AppCompatActivity {
 
         //update locationExist
         checkLocationExists();
-        
+
         //cancel button
         cancel.setOnClickListener(view -> {
             Intent intent = new Intent(this, GuideSettings.class);
