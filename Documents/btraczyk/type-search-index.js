@@ -1,0 +1,1 @@
+typeSearchIndex = [{"l":"All Classes and Interfaces","u":"allclasses-index.html","k":"18"},{"p":"com.example.androidexample.admin","l":"ManageAnnouncementsActivity"},{"p":"com.example.androidexample.admin","l":"ManageUsersActivity"},{"p":"com.example.androidexample.trips","l":"MyGroupsActivity"}];updateSearchResults();
