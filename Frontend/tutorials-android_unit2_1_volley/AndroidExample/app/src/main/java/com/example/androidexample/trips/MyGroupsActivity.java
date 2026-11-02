@@ -13,6 +13,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.EditText;
+import androidx.appcompat.app.AlertDialog;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -128,6 +130,12 @@ public class MyGroupsActivity extends AppCompatActivity {
             Intent intent = new Intent(MyGroupsActivity.this, CreateGroupActivity.class);
             startActivity(intent);
         });
+        //join group button
+        Button joinGroupButton = createButton("JOIN GROUP");
+
+        joinGroupButton.setOnClickListener(v -> {
+            showJoinGroupDialog();
+        });
 
         //section title
         TextView sectionTitle = new TextView(this);
@@ -155,6 +163,10 @@ public class MyGroupsActivity extends AppCompatActivity {
         contentLayout.addView(title);
         contentLayout.addView(subtitle);
         contentLayout.addView(createGroupButton);
+        LinearLayout.LayoutParams joinParams = new LinearLayout.LayoutParams(-1, -2);
+        joinParams.topMargin = dp(10);
+
+        contentLayout.addView(joinGroupButton, joinParams);
         contentLayout.addView(sectionTitle);
         contentLayout.addView(statusText);
         contentLayout.addView(groupsList);
@@ -327,5 +339,43 @@ public class MyGroupsActivity extends AppCompatActivity {
 
             groupsList.addView(card, cardParams);
         }
+    }
+
+    //show popup for joining a group
+    private void showJoinGroupDialog() {
+
+        EditText codeInput = new EditText(this);
+        codeInput.setHint("Enter invite code");
+        codeInput.setSingleLine(true);
+
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(dp(20), dp(10), dp(20), 0);
+        container.addView(codeInput);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Join a Group")
+                .setMessage("Enter the invite code shared by the group owner.")
+                .setView(container)
+                .setPositiveButton("JOIN", null)
+                .setNegativeButton("CANCEL", null)
+                .create();
+
+        dialog.setOnShowListener(v -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
+
+                        String inviteCode = codeInput.getText().toString().trim();
+
+                        if (inviteCode.isEmpty()) {
+                            codeInput.setError("Enter an invite code");
+                            return;
+                        }
+
+                        //backend invite-code endpoint not implemented yet
+                        Toast.makeText(this, "Joining by invite code is not available yet.", Toast.LENGTH_LONG).show();
+                    });
+        });
+
+        dialog.show();
     }
 }

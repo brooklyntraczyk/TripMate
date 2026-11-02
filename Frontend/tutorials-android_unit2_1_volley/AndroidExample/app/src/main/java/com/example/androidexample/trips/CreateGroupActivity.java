@@ -16,6 +16,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import java.security.SecureRandom;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -51,6 +52,9 @@ public class CreateGroupActivity extends AppCompatActivity {
     private final int background = Color.rgb(150, 170, 160);
     private final int cream = Color.rgb(255, 247, 235);
     private final int orange = Color.rgb(255, 157, 27);
+
+    private static final String CODE_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    private final SecureRandom random = new SecureRandom();
 
     private static final String GROUP_URL = "http://coms-3090-044.class.las.iastate.edu:8080/group";
 
@@ -138,6 +142,17 @@ public class CreateGroupActivity extends AppCompatActivity {
         inviteCodeInput.setTextSize(18);
         inviteCodeInput.setSingleLine(true);
         styleInput(inviteCodeInput);
+        //generate invite code button
+        Button generateCodeButton = new Button(this);
+        generateCodeButton.setText("GENERATE CODE");
+        generateCodeButton.setTextSize(15);
+        generateCodeButton.setTextColor(cream);
+        generateCodeButton.setBackground(roundedBackground(green, 20));
+        generateCodeButton.setBackgroundTintList(null);
+        generateCodeButton.setOnClickListener(v -> {
+            String code = generateInviteCode();
+            inviteCodeInput.setText(code);
+        });
 
         //private group checkbox
         privateCheckBox = new CheckBox(this);
@@ -187,6 +202,7 @@ public class CreateGroupActivity extends AppCompatActivity {
         mainLayout.addView(groupNameInput);
         mainLayout.addView(maxMembersInput);
         mainLayout.addView(inviteCodeInput);
+        mainLayout.addView(generateCodeButton);
         mainLayout.addView(privateCheckBox);
         mainLayout.addView(createButton);
         mainLayout.addView(cancelButton, cancelParams);
@@ -291,7 +307,8 @@ public class CreateGroupActivity extends AppCompatActivity {
                             int code = error.networkResponse.statusCode;
                             statusText.setText("Create group failed: " + code);
                             Log.e("CREATE_GROUP", "POST failed: " + code);
-                        } else {
+                        }
+                        else {
                             statusText.setText("Could not connect to server.");
                             Log.e("CREATE_GROUP", "Network error", error);
                         }
@@ -317,5 +334,18 @@ public class CreateGroupActivity extends AppCompatActivity {
             createButton.setEnabled(true);
             statusText.setText("Could not create group request.");
         }
+    }
+
+    //generate a random 8-character invite code
+    private String generateInviteCode() {
+
+        StringBuilder code = new StringBuilder();
+
+        for (int i = 0; i < 8; i++) {
+            int index = random.nextInt(CODE_CHARACTERS.length());
+            code.append(CODE_CHARACTERS.charAt(index));
+        }
+
+        return code.toString();
     }
 }

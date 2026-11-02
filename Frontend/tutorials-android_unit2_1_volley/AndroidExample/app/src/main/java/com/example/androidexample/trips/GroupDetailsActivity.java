@@ -17,6 +17,8 @@ import com.android.volley.Request;
 import android.util.Log;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.androidexample.VolleySingleton;
+import android.widget.EditText;
+import androidx.appcompat.app.AlertDialog;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -154,6 +156,15 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
         membersCard.addView(membersList);
 
+//add member button
+        Button addMemberButton = createButton("ADD MEMBER", green);
+
+        addMemberButton.setOnClickListener(v -> {
+            showAddMemberDialog();
+        });
+
+        membersCard.addView(addMemberButton);
+
         mainLayout.addView(membersCard, cardParams);
 
         //delete group button
@@ -271,5 +282,34 @@ public class GroupDetailsActivity extends AppCompatActivity {
             VolleySingleton.getInstance(getApplicationContext())
                     .addToRequestQueue(request);
         }
+    }
+
+    //show popup for adding a member
+    private void showAddMemberDialog() {
+
+        EditText usernameInput = new EditText(this);
+        usernameInput.setHint("Enter username");
+        usernameInput.setSingleLine(true);
+
+        LinearLayout container = new LinearLayout(this);
+        container.setPadding(dp(20), dp(10), dp(20), 0);
+        container.addView(usernameInput);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Add Group Member")
+                .setMessage("Enter the username of the traveler you want to add.")
+                .setView(container)
+                .setPositiveButton("ADD", (dialog, which) -> {
+                    String username = usernameInput.getText().toString().trim();
+
+                    if (username.isEmpty()) {
+                        statusMessage("Please enter a username.");
+                        return;
+                    }
+
+                    //backend request will go here
+                    statusMessage("Adding members requires backend support.");
+                })
+                .setNegativeButton("CANCEL", null).show();
     }
 }
