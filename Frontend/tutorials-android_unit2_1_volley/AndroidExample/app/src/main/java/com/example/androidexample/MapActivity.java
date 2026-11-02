@@ -42,6 +42,9 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * displays Google Maps map with interactive Guide Location map pins
+ */
 public class MapActivity extends AppCompatActivity  implements OnMapReadyCallback {
 
    private Button home;
@@ -63,6 +66,10 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
 
     private String mapURL = "http://coms-3090-044.class.las.iastate.edu:8080/map-pin/";
 
+    /**
+     * creates screen and initializes UI elements
+     * @param savedInstanceState
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -107,6 +114,10 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
         });
     }
 
+    /**
+     * initializes Google Maps map
+     * @param map
+     */
     @Override
     public void onMapReady(GoogleMap map) {
         googleMap = map;
@@ -139,6 +150,10 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
 
     }
 
+    /**
+     * finds current phone location
+     * of the user
+     */
     private void getPhoneLocation() {
         if (ContextCompat.checkSelfPermission(this,
                 Manifest.permission.ACCESS_FINE_LOCATION)
@@ -183,6 +198,10 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
         }
     }
 
+    /**
+     * receives all map pins created from database using
+     * GET request
+     */
     private void makeGetReq() {
         String req_URL = mapURL + "all";
         StringRequest getRequest = new StringRequest(
@@ -267,12 +286,26 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
                 .addToRequestQueue(getRequest);
     }
 
-
+    /**
+     * adds JWT to authenticated REST requests
+     * @return headers
+     */
     private Map<String, String> getAuthHeaders() {
         Map<String, String> headers = new HashMap<>();
         headers.put("Authorization", "Bearer " + token);
         return headers;
     }
+
+    /**
+     * requests location permissions from the user
+     * @param requestCode The request code passed in {@link #requestPermissions(
+     * android.app.Activity, String[], int)}
+     * @param permissions The requested permissions. Never null.
+     * @param grantResults The grant results for the corresponding permissions
+     *     which is either {@link android.content.pm.PackageManager#PERMISSION_GRANTED}
+     *     or {@link android.content.pm.PackageManager#PERMISSION_DENIED}. Never null.
+     *
+     */
     @Override
     public void onRequestPermissionsResult(int requestCode,
                                            @NonNull String[] permissions,
@@ -292,30 +325,46 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
         }
     }
 
+    /**
+     * refreshes map view
+     */
     @Override
     protected void onResume() {
         super.onResume();
         mapView.onResume();
     }
 
+    /**
+     * pauses map view
+     */
     @Override
     protected void onPause() {
         mapView.onPause();
         super.onPause();
     }
 
+    /**
+     * ends map view
+     */
     @Override
     protected void onDestroy() {
         mapView.onDestroy();
         super.onDestroy();
     }
 
+    /**
+     * initializes map view
+     * @param outState
+     */
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         mapView.onSaveInstanceState(outState);
     }
 
+    /**
+     * releases resources if memory use is high
+     */
     @Override
     public void onLowMemory() {
         super.onLowMemory();

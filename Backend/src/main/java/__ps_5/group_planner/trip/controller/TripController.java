@@ -7,6 +7,8 @@ import __ps_5.group_planner.trip.request.CreateTripRequest;
 import __ps_5.group_planner.trip.request.UpdateTripRequest;
 import __ps_5.group_planner.trip.service.TripService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.persistence.EntityNotFoundException;
@@ -29,7 +31,11 @@ public class TripController {
     @GetMapping("/{id}")
     @Operation(summary = "Get trip by ID", description = "Retrieves the account by it's unique ID.")
     @ApiResponses(value = {
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Trip found"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200",
+                    description = "Trip found",
+                    content = @Content(schema = @Schema(implementation = TripDto.class))
+            ),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Trip not found")
     })
     public ResponseEntity<ApiResponse> getTripById(@PathVariable Long id) {
@@ -45,7 +51,11 @@ public class TripController {
     @GetMapping("/all")
     @Operation(summary = "Get all available trips", description = "Retrieves all available trips.")
     @ApiResponses(value = {
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "All trips returned")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200",
+                    description = "All trips returned",
+                    content = @Content(schema = @Schema(implementation = TripDto.class, type = "array"))
+            )
     })
     public ResponseEntity<ApiResponse> getAllTrips() {
         List<TripDto> dtos = tripService.getAllTrips();
@@ -56,7 +66,8 @@ public class TripController {
     @Operation(summary = "Update a trip", description = "Update a trip given an ID and a request body.")
     @ApiResponses(value = {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Trip updated"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Trip not found")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Trip not found"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "You don't have access to edit this trip")
     })
     public ResponseEntity<ApiResponse> updateTrip(@PathVariable Long id,
                                                   @RequestBody UpdateTripRequest request,
@@ -75,7 +86,8 @@ public class TripController {
     @Operation(summary = "Delete trip by ID", description = "Deletes a trip given an ID.")
     @ApiResponses(value = {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Trip deleted"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Trip not found")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Trip not found"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "You don't have access to delete this trip")
     })
     public ResponseEntity<ApiResponse> deleteTripById(@PathVariable Long id,
                                                       @AuthenticationPrincipal AccountDetails currentUser) {

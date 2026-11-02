@@ -29,6 +29,11 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * Creates a Map Pin on the google map based on
+ * form filled out by user
+ * @author Jessica Kabat
+ */
 public class CreateMapPin extends AppCompatActivity {
 
     private Button back;
@@ -70,6 +75,10 @@ public class CreateMapPin extends AppCompatActivity {
 
     private String token;
 
+    /**
+     * creates and initializes screen
+     * @param savedInstanceState
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -134,6 +143,9 @@ public class CreateMapPin extends AppCompatActivity {
 
         }
 
+    /**
+     * creates map pin using POST request
+     */
     private void makePostReq(){
         getInputInformation();
         StringRequest postRequest = new StringRequest(
@@ -197,6 +209,9 @@ public class CreateMapPin extends AppCompatActivity {
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(postRequest);
     }
 
+    /**
+     * updates existing map pin using PUT request
+     */
     private void makePutReq(){
         // Creating a new PUT request
         String url = mapURL + "/" + token;
@@ -263,12 +278,20 @@ public class CreateMapPin extends AppCompatActivity {
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(putRequest);
     }
 
+    /**
+     * adds JWT to authenticated REST requests
+     * @return headers
+     */
     // Adds the JWT to authenticated REST requests.
     private Map<String, String> getAuthHeaders() {
         Map<String, String> headers = new HashMap<>();
         headers.put("Authorization", "Bearer " + token);
         return headers;
     }
+
+    /**
+     * checks if map pin exists (whether POST or PUT request is needed)
+     */
     private void checkMapPinExists() {
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
@@ -293,6 +316,10 @@ public class CreateMapPin extends AppCompatActivity {
                 .addToRequestQueue(getRequest);
     }
 
+    /**
+     * Helper method to get all input information from the
+     * completed form
+     */
     private void getInputInformation(){
         stored_title = Objects.requireNonNull(loc_title.getText()).toString();
         stored_description = Objects.requireNonNull(loc_description.getText()).toString();

@@ -31,6 +31,11 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Allows users to search for past chats, create new chats, and
+ * search for users to create new chats with
+ * @author Jessica Kabat
+ */
 public class ChatMainActivity extends AppCompatActivity {
 
     private Button home_button;
@@ -51,6 +56,10 @@ public class ChatMainActivity extends AppCompatActivity {
     private String myUsername;
     private String baseURL = "http://coms-3090-044.class.las.iastate.edu:8080";
 
+    /**
+     * Creates screen and initializes UI elements
+     * @param savedInstanceState
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -122,6 +131,10 @@ public class ChatMainActivity extends AppCompatActivity {
         getMyAccount();
     }
 
+    /**
+     * Adds JWT to authenticated REST requests
+     * @return headers
+     */
     // Adds the JWT to authenticated REST requests.
     private Map<String, String> getAuthHeaders() {
         Map<String, String> headers = new HashMap<>();
@@ -129,7 +142,9 @@ public class ChatMainActivity extends AppCompatActivity {
         return headers;
     }
 
-    //find account using jwt
+    /**
+     * finds the user's account using jwt
+     */
     private void getMyAccount() {
         JsonObjectRequest request = new JsonObjectRequest(
                 Request.Method.GET,
@@ -173,7 +188,9 @@ public class ChatMainActivity extends AppCompatActivity {
         Volley.newRequestQueue(this).add(request);
     }
 
-    //gets all of the users historic conversations
+    /**
+     * gets all of user's historic conversations
+     */
     private void getConversations() {
         JsonObjectRequest request = new JsonObjectRequest(
                 Request.Method.GET,
@@ -251,7 +268,10 @@ public class ChatMainActivity extends AppCompatActivity {
         Volley.newRequestQueue(this).add(request);
     }
 
-    // Starts a direct chat or retrieves the existing one.
+    /**
+     * starts a chat with an already existing conversation
+     * @param username - of another user
+     */
     private void openConversation(String username) {
         Log.d("CHAT_SEARCH", "openConversation called");
 
@@ -337,7 +357,13 @@ public class ChatMainActivity extends AppCompatActivity {
     }
 
 
-    // Displays existing chats and chats started successfully.
+    /**
+     * displays existing chats
+     * @param username
+     * @param lastMessage
+     * @param chatId
+     * @param otherUserId
+     */
     private void addPastChat(
             String username,
             String lastMessage,
@@ -396,6 +422,9 @@ public class ChatMainActivity extends AppCompatActivity {
         user_list.addView(row);
     }
 
+    /**
+     * refreshes past chats when returning from a conversation
+     */
     @Override
     protected void onResume() {
         super.onResume();
