@@ -330,10 +330,10 @@ public class CreateMapPin extends AppCompatActivity {
         String imageText = Objects.requireNonNull(loc_image.getText().toString());
         //get image
         String[] values = imageText.split(",");
-        byte[] image = new byte[values.length];
+        stored_image = new byte[values.length];
 
         for (int i = 0; i < values.length; i++) {
-            image[i] = (byte) Integer.parseInt(values[i].trim());
+            stored_image[i] = (byte) Integer.parseInt(values[i].trim());
         }
         //get radio button category choice
         category_choice = category.getCheckedRadioButtonId();
