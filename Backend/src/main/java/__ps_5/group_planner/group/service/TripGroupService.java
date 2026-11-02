@@ -105,12 +105,21 @@ public class TripGroupService {
     }
 
     @Transactional
-    public void updateGroup(Long groupId, UpdateTripGroupRequest request, String username) throws EntityNotFoundException, AccessDeniedException {
+    public void updateGroup(Long groupId, UpdateTripGroupRequest request, String username) throws EntityNotFoundException, AccessDeniedException, IllegalStateException {
         TripGroup tripGroup = tripGroupRepository.findById(groupId)
                 .orElseThrow(() -> new EntityNotFoundException("Group with id " + groupId + " was not found"));
 
         if (!tripGroup.getOwner().getUsername().equals(username)) {
             throw new AccessDeniedException("You are not the owner of this group");
+        }
+
+        String newInviteCode = request.getInviteCode();
+        if (newInviteCode != null && !newInviteCode.isBlank()) {
+            tripGroupRepository.findByInviteCode(newInviteCode).ifPresent(existingGroup -> {
+                if (!existingGroup.getId().equals(groupId)) {
+                    throw new IllegalStateException("Invite code '" + newInviteCode + "' is already in use by another group.");
+                }
+            });
         }
 
         tripGroupMapper.updateEntityFromRequest(request, tripGroup);
@@ -168,6 +177,41 @@ public class TripGroupService {
 
         tripGroup.addAccountTripGroup(accGroup);
         acc.addAccountGroup(accGroup);
+
+        accountTripGroupRepository.save(accGroup);
+    }
+
+    @Transactional
+    public void addAccountToGroupWithInviteCode(String inviteCode, String accountUsername) throws EntityNotFoundException {
+        TripGroup tripGroup = tripGroupRepository.findByInviteCode(inviteCode)
+                .orElseThrow(() -> new EntityNotFoundException("Group with invite code '" + inviteCode + "' was not found"));
+
+        addAccountToGroup(tripGroup.getId(), accountUsername);
+    }
+
+    @Transactional
+    public void inviteUserToGroup(Long groupId, String targetUsername, String ownerUsername)
+            throws EntityNotFoundException, AccessDeniedException, IllegalStateException {
+
+        TripGroup tripGroup = tripGroupRepository.findById(groupId)
+                .orElseThrow(() -> new EntityNotFoundException("Group with id " + groupId + " was not found"));
+
+        if (!tripGroup.getOwner().getUsername().equals(ownerUsername)) {
+            throw new AccessDeniedException("You are not the owner of this group");
+        }
+
+        Account targetAccount = accountRepository.findByUsername(targetUsername)
+                .orElseThrow(() -> new EntityNotFoundException("Account with username '" + targetUsername + "' was not found"));
+
+        if (accountTripGroupRepository.existsByTripGroupIdAndAccountId(tripGroup.getId(), targetAccount.getId())) {
+            throw new IllegalStateException("User is already a member of this group");
+        }
+
+        AccountTripGroup accGroup = new AccountTripGroup();
+        accGroup.setJoinedAt(LocalDateTime.now());
+
+        tripGroup.addAccountTripGroup(accGroup);
+        targetAccount.addAccountGroup(accGroup);
 
         accountTripGroupRepository.save(accGroup);
     }

@@ -15,4 +15,6 @@ public interface TripGroupRepository extends JpaRepository<TripGroup, Long> {
             "LEFT JOIN a.account acc " +
             "WHERE acc.username = :username OR tg.owner.username = :username")
     List<TripGroup> findAllByUsername(@Param("username") String username);
+
+    Optional<TripGroup> findByInviteCode(String inviteCode);
 }
