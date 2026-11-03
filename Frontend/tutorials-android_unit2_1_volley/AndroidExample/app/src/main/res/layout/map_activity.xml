@@ -43,17 +43,15 @@
         android:layout_marginEnd="35dp"
         android:text="Home"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/create_pin"
+        app:layout_constraintEnd_toStartOf="@+id/see_loc"
         app:layout_constraintStart_toStartOf="parent" />
 
     <Button
-        android:id="@+id/create_pin"
+        android:id="@+id/see_loc"
         android:layout_width="117dp"
         android:layout_height="57dp"
-        android:layout_marginStart="35dp"
         android:layout_marginEnd="75dp"
-        android:text="Create Pin"
+        android:text="More Info"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/map_home" />
+        app:layout_constraintEnd_toEndOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

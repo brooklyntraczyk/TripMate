@@ -45,6 +45,7 @@ public class GuideLocationActivity extends AppCompatActivity {
     private Button del_pin;
     private TextView errmsg;
     private ConstraintLayout background;
+    private Button createPin;
     private String token;
 
     private String guideURL = "http://coms-3090-044.class.las.iastate.edu:8080/guides";
@@ -73,6 +74,7 @@ public class GuideLocationActivity extends AppCompatActivity {
         del_pin = findViewById(R.id.guide_loc_del_map);
         background = findViewById(R.id.guide_loc_background);
         errmsg = findViewById(R.id.guide_loc_err);
+        createPin = findViewById(R.id.guide_loc_create_pin);
 
         //initialize UI elements
         background.setBackgroundColor(Color.rgb(150, 170, 160));
@@ -109,6 +111,12 @@ public class GuideLocationActivity extends AppCompatActivity {
         //delete pin button listener
         del_pin.setOnClickListener(view -> {
             deleteLoc();
+        });
+
+        //map pin button listener
+        createPin.setOnClickListener(view -> {
+            Intent intent = new Intent(this, CreateMapPin.class);
+            startActivity(intent);
         });
 
 
@@ -191,7 +199,7 @@ public class GuideLocationActivity extends AppCompatActivity {
                 URL,
 
                 response -> {
-                    errmsg.setText("Account deleted!");
+                    errmsg.setText("Pin deleted!");
                 },
 
                 error -> {
@@ -220,7 +228,7 @@ public class GuideLocationActivity extends AppCompatActivity {
                 guideURL,
 
                 response -> {
-                    errmsg.setText("Account deleted!");
+                    errmsg.setText("Location deleted!");
                 },
 
                 error -> {

@@ -112,18 +112,22 @@
         android:layout_width="138dp"
         android:layout_height="68dp"
         android:layout_marginStart="45dp"
+        android:layout_marginEnd="46dp"
         android:layout_marginBottom="23dp"
         android:text="Cancel"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/submit_loc_form"
         app:layout_constraintStart_toStartOf="parent" />
 
     <Button
         android:id="@+id/submit_loc_form"
         android:layout_width="138dp"
         android:layout_height="68dp"
+        android:layout_marginStart="46dp"
         android:layout_marginEnd="45dp"
         android:layout_marginBottom="23dp"
         android:text="Submit"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/cancel_loc_form" />
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -196,7 +196,7 @@ public class GuideSettings extends AppCompatActivity {
             startActivity(intent);
         });
 
-        //View Location
+        //View All Locations
         listAllLocationsButton.setOnClickListener(v -> {
             Intent intent = new Intent(GuideSettings.this, ListAllLocations.class);
             startActivity(intent);

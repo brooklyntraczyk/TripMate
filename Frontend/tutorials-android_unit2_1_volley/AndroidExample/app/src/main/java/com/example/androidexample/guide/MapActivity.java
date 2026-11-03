@@ -55,7 +55,8 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
 
    private ConstraintLayout background;
 
-   private Button createPin;
+   private Button seeLocation;
+   private JSONObject selectedLocation;
 
     private MapView mapView;
     private GoogleMap googleMap;
@@ -85,7 +86,7 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
         home = findViewById(R.id.map_home);
         title = findViewById(R.id.map_title);
         location_info = findViewById(R.id.location_info);
-        createPin = findViewById(R.id.create_pin);
+        seeLocation = findViewById(R.id.see_loc);
 
         //set UI
         background.setBackgroundColor(Color.rgb(150, 170, 160));
@@ -107,10 +108,24 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
             startActivity(intent);
         });
 
-        //map pin button listener
-        createPin.setOnClickListener(view -> {
-            Intent intent = new Intent(this, CreateMapPin.class);
-            startActivity(intent);
+        //Location button listener
+        seeLocation.setOnClickListener(view -> {
+            if (selectedLocation != null) {
+                Intent intent = new Intent(this, GuideLocationActivity.class);
+
+                try {
+                    intent.putExtra("id", selectedLocation.getInt("id"));
+                    intent.putExtra("title", selectedLocation.getString("title"));
+                    intent.putExtra("description", selectedLocation.getString("description"));
+
+                    startActivity(intent);
+
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
+            } else {
+                location_info.setText("Please click a location first!");
+            }
         });
     }
 
@@ -132,7 +147,7 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
             Object locationObject = marker.getTag();
 
             if (locationObject != null) {
-                JSONObject selectedLocation = (JSONObject) locationObject;
+                selectedLocation = (JSONObject) locationObject;
 
                 try {
                      String locationTitle = selectedLocation.getString("title");

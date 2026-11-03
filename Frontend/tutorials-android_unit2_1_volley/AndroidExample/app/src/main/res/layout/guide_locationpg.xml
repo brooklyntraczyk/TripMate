@@ -7,6 +7,7 @@
     android:layout_height="match_parent">
 
     <LinearLayout
+        android:id="@+id/linearLayout2"
         android:layout_width="407dp"
         android:layout_height="604dp"
         android:orientation="vertical"
@@ -58,33 +59,49 @@
 
     <Button
         android:id="@+id/guide_loc_back"
-        android:layout_width="106dp"
-        android:layout_height="54dp"
-        android:layout_marginStart="24dp"
-        android:layout_marginBottom="43dp"
+        android:layout_width="172dp"
+        android:layout_height="53dp"
+        android:layout_marginStart="22dp"
+        android:layout_marginEnd="33dp"
+        android:layout_marginBottom="4dp"
         android:text="Back"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/guide_loc_del_map"
         app:layout_constraintStart_toStartOf="parent" />
 
     <Button
         android:id="@+id/guide_loc_del"
-        android:layout_width="99dp"
-        android:layout_height="54dp"
-        android:layout_marginStart="20dp"
-        android:layout_marginEnd="20dp"
-        android:layout_marginBottom="43dp"
+        android:layout_width="160dp"
+        android:layout_height="49dp"
+        android:layout_marginStart="22dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="39dp"
         android:text="Delete Location"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/guide_loc_del_map"
-        app:layout_constraintStart_toEndOf="@+id/guide_loc_back" />
+        app:layout_constraintEnd_toStartOf="@+id/guide_loc_create_pin"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/linearLayout2" />
 
     <Button
         android:id="@+id/guide_loc_del_map"
-        android:layout_width="103dp"
-        android:layout_height="56dp"
-        android:layout_marginEnd="24dp"
-        android:layout_marginBottom="43dp"
+        android:layout_width="162dp"
+        android:layout_height="50dp"
+        android:layout_marginStart="33dp"
+        android:layout_marginEnd="22dp"
+        android:layout_marginBottom="4dp"
         android:text="Delete Map Pin"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/guide_loc_back" />
+
+    <Button
+        android:id="@+id/guide_loc_create_pin"
+        android:layout_width="168dp"
+        android:layout_height="52dp"
+        android:layout_marginStart="39dp"
+        android:layout_marginEnd="22dp"
+        android:text="Create Map Pin"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/guide_loc_del"
+        app:layout_constraintTop_toBottomOf="@+id/linearLayout2" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>
