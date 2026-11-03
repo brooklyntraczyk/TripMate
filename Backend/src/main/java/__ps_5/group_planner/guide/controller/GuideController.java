@@ -6,6 +6,7 @@ import __ps_5.group_planner.guide.request.GuideRequest;
 import __ps_5.group_planner.guide.service.GuideService;
 import __ps_5.group_planner.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -28,14 +29,27 @@ public class GuideController {
     private final GuideService guideService;
 
     @GetMapping
-    @Operation(summary = "Get all guides", description = "Returns every guide")
+    @Operation(summary = "Get all guides", description = "Returns every guide location page. Optionally search by title")
     @ApiResponses(value = {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
                     description = "Guides found",
                     content = @Content(schema = @Schema(implementation = GuideDto.class, type = "array")))
     })
-    public ResponseEntity<ApiResponse> getAllGuides() {
-        return ResponseEntity.ok(new ApiResponse("All guides found", guideService.getAllGuides()));
+    public ResponseEntity<ApiResponse> getAllGuides(
+            @Parameter(description = "Optional title to search for, e.g. Rome")
+            @RequestParam(required = false) String title) {
+        return ResponseEntity.ok(new ApiResponse("All guides found", guideService.getAllGuides(title)));
+    }
+
+    @GetMapping("/my-guides")
+    @Operation(summary = "Get my guides", description = "Returns the guide pages the logged-in user is a guide user of")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    description = "Guides found",
+                    content = @Content(schema = @Schema(implementation = GuideDto.class, type = "array")))
+    })
+    public ResponseEntity<ApiResponse> getMyGuides(@AuthenticationPrincipal AccountDetails currentUser) {
+        return ResponseEntity.ok(new ApiResponse("Your guides found", guideService.getMyGuides(currentUser.getUsername())));
     }
 
     @GetMapping("/{id}")
