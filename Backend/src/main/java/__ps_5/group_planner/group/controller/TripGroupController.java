@@ -138,24 +138,6 @@ public class TripGroupController {
         }
     }
 
-    @PatchMapping("/{groupId}/invite/{username}")
-    @Operation(summary = "Owner invites a user by username to a group", description = "Given a groupId and username, allows the group owner to directly add a user to the group.")
-    public ResponseEntity<ApiResponse> inviteUser(
-            @PathVariable Long groupId,
-            @PathVariable String username,
-            @AuthenticationPrincipal AccountDetails currentUser) {
-        try {
-            tripGroupService.inviteUserToGroup(groupId, username, currentUser.getUsername());
-            return ResponseEntity.ok(new ApiResponse("Successfully invited " + username + " to the group", null));
-        } catch (EntityNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
-        } catch (AccessDeniedException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse(e.getMessage(), null));
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse(e.getMessage(), null));
-        }
-    }
-
     @PutMapping("/{groupId}")
     @Operation(summary = "Updates a group", description = "Given an update request body and group ID, updates a group. You must be the owner to do so.")
     @ApiResponses(value = {

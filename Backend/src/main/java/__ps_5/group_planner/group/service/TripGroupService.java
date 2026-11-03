@@ -189,33 +189,6 @@ public class TripGroupService {
         addAccountToGroup(tripGroup.getId(), accountUsername);
     }
 
-    @Transactional
-    public void inviteUserToGroup(Long groupId, String targetUsername, String ownerUsername)
-            throws EntityNotFoundException, AccessDeniedException, IllegalStateException {
-
-        TripGroup tripGroup = tripGroupRepository.findById(groupId)
-                .orElseThrow(() -> new EntityNotFoundException("Group with id " + groupId + " was not found"));
-
-        if (!tripGroup.getOwner().getUsername().equals(ownerUsername)) {
-            throw new AccessDeniedException("You are not the owner of this group");
-        }
-
-        Account targetAccount = accountRepository.findByUsername(targetUsername)
-                .orElseThrow(() -> new EntityNotFoundException("Account with username '" + targetUsername + "' was not found"));
-
-        if (accountTripGroupRepository.existsByTripGroupIdAndAccountId(tripGroup.getId(), targetAccount.getId())) {
-            throw new IllegalStateException("User is already a member of this group");
-        }
-
-        AccountTripGroup accGroup = new AccountTripGroup();
-        accGroup.setJoinedAt(LocalDateTime.now());
-
-        tripGroup.addAccountTripGroup(accGroup);
-        targetAccount.addAccountGroup(accGroup);
-
-        accountTripGroupRepository.save(accGroup);
-    }
-
     public TripGroupDto convertToDto(TripGroup tripGroup) {
         return tripGroupMapper.toDto(tripGroup);
     }
