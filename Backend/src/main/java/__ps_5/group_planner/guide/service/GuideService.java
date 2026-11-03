@@ -25,8 +25,16 @@ public class GuideService {
     private final AccountRepository accountRepository;
     private final GuideMapper guideMapper;
 
-    public List<GuideDto> getAllGuides() {
-        return guideRepository.findAll().stream().map(guideMapper::toDto).toList();
+    public List<GuideDto> getAllGuides(String title) {
+        List<Guide> guides = (title == null || title.isBlank())
+                ? guideRepository.findAll()
+                : guideRepository.findByTitleContainingIgnoreCase(title.trim());
+        return guides.stream().map(guideMapper::toDto).toList();
+    }
+
+    public List<GuideDto> getMyGuides(String username) {
+        return guideRepository.findByGuideUsers_Username(username)
+                .stream().map(guideMapper::toDto).toList();
     }
 
     public GuideDto getGuideById(Long id) {
