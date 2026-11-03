@@ -130,9 +130,11 @@ public class GuideSettings extends AppCompatActivity {
 
         Button createLocationButton = createButton("CREATE/EDIT LOCATION");
         Button viewLocationButton = createButton("VIEW LOCATION");
+        Button listAllLocationsButton = createButton("LIST ALL LOCATIONS");
 
         addButton(contentLayout, createLocationButton);
         addButton(contentLayout, viewLocationButton);
+        addButton(contentLayout, listAllLocationsButton);
 
         //account actions section
         contentLayout.addView(createSectionTitle("Account Actions"));
@@ -183,14 +185,20 @@ public class GuideSettings extends AppCompatActivity {
         });
 
         //Create Location
-        updatePrefButton.setOnClickListener(v -> {
+        createLocationButton.setOnClickListener(v -> {
             Intent intent = new Intent(GuideSettings.this, GuideLocationForm.class);
             startActivity(intent);
         });
 
         //View Location
-        updatePrefButton.setOnClickListener(v -> {
+        viewLocationButton.setOnClickListener(v -> {
             Intent intent = new Intent(GuideSettings.this, GuideLocationActivity.class);
+            startActivity(intent);
+        });
+
+        //View Location
+        listAllLocationsButton.setOnClickListener(v -> {
+            Intent intent = new Intent(GuideSettings.this, ListAllLocations.class);
             startActivity(intent);
         });
 
