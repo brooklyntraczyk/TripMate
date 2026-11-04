@@ -14,6 +14,9 @@ import android.util.Log;
 import android.widget.Toast;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import android.widget.CheckBox;
+import com.android.volley.VolleyError;
+import java.nio.charset.StandardCharsets;
 
 import com.android.volley.Request;
 import android.util.Log;
@@ -186,6 +189,12 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
         mainLayout.addView(membersCard, cardParams);
 
+        //edit group button
+        if (isOwner) {
+            Button editGroupButton = createButton("EDIT GROUP", green);
+            editGroupButton.setOnClickListener(v -> showEditGroupDialog());
+            mainLayout.addView(editGroupButton);
+        }
         //delete group button
         Button deleteButton = createButton("DELETE GROUP", Color.RED);
 
@@ -631,6 +640,159 @@ public class GroupDetailsActivity extends AppCompatActivity {
         messageText.setTextColor(Color.DKGRAY);
 
         tripsList.addView(messageText);
+    }
+
+
+    private void showEditGroupDialog() {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080/group/" + groupId;
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+
+                response -> {
+                    JSONObject group = response.optJSONObject("data");
+
+                    if (group == null) {
+                        statusMessage("Could not load group information.");
+                        return;
+                    }
+
+                    EditText nameInput = new EditText(this);
+                    nameInput.setSingleLine(true);
+                    nameInput.setHint("Group Name");
+                    nameInput.setText(group.optString("groupName", groupName));
+
+                    CheckBox privateCheckBox = new CheckBox(this);
+                    privateCheckBox.setText("Private Group");
+                    privateCheckBox.setChecked(group.optBoolean("private", false));
+
+                    LinearLayout layout = new LinearLayout(this);
+                    layout.setOrientation(LinearLayout.VERTICAL);
+                    layout.setPadding(dp(20), dp(10), dp(20), dp(10));
+
+                    layout.addView(nameInput);
+                    layout.addView(privateCheckBox);
+
+                    AlertDialog dialog = new AlertDialog.Builder(this)
+                            .setTitle("Edit Group")
+                            .setView(layout)
+                            .setPositiveButton("SAVE CHANGES", null)
+                            .setNegativeButton("CANCEL", null)
+                            .create();
+
+                    dialog.setOnShowListener(v -> {
+                        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
+
+                                    String newName = nameInput.getText()
+                                            .toString().trim();
+
+                                    if (newName.isEmpty()) {
+                                        nameInput.setError("Enter a group name");
+                                        return;
+                                    }
+
+                                    updateGroup(
+                                            group,
+                                            newName,
+                                            privateCheckBox.isChecked()
+                                    );
+
+                                    dialog.dismiss();
+                                });
+                    });
+
+                    dialog.show();
+                },
+
+                error -> {
+                    Log.e("EDIT_GROUP", "Could not retrieve group", error);
+                    statusMessage("Could not load group details.");
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getGroupAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+
+    private void updateGroup(JSONObject group, String newName, boolean isPrivate) {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080/group/" + groupId;
+
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("groupName", newName);
+            body.put("private", isPrivate);
+
+            //preserve existing values
+            body.put("numOfMembers", group.optInt("numOfMembers", 0));
+            body.put("maxMembers", group.optInt("maxMembers", 0));
+            body.put("status", group.optString("status", "PLANNING"));
+
+            if (!group.isNull("inviteCode") && group.has("inviteCode")) {
+                body.put("inviteCode", group.optString("inviteCode"));
+            }
+
+        } catch (Exception e) {
+            Log.e("EDIT_GROUP", "Could not build update request", e);
+            statusMessage("Could not prepare group update.");
+            return;
+        }
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.PUT,
+                url,
+                body,
+
+                response -> {
+                    Log.d("EDIT_GROUP", "Updated: " + response);
+
+                    Toast.makeText(this, "Group updated successfully!", Toast.LENGTH_SHORT).show();
+
+                    groupName = newName;
+
+                    //reopen the page with refreshed group details
+                    Intent intent = new Intent(this, MyGroupsActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                    startActivity(intent);
+                    finish();
+                },
+
+                error -> {
+                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+
+                    Log.e("EDIT_GROUP", "Update failed: HTTP " + code, error);
+
+                    statusMessage("Could not update group: HTTP " + code);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getGroupAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+    private Map<String, String> getGroupAuthHeaders() {
+        Map<String, String> headers = new HashMap<>();
+
+        String token = getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "");
+
+        headers.put("Authorization", "Bearer " + token);
+
+        return headers;
     }
 
 }
