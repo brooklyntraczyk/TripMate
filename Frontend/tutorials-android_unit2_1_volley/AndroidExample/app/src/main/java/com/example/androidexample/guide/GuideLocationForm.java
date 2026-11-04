@@ -95,8 +95,10 @@ public class GuideLocationForm extends AppCompatActivity {
         title.setTypeface(DEFAULT_BOLD);
         title.setTextColor(Color.rgb(55, 95, 79));
 
-        //update locationExist
+        //update check location
+        submit.setEnabled(false);
         checkLocationExists();
+
 
         //cancel button
         cancel.setOnClickListener(view -> {
@@ -437,7 +439,7 @@ public class GuideLocationForm extends AppCompatActivity {
     private void makePutReq() {
         getInputInformation();
 
-        String url = guideURL + "/" + token;
+        String url = guideURL + "/me";
 
         StringRequest putRequest = new StringRequest(
                 Request.Method.PUT,
@@ -567,24 +569,34 @@ public class GuideLocationForm extends AppCompatActivity {
     }
 
     private void checkLocationExists() {
+        String URL = guideURL + "/me";
+
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
-                guideURL,
-                new Response.Listener<String>() {
-                    @Override
-                    public void onResponse(String response) {
-                        locationExists = true;
-                        Log.d("Profile", "Profile exists");
-                    }
+                URL,
+                response -> {
+                    locationExists = true;
+                    submit.setEnabled(true);
+                    Log.d("Location", "Location exists: " + response);
                 },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
+                error -> {
+                    if (error.networkResponse != null
+                            && error.networkResponse.statusCode == 404) {
+
                         locationExists = false;
-                        Log.d("Profile", "Profile does not exist");
+                        submit.setEnabled(true);
+
+                    } else {
+                        errmsg.setText("Could not check existing guide.");
+                        Log.e("Profile", "GET Error: " + error.toString());
                     }
                 }
-        );
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
 
         VolleySingleton.getInstance(getApplicationContext())
                 .addToRequestQueue(getRequest);

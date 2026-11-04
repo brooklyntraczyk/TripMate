@@ -7,10 +7,10 @@
     android:layout_height="match_parent">
 
     <ScrollView
-        android:layout_width="405dp"
-        android:layout_height="626dp"
-        android:layout_marginStart="2dp"
-        android:layout_marginEnd="2dp"
+        android:layout_width="402dp"
+        android:layout_height="602dp"
+        android:layout_marginStart="5dp"
+        android:layout_marginEnd="5dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -106,6 +106,7 @@
                 android:id="@+id/err_msg"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
+
         </LinearLayout>
     </ScrollView>
 

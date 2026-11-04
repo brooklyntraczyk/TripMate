@@ -73,7 +73,7 @@ public class GuideLocationActivity extends AppCompatActivity {
         activities = findViewById(R.id.guide_loc_activities);
         back = findViewById(R.id.guide_loc_back);
         del_loc = findViewById(R.id.guide_loc_del);
-        del_pin = findViewById(R.id.guide_loc_del_map);
+        del_pin = findViewById(R.id.guide_loc_del_pin);
         background = findViewById(R.id.guide_loc_background);
         errmsg = findViewById(R.id.guide_loc_err);
         createPin = findViewById(R.id.guide_loc_create_pin);
@@ -107,12 +107,12 @@ public class GuideLocationActivity extends AppCompatActivity {
 
         //delete location button listener
         del_loc.setOnClickListener(view -> {
-            deletePin();
+            deleteLoc();
         });
 
         //delete pin button listener
         del_pin.setOnClickListener(view -> {
-            deleteLoc();
+            deletePin();
         });
 
         //map pin button listener
@@ -124,8 +124,9 @@ public class GuideLocationActivity extends AppCompatActivity {
 
     }
 
+
     private void makeGetReq() {
-        String req_URL = guideURL + "/my-guides";
+        String req_URL = guideURL + "/me";
 
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
@@ -140,59 +141,52 @@ public class GuideLocationActivity extends AppCompatActivity {
                             // Get the main JSON object
                             JSONObject jsonObject = new JSONObject(response);
 
-                            // DATA IS AN ARRAY, NOT AN OBJECT
-                            JSONArray data = jsonObject.getJSONArray("data");
+                            // DATA IS A SINGLE OBJECT, NOT AN ARRAY
+                            JSONObject guide = jsonObject.getJSONObject("data");
 
-                            // Get the first guide in the array
-                            if (data.length() > 0) {
+                            // Get guide information
+                            String setTitle = guide.getString("title");
+                            String setAddress = guide.getString("location");
+                            String setDescript = guide.getString("description");
+                            String setLink = guide.getString("link");
+                            String setActivities = guide.getString("activities");
+                            guideid = guide.getInt("id");
 
-                                JSONObject guide = data.getJSONObject(0);
+                            // guideUsers is an array
+                            JSONArray guideUsers = guide.getJSONArray("guideUsers");
 
-                                // Get guide information
-                                String setTitle = guide.getString("title");
-                                String setAddress = guide.getString("location");
-                                String setDescript = guide.getString("description");
-                                String setLink = guide.getString("link");
-                                String setActivities = guide.getString("activities");
-                                guideid = guide.getInt("id");
+                            String setGuides = guideUsers.toString();
 
-                                // guideUsers is also an array
-                                JSONArray guideUsers = guide.getJSONArray("guideUsers");
+                            // Pictures is an array of Base64 strings
+                            JSONArray pictures = guide.getJSONArray("pictures");
 
-                                String setGuides = guideUsers.toString();
+                            if (pictures.length() > 0) {
 
-                                // Pictures is an array of Base64 strings
-                                JSONArray pictures = guide.getJSONArray("pictures");
+                                String base64Image = pictures.getString(0);
 
-                                if (pictures.length() > 0) {
+                                byte[] imageBytes = Base64.decode(
+                                        base64Image,
+                                        Base64.DEFAULT
+                                );
 
-                                    String base64Image = pictures.getString(0);
+                                Bitmap bitmap = BitmapFactory.decodeByteArray(
+                                        imageBytes,
+                                        0,
+                                        imageBytes.length
+                                );
 
-                                    byte[] imageBytes = Base64.decode(
-                                            base64Image,
-                                            Base64.DEFAULT
-                                    );
-
-                                    Bitmap bitmap = BitmapFactory.decodeByteArray(
-                                            imageBytes,
-                                            0,
-                                            imageBytes.length
-                                    );
-
+                                if (bitmap != null) {
                                     image.setImageBitmap(bitmap);
                                 }
-
-                                // Display guide information
-                                title.setText(setTitle);
-                                address.setText("Address: " + setAddress);
-                                descript.setText(setDescript);
-                                guides.setText("Current Guides: " + setGuides);
-                                link.setText("Location Link: " + setLink);
-                                activities.setText("Activities: " + setActivities);
-
-                            } else {
-                                errmsg.setText("No guides found.");
                             }
+
+                            // Display guide information
+                            title.setText(setTitle);
+                            address.setText("Address: " + setAddress);
+                            descript.setText(setDescript);
+                            guides.setText("Current Guides: " + setGuides);
+                            link.setText("Location Link: " + setLink);
+                            activities.setText("Activities: " + setActivities);
 
                         } catch (JSONException e) {
                             Log.e("JSON Error", e.toString());
@@ -215,6 +209,7 @@ public class GuideLocationActivity extends AppCompatActivity {
         VolleySingleton.getInstance(getApplicationContext())
                 .addToRequestQueue(getRequest);
     }
+
     private Map<String, String> getAuthHeaders() {
         Map<String, String> headers = new HashMap<>();
         headers.put("Authorization", "Bearer " + token);
@@ -223,7 +218,7 @@ public class GuideLocationActivity extends AppCompatActivity {
 
     private void deletePin(){
         //create DELETE request
-        String URL = mapURL + "/" + token;
+        String URL = mapURL + token;
         StringRequest deleteRequest = new StringRequest(
                 Request.Method.DELETE,
                 URL,
@@ -243,7 +238,12 @@ public class GuideLocationActivity extends AppCompatActivity {
                         errmsg.setText("Could not connect to server.");
                     }
                 }
-        );
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
 
         //send request
         VolleySingleton
@@ -253,7 +253,7 @@ public class GuideLocationActivity extends AppCompatActivity {
 
     private void deleteLoc(){
         //create DELETE request
-        String URL = guideURL + "/" + token;
+        String URL = guideURL + "/me";
         StringRequest deleteRequest = new StringRequest(
                 Request.Method.DELETE,
                 URL,
@@ -273,7 +273,12 @@ public class GuideLocationActivity extends AppCompatActivity {
                         errmsg.setText("Could not connect to server.");
                     }
                 }
-        );
+        ){
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
 
         //send request
         VolleySingleton

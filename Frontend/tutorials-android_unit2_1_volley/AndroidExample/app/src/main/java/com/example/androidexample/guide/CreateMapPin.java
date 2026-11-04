@@ -115,6 +115,7 @@ public class CreateMapPin extends AppCompatActivity {
         category_prompt.setTextColor(Color.BLACK);
 
         //check is this is create or edit
+        create.setEnabled(false);
         checkMapPinExists();
 
         //back button listener
@@ -295,24 +296,52 @@ public class CreateMapPin extends AppCompatActivity {
      * checks if map pin exists (whether POST or PUT request is needed)
      */
     private void checkMapPinExists() {
+        String URL = mapURL + "/" + token;
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
-                mapURL,
+                URL,
                 new Response.Listener<String>() {
                     @Override
                     public void onResponse(String response) {
                         pinExists = true;
-                        Log.d("Profile", "Profile exists");
+                        create.setEnabled(true);
+                        Log.d("Map Pin", "Map Pin exists: " + response);
                     }
                 },
                 new Response.ErrorListener() {
                     @Override
                     public void onErrorResponse(VolleyError error) {
-                        pinExists = false;
-                        Log.d("Profile", "Profile does not exist");
+
+                        if (error.networkResponse != null) {
+
+                            int status = error.networkResponse.statusCode;
+
+                            String response = new String(
+                                    error.networkResponse.data,
+                                    StandardCharsets.UTF_8
+                            );
+
+                            Log.e("Map Pin", "Status: " + status);
+                            Log.e("Map Pin", "Response: " + response);
+
+                            if (status == 404) {
+                                // No pin exists, so create one
+                                pinExists = false;
+                                create.setEnabled(true);
+                            } else {
+                                // Something went wrong, don't allow submission yet
+                                title.append("\nCould not check existing map pin.");
+                                create.setEnabled(false);
+                            }
+                        }
                     }
                 }
-        );
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
 
         VolleySingleton.getInstance(getApplicationContext())
                 .addToRequestQueue(getRequest);
