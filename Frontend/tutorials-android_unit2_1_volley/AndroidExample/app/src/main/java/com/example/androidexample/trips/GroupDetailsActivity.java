@@ -209,15 +209,20 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
         scrollView.addView(mainLayout);
         setContentView(scrollView);
-        loadGroupMembers();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
 
-        if (membersList != null && groupId != -1) {
-            loadGroupMembers();
+        if (groupId != -1) {
+            if (membersList != null) {
+                loadGroupMembers();
+            }
+
+            if (tripsList != null) {
+                loadGroupTrips();
+            }
         }
     }
 
@@ -486,4 +491,146 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
         membersList.addView(messageText);
     }
+
+
+    //retrieve and display trips belonging to this group
+    private void loadGroupTrips() {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080" + "/group/" + groupId + "/trips";
+
+        tripsList.removeAllViews();
+
+        TextView loadingText = new TextView(this);
+        loadingText.setText("Loading group trips...");
+        loadingText.setTextColor(Color.DKGRAY);
+        tripsList.addView(loadingText);
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+
+                response -> {
+                    Log.d("GROUP_TRIPS", "Response: " + response);
+
+                    tripsList.removeAllViews();
+
+                    JSONArray trips = response.optJSONArray("data");
+
+                    if (trips == null) {
+                        showTripsMessage("Could not read group trips.");
+                        return;
+                    }
+
+                    if (trips.length() == 0) {
+                        showTripsMessage("No trips created yet.");
+                        return;
+                    }
+
+                    for (int i = 0; i < trips.length(); i++) {
+
+                        JSONObject trip = trips.optJSONObject(i);
+
+                        if (trip == null) {
+                            continue;
+                        }
+
+                        String tripName = trip.optString("tripName", "Unnamed Trip");
+                        String location = trip.optString("location", "Not specified");
+                        String description = trip.optString("description", "");
+
+                        JSONArray datesArray = trip.optJSONArray("dates");
+                        String dates = "Dates not specified";
+
+                        if (datesArray != null && datesArray.length() > 0) {
+                            StringBuilder dateBuilder = new StringBuilder();
+
+                            for (int j = 0; j < datesArray.length(); j++) {
+                                if (j > 0) {
+                                    dateBuilder.append(" - ");
+                                }
+                                dateBuilder.append(datesArray.optString(j));
+                            }
+
+                            dates = dateBuilder.toString();
+                        }
+
+                        LinearLayout tripCard = new LinearLayout(this);
+                        tripCard.setOrientation(LinearLayout.VERTICAL);
+                        tripCard.setPadding(dp(12), dp(12), dp(12), dp(12));
+                        tripCard.setBackground(roundedBackground(
+                                Color.rgb(230, 238, 232), 12));
+
+                        TextView nameText = new TextView(this);
+                        nameText.setText(tripName);
+                        nameText.setTextSize(18);
+                        nameText.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                        nameText.setTextColor(green);
+
+                        TextView locationText = new TextView(this);
+                        locationText.setText("Location: " + location);
+                        locationText.setTextSize(15);
+                        locationText.setTextColor(Color.DKGRAY);
+
+                        TextView datesText = new TextView(this);
+                        datesText.setText("Dates: " + dates);
+                        datesText.setTextSize(15);
+                        datesText.setTextColor(Color.DKGRAY);
+
+                        tripCard.addView(nameText);
+                        tripCard.addView(locationText);
+                        tripCard.addView(datesText);
+
+                        if (!description.isEmpty() && !description.equalsIgnoreCase("null")) {
+
+                            TextView descriptionText = new TextView(this);
+                            descriptionText.setText(description);
+                            descriptionText.setTextSize(14);
+                            descriptionText.setTextColor(Color.DKGRAY);
+
+                            tripCard.addView(descriptionText);
+                        }
+
+                        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+                        params.bottomMargin = dp(10);
+
+                        tripsList.addView(tripCard, params);
+                    }
+                },
+
+                error -> {
+                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+
+                    Log.e("GROUP_TRIPS", "Failed: HTTP " + code, error);
+
+                    tripsList.removeAllViews();
+                    showTripsMessage("Could not load trips: HTTP " + code);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+
+                String token = getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "");
+
+                headers.put("Authorization", "Bearer " + token);
+
+                return headers;
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);
+    }
+
+
+    private void showTripsMessage(String message) {
+
+        TextView messageText = new TextView(this);
+        messageText.setText(message);
+        messageText.setTextSize(14);
+        messageText.setTextColor(Color.DKGRAY);
+
+        tripsList.addView(messageText);
+    }
+
 }
