@@ -9,4 +9,5 @@ public class CreateTripGroupRequest {
     private int maxMembers;
     private String status;
     private boolean isPrivate;
+    private String inviteCode;
 }

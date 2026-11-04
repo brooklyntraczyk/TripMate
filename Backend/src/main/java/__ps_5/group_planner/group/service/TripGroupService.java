@@ -12,6 +12,7 @@ import __ps_5.group_planner.group.request.CreateTripGroupRequest;
 import __ps_5.group_planner.group.request.UpdateTripGroupRequest;
 import __ps_5.group_planner.many_to_many_entities.AccountTripGroup;
 import __ps_5.group_planner.many_to_many_entities.AccountTripGroupRepository;
+import __ps_5.group_planner.trip.dto.TripDto;
 import __ps_5.group_planner.trip.entity.Trip;
 import __ps_5.group_planner.trip.mapper.TripMapper;
 import __ps_5.group_planner.trip.repository.TripRepository;
@@ -48,6 +49,15 @@ public class TripGroupService {
 
         List<TripGroup> tripGroups = tripGroupRepository.findAllByUsername(username);
         return tripGroups.stream().map(this::convertToDto).toList();
+    }
+
+    public List<TripDto> getAllGroupTrips(Long groupId) {
+        TripGroup group = tripGroupRepository.findById(groupId)
+                .orElseThrow(() -> new EntityNotFoundException("Group with id " + groupId + " was not found"));
+
+        List<Trip> trips = tripRepository.findAllByTripGroupId(groupId);
+
+        return trips.stream().map(this::convertToTripDto).toList();
     }
 
     public List<TripGroupDto> getAllGroups() {
@@ -191,5 +201,9 @@ public class TripGroupService {
 
     public TripGroupDto convertToDto(TripGroup tripGroup) {
         return tripGroupMapper.toDto(tripGroup);
+    }
+
+    private TripDto convertToTripDto(Trip trip) {
+        return tripMapper.toDto(trip);
     }
 }
