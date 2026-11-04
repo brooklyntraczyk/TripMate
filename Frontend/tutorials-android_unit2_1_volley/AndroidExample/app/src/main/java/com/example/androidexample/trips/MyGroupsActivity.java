@@ -15,6 +15,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.EditText;
 import androidx.appcompat.app.AlertDialog;
+import java.util.Locale;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -364,18 +365,80 @@ public class MyGroupsActivity extends AppCompatActivity {
         dialog.setOnShowListener(v -> {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
 
-                        String inviteCode = codeInput.getText().toString().trim();
+                String inviteCode = codeInput.getText()
+                        .toString()
+                        .trim()
+                        .toUpperCase(Locale.ROOT);
 
-                        if (inviteCode.isEmpty()) {
-                            codeInput.setError("Enter an invite code");
-                            return;
-                        }
+                if (inviteCode.isEmpty()) {
+                    codeInput.setError("Enter an invite code");
+                    return;
+                }
 
-                        //backend invite-code endpoint not implemented yet
-                        Toast.makeText(this, "Joining by invite code is not available yet.", Toast.LENGTH_LONG).show();
-                    });
+                //send invite code to backend
+                joinGroupByCode(inviteCode, dialog);
+            });
         });
 
         dialog.show();
+    }
+
+    //join a group using an invite code
+    private void joinGroupByCode(String inviteCode, AlertDialog dialog) {
+
+        //temporary endpoint until backend confirms final URL
+        String URL = "http://coms-3090-044.class.las.iastate.edu:8080/group/join-by-code";
+
+        try {
+            JSONObject body = new JSONObject();
+            body.put("inviteCode", inviteCode);
+
+            JsonObjectRequest joinRequest = new JsonObjectRequest(
+                    Request.Method.PATCH,
+                    URL,
+                    body,
+
+                    response -> {
+                        Toast.makeText(MyGroupsActivity.this, "Successfully joined group!", Toast.LENGTH_SHORT).show();
+
+                        //close popup
+                        dialog.dismiss();
+
+                        //refresh groups
+                        loadGroups();
+                    },
+
+                    error -> {
+                        int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+
+                        Log.e("JOIN_GROUP", "Failed: " + code, error);
+
+                        if (code == 400) {
+                            Toast.makeText(this, "Invalid invite code or unable to join group.", Toast.LENGTH_LONG).show();
+
+                        } else if (code == 404) {
+                            Toast.makeText(this, "Group not found or endpoint not ready.", Toast.LENGTH_LONG).show();
+
+                        } else if (code == 409) {
+                            Toast.makeText(this, "You may already be in this group or it is full.", Toast.LENGTH_LONG).show();
+
+                        } else {
+                            Toast.makeText(this, "Could not join group: " + code, Toast.LENGTH_LONG).show();
+                        }
+                    }
+            ) {
+                @Override
+                public Map<String, String> getHeaders() {
+                    return getAuthHeaders();
+                }
+            };
+
+            VolleySingleton.getInstance(getApplicationContext())
+                    .addToRequestQueue(joinRequest);
+
+        } catch (Exception e) {
+            Log.e("JOIN_GROUP", "Could not create request", e);
+            Toast.makeText(this, "Could not create join request.", Toast.LENGTH_SHORT).show();
+        }
     }
 }

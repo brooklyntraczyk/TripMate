@@ -169,7 +169,7 @@ public class AdminActivity extends AppCompatActivity {
         addToolCard(toolsGrid, "♙", "Manage Users", true);
         addToolCard(toolsGrid, "♧", "Manage Groups", true);
         addToolCard(toolsGrid, "✉", "Reports", true);
-        addToolCard(toolsGrid, "📍", "Manage Map", false);
+        addToolCard(toolsGrid, "⚲", "Inspect Pins", true); //change to false if not working, will shut it down
         addToolCard(toolsGrid, "⚙", "Settings & Logout", true);
 
         contentLayout.addView(toolsGrid);
@@ -249,10 +249,13 @@ public class AdminActivity extends AppCompatActivity {
                 startActivity(new Intent(AdminActivity.this, ManageGroupsActivity.class));
             }
             else if (label.equals("Reports")) {
-                showComingSoon("Reports");
+                startActivity(new Intent(AdminActivity.this, ManageReportsActivity.class));
             }
             else if (label.equals("Settings & Logout")) {
                 startActivity(new Intent(AdminActivity.this, SettingsActivity.class));
+            }
+            else if (label.equals("Inspect Pins")) {
+                startActivity(new Intent(AdminActivity.this, ManageMapPinsActivity.class));
             }
             else {
                 showComingSoon(label);
