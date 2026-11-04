@@ -168,8 +168,8 @@ public class AdminActivity extends AppCompatActivity {
         addToolCard(toolsGrid, "✉", "Announcements", true);
         addToolCard(toolsGrid, "♙", "Manage Users", true);
         addToolCard(toolsGrid, "♧", "Manage Groups", true);
-        addToolCard(toolsGrid, "✈", "Manage Trips", true);
-        addToolCard(toolsGrid, "📍", "Manage Map", false);
+        addToolCard(toolsGrid, "✉", "Reports", true);
+        addToolCard(toolsGrid, "⚲", "Inspect Pins", true); //change to false if not working, will shut it down
         addToolCard(toolsGrid, "⚙", "Settings & Logout", true);
 
         contentLayout.addView(toolsGrid);
@@ -242,14 +242,20 @@ public class AdminActivity extends AppCompatActivity {
             if (label.equals("Announcements")) {
                 startActivity(new Intent(AdminActivity.this, ManageAnnouncementsActivity.class));
             }
-            else if (label.equals("Manage Users")) {startActivity(new Intent(AdminActivity.this, ManageUsersActivity.class));
+            else if (label.equals("Manage Users")) {
+                startActivity(new Intent(AdminActivity.this, ManageUsersActivity.class));
             }
-            else if (label.equals("Manage Groups")) {startActivity(new Intent(AdminActivity.this, ManageGroupsActivity.class));
+            else if (label.equals("Manage Groups")) {
+                startActivity(new Intent(AdminActivity.this, ManageGroupsActivity.class));
             }
-            else if (label.equals("Manage Trips")) {startActivity(new Intent(AdminActivity.this, ManageTripsActivity.class));
+            else if (label.equals("Reports")) {
+                startActivity(new Intent(AdminActivity.this, ManageReportsActivity.class));
             }
             else if (label.equals("Settings & Logout")) {
                 startActivity(new Intent(AdminActivity.this, SettingsActivity.class));
+            }
+            else if (label.equals("Inspect Pins")) {
+                startActivity(new Intent(AdminActivity.this, ManageMapPinsActivity.class));
             }
             else {
                 showComingSoon(label);

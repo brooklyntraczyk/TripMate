@@ -29,7 +29,7 @@ public class MyTrips extends AppCompatActivity {
     private TextView statusText;
     private Button homeButton;
 
-    private final String URL = "http://coms-3090-044.class.las.iastate.edu:8080/trip/all";
+    private final String URL = "http://coms-3090-044.class.las.iastate.edu:8080/account/my-trips";
     //GET request
 
     @Override
@@ -173,7 +173,6 @@ public class MyTrips extends AppCompatActivity {
             String maxPeople = trip.optString("maxPeople", "");
             String description = trip.optString("description", "");
             String isPrivate = trip.optString("isPrivate", "");
-            String inviteCode = trip.isNull("inviteCode") ? "" : trip.optString("inviteCode", "");
 
             //get dates
             JSONArray dates = trip.optJSONArray("dates");
@@ -249,11 +248,6 @@ public class MyTrips extends AppCompatActivity {
             privateText.setText("Private: " + isPrivate);
             privateText.setTextSize(17);
 
-            //invite code
-            TextView inviteText = new TextView(this);
-            inviteText.setText("Invite Code: " + inviteCode);
-            inviteText.setTextSize(17);
-
             //edit button
             Button editButton = new Button(this);
             editButton.setText("EDIT TRIP");
@@ -273,7 +267,6 @@ public class MyTrips extends AppCompatActivity {
                 intent.putExtra("maxPeople", maxPeople);
                 intent.putExtra("description", description);
                 intent.putExtra("isPrivate", isPrivate);
-                intent.putExtra("inviteCode", inviteCode);
                 intent.putExtra("dates", finalDatesText);
                 intent.putExtra("activities", finalActivitiesText);
                 startActivity(intent);
@@ -287,7 +280,6 @@ public class MyTrips extends AppCompatActivity {
             tripBox.addView(descriptionText);
             tripBox.addView(activitiesView);
             tripBox.addView(privateText);
-            tripBox.addView(inviteText);
             tripBox.addView(editButton);
 
             //add trip box to page
