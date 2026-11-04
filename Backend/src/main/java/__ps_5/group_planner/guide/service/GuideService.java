@@ -10,7 +10,6 @@ import __ps_5.group_planner.guide.repository.GuideRepository;
 import __ps_5.group_planner.guide.request.GuideRequest;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,45 +31,38 @@ public class GuideService {
         return guides.stream().map(guideMapper::toDto).toList();
     }
 
-    public List<GuideDto> getMyGuides(String username) {
-        return guideRepository.findByGuideUsers_Username(username)
-                .stream().map(guideMapper::toDto).toList();
-    }
-
     public GuideDto getGuideById(Long id) {
-        return guideMapper.toDto(findGuide(id));
+        Guide guide = guideRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Guide not found"));
+        return guideMapper.toDto(guide);
     }
 
-    public Long createGuide(GuideRequest request, String creatorUsername) {
+    public GuideDto getMyGuide(String username) {
+        return guideMapper.toDto(findMyGuide(username));
+    }
+
+    public Long createGuide(GuideRequest request, String username) {
+        if (guideRepository.existsByGuideUsers_Username(username)) {
+            throw new IllegalStateException("You already have a guide location");
+        }
         Guide guide = new Guide();
-        applyRequest(guide, request, creatorUsername);
+        applyRequest(guide, request, username);
         return guideRepository.save(guide).getId();
     }
 
-    public void updateGuide(Long id, GuideRequest request, String callerUsername) {
-        Guide guide = findGuide(id);
-        checkIsGuideUser(guide, callerUsername);
-        applyRequest(guide, request, callerUsername);
+    public void updateMyGuide(GuideRequest request, String username) {
+        Guide guide = findMyGuide(username);
+        applyRequest(guide, request, username);
         guideRepository.save(guide);
     }
 
-    public void deleteGuide(Long id, String callerUsername) {
-        Guide guide = findGuide(id);
-        checkIsGuideUser(guide, callerUsername);
-        guideRepository.delete(guide);
+    public void deleteMyGuide(String username) {
+        guideRepository.delete(findMyGuide(username));
     }
 
-    private Guide findGuide(Long id) {
-        return guideRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Guide not found"));
-    }
-
-    private void checkIsGuideUser(Guide guide, String username) {
-        boolean allowed = guide.getGuideUsers().stream()
-                .anyMatch(a -> a.getUsername().equals(username));
-        if (!allowed) {
-            throw new AccessDeniedException("You are not a guide user of this guide");
-        }
+    private Guide findMyGuide(String username) {
+        return guideRepository.findByGuideUsers_Username(username)
+                .orElseThrow(() -> new EntityNotFoundException("You have not created a guide location yet"));
     }
 
     private void applyRequest(Guide guide, GuideRequest request, String callerUsername) {
@@ -82,6 +74,7 @@ public class GuideService {
         guide.setPictures(request.getPictures() == null
                 ? new ArrayList<>() : new ArrayList<>(request.getPictures()));
 
+        // the caller is always a guide user, plus anyone listed in the request
         List<String> usernames = new ArrayList<>();
         usernames.add(callerUsername);
         if (request.getGuideUsers() != null) {
@@ -94,6 +87,12 @@ public class GuideService {
             if (account.getRole() != Role.GUIDE) {
                 throw new IllegalArgumentException(username + " is not a guide");
             }
+            // each user can belong to only one guide location
+            guideRepository.findByGuideUsers_Username(username).ifPresent(existing -> {
+                if (!existing.getId().equals(guide.getId())) {
+                    throw new IllegalStateException(username + " already belongs to another guide location");
+                }
+            });
             users.add(account);
         }
         guide.setGuideUsers(users);
