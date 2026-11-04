@@ -94,7 +94,7 @@ public class TravellerLocationActivity extends AppCompatActivity {
     }
 
     private void makeGetReq() {
-        String req_URL = guideURL;
+        String req_URL = guideURL + "/" + token;
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
                 req_URL,
@@ -110,12 +110,12 @@ public class TravellerLocationActivity extends AppCompatActivity {
                             JSONObject data = jsonObject.getJSONObject("data");
 
                             String setTitle = data.getString("title");
-                            String setAddress = data.getString("address");
+                            String setAddress = data.getString("location");
                             String setDescript = data.getString("description");
-                            String setGuides = data.getString("guideList");
+                            String setGuides = data.getString("guideUsers");
                             String setLink = data.getString("link");
                             String setActivities = data.getString("activities");
-                            String base64Image = jsonObject.getString("locationPicture");
+                            String base64Image = jsonObject.getString("pictures");
 
                             byte[] imageBytes = Base64.decode(base64Image, Base64.DEFAULT);
 

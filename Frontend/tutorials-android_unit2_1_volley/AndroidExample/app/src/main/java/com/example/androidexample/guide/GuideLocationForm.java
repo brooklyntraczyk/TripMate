@@ -54,7 +54,7 @@ public class GuideLocationForm extends AppCompatActivity {
 
     private String stored_title;
     private String stored_activities;
-    private String stored_guides;
+    private String[] stored_guides;
     private String stored_address;
     private String stored_description;
     private byte[] stored_image;
@@ -109,7 +109,7 @@ public class GuideLocationForm extends AppCompatActivity {
             //check if responded AND put or post request
             if (stored_title.isEmpty() || stored_description.isEmpty()
                     || stored_activities.isEmpty() || stored_link.isEmpty()
-            || stored_address.isEmpty() || stored_guides.isEmpty()) {
+            || stored_address.isEmpty() || stored_guides.length == 0) {
                 errmsg.setText("\n PLEASE FILL OUT FULL FORM");
                 errmsg.setTextColor(Color.RED);
             } else {
@@ -160,12 +160,12 @@ public class GuideLocationForm extends AppCompatActivity {
 
                 try {
                     jsonObject.put("title", stored_title);
-                    jsonObject.put("address", stored_address);
+                    jsonObject.put("pictures", stored_image);
                     jsonObject.put("description", stored_description);
-                    jsonObject.put("guideList", stored_guides);
-                    jsonObject.put("link", stored_link);
-                    jsonObject.put("locationPicture", stored_image);
+                    jsonObject.put("guideUsers", stored_guides);
                     jsonObject.put("activities", stored_activities);
+                    jsonObject.put("location", stored_address);
+                    jsonObject.put("link", stored_link);
 
                 } catch (JSONException e) {
                     Log.e("JSON Error", e.toString());
@@ -226,12 +226,12 @@ public class GuideLocationForm extends AppCompatActivity {
 
                 try {
                     jsonObject.put("title", stored_title);
-                    jsonObject.put("address", stored_address);
+                    jsonObject.put("pictures", stored_image);
                     jsonObject.put("description", stored_description);
-                    jsonObject.put("guideList", stored_guides);
-                    jsonObject.put("link", stored_link);
-                    jsonObject.put("locationPicture", stored_image);
+                    jsonObject.put("guideUsers", stored_guides);
                     jsonObject.put("activities", stored_activities);
+                    jsonObject.put("location", stored_address);
+                    jsonObject.put("link", stored_link);
 
                 } catch (JSONException e) {
                     Log.e("JSON Error", e.toString());
@@ -271,8 +271,9 @@ public class GuideLocationForm extends AppCompatActivity {
         stored_address = Objects.requireNonNull(address.getText()).toString();
         stored_link = Objects.requireNonNull(link.getText()).toString();
         stored_activities = Objects.requireNonNull(activities.getText()).toString();
-        stored_guides = Objects.requireNonNull(guide_list.getText()).toString();
+        stored_guides = Objects.requireNonNull(guide_list.getText()).toString().split(",");
         String imageText = Objects.requireNonNull(image.getText().toString());
+        //create guide array
         //get image
         String[] values = imageText.split(",");
         stored_image = new byte[values.length];

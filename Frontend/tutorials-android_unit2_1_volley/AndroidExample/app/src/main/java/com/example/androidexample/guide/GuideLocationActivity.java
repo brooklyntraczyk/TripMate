@@ -123,7 +123,7 @@ public class GuideLocationActivity extends AppCompatActivity {
     }
 
     private void makeGetReq() {
-        String req_URL = guideURL;
+        String req_URL = guideURL + "/my-guides";
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
                 req_URL,
@@ -139,12 +139,12 @@ public class GuideLocationActivity extends AppCompatActivity {
                             JSONObject data = jsonObject.getJSONObject("data");
 
                             String setTitle = data.getString("title");
-                            String setAddress = data.getString("address");
+                            String setAddress = data.getString("location");
                             String setDescript = data.getString("description");
-                            String setGuides = data.getString("guideList");
+                            String setGuides = data.getString("guideUsers");
                             String setLink = data.getString("link");
                             String setActivities = data.getString("activities");
-                            String base64Image = jsonObject.getString("locationPicture");
+                            String base64Image = jsonObject.getString("pictures");
 
                             byte[] imageBytes = Base64.decode(base64Image, Base64.DEFAULT);
 
@@ -223,9 +223,10 @@ public class GuideLocationActivity extends AppCompatActivity {
 
     private void deleteLoc(){
         //create DELETE request
+        String URL = guideURL + "/" + token;
         StringRequest deleteRequest = new StringRequest(
                 Request.Method.DELETE,
-                guideURL,
+                URL,
 
                 response -> {
                     errmsg.setText("Location deleted!");

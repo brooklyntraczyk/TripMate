@@ -93,6 +93,9 @@
         <activity android:name=".guide.GuideLocationForm"
             android:exported="false"
             />
+        <activity android:name=".guide.ListAllLocations"
+            android:exported="false"
+            />
         <activity
             android:name=".settings.EditProfileActivity"
             android:exported="false" />

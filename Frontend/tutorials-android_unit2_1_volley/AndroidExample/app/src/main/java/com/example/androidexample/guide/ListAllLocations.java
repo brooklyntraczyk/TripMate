@@ -38,6 +38,14 @@ public class ListAllLocations extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.listalllocations);
 
+        //set UI variables
+        back = findViewById(R.id.all_loc_back);
+        list = findViewById(R.id.all_loc_list);
+        background = findViewById(R.id.list_all_loc_background);
+
+        //set UI
+        background.setBackgroundColor(Color.rgb(150, 170, 160));
+
         //jwt stuff
         android.content.SharedPreferences prefs = getSharedPreferences("TripMate", MODE_PRIVATE);
         token = prefs.getString("jwt", null);
@@ -68,7 +76,7 @@ public class ListAllLocations extends AppCompatActivity {
                         for (int i = 0; i < locations.length(); i++) {
                             JSONObject locationObject = locations.getJSONObject(i);
 
-                            String address = locationObject.getString("address");
+                            String address = locationObject.getString("location");
                             String link = locationObject.getString("link");
                             String title = locationObject.getString("title");
 
