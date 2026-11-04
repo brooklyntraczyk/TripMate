@@ -34,7 +34,8 @@ public class Guide {
     @ManyToMany
     @JoinTable(name = "guide_users",
             joinColumns = @JoinColumn(name = "guide_id"),
-            inverseJoinColumns = @JoinColumn(name = "account_id"))
+            inverseJoinColumns = @JoinColumn(name = "account_id"),
+            uniqueConstraints = @UniqueConstraint(columnNames = "account_id"))
     private List<Account> guideUsers = new ArrayList<>();
 
     @Column(length = 1000)
