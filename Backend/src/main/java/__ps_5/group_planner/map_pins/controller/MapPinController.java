@@ -63,6 +63,39 @@ public class MapPinController {
         return ResponseEntity.ok(new ApiResponse("All map pins were found", pins));
     }
 
+    @GetMapping("/nearby")
+    @Operation(summary = "Get nearby map pins", description = "Given latitude, longitude, and radius (in miles), grab all nearby map pins")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    description = "Map pins found!",
+                    content = @Content(schema = @Schema(implementation = MapPinDto.class)))
+    })
+    public ResponseEntity<ApiResponse> getPinsWithinRadius(
+            @RequestParam double latitude,
+            @RequestParam double longitude,
+            @RequestParam double radius
+    ) {
+        List<MapPinDto> pins = mapPinService.getPinsWithinRadius(latitude, longitude, radius);
+        return ResponseEntity.ok(new ApiResponse("Nearby map pins successfully found", pins));
+    }
+
+    @GetMapping("/nearby/category/{category}")
+    @Operation(summary = "Get nearby map pins and filter by category", description = "Given latitude, longitude, and radius (in miles), grab all nearby map pins and filter by category")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    description = "Map pins found!",
+                    content = @Content(schema = @Schema(implementation = MapPinDto.class)))
+    })
+    public ResponseEntity<ApiResponse> getNearbyPinsByCategory(
+            @PathVariable String category,
+            @RequestParam double latitude,
+            @RequestParam double longitude,
+            @RequestParam double radius
+    ) {
+        List<MapPinDto> pins = mapPinService.getPinsWithinRadiusAndCategory(category, latitude, longitude, radius);
+        return ResponseEntity.ok(new ApiResponse("Nearby map pins with category " + category + " were found", pins));
+    }
+
     @PostMapping
     @PreAuthorize("hasRole('GUIDE')")
     @Operation(summary = "Create a map pin", description = "Given a map pin request and the user is a GUIDE, create a map pin")
