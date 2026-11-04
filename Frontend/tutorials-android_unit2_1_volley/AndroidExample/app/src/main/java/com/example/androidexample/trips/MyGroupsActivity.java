@@ -247,8 +247,7 @@ public class MyGroupsActivity extends AppCompatActivity {
                 },
 
                 error -> {
-                    int code = error.networkResponse != null
-                            ? error.networkResponse.statusCode : -1;
+                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
 
                     Log.e("MY_GROUPS", "GET failed: " + code, error);
 
@@ -297,8 +296,12 @@ public class MyGroupsActivity extends AppCompatActivity {
             Log.d("GROUP_DEBUG", "Current user ID: " + getSharedPreferences("TripMate", MODE_PRIVATE).getLong("userId", -1));
 
             long groupId = group.optLong("id", group.optLong("groupId", -1));
+            long ownerId = group.optLong("ownerId", -1);
 
             String groupName = group.optString("groupName", "Unnamed Group");
+            String rawInviteCode = group.optString("inviteCode", "");
+            final String inviteCode = rawInviteCode == null || rawInviteCode.equalsIgnoreCase("null") ? "" : rawInviteCode;
+
 
             int numOfMembers = group.optInt("numOfMembers", 0);
             int maxMembers = group.optInt("maxMembers", 0);
@@ -335,6 +338,8 @@ public class MyGroupsActivity extends AppCompatActivity {
                 Intent intent = new Intent(MyGroupsActivity.this, GroupDetailsActivity.class);
                 intent.putExtra("groupId", groupId);
                 intent.putExtra("groupName", groupName);
+                intent.putExtra("inviteCode", inviteCode);
+                intent.putExtra("ownerId", ownerId);
                 startActivity(intent);
             });
 
@@ -365,10 +370,7 @@ public class MyGroupsActivity extends AppCompatActivity {
         dialog.setOnShowListener(v -> {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
 
-                String inviteCode = codeInput.getText()
-                        .toString()
-                        .trim()
-                        .toUpperCase(Locale.ROOT);
+                String inviteCode = codeInput.getText().toString().trim();
 
                 if (inviteCode.isEmpty()) {
                     codeInput.setError("Enter an invite code");
@@ -384,61 +386,58 @@ public class MyGroupsActivity extends AppCompatActivity {
     }
 
     //join a group using an invite code
+
     private void joinGroupByCode(String inviteCode, AlertDialog dialog) {
 
-        //temporary endpoint until backend confirms final URL
-        String URL = "http://coms-3090-044.class.las.iastate.edu:8080/group/join-by-code";
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080"
+                + "/group/join/" + android.net.Uri.encode(inviteCode);
 
-        try {
-            JSONObject body = new JSONObject();
-            body.put("inviteCode", inviteCode);
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.PATCH,
+                url,
+                null,
 
-            JsonObjectRequest joinRequest = new JsonObjectRequest(
-                    Request.Method.PATCH,
-                    URL,
-                    body,
+                response -> {
+                    Toast.makeText(this,
+                            "Successfully joined group!",
+                            Toast.LENGTH_SHORT).show();
 
-                    response -> {
-                        Toast.makeText(MyGroupsActivity.this, "Successfully joined group!", Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+                    loadGroups();
+                },
 
-                        //close popup
-                        dialog.dismiss();
+                error -> {
+                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
 
-                        //refresh groups
-                        loadGroups();
-                    },
+                    Log.e("JOIN_GROUP", "Failed: HTTP " + code, error);
 
-                    error -> {
-                        int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
-
-                        Log.e("JOIN_GROUP", "Failed: " + code, error);
-
-                        if (code == 400) {
-                            Toast.makeText(this, "Invalid invite code or unable to join group.", Toast.LENGTH_LONG).show();
-
-                        } else if (code == 404) {
-                            Toast.makeText(this, "Group not found or endpoint not ready.", Toast.LENGTH_LONG).show();
-
-                        } else if (code == 409) {
-                            Toast.makeText(this, "You may already be in this group or it is full.", Toast.LENGTH_LONG).show();
-
-                        } else {
-                            Toast.makeText(this, "Could not join group: " + code, Toast.LENGTH_LONG).show();
-                        }
+                    if (code == 400) {
+                        Toast.makeText(this,
+                                "Invalid invite code or unable to join.",
+                                Toast.LENGTH_LONG).show();
+                    } else if (code == 404) {
+                        Toast.makeText(this,
+                                "Group not found.",
+                                Toast.LENGTH_LONG).show();
+                    } else if (code == 409) {
+                        Toast.makeText(this,
+                                "You may already be in this group or it is full.",
+                                Toast.LENGTH_LONG).show();
+                    } else {
+                        Toast.makeText(this,
+                                "Could not join group: HTTP " + code,
+                                Toast.LENGTH_LONG).show();
                     }
-            ) {
-                @Override
-                public Map<String, String> getHeaders() {
-                    return getAuthHeaders();
                 }
-            };
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
 
-            VolleySingleton.getInstance(getApplicationContext())
-                    .addToRequestQueue(joinRequest);
-
-        } catch (Exception e) {
-            Log.e("JOIN_GROUP", "Could not create request", e);
-            Toast.makeText(this, "Could not create join request.", Toast.LENGTH_SHORT).show();
-        }
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
     }
+
 }

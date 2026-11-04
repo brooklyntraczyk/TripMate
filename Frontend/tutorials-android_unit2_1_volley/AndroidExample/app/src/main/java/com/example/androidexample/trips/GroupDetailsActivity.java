@@ -12,6 +12,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.util.Log;
 import android.widget.Toast;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import com.android.volley.Request;
 import android.util.Log;
@@ -74,6 +76,12 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
         groupId = getIntent().getLongExtra("groupId", -1);
         groupName = getIntent().getStringExtra("groupName");
+        String inviteCode = getIntent().getStringExtra("inviteCode");
+
+        long ownerId = getIntent().getLongExtra("ownerId", -1);
+
+        long currentUserId = getSharedPreferences("TripMate", MODE_PRIVATE).getLong("userId", -1);
+        boolean isOwner = ownerId != -1 && currentUserId != -1 && ownerId == currentUserId;
 
         if (groupId == -1) {
             finish();
@@ -100,6 +108,16 @@ public class GroupDetailsActivity extends AppCompatActivity {
         title.setPadding(0, 0, 0, dp(25));
 
         mainLayout.addView(title);
+        //display group invite code
+        TextView inviteCodeText = new TextView(this);
+        inviteCodeText.setText(inviteCode != null && !inviteCode.trim().isEmpty() && !inviteCode.equalsIgnoreCase("null") ? "Invite Code: " + inviteCode : "Invite code unavailable");
+        inviteCodeText.setTextSize(18);
+        inviteCodeText.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        inviteCodeText.setTextColor(cream);
+        inviteCodeText.setGravity(Gravity.CENTER);
+        inviteCodeText.setPadding(0, 0, 0, dp(20));
+
+        mainLayout.addView(inviteCodeText);
 
         //trips section
         LinearLayout tripsCard = new LinearLayout(this);
@@ -156,14 +174,15 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
         membersCard.addView(membersList);
 
-//add member button
-        Button addMemberButton = createButton("ADD MEMBER", green);
+        if (isOwner) {
+            Button removeMemberButton = createButton("REMOVE MEMBER", green);
 
-        addMemberButton.setOnClickListener(v -> {
-            showAddMemberDialog();
-        });
+            removeMemberButton.setOnClickListener(v -> {
+                showRemoveMemberDialog();
+            });
 
-        membersCard.addView(addMemberButton);
+            membersCard.addView(removeMemberButton);
+        }
 
         mainLayout.addView(membersCard, cardParams);
 
@@ -181,15 +200,25 @@ public class GroupDetailsActivity extends AppCompatActivity {
                     .show();
         });
 
-        mainLayout.addView(deleteButton);
-
+        if (isOwner) {
+            mainLayout.addView(deleteButton);
+        }
         Button backButton = createButton("BACK", green);
         backButton.setOnClickListener(v -> finish());
         mainLayout.addView(backButton);
 
         scrollView.addView(mainLayout);
         setContentView(scrollView);
-        testGroupEndpoints(); //********************
+        loadGroupMembers();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (membersList != null && groupId != -1) {
+            loadGroupMembers();
+        }
     }
 
     //delete the selected group
@@ -284,32 +313,177 @@ public class GroupDetailsActivity extends AppCompatActivity {
         }
     }
 
-    //show popup for adding a member
-    private void showAddMemberDialog() {
+
+    //show popup for removing a member
+    private void showRemoveMemberDialog() {
 
         EditText usernameInput = new EditText(this);
-        usernameInput.setHint("Enter username");
+        usernameInput.setHint("Enter member username");
         usernameInput.setSingleLine(true);
 
         LinearLayout container = new LinearLayout(this);
-        container.setPadding(dp(20), dp(10), dp(20), 0);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(dp(20), dp(10), dp(20), dp(10));
         container.addView(usernameInput);
 
         new AlertDialog.Builder(this)
-                .setTitle("Add Group Member")
-                .setMessage("Enter the username of the traveler you want to add.")
+                .setTitle("Remove Group Member")
+                .setMessage("Enter the username of the member you want to remove.")
                 .setView(container)
-                .setPositiveButton("ADD", (dialog, which) -> {
-                    String username = usernameInput.getText().toString().trim();
+                .setPositiveButton("REMOVE", (dialog, which) -> {
+
+                    String username = usernameInput.getText()
+                            .toString().trim();
 
                     if (username.isEmpty()) {
                         statusMessage("Please enter a username.");
                         return;
                     }
 
-                    //backend request will go here
-                    statusMessage("Adding members requires backend support.");
+                    new AlertDialog.Builder(this)
+                            .setTitle("Confirm Removal")
+                            .setMessage("Remove " + username + " from this group?")
+                            .setPositiveButton("REMOVE",
+                                    (d, w) -> removeGroupMember(username))
+                            .setNegativeButton("CANCEL", null)
+                            .show();
                 })
-                .setNegativeButton("CANCEL", null).show();
+                .setNegativeButton("CANCEL", null)
+                .show();
+    }
+
+    //PATCH remove member from group
+    private void removeGroupMember(String username) {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080"
+                + "/group/" + groupId + "/remove/"
+                + android.net.Uri.encode(username);
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.PATCH,
+                url,
+                null,
+
+                response -> {
+                    Toast.makeText(this, username + " removed from group!", Toast.LENGTH_SHORT).show();
+
+                    loadGroupMembers();
+                },
+
+                error -> {
+                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+
+                    Log.e("REMOVE_MEMBER", "Failed: HTTP " + code, error);
+
+                    if (code == 403) {
+                        statusMessage("Only the group owner can remove members.");
+                    } else if (code == 404) {
+                        statusMessage("Group or member not found.");
+                    } else {
+                        statusMessage("Could not remove member: HTTP " + code);
+                    }
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                String token = getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "");
+                headers.put("Authorization", "Bearer " + token);
+                return headers;
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+    //retrieve and display the members of this group
+    private void loadGroupMembers() {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080" + "/group/" + groupId + "/accounts";
+
+        membersList.removeAllViews();
+
+        TextView loadingText = new TextView(this);
+        loadingText.setText("Loading group members...");
+        loadingText.setTextColor(Color.DKGRAY);
+        membersList.addView(loadingText);
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+
+                response -> {
+                    Log.d("GROUP_MEMBERS", "Response: " + response);
+
+                    membersList.removeAllViews();
+
+                    JSONArray members = response.optJSONArray("data");
+
+                    if (members == null) {
+                        showMembersMessage("Could not read group members.");
+                        return;
+                    }
+
+                    if (members.length() == 0) {
+                        showMembersMessage("No members found.");
+                        return;
+                    }
+
+                    for (int i = 0; i < members.length(); i++) {
+
+                        JSONObject member = members.optJSONObject(i);
+
+                        if (member == null) {
+                            continue;
+                        }
+
+                        String username = member.optString("username", "Unknown User");
+
+                        TextView memberText = new TextView(this);
+                        memberText.setText("• " + username);
+                        memberText.setTextSize(16);
+                        memberText.setTextColor(green);
+                        memberText.setPadding(0, dp(8), 0, dp(8));
+
+                        membersList.addView(memberText);
+                    }
+                },
+
+                error -> {
+                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+
+                    Log.e("GROUP_MEMBERS", "Failed: HTTP " + code, error);
+
+                    membersList.removeAllViews();
+                    showMembersMessage("Could not load members: HTTP " + code);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+
+                String token = getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "");
+
+                headers.put("Authorization", "Bearer " + token);
+
+                return headers;
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+    //display a message inside the group members section
+    private void showMembersMessage(String message) {
+
+        TextView messageText = new TextView(this);
+        messageText.setText(message);
+        messageText.setTextSize(14);
+        messageText.setTextColor(Color.DKGRAY);
+
+        membersList.addView(messageText);
     }
 }
