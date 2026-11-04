@@ -143,7 +143,8 @@ public class TripGroupController {
     @ApiResponses(value = {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Group updated successfully"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Group not found"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "You are not the group owner")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "You are not the group owner"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invite code is already in use")
     })
     public ResponseEntity<ApiResponse> updateGroup(
             @PathVariable Long groupId,
@@ -156,21 +157,23 @@ public class TripGroupController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
         } catch (AccessDeniedException e) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse(e.getMessage(), null));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse(e.getMessage(), null));
         }
     }
 
-    @PatchMapping("/{groupId}/join")
-    @Operation(summary = "A user joins a group", description = "Given a group ID, a user joins a group")
+    @PatchMapping("/join/{inviteCode}")
+    @Operation(summary = "A user joins a group via invite code", description = "Given an invite code, an user joins the group")
     @ApiResponses(value = {
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Joined group success"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Account or group not found"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Successfully joined group"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Account or group invite code not found"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Account is already added to the group")
     })
-    public ResponseEntity<ApiResponse> joinGroup(
-            @PathVariable Long groupId,
+    public ResponseEntity<ApiResponse> joinGroupWithInviteCode(
+            @PathVariable String inviteCode,
             @AuthenticationPrincipal AccountDetails currentUser) {
         try {
-            tripGroupService.addAccountToGroup(groupId, currentUser.getUsername());
+            tripGroupService.addAccountToGroupWithInviteCode(inviteCode, currentUser.getUsername());
             return ResponseEntity.ok(new ApiResponse("Successfully joined group", null));
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
