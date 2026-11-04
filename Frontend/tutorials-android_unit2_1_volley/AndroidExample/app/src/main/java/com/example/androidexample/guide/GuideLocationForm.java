@@ -21,6 +21,7 @@ import com.android.volley.toolbox.StringRequest;
 import com.example.androidexample.R;
 import com.example.androidexample.VolleySingleton;
 import com.google.android.material.textfield.TextInputEditText;
+import org.json.JSONArray;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -59,6 +60,7 @@ public class GuideLocationForm extends AppCompatActivity {
     private String stored_description;
     private byte[] stored_image;
     private String stored_link;
+    // private int guideId = -1;
     private String guideURL = "http://coms-3090-044.class.las.iastate.edu:8080/guides";
 
 
@@ -71,6 +73,7 @@ public class GuideLocationForm extends AppCompatActivity {
         //jwt stuff
         android.content.SharedPreferences prefs = getSharedPreferences("TripMate", MODE_PRIVATE);
         token = prefs.getString("jwt",null);
+        //guideId = getIntent().getIntExtra("guideId", -1);
 
         //initialize UI
         cancel = findViewById(R.id.cancel_loc_form);
@@ -118,15 +121,118 @@ public class GuideLocationForm extends AppCompatActivity {
                 } else {
                     makePostReq();
                 }
+//                if (guideId == -1) {
+//                    makePostReq();
+//                } else {
+//                    makePutReq();
+//                }
             }
-            Intent intent = new Intent(this, GuideLocationActivity.class);
-            startActivity(intent);
+            //Intent intent = new Intent(this, GuideLocationActivity.class);
+           // startActivity(intent);
         });
 
     }
+//    private void makePostReq() {
+//        getInputInformation();
+//
+//        StringRequest postRequest = new StringRequest(
+//                Request.Method.POST,
+//                guideURL,
+//                new Response.Listener<String>() {
+//                    @Override
+//                    public void onResponse(String response) {
+//                        Log.d("Volley Response", response);
+//
+//                        try {
+//                            JSONObject jsonObject = new JSONObject(response);
+//
+//                            String user_id = jsonObject.optString("username", "");
+//
+//                            Log.d("Username", user_id);
+//
+//                            Intent intent = new Intent(GuideLocationForm.this,
+//                                    GuideLocationActivity.class);
+//                            startActivity(intent);
+//
+//                        } catch (JSONException e) {
+//                            Log.e("JSON Error", e.toString());
+//                            errmsg.setText(e.toString());
+//                        }
+//                    }
+//                },
+//                new Response.ErrorListener() {
+//                    @Override
+//                    public void onErrorResponse(VolleyError error) {
+//                        Log.e("Volley Error", error.toString());
+//
+//                        if (error.networkResponse != null) {
+//                            Log.e("HTTP Status",
+//                                    String.valueOf(error.networkResponse.statusCode));
+//
+//                            String responseBody = new String(
+//                                    error.networkResponse.data,
+//                                    StandardCharsets.UTF_8
+//                            );
+//
+//                            Log.e("Server Error Message", responseBody);
+//                        }
+//                    }
+//                }
+//        ) {
+//            @Override
+//            public byte[] getBody() {
+//                JSONObject jsonObject = new JSONObject();
+//
+//                try {
+//                    jsonObject.put("title", stored_title);
+//
+//                    JSONArray pictureArray = new JSONArray();
+//
+//                    for (int i = 0; i < stored_image.length; i++) {
+//                        pictureArray.put(stored_image[i] & 0xFF);
+//                    }
+//
+//                    jsonObject.put("pictures", pictureArray);
+//                    jsonObject.put("description", stored_description);
+//                    JSONArray guidesArray = new JSONArray();
+//
+//                    for (int i = 0; i < stored_guides.length; i++) {
+//                        guidesArray.put(stored_guides[i].trim());
+//                    }
+//
+//                    jsonObject.put("guideUsers", guidesArray);
+//                    jsonObject.put("activities", stored_activities);
+//                    jsonObject.put("location", stored_address);
+//                    jsonObject.put("link", stored_link);
+//
+//                } catch (JSONException e) {
+//                    Log.e("JSON Error", e.toString());
+//                    errmsg.setText(e.toString());
+//                }
+//
+//                Log.d("JSON SENT", jsonObject.toString());
+//
+//                return jsonObject.toString().getBytes(StandardCharsets.UTF_8);
+//            }
+//
+//            @Override
+//            public String getBodyContentType() {
+//                return "application/json; charset=UTF-8";
+//            }
+//
+//            @Override
+//            public Map<String, String> getHeaders() {
+//                return getAuthHeaders();
+//            }
+//        };
+//
+//        VolleySingleton.getInstance(getApplicationContext())
+//                .addToRequestQueue(postRequest);
+//    }
 
     private void makePostReq() {
         getInputInformation();
+
         StringRequest postRequest = new StringRequest(
                 Request.Method.POST,
                 guideURL,
@@ -142,8 +248,13 @@ public class GuideLocationForm extends AppCompatActivity {
 
                             Log.d("Username", user_id);
 
+                            Intent intent = new Intent(GuideLocationForm.this,
+                                    GuideLocationActivity.class);
+                            startActivity(intent);
+
                         } catch (JSONException e) {
                             Log.e("JSON Error", e.toString());
+                            errmsg.setText(e.toString());
                         }
                     }
                 },
@@ -151,6 +262,18 @@ public class GuideLocationForm extends AppCompatActivity {
                     @Override
                     public void onErrorResponse(VolleyError error) {
                         Log.e("Volley Error", error.toString());
+
+                        if (error.networkResponse != null) {
+                            Log.e("HTTP Status",
+                                    String.valueOf(error.networkResponse.statusCode));
+
+                            String responseBody = new String(
+                                    error.networkResponse.data,
+                                    StandardCharsets.UTF_8
+                            );
+
+                            Log.e("Server Error Message", responseBody);
+                        }
                     }
                 }
         ) {
@@ -160,16 +283,40 @@ public class GuideLocationForm extends AppCompatActivity {
 
                 try {
                     jsonObject.put("title", stored_title);
-                    jsonObject.put("pictures", stored_image);
+
+                    // Convert image into Base64
+                    String encodedImage = android.util.Base64.encodeToString(
+                            stored_image,
+                            android.util.Base64.NO_WRAP
+                    );
+
+                    // Put image string into an array
+                    JSONArray pictureArray = new JSONArray();
+                    pictureArray.put(encodedImage);
+
+                    jsonObject.put("pictures", pictureArray);
+
                     jsonObject.put("description", stored_description);
-                    jsonObject.put("guideUsers", stored_guides);
+
+                    // Convert guide usernames into JSON array
+                    JSONArray guidesArray = new JSONArray();
+
+                    for (int i = 0; i < stored_guides.length; i++) {
+                        guidesArray.put(stored_guides[i].trim());
+                    }
+
+                    jsonObject.put("guideUsers", guidesArray);
+
                     jsonObject.put("activities", stored_activities);
                     jsonObject.put("location", stored_address);
                     jsonObject.put("link", stored_link);
 
                 } catch (JSONException e) {
                     Log.e("JSON Error", e.toString());
+                    errmsg.setText(e.toString());
                 }
+
+                Log.d("JSON SENT", jsonObject.toString());
 
                 return jsonObject.toString().getBytes(StandardCharsets.UTF_8);
             }
@@ -185,14 +332,113 @@ public class GuideLocationForm extends AppCompatActivity {
             }
         };
 
-        // Adding request to the Volley request queue
-        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(postRequest);
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(postRequest);
     }
 
+//    private void makePutReq() {
+//        String url = guideURL + "/" + guideId;
+//
+//        StringRequest putRequest = new StringRequest(
+//                Request.Method.PUT,
+//                url,
+//                new Response.Listener<String>() {
+//                    @Override
+//                    public void onResponse(String response) {
+//                        Log.d("Volley Response", response);
+//
+//                        try {
+//                            JSONObject jsonObject = new JSONObject(response);
+//
+//                            String user_id = jsonObject.optString("username", "");
+//
+//                            Log.d("Username", user_id);
+//
+//                            Intent intent = new Intent(GuideLocationForm.this,
+//                                    GuideLocationActivity.class);
+//                            startActivity(intent);
+//
+//                        } catch (JSONException e) {
+//                            Log.e("JSON Error", e.toString());
+//                            errmsg.setText(e.toString());
+//                        }
+//                    }
+//                },
+//                new Response.ErrorListener() {
+//                    @Override
+//                    public void onErrorResponse(VolleyError error) {
+//                        Log.e("Volley Error", error.toString());
+//
+//                        if (error.networkResponse != null) {
+//                            Log.e("HTTP Status",
+//                                    String.valueOf(error.networkResponse.statusCode));
+//
+//                            String responseBody = new String(
+//                                    error.networkResponse.data,
+//                                    StandardCharsets.UTF_8
+//                            );
+//
+//                            Log.e("Server Error Message", responseBody);
+//                        }
+//                    }
+//                }
+//        ) {
+//            @Override
+//            public byte[] getBody() {
+//                JSONObject jsonObject = new JSONObject();
+//
+//                try {
+//                    jsonObject.put("title", stored_title);
+//
+//                    JSONArray pictureArray = new JSONArray();
+//
+//                    for (int i = 0; i < stored_image.length; i++) {
+//                        pictureArray.put(stored_image[i] & 0xFF);
+//                    }
+//
+//                    jsonObject.put("pictures", pictureArray);
+//                    jsonObject.put("description", stored_description);
+//                    JSONArray guidesArray = new JSONArray();
+//
+//                    for (int i = 0; i < stored_guides.length; i++) {
+//                        guidesArray.put(stored_guides[i].trim());
+//                    }
+//
+//                    jsonObject.put("guideUsers", guidesArray);
+//                    jsonObject.put("activities", stored_activities);
+//                    jsonObject.put("location", stored_address);
+//                    jsonObject.put("link", stored_link);
+//
+//                } catch (JSONException e) {
+//                    Log.e("JSON Error", e.toString());
+//                }
+//
+//                Log.d("JSON SENT", jsonObject.toString());
+//
+//                return jsonObject.toString().getBytes(StandardCharsets.UTF_8);
+//            }
+//
+//            @Override
+//            public String getBodyContentType() {
+//                return "application/json; charset=UTF-8";
+//            }
+//
+//            @Override
+//            public Map<String, String> getHeaders() {
+//                return getAuthHeaders();
+//            }
+//        };
+//
+//        VolleySingleton.getInstance(getApplicationContext())
+//                .addToRequestQueue(putRequest);
+//    }
+//
 
     private void makePutReq() {
-        // Creating a new PUT request
+        getInputInformation();
+
         String url = guideURL + "/" + token;
+
         StringRequest putRequest = new StringRequest(
                 Request.Method.PUT,
                 url,
@@ -204,12 +450,17 @@ public class GuideLocationForm extends AppCompatActivity {
                         try {
                             JSONObject jsonObject = new JSONObject(response);
 
-                            String user_id = jsonObject.optString("username", ""); //jwt
+                            String user_id = jsonObject.optString("username", "");
 
                             Log.d("Username", user_id);
 
+                            Intent intent = new Intent(GuideLocationForm.this,
+                                    GuideLocationActivity.class);
+                            startActivity(intent);
+
                         } catch (JSONException e) {
                             Log.e("JSON Error", e.toString());
+                            errmsg.setText(e.toString());
                         }
                     }
                 },
@@ -217,6 +468,18 @@ public class GuideLocationForm extends AppCompatActivity {
                     @Override
                     public void onErrorResponse(VolleyError error) {
                         Log.e("Volley Error", error.toString());
+
+                        if (error.networkResponse != null) {
+                            Log.e("HTTP Status",
+                                    String.valueOf(error.networkResponse.statusCode));
+
+                            String responseBody = new String(
+                                    error.networkResponse.data,
+                                    StandardCharsets.UTF_8
+                            );
+
+                            Log.e("Server Error Message", responseBody);
+                        }
                     }
                 }
         ) {
@@ -226,9 +489,30 @@ public class GuideLocationForm extends AppCompatActivity {
 
                 try {
                     jsonObject.put("title", stored_title);
-                    jsonObject.put("pictures", stored_image);
+
+                    // Convert image into Base64
+                    String encodedImage = android.util.Base64.encodeToString(
+                            stored_image,
+                            android.util.Base64.NO_WRAP
+                    );
+
+                    // Put image string into an array
+                    JSONArray pictureArray = new JSONArray();
+                    pictureArray.put(encodedImage);
+
+                    jsonObject.put("pictures", pictureArray);
+
                     jsonObject.put("description", stored_description);
-                    jsonObject.put("guideUsers", stored_guides);
+
+                    // Convert guide usernames into JSON array
+                    JSONArray guidesArray = new JSONArray();
+
+                    for (int i = 0; i < stored_guides.length; i++) {
+                        guidesArray.put(stored_guides[i].trim());
+                    }
+
+                    jsonObject.put("guideUsers", guidesArray);
+
                     jsonObject.put("activities", stored_activities);
                     jsonObject.put("location", stored_address);
                     jsonObject.put("link", stored_link);
@@ -236,6 +520,8 @@ public class GuideLocationForm extends AppCompatActivity {
                 } catch (JSONException e) {
                     Log.e("JSON Error", e.toString());
                 }
+
+                Log.d("JSON SENT", jsonObject.toString());
 
                 return jsonObject.toString().getBytes(StandardCharsets.UTF_8);
             }
@@ -249,15 +535,11 @@ public class GuideLocationForm extends AppCompatActivity {
             public Map<String, String> getHeaders() {
                 return getAuthHeaders();
             }
-
         };
 
-
-        // Adding request to the Volley request queue
-        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(putRequest);
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(putRequest);
     }
-
-
     // Adds the JWT to authenticated REST requests.
     private Map<String, String> getAuthHeaders() {
         Map<String, String> headers = new HashMap<>();
@@ -271,10 +553,11 @@ public class GuideLocationForm extends AppCompatActivity {
         stored_address = Objects.requireNonNull(address.getText()).toString();
         stored_link = Objects.requireNonNull(link.getText()).toString();
         stored_activities = Objects.requireNonNull(activities.getText()).toString();
-        stored_guides = Objects.requireNonNull(guide_list.getText()).toString().split(",");
-        String imageText = Objects.requireNonNull(image.getText().toString());
-        //create guide array
-        //get image
+
+        stored_guides = guide_list.getText().toString().split(",");
+
+        String imageText = image.getText().toString();
+
         String[] values = imageText.split(",");
         stored_image = new byte[values.length];
 
@@ -282,6 +565,7 @@ public class GuideLocationForm extends AppCompatActivity {
             stored_image[i] = (byte) Integer.parseInt(values[i].trim());
         }
     }
+
     private void checkLocationExists() {
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
@@ -290,14 +574,14 @@ public class GuideLocationForm extends AppCompatActivity {
                     @Override
                     public void onResponse(String response) {
                         locationExists = true;
-                        Log.d("Guide", "Guide exists");
+                        Log.d("Profile", "Profile exists");
                     }
                 },
                 new Response.ErrorListener() {
                     @Override
                     public void onErrorResponse(VolleyError error) {
                         locationExists = false;
-                        Log.d("Guide", "Guide does not exist");
+                        Log.d("Profile", "Profile does not exist");
                     }
                 }
         );
@@ -305,6 +589,7 @@ public class GuideLocationForm extends AppCompatActivity {
         VolleySingleton.getInstance(getApplicationContext())
                 .addToRequestQueue(getRequest);
     }
+
 }
 
 

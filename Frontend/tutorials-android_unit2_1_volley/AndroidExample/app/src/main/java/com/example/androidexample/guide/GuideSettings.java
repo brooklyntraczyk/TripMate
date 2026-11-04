@@ -187,6 +187,7 @@ public class GuideSettings extends AppCompatActivity {
         //Create Location
         createLocationButton.setOnClickListener(v -> {
             Intent intent = new Intent(GuideSettings.this, GuideLocationForm.class);
+            intent.putExtra("guideId", -1);
             startActivity(intent);
         });
 

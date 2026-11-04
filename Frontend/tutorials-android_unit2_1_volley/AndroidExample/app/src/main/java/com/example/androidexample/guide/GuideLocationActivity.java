@@ -13,6 +13,7 @@ import android.view.Gravity;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
+import org.json.JSONArray;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
@@ -47,6 +48,7 @@ public class GuideLocationActivity extends AppCompatActivity {
     private ConstraintLayout background;
     private Button createPin;
     private String token;
+    private int guideid = -1;
 
     private String guideURL = "http://coms-3090-044.class.las.iastate.edu:8080/guides";
 
@@ -124,6 +126,7 @@ public class GuideLocationActivity extends AppCompatActivity {
 
     private void makeGetReq() {
         String req_URL = guideURL + "/my-guides";
+
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
                 req_URL,
@@ -134,34 +137,62 @@ public class GuideLocationActivity extends AppCompatActivity {
                         Log.d("GET Response", response);
 
                         try {
+                            // Get the main JSON object
                             JSONObject jsonObject = new JSONObject(response);
 
-                            JSONObject data = jsonObject.getJSONObject("data");
+                            // DATA IS AN ARRAY, NOT AN OBJECT
+                            JSONArray data = jsonObject.getJSONArray("data");
 
-                            String setTitle = data.getString("title");
-                            String setAddress = data.getString("location");
-                            String setDescript = data.getString("description");
-                            String setGuides = data.getString("guideUsers");
-                            String setLink = data.getString("link");
-                            String setActivities = data.getString("activities");
-                            String base64Image = jsonObject.getString("pictures");
+                            // Get the first guide in the array
+                            if (data.length() > 0) {
 
-                            byte[] imageBytes = Base64.decode(base64Image, Base64.DEFAULT);
+                                JSONObject guide = data.getJSONObject(0);
 
-                            Bitmap bitmap = BitmapFactory.decodeByteArray(
-                                    imageBytes, 0, imageBytes.length
-                            );
+                                // Get guide information
+                                String setTitle = guide.getString("title");
+                                String setAddress = guide.getString("location");
+                                String setDescript = guide.getString("description");
+                                String setLink = guide.getString("link");
+                                String setActivities = guide.getString("activities");
+                                guideid = guide.getInt("id");
 
+                                // guideUsers is also an array
+                                JSONArray guideUsers = guide.getJSONArray("guideUsers");
 
-                            //display prefs
-                            title.setText(setTitle);
-                            address.setText("Address: " + setAddress);
-                            descript.setText(setDescript);
-                            guides.setText("Current Guides: " + setGuides);
-                            link.setText("Location Link: " + setLink);
-                            activities.setText("Activities: " + setActivities);
-                            image.setImageBitmap(bitmap);
+                                String setGuides = guideUsers.toString();
 
+                                // Pictures is an array of Base64 strings
+                                JSONArray pictures = guide.getJSONArray("pictures");
+
+                                if (pictures.length() > 0) {
+
+                                    String base64Image = pictures.getString(0);
+
+                                    byte[] imageBytes = Base64.decode(
+                                            base64Image,
+                                            Base64.DEFAULT
+                                    );
+
+                                    Bitmap bitmap = BitmapFactory.decodeByteArray(
+                                            imageBytes,
+                                            0,
+                                            imageBytes.length
+                                    );
+
+                                    image.setImageBitmap(bitmap);
+                                }
+
+                                // Display guide information
+                                title.setText(setTitle);
+                                address.setText("Address: " + setAddress);
+                                descript.setText(setDescript);
+                                guides.setText("Current Guides: " + setGuides);
+                                link.setText("Location Link: " + setLink);
+                                activities.setText("Activities: " + setActivities);
+
+                            } else {
+                                errmsg.setText("No guides found.");
+                            }
 
                         } catch (JSONException e) {
                             Log.e("JSON Error", e.toString());
@@ -184,7 +215,6 @@ public class GuideLocationActivity extends AppCompatActivity {
         VolleySingleton.getInstance(getApplicationContext())
                 .addToRequestQueue(getRequest);
     }
-
     private Map<String, String> getAuthHeaders() {
         Map<String, String> headers = new HashMap<>();
         headers.put("Authorization", "Bearer " + token);
