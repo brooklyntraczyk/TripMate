@@ -7,6 +7,7 @@ import __ps_5.group_planner.group.request.CreateTripGroupRequest;
 import __ps_5.group_planner.group.request.UpdateTripGroupRequest;
 import __ps_5.group_planner.group.service.TripGroupService;
 import __ps_5.group_planner.response.ApiResponse;
+import __ps_5.group_planner.trip.dto.TripDto;
 import __ps_5.group_planner.trip.request.CreateTripRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -78,6 +79,16 @@ public class TripGroupController {
         try {
             List<AccountDto> accounts = tripGroupService.getAccountsForGroup(groupId);
             return ResponseEntity.ok(new ApiResponse("Group accounts found", accounts));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
+    @GetMapping("/{groupId}/trips")
+    public ResponseEntity<ApiResponse> getGroupTrips(@PathVariable Long groupId) {
+        try {
+            List<TripDto> tripDtos = tripGroupService.getAllGroupTrips(groupId);
+            return ResponseEntity.ok(new ApiResponse("All trips for group found", tripDtos));
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
         }
