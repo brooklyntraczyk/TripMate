@@ -20,6 +20,7 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import __ps_5.group_planner.admin.repository.ReportRepository;
 
 import java.util.List;
 
@@ -29,6 +30,7 @@ public class AdminService {
     private final AccountRepository accountRepository;
     private final TripRepository tripRepository;
     private final TripGroupRepository tripGroupRepository;
+    private final ReportRepository reportRepository;
     private final AdminMapper adminMapper;
     private final TripMapper tripMapper;
     private final TripGroupMapper tripGroupMapper;
