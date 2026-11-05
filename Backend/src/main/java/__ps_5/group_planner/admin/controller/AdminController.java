@@ -16,6 +16,11 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import __ps_5.group_planner.admin.request.CreateReportRequest;
+import __ps_5.group_planner.admin.dto.ReportDto;
+import __ps_5.group_planner.account.security.accounts.AccountDetails;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+
 
 @RestController
 @RequestMapping("/admin")
@@ -154,6 +159,44 @@ public class AdminController {
         try {
             adminService.deleteGroup(id);
             return ResponseEntity.ok(new ApiResponse("Group successfully deleted", null));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+    @Operation(summary = "Create a report", description = "Posts a sticky-note style report that other admins can see. The author is taken from the logged-in admin")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "Report created"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Title or message missing or too long"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Caller is not an admin")
+    })
+    @PostMapping("/reports")
+    public ResponseEntity<ApiResponse> createReport(@Valid @RequestBody CreateReportRequest request,
+                                                    @AuthenticationPrincipal AccountDetails currentUser) {
+        ReportDto dto = adminService.createReport(request.getTitle(), request.getMessage(), currentUser.getUsername());
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse("Report created", dto));
+    }
+
+    @Operation(summary = "Get all reports", description = "Returns every report, newest first")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Reports found"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Caller is not an admin")
+    })
+    @GetMapping("/reports")
+    public ResponseEntity<ApiResponse> getAllReports() {
+        return ResponseEntity.ok(new ApiResponse("All reports found", adminService.getAllReports()));
+    }
+
+    @Operation(summary = "Delete a report", description = "Deletes a report")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Report deleted"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Caller is not an admin"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Report not found")
+    })
+    @DeleteMapping("/reports/{id}")
+    public ResponseEntity<ApiResponse> deleteReport(@PathVariable Long id) {
+        try {
+            adminService.deleteReport(id);
+            return ResponseEntity.ok(new ApiResponse("Report successfully deleted", null));
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
         }

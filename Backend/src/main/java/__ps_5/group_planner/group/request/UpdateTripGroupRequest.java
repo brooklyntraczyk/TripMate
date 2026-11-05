@@ -9,5 +9,6 @@ public class UpdateTripGroupRequest {
     private int maxMembers;
     private String status;
     private boolean isPrivate;
+    private String inviteCode;
     private byte[] groupPicture;
 }

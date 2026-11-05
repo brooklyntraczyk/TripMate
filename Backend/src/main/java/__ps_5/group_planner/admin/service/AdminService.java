@@ -5,6 +5,8 @@ import __ps_5.group_planner.account.enums.AccountStatus;
 import __ps_5.group_planner.account.enums.Role;
 import __ps_5.group_planner.account.repository.AccountRepository;
 import __ps_5.group_planner.admin.dto.AdminUserDto;
+import __ps_5.group_planner.admin.dto.ReportDto;
+import __ps_5.group_planner.admin.entity.Report;
 import __ps_5.group_planner.admin.mapper.AdminMapper;
 import __ps_5.group_planner.group.dto.TripGroupDto;
 import __ps_5.group_planner.group.entity.TripGroup;
@@ -18,6 +20,7 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import __ps_5.group_planner.admin.repository.ReportRepository;
 
 import java.util.List;
 
@@ -27,6 +30,7 @@ public class AdminService {
     private final AccountRepository accountRepository;
     private final TripRepository tripRepository;
     private final TripGroupRepository tripGroupRepository;
+    private final ReportRepository reportRepository;
     private final AdminMapper adminMapper;
     private final TripMapper tripMapper;
     private final TripGroupMapper tripGroupMapper;
@@ -97,5 +101,25 @@ public class AdminService {
         TripGroup group = tripGroupRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Group with id " + id + " was not found"));
         tripGroupRepository.delete(group);
+    }
+    public ReportDto createReport(String title, String message, String authorUsername) {
+        Report report = new Report();
+        report.setTitle(title.trim());
+        report.setMessage(message.trim());
+        report.setAuthorUsername(authorUsername);
+        return adminMapper.toDto(reportRepository.save(report));
+    }
+
+    public List<ReportDto> getAllReports() {
+        return reportRepository.findAllByOrderByCreatedAtDesc()
+                .stream()
+                .map(adminMapper::toDto)
+                .toList();
+    }
+
+    public void deleteReport(Long id) {
+        Report report = reportRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Report not found"));
+        reportRepository.delete(report);
     }
 }

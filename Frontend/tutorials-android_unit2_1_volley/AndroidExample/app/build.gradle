@@ -25,6 +25,8 @@ android {
 }
 
 dependencies {
+    implementation files('C:\\Users\\brook\\AppData\\Local\\Android\\Sdk\\platforms\\android-35\\android.jar ')
+    implementation files('C:\\Users\\brook\\AppData\\Local\\Android\\Sdk\\platforms\\android-35\\android.jar')
     implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.cardview:cardview:1.0.0'
     implementation 'com.google.android.gms:play-services-maps:20.1.0'

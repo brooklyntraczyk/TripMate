@@ -3,7 +3,6 @@ package com.example.androidexample.trips;
 
 import android.app.DatePickerDialog;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -11,7 +10,6 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.Gravity;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -38,12 +36,10 @@ public class CreateTripActivity extends AppCompatActivity {
     private EditText locationInput;
     private EditText startDateInput;
     private EditText endDateInput;
-    private EditText maxPeopleInput;
     private EditText descriptionInput;
-    private EditText inviteCodeInput;
     private EditText activitiesInput;
-
-    private CheckBox privateCheckBox;
+    private String groupMaxPeople;
+    private String groupIsPrivate;
 
     private Button createButton;
     private Button cancelButton;
@@ -141,13 +137,6 @@ public class CreateTripActivity extends AppCompatActivity {
             showDatePicker(endDateInput);
         });
 
-        //max people
-        maxPeopleInput = new EditText(this);
-        maxPeopleInput.setHint("Max People");
-        maxPeopleInput.setTextSize(18);
-        maxPeopleInput.setSingleLine(true);
-        styleInput(maxPeopleInput);
-
         //description
         descriptionInput = new EditText(this);
         descriptionInput.setHint("Description");
@@ -159,21 +148,6 @@ public class CreateTripActivity extends AppCompatActivity {
         activitiesInput.setHint("Activities (hiking, swimming, sightseeing)");
         activitiesInput.setTextSize(18);
         styleInput(activitiesInput);
-
-        //private trip checkbox
-        privateCheckBox = new CheckBox(this);
-        privateCheckBox.setText("Private Trip");
-        privateCheckBox.setTextSize(18);
-        privateCheckBox.setTextColor(green);
-        privateCheckBox.setButtonTintList(ColorStateList.valueOf(green));
-        privateCheckBox.setPadding(0, 5, 0, 15);
-
-        //invite code
-        inviteCodeInput = new EditText(this);
-        inviteCodeInput.setHint("Invite Code");
-        inviteCodeInput.setTextSize(18);
-        inviteCodeInput.setSingleLine(true);
-        styleInput(inviteCodeInput);
 
         //create trip button
         createButton = new Button(this);
@@ -206,11 +180,8 @@ public class CreateTripActivity extends AppCompatActivity {
         mainLayout.addView(locationInput);
         mainLayout.addView(startDateInput);
         mainLayout.addView(endDateInput);
-        mainLayout.addView(maxPeopleInput);
         mainLayout.addView(descriptionInput);
         mainLayout.addView(activitiesInput);
-        mainLayout.addView(privateCheckBox);
-        mainLayout.addView(inviteCodeInput);
         mainLayout.addView(createButton);
         //add spacing above cancel button
         LinearLayout.LayoutParams cancelParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -220,9 +191,15 @@ public class CreateTripActivity extends AppCompatActivity {
 
         scrollView.addView(mainLayout);
         setContentView(scrollView);
+        loadGroupSettings();
 
         //create trip
         createButton.setOnClickListener(v -> {
+
+            if (groupMaxPeople == null || groupMaxPeople.isEmpty() || groupIsPrivate == null) {
+                statusText.setText("Group settings are still loading. Please try again.");
+                return;
+            }
 
             //make sure important fields are filled in
             if (tripNameInput.getText().toString().isEmpty()) {
@@ -237,9 +214,6 @@ public class CreateTripActivity extends AppCompatActivity {
             else if (endDateInput.getText().toString().isEmpty()) {
                 statusText.setText("Select an end date.");
             }
-            else if (maxPeopleInput.getText().toString().isEmpty()) {
-                statusText.setText("Enter the max number of people.");
-            }
             else {
                 makeCreateTripReq();
             }
@@ -249,6 +223,66 @@ public class CreateTripActivity extends AppCompatActivity {
         cancelButton.setOnClickListener(v -> {
             finish();
         });
+    }
+
+    //get group settings to use when creating a trip
+    private void loadGroupSettings() {
+
+        long groupId = getIntent().getLongExtra("groupId", -1);
+
+        if (groupId == -1) {
+            statusText.setText("No group selected.");
+            return;
+        }
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080/group/" + groupId;
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+
+                response -> {
+                    Log.d("GROUP_SETTINGS", "Response: " + response);
+
+                    JSONObject group = response.optJSONObject("data");
+
+                    if (group == null) {
+                        statusText.setText("Could not load group settings.");
+                        return;
+                    }
+
+                    groupMaxPeople = group.optString("maxMembers", "");
+                    groupIsPrivate = String.valueOf(
+                            group.optBoolean("private", false)
+                    );
+
+                    Log.d("GROUP_SETTINGS", "Max People: " + groupMaxPeople);
+                    Log.d("GROUP_SETTINGS", "Private: " + groupIsPrivate);
+                },
+
+                error -> {
+                    int code = error.networkResponse != null
+                            ? error.networkResponse.statusCode : -1;
+
+                    Log.e("GROUP_SETTINGS", "Failed: " + code, error);
+                    statusText.setText("Could not load group settings: " + code);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+
+                String token = getSharedPreferences("TripMate", MODE_PRIVATE)
+                        .getString("jwt", "");
+
+                headers.put("Authorization", "Bearer " + token);
+                return headers;
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
     }
 
     private void makeCreateTripReq() {
@@ -273,15 +307,12 @@ public class CreateTripActivity extends AppCompatActivity {
 
             //String tripName
             body.put("tripName", tripNameInput.getText().toString());
-
-            //String maxPeople
-            body.put("maxPeople", maxPeopleInput.getText().toString());
-
+            //use the maximum members from the group
+            body.put("maxPeople", groupMaxPeople);
             //String description
             body.put("description", descriptionInput.getText().toString());
-
-            //String isPrivate
-            body.put("isPrivate", String.valueOf(privateCheckBox.isChecked()));
+            //use the privacy setting from the group
+            body.put("isPrivate", groupIsPrivate);
 
             //List<String> activities
             JSONArray activities = new JSONArray();

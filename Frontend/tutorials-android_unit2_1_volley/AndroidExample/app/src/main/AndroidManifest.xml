@@ -39,10 +39,19 @@
             android:name=".admin.ManageUsersActivity"
             android:exported="false" />
         <activity
+            android:name=".admin.ManageReportsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".admin.ManageMapPinsActivity"
+            android:exported="false" />
+        <activity
             android:name=".admin.ManageTripsActivity"
             android:exported="false" />
         <activity
             android:name=".admin.ManageGroupsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".trips.GroupDetailsActivity"
             android:exported="false" />
         <activity
             android:name=".HomeActivity"

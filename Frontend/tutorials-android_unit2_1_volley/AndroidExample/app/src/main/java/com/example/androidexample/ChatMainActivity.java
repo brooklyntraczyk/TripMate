@@ -23,6 +23,7 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.google.android.material.textfield.TextInputEditText;
+import com.example.androidexample.admin.AdminActivity;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -91,9 +92,18 @@ public class ChatMainActivity extends AppCompatActivity {
 
         /* home button listener */
         home_button.setOnClickListener(view -> {
-            // got to chat activity
-            Intent intent = new Intent(this, HomeActivity.class);
+            boolean fromAdmin = getIntent().getBooleanExtra("fromAdmin", false);
+
+            Intent intent;
+
+            if (fromAdmin) {
+                intent = new Intent(this, AdminActivity.class);
+            } else {
+                intent = new Intent(this, HomeActivity.class);
+            }
+
             startActivity(intent);
+            finish();
         });
 
         /* search button listener */
@@ -171,6 +181,15 @@ public class ChatMainActivity extends AppCompatActivity {
 
                         // Load past chats after the account ID is known.
                         getConversations();
+
+                        //check if admin selected a user to chat with - This if statement was added by Brook
+                        String selectedUsername = getIntent().getStringExtra("chatUsername");
+                        if (selectedUsername != null && !selectedUsername.isEmpty()) {
+                            //prevent opening the same chat again
+                            getIntent().removeExtra("chatUsername");
+                            //start or open conversation with selected user
+                            openConversation(selectedUsername);
+                        }
 
                     } catch (JSONException e) {
                         Log.e("MyAccount", "Could not parse account", e);
@@ -324,6 +343,7 @@ public class ChatMainActivity extends AppCompatActivity {
                     intent.putExtra("otherUserId", otherUserId);
                     intent.putExtra("username", returnedUsername);
                     intent.putExtra("token", token);
+                    intent.putExtra("fromAdmin", getIntent().getBooleanExtra("fromAdmin", false));
 
                     startActivity(intent);
                 },
@@ -415,6 +435,7 @@ public class ChatMainActivity extends AppCompatActivity {
             intent.putExtra("otherUserId", otherUserId);
             intent.putExtra("username", username);
             intent.putExtra("token", token);
+            intent.putExtra("fromAdmin", getIntent().getBooleanExtra("fromAdmin", false));
 
             startActivity(intent);
         });

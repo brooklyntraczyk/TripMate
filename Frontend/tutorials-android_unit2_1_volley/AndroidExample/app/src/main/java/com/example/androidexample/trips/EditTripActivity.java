@@ -41,7 +41,6 @@ public class EditTripActivity extends AppCompatActivity {
     private EditText endDateInput;
     private EditText maxPeopleInput;
     private EditText descriptionInput;
-    private EditText inviteCodeInput;
     private EditText activitiesInput;
     private CheckBox privateCheckBox;
     private TextView statusText;
@@ -90,7 +89,6 @@ public class EditTripActivity extends AppCompatActivity {
         String maxPeople = getIntent().getStringExtra("maxPeople");
         String description = getIntent().getStringExtra("description");
         String isPrivate = getIntent().getStringExtra("isPrivate");
-        String inviteCode = getIntent().getStringExtra("inviteCode");
         String dates = getIntent().getStringExtra("dates");
         String activities = getIntent().getStringExtra("activities");
 
@@ -165,11 +163,6 @@ public class EditTripActivity extends AppCompatActivity {
         activitiesInput.setHint("Activities separated by commas");
         activitiesInput.setText(activities);
 
-        //invite code
-        inviteCodeInput = new EditText(this);
-        inviteCodeInput.setHint("Invite Code");
-        inviteCodeInput.setText(inviteCode);
-
         //apply theme to all input fields
         styleInput(tripNameInput);
         styleInput(locationInput);
@@ -178,7 +171,6 @@ public class EditTripActivity extends AppCompatActivity {
         styleInput(maxPeopleInput);
         styleInput(descriptionInput);
         styleInput(activitiesInput);
-        styleInput(inviteCodeInput);
 
         //private checkbox
         privateCheckBox = new CheckBox(this);
@@ -229,7 +221,6 @@ public class EditTripActivity extends AppCompatActivity {
         mainLayout.addView(maxPeopleInput);
         mainLayout.addView(descriptionInput);
         mainLayout.addView(activitiesInput);
-        mainLayout.addView(inviteCodeInput);
         mainLayout.addView(privateCheckBox);
         mainLayout.addView(statusText);
         mainLayout.addView(saveButton);
@@ -277,8 +268,6 @@ public class EditTripActivity extends AppCompatActivity {
             body.put("maxPeople", maxPeopleInput.getText().toString());
             body.put("description", descriptionInput.getText().toString());
             body.put("isPrivate", String.valueOf(privateCheckBox.isChecked()));
-            body.put("inviteCode", inviteCodeInput.getText().toString());
-
             //turn comma separated activities into array
             JSONArray activities = new JSONArray();
             String activitiesText = activitiesInput.getText().toString();

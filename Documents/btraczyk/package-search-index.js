@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"com.example.androidexample.admin"},{"l":"com.example.androidexample.trips"}];updateSearchResults();

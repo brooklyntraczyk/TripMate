@@ -12,6 +12,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.app.AlertDialog;
+import android.content.Intent;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -170,13 +172,24 @@ public class ManageUsersActivity extends AppCompatActivity {
             Button details = button("VIEW DETAILS");
             Button changeRole = button("CHANGE ROLE");
             Button changeStatus = button("CHANGE STATUS");
+            Button chat = button("CHAT");
             Button delete = button("DELETE USER");
 
             boolean validId = id >= 0;
-            details.setEnabled(validId);
-            changeRole.setEnabled(validId);
-            changeStatus.setEnabled(validId);
-            delete.setEnabled(validId);
+            details.setOnClickListener(v -> loadUserDetails(id));
+            changeRole.setOnClickListener(v -> chooseRole(id));
+            changeStatus.setOnClickListener(v -> chooseStatus(id));
+
+            chat.setOnClickListener(v -> {
+                Intent intent = new Intent(ManageUsersActivity.this, com.example.androidexample.ChatMainActivity.class);
+
+                intent.putExtra("chatUsername", name);
+                intent.putExtra("fromAdmin", true);
+
+                startActivity(intent);
+            });
+
+            delete.setOnClickListener(v -> confirmDelete(id, name));
             details.setOnClickListener(v -> loadUserDetails(id));
             changeRole.setOnClickListener(v -> chooseRole(id));
             changeStatus.setOnClickListener(v -> chooseStatus(id));
@@ -185,6 +198,7 @@ public class ManageUsersActivity extends AppCompatActivity {
             card.addView(details);
             card.addView(changeRole);
             card.addView(changeStatus);
+            card.addView(chat);
             card.addView(delete);
             usersList.addView(card, params);
         }
@@ -207,7 +221,7 @@ public class ManageUsersActivity extends AppCompatActivity {
     }
 
     private void chooseRole(long id) {
-        String[] roles = {"USER", "GUIDE", "ADMIN"};
+        String[] roles = {"TRAVELER", "GUIDE", "ADMIN"};
         new AlertDialog.Builder(this).setTitle("Change User Role").setItems(roles, (dialog, which) ->
                         confirmPatch(id, "role", roles[which])).setNegativeButton("CANCEL", null).show();
     }
@@ -247,12 +261,46 @@ public class ManageUsersActivity extends AppCompatActivity {
     }
 
     private void deleteUser(long id) {
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, URL + "/" + id, null,
-                response -> { Toast.makeText(this, "User deleted", Toast.LENGTH_SHORT).show(); loadUsers(); },
-                error -> showError("Delete user", error)) {
-            @Override
-            public Map<String, String> getHeaders() { return headers(); }
-        };
+
+        String url = URL + "/" + id;
+
+        com.android.volley.toolbox.StringRequest request =
+                new com.android.volley.toolbox.StringRequest(
+                        Request.Method.DELETE,
+                        url,
+                        response -> {
+                            Toast.makeText(this, "User deleted", Toast.LENGTH_SHORT).show();
+
+                            loadUsers();
+                        },
+                        error -> {
+                            int code = errorCode(error);
+
+                            String message = "";
+
+                            if (error.networkResponse != null && error.networkResponse.data != null) {
+                                message = new String(error.networkResponse.data, java.nio.charset.StandardCharsets.UTF_8);
+                            }
+
+                            android.util.Log.e("ADMIN_DELETE", "HTTP " + code + ": " + message);
+
+                            if (code == 409) {
+                                new AlertDialog.Builder(this)
+                                        .setTitle("Cannot Delete User")
+                                        .setMessage("This user still owns groups, pins, or messages. Suspend the account instead.")
+                                        .setPositiveButton("OK", null)
+                                        .show();
+                            } else {
+                                Toast.makeText(this, "Delete failed: HTTP " + code, Toast.LENGTH_LONG).show();
+                            }
+                        }
+                ) {
+                    @Override
+                    public Map<String, String> getHeaders() {
+                        return headers();
+                    }
+                };
+
         VolleySingleton.getInstance(this).addToRequestQueue(request);
     }
 

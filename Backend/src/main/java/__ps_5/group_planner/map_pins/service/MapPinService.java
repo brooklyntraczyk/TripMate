@@ -34,6 +34,16 @@ public class MapPinService {
         return pins.stream().map(this::convertToDto).toList();
     }
 
+    public List<MapPinDto> getPinsWithinRadius(double latitude, double longitude, double radius) {
+        List<MapPin> pins = mapPinRepository.findPinsWithinRadius(latitude, longitude, radius);
+        return pins.stream().map(this::convertToDto).toList();
+    }
+
+    public List<MapPinDto> getPinsWithinRadiusAndCategory(String category, double latitude, double longitude, double radius) {
+        List<MapPin> pins = mapPinRepository.findPinsWithinRadiusAndCategory(latitude, longitude, radius, category);
+        return pins.stream().map(this::convertToDto).toList();
+    }
+
     @Transactional
     public Long createMapPin(Long guideId, CreateMapPinRequest request) {
         Account creator = accountRepository.findById(guideId)
