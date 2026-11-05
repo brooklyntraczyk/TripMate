@@ -1,138 +1,198 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/profile_background"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="#96AAA0">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginBottom="228dp"
-        android:orientation="vertical"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+    <!-- Scrollable profile content -->
+    <ScrollView
+        android:id="@+id/profile_scroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/profile_bottom_bar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
-        <ImageView
-            android:id="@+id/profile_image"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            tools:srcCompat="@tools:sample/avatars" />
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:padding="20dp">
 
-        <TextView
-            android:id="@+id/profile_user"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            <!-- Profile heading -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="My Profile"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                android:textColor="#FFF7EB"
+                android:gravity="center"
+                android:layout_marginBottom="20dp" />
 
-        <TextView
-            android:id="@+id/profile_bio"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            <!-- Profile image -->
+            <ImageView
+                android:id="@+id/profile_image"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:layout_marginBottom="14dp"
+                android:scaleType="centerCrop"
+                android:contentDescription="Profile picture"
+                android:background="#FFF7EB"
+                android:clipToOutline="true" />
 
-        <ScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            <!-- Username -->
+            <TextView
+                android:id="@+id/profile_user"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Username"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:textColor="#375F4F"
+                android:gravity="center"
+                android:layout_marginBottom="8dp" />
 
+            <!-- Bio -->
+            <TextView
+                android:id="@+id/profile_bio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Bio"
+                android:textSize="16sp"
+                android:textColor="#375F4F"
+                android:gravity="center"
+                android:layout_marginBottom="22dp" />
+
+            <!-- Preferences card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:padding="20dp"
+                android:background="@drawable/profile_card_background">
 
                 <TextView
                     android:id="@+id/prof_pref_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="User Preferences"
-                    android:textSize="16sp" />
+                    android:text="Travel Preferences"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    android:textColor="#375F4F"
+                    android:layout_marginBottom="16dp" />
 
                 <TextView
                     android:id="@+id/pref_countries"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    style="@style/ProfilePreferenceText" />
 
                 <TextView
                     android:id="@+id/pref_states"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    style="@style/ProfilePreferenceText" />
 
                 <TextView
                     android:id="@+id/pref_activities"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:autoText="false" />
+                    style="@style/ProfilePreferenceText" />
 
                 <TextView
                     android:id="@+id/pref_age"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    style="@style/ProfilePreferenceText" />
 
                 <TextView
                     android:id="@+id/pref_budget"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    style="@style/ProfilePreferenceText" />
 
                 <TextView
                     android:id="@+id/pref_season"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    style="@style/ProfilePreferenceText" />
 
                 <TextView
                     android:id="@+id/pref_time"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    style="@style/ProfilePreferenceText" />
 
                 <TextView
                     android:id="@+id/pref_gender"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    style="@style/ProfilePreferenceText" />
 
                 <TextView
                     android:id="@+id/pref_dogs"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    style="@style/ProfilePreferenceText" />
 
                 <TextView
                     android:id="@+id/pref_group"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    style="@style/ProfilePreferenceText" />
 
+                <!-- Clear preferences -->
                 <Button
                     android:id="@+id/clear_button"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Clear Preferences" />
+                    android:layout_height="52dp"
+                    android:layout_marginTop="14dp"
+                    android:text="Clear Preferences"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:backgroundTint="#375F4F" />
 
             </LinearLayout>
-        </ScrollView>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/profile_mytrips"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="My Trips" />
-
-            <Button
-                android:id="@+id/profile_home"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Home" />
-
-            <Button
-                android:id="@+id/profile_back_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Back" />
 
         </LinearLayout>
+
+    </ScrollView>
+
+    <!-- Fixed bottom navigation -->
+    <LinearLayout
+        android:id="@+id/profile_bottom_bar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:padding="10dp"
+        android:background="#FFF7EB"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <Button
+            android:id="@+id/profile_mytrips"
+            android:layout_width="0dp"
+            android:layout_height="50dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="5dp"
+            android:text="My Trips"
+            android:textAllCaps="false"
+            android:textSize="12sp"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#375F4F" />
+
+        <Button
+            android:id="@+id/profile_home"
+            android:layout_width="0dp"
+            android:layout_height="50dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="5dp"
+            android:text="Home"
+            android:textAllCaps="false"
+            android:textSize="12sp"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#375F4F" />
+
+        <Button
+            android:id="@+id/profile_back_button"
+            android:layout_width="0dp"
+            android:layout_height="50dp"
+            android:layout_weight="1"
+            android:text="Back"
+            android:textAllCaps="false"
+            android:textSize="12sp"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#375F4F" />
 
     </LinearLayout>
 

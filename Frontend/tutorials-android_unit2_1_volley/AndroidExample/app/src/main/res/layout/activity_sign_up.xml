@@ -89,11 +89,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent">
 
-                <RadioButton
-                    android:id="@+id/admin_role"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Admin" />
+<!--                <RadioButton-->
+<!--                    android:id="@+id/admin_role"-->
+<!--                    android:layout_width="match_parent"-->
+<!--                    android:layout_height="wrap_content"-->
+<!--                    android:text="Admin" />-->
 
                 <RadioButton
                     android:id="@+id/traveller_role"

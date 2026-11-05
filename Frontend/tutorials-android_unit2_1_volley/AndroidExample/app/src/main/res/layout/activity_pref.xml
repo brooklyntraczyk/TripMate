@@ -20,6 +20,12 @@
 
         <LinearLayout
             android:id="@+id/pref__lin_background"
+            android:padding="16dp"
+            android:background="@drawable/pref_card_background"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="100dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
@@ -33,12 +39,13 @@
             <TextView
                 android:id="@+id/submit_warning"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/countries"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:layout_height="wrap_content">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/countries_list"
@@ -50,7 +57,7 @@
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/states"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:layout_height="wrap_content">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/states_list"
@@ -63,7 +70,7 @@
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/pref_activites"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:layout_height="wrap_content">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/activities_pref"
@@ -82,7 +89,7 @@
             <RadioGroup
                 android:id="@+id/group_size"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" >
+                android:layout_height="wrap_content" >
 
                 <RadioButton
                     android:id="@+id/small_group"
@@ -112,7 +119,7 @@
             <RadioGroup
                 android:id="@+id/age_range"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" >
+                android:layout_height="wrap_content" >
 
                 <RadioButton
                     android:id="@+id/age_young"
@@ -148,7 +155,7 @@
             <RadioGroup
                 android:id="@+id/budget_range"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" >
+                android:layout_height="wrap_content" >
 
                 <RadioButton
                     android:id="@+id/budget_free"
@@ -190,7 +197,7 @@
             <RadioGroup
                 android:id="@+id/time_group"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:layout_height="wrap_content">
 
                 <RadioButton
                     android:id="@+id/morning_time"
@@ -220,7 +227,7 @@
             <RadioGroup
                 android:id="@+id/gender_group"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:layout_height="wrap_content">
 
                 <RadioButton
                     android:id="@+id/gender_same"
@@ -245,7 +252,7 @@
             <RadioGroup
                 android:id="@+id/season_choice"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" >
+                android:layout_height="wrap_content" >
 
                 <RadioButton
                     android:id="@+id/season_summer"

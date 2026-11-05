@@ -10,6 +10,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
+import android.widget.ImageView;
+import android.content.res.ColorStateList;
 
 import android.widget.Toast;
 
@@ -139,19 +141,19 @@ public class HomeActivity extends AppCompatActivity {
         bottomBar.setPadding(dp(5), dp(15), dp(5), dp(15));
 
         //navigation buttons
-        TextView createTrip = createNavItem("GROUPS");
-        TextView myTrips = createNavItem("MY\nTRIPS");
-        TextView chat = createNavItem("CHAT");
-        TextView settings = createNavItem("SETTINGS");
+        ImageView createTrip = createNavIcon(R.drawable.ic_groups);
+        ImageView myTrips = createNavIcon(R.drawable.ic_flight);
+        ImageView chat = createNavIcon(R.drawable.ic_chat);
         //adding map to nav bar
-        TextView map = createNavItem("MAP");
+        ImageView map = createNavIcon(R.drawable.ic_map);
+        ImageView settings = createNavIcon(R.drawable.ic_settings);
 
         //make navigation sections equal width
         bottomBar.addView(createTrip, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         bottomBar.addView(myTrips, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         bottomBar.addView(chat, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        bottomBar.addView(settings, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         bottomBar.addView(map, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        bottomBar.addView(settings, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
 
         //add bottom navigation
         mainLayout.addView(bottomBar);
@@ -268,7 +270,7 @@ public class HomeActivity extends AppCompatActivity {
     }
 
 
-    //create navigation text
+    //create navigation text - remove soon
     private TextView createNavItem(String text) {
         TextView item = new TextView(this);
         item.setText(text);
@@ -278,6 +280,20 @@ public class HomeActivity extends AppCompatActivity {
         item.setGravity(Gravity.CENTER);
         item.setPadding(dp(2), dp(5), dp(2), dp(5));
         item.setClickable(true);
+        return item;
+    }
+    //create navigation icon
+    private ImageView createNavIcon(int iconRes) {
+        ImageView item = new ImageView(this);
+
+        item.setImageResource(iconRes);
+        item.setImageTintList(ColorStateList.valueOf(green));
+        item.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+
+        item.setPadding(dp(15), dp(10), dp(15), dp(10));
+        item.setClickable(true);
+        item.setFocusable(true);
+
         return item;
     }
 

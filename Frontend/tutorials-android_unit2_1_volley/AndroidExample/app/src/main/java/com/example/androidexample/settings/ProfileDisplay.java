@@ -25,6 +25,9 @@ import com.example.androidexample.R;
 import com.example.androidexample.VolleySingleton;
 import com.example.androidexample.trips.MyTrips;
 import com.example.androidexample.admin.AdminActivity;
+import android.graphics.drawable.GradientDrawable;
+import android.widget.Toast;
+
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -83,6 +86,11 @@ public class ProfileDisplay extends AppCompatActivity {
         my_trips_button = findViewById(R.id.profile_mytrips);
         home_button = findViewById(R.id.profile_home);
         profile_photo = findViewById(R.id.profile_image);
+        GradientDrawable circle = new GradientDrawable();
+        circle.setShape(GradientDrawable.OVAL);
+        circle.setColor(Color.rgb(255, 247, 235));
+        profile_photo.setBackground(circle);
+        profile_photo.setClipToOutline(true);
         display_username = findViewById(R.id.profile_user);
         display_bio = findViewById(R.id.profile_bio);
         display_group = findViewById(R.id.pref_group);
@@ -100,10 +108,14 @@ public class ProfileDisplay extends AppCompatActivity {
         background.setBackgroundColor(Color.rgb(150, 170, 160));
 
         back_button.setText("Back");
-        back_button.setBackgroundColor(Color.rgb(55,90,60));
-        clear_button.setBackgroundColor(Color.rgb(55,90,60));
-        home_button.setBackgroundColor(Color.rgb(55,90,60));
-        my_trips_button.setBackgroundColor(Color.rgb(55,90,60));
+        int green = Color.rgb(55, 95, 79);
+
+        android.content.res.ColorStateList greenTint = android.content.res.ColorStateList.valueOf(green);
+
+        back_button.setBackgroundTintList(greenTint);
+        clear_button.setBackgroundTintList(greenTint);
+        home_button.setBackgroundTintList(greenTint);
+        my_trips_button.setBackgroundTintList(greenTint);
 
         makeUserGetReq();
         makeGetReq();
@@ -175,7 +187,7 @@ public class ProfileDisplay extends AppCompatActivity {
                             );
 
                             //display username and email
-                            display_username.setText("Username: " + username);
+                            display_username.setText(username);
                             display_bio.setText(bio);
                             profile_photo.setImageBitmap(bitmap);
 
@@ -205,8 +217,10 @@ public class ProfileDisplay extends AppCompatActivity {
                 new Response.Listener<String>() {
                     @Override
                     public void onResponse(String response) {
+                        Log.d("PROFILE_PREFS", "GET response: " + response);
 
                         Log.d("GET Response", response);
+                        Log.d("PROFILE_PREFS", "Received preferences: " + response);
 
                         try {
                             JSONObject jsonObject = new JSONObject(response);
@@ -246,9 +260,27 @@ public class ProfileDisplay extends AppCompatActivity {
                     @Override
                     public void onErrorResponse(VolleyError error) {
                         Log.e("GET Error", error.toString());
+                        int status = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+
+                        Log.e("PROFILE_PREFS", "GET failed with HTTP " + status, error);
+
+                        Toast.makeText(ProfileDisplay.this, "Could not load preferences (" + status + ")", Toast.LENGTH_LONG).show();
                     }
                 }
-        );
+        ) {
+            @Override
+            public java.util.Map<String, String> getHeaders() {
+                java.util.Map<String, String> headers = new java.util.HashMap<>();
+
+                String token = getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "");
+
+                if (!token.isEmpty()) {
+                    headers.put("Authorization", "Bearer " + token);
+                }
+
+                return headers;
+            }
+        };
 
         VolleySingleton.getInstance(getApplicationContext())
                 .addToRequestQueue(getRequest);
@@ -278,6 +310,10 @@ public class ProfileDisplay extends AppCompatActivity {
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(deleteRequest);
    }
 
-
+    @Override
+    protected void onResume() {
+        super.onResume();
+        makeGetReq();
+    }
 
 }
