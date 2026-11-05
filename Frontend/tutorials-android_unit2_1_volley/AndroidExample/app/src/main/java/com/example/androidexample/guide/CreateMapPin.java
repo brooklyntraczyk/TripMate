@@ -14,6 +14,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
+import org.json.JSONArray;
 
 import com.android.volley.Request;
 import com.android.volley.Response;
@@ -74,6 +75,7 @@ public class CreateMapPin extends AppCompatActivity {
     private String stored_description;
     private byte[] stored_image;
     private String stored_category;
+    private int mapid;
 
     private String token;
 
@@ -85,6 +87,7 @@ public class CreateMapPin extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.map_pin_form);
+
         //jwt stuff
         android.content.SharedPreferences prefs = getSharedPreferences("TripMate", MODE_PRIVATE);
         token = prefs.getString("jwt", null);
@@ -114,9 +117,12 @@ public class CreateMapPin extends AppCompatActivity {
         category_prompt.setTextSize(15);
         category_prompt.setTextColor(Color.BLACK);
 
-        //check is this is create or edit
-        create.setEnabled(false);
-        checkMapPinExists();
+        //get map id
+        Getid();
+
+//        //check is this is create or edit
+//        create.setEnabled(false);
+//        checkMapPinExists();
 
         //back button listener
         back.setOnClickListener(view -> {
@@ -217,7 +223,7 @@ public class CreateMapPin extends AppCompatActivity {
      */
     private void makePutReq(){
         // Creating a new PUT request
-        String url = mapURL + "/" + token;
+        String url = mapURL + "/" + mapid;
         StringRequest putRequest = new StringRequest(
                 Request.Method.PUT,
                 url,
@@ -296,7 +302,7 @@ public class CreateMapPin extends AppCompatActivity {
      * checks if map pin exists (whether POST or PUT request is needed)
      */
     private void checkMapPinExists() {
-        String URL = mapURL + "/" + token;
+        String URL = mapURL + "/" + mapid;
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
                 URL,
@@ -327,13 +333,71 @@ public class CreateMapPin extends AppCompatActivity {
                             if (status == 404) {
                                 // No pin exists, so create one
                                 pinExists = false;
-                                create.setEnabled(true);
                             } else {
                                 // Something went wrong, don't allow submission yet
                                 title.append("\nCould not check existing map pin.");
                                 create.setEnabled(false);
                             }
                         }
+                    }
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(getRequest);
+    }
+
+    private void Getid() {
+        String req_URL = mapURL + "/my-pins";
+
+        StringRequest getRequest = new StringRequest(
+                Request.Method.GET,
+                req_URL,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+
+                        Log.d("GET Response", response);
+
+                        try {
+                            // Get the main JSON object
+                            JSONObject jsonObject = new JSONObject(response);
+
+                            // Get the data array
+                            JSONArray mapArray = jsonObject.getJSONArray("data");
+
+                            // Check if the array has at least one instance
+                            if (mapArray.length() > 0) {
+
+                                // Get the FIRST map pin
+                                JSONObject map = mapArray.getJSONObject(0);
+
+                                // Save its ID
+                                mapid = map.getInt("id");
+
+                                Log.d("MAP ID", "First map ID: " + mapid);
+
+                                // Check if ID has pin
+                                checkMapPinExists();
+
+                            } else {
+                                Log.d("MAP ID", "No map pins found");
+                            }
+
+                        } catch (JSONException e) {
+                            Log.e("JSON Error", e.toString());
+                        }
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        Log.e("GET Error", error.toString());
                     }
                 }
         ) {

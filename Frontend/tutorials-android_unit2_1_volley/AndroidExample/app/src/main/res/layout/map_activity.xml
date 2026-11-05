@@ -39,28 +39,13 @@
         android:id="@+id/map_home"
         android:layout_width="116dp"
         android:layout_height="57dp"
-        android:layout_marginStart="15dp"
+        android:layout_marginStart="145dp"
+        android:layout_marginEnd="145dp"
+        android:layout_marginBottom="4dp"
         android:text="Home"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1.0"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <Button
-        android:id="@+id/create_pin_map"
-        android:layout_width="117dp"
-        android:layout_height="57dp"
-        android:layout_marginEnd="15dp"
-        android:text="Create Map Pin"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-    <Button
-        android:id="@+id/del_pin_map"
-        android:layout_width="109dp"
-        android:layout_height="60dp"
-        android:layout_marginStart="26dp"
-        android:layout_marginEnd="30dp"
-        android:text="Delete Map Pin"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/create_pin_map"
-        app:layout_constraintStart_toEndOf="@+id/map_home" />
 </androidx.constraintlayout.widget.ConstraintLayout>

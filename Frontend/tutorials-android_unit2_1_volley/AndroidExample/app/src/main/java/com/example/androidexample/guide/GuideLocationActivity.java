@@ -49,10 +49,11 @@ public class GuideLocationActivity extends AppCompatActivity {
     private Button createPin;
     private String token;
     private int guideid = -1;
+    private int mapid;
 
     private String guideURL = "http://coms-3090-044.class.las.iastate.edu:8080/guides";
 
-    private String mapURL = "http://coms-3090-044.class.las.iastate.edu:8080/map-pin/";
+    private String mapURL = "http://coms-3090-044.class.las.iastate.edu:8080/map-pin";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -96,6 +97,9 @@ public class GuideLocationActivity extends AppCompatActivity {
         descript.setTextColor(Color.BLACK);
         errmsg.setTextSize(20);
         errmsg.setTextColor(Color.BLACK);
+
+        //get Guide id
+        Getid();
 
         //GET INFO
         makeGetReq();
@@ -210,6 +214,63 @@ public class GuideLocationActivity extends AppCompatActivity {
                 .addToRequestQueue(getRequest);
     }
 
+    private void Getid() {
+        String req_URL = mapURL + "/my-pins";
+
+        StringRequest getRequest = new StringRequest(
+                Request.Method.GET,
+                req_URL,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+
+                        Log.d("GET Response", response);
+
+                        try {
+                            // Get the main JSON object
+                            JSONObject jsonObject = new JSONObject(response);
+
+                            // Get the data array
+                            JSONArray mapArray = jsonObject.getJSONArray("data");
+
+                            // Check if the array has at least one instance
+                            if (mapArray.length() > 0) {
+
+                                // Get the FIRST map pin
+                                JSONObject map = mapArray.getJSONObject(0);
+
+                                // Save its ID
+                                mapid = map.getInt("id");
+
+                                Log.d("MAP ID", "First map ID: " + mapid);
+
+
+                            } else {
+                                Log.d("MAP ID", "No map pins found");
+                            }
+
+                        } catch (JSONException e) {
+                            Log.e("JSON Error", e.toString());
+                        }
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        Log.e("GET Error", error.toString());
+                    }
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(getRequest);
+    }
+
     private Map<String, String> getAuthHeaders() {
         Map<String, String> headers = new HashMap<>();
         headers.put("Authorization", "Bearer " + token);
@@ -218,7 +279,7 @@ public class GuideLocationActivity extends AppCompatActivity {
 
     private void deletePin(){
         //create DELETE request
-        String URL = mapURL + token;
+        String URL = mapURL + "/" + mapid;
         StringRequest deleteRequest = new StringRequest(
                 Request.Method.DELETE,
                 URL,
@@ -250,6 +311,8 @@ public class GuideLocationActivity extends AppCompatActivity {
                 .getInstance(getApplicationContext())
                 .addToRequestQueue(deleteRequest);
     }
+
+
 
     private void deleteLoc(){
         //create DELETE request
