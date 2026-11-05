@@ -182,11 +182,16 @@ public class TripGroupService {
             throw new IllegalStateException("Account is already added to this group.");
         }
 
+        if (tripGroup.getMaxMembers() > 0 && tripGroup.getAccounts().size() >= tripGroup.getMaxMembers()) {
+            throw new IllegalStateException("This group is at max capacity");
+        }
+
         AccountTripGroup accGroup = new AccountTripGroup();
         accGroup.setJoinedAt(LocalDateTime.now());
 
         tripGroup.addAccountTripGroup(accGroup);
         acc.addAccountGroup(accGroup);
+        tripGroup.setNumOfMembers(tripGroup.getAccounts().size());
 
         accountTripGroupRepository.save(accGroup);
     }

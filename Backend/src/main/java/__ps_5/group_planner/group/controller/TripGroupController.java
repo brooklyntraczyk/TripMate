@@ -85,6 +85,15 @@ public class TripGroupController {
     }
 
     @GetMapping("/{groupId}/trips")
+    @Operation(summary = "Get all trips for a group", description = "Retrieves a list of all trips associated with a specific group ID")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200",
+                    description = "Trips for group successfully found",
+                    content = @Content(schema = @Schema(implementation = TripDto.class, type = "array"))
+            ),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Group not found")
+    })
     public ResponseEntity<ApiResponse> getGroupTrips(@PathVariable Long groupId) {
         try {
             List<TripDto> tripDtos = tripGroupService.getAllGroupTrips(groupId);
@@ -178,7 +187,7 @@ public class TripGroupController {
     @ApiResponses(value = {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Successfully joined group"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Account or group invite code not found"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Account is already added to the group")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Account is already added to the group or group is at max capacity")
     })
     public ResponseEntity<ApiResponse> joinGroupWithInviteCode(
             @PathVariable String inviteCode,
