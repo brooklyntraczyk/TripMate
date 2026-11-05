@@ -1,6 +1,5 @@
-package com.example.androidexample;
+package com.example.androidexample.guide;
 
-import static android.graphics.Typeface.BOLD;
 import static android.graphics.Typeface.DEFAULT_BOLD;
 
 import android.Manifest;
@@ -20,9 +19,10 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.android.volley.Request;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.HomeActivity;
+import com.example.androidexample.R;
+import com.example.androidexample.VolleySingleton;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
@@ -55,7 +55,9 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
 
    private ConstraintLayout background;
 
-   private Button createPin;
+   private Button create_pin;
+   private Button delete_pin;
+   private JSONObject selectedLocation;
 
     private MapView mapView;
     private GoogleMap googleMap;
@@ -85,7 +87,8 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
         home = findViewById(R.id.map_home);
         title = findViewById(R.id.map_title);
         location_info = findViewById(R.id.location_info);
-        createPin = findViewById(R.id.create_pin);
+//        create_pin = findViewById(R.id.create_pin_map);
+//        delete_pin = findViewById(R.id.del_pin_map);
 
         //set UI
         background.setBackgroundColor(Color.rgb(150, 170, 160));
@@ -107,12 +110,37 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
             startActivity(intent);
         });
 
-        //map pin button listener
-        createPin.setOnClickListener(view -> {
-            Intent intent = new Intent(this, CreateMapPin.class);
-            startActivity(intent);
-        });
-    }
+//        //Location button listener
+//        seeLocation.setOnClickListener(view -> {
+//            if (selectedLocation != null) {
+//                Intent intent = new Intent(this, GuideLocationActivity.class);
+//
+//                try {
+//                    intent.putExtra("id", selectedLocation.getInt("id"));
+//                    intent.putExtra("title", selectedLocation.getString("title"));
+//                    intent.putExtra("description", selectedLocation.getString("description"));
+//
+//                    startActivity(intent);
+//
+//                } catch (JSONException e) {
+//                    e.printStackTrace();
+//                }
+//            } else {
+//                location_info.setText("Please click a location first!");
+//            }
+//        });
+
+//        //create pin button listener
+//        create_pin.setOnClickListener(view -> {
+//            Intent intent = new Intent(this, CreateMapPin.class);
+//            startActivity(intent);
+//        });
+//
+//        //create pin button listener
+//        delete_pin.setOnClickListener(view -> {
+//           deletePin();
+//        });
+   }
 
     /**
      * initializes Google Maps map
@@ -132,7 +160,7 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
             Object locationObject = marker.getTag();
 
             if (locationObject != null) {
-                JSONObject selectedLocation = (JSONObject) locationObject;
+                selectedLocation = (JSONObject) locationObject;
 
                 try {
                      String locationTitle = selectedLocation.getString("title");
@@ -294,6 +322,42 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
         Map<String, String> headers = new HashMap<>();
         headers.put("Authorization", "Bearer " + token);
         return headers;
+    }
+
+    private void deletePin(){
+        //create DELETE request
+        String URL = mapURL + "/" + token;
+        StringRequest deleteRequest = new StringRequest(
+                Request.Method.DELETE,
+                URL,
+
+                response -> {
+                    location_info.setText("Pin deleted!");
+                },
+
+                error -> {
+
+                    if (error.networkResponse != null) {
+
+                        location_info.setText("Delete failed: " + error.networkResponse.statusCode);
+                        location_info.append("\n Can only delete owned pins!");
+
+                    }
+                    else {
+                        location_info.setText("Could not connect to server.");
+                    }
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        //send request
+        VolleySingleton
+                .getInstance(getApplicationContext())
+                .addToRequestQueue(deleteRequest);
     }
 
     /**
