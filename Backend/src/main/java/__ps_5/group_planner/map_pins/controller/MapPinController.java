@@ -96,6 +96,22 @@ public class MapPinController {
         return ResponseEntity.ok(new ApiResponse("Nearby map pins with category " + category + " were found", pins));
     }
 
+    @GetMapping("/my-pins")
+    @PreAuthorize("hasRole('GUIDE')")
+    @Operation(summary = "Get current guide's map pins", description = "Retrieves all map pins created by the guide")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200",
+                    description = "Map pins found",
+                    content = @Content(schema = @Schema(implementation = MapPinDto.class, type = "array"))
+            ),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Access denied (GUIDE role required)")
+    })
+    public ResponseEntity<ApiResponse> getMyMapPins(@AuthenticationPrincipal AccountDetails currentUser) {
+        List<MapPinDto> pins = mapPinService.getPinsByGuideId(currentUser.getId());
+        return ResponseEntity.ok(new ApiResponse("Map pins found", pins));
+    }
+
     @PostMapping
     @PreAuthorize("hasRole('GUIDE')")
     @Operation(summary = "Create a map pin", description = "Given a map pin request and the user is a GUIDE, create a map pin")

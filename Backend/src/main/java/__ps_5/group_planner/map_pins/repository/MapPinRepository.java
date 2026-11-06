@@ -34,4 +34,7 @@ public interface MapPinRepository extends JpaRepository<MapPin, Long> {
             @Param("distanceInMiles") double distanceInMiles,
             @Param("category") String category
     );
+
+    @Query("SELECT p FROM MapPin p WHERE p.creator.id = :guideId")
+    List<MapPin> findByCreatorId(@Param("guideId") Long guideId);
 }

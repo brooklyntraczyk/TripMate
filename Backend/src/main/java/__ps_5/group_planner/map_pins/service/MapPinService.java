@@ -44,6 +44,15 @@ public class MapPinService {
         return pins.stream().map(this::convertToDto).toList();
     }
 
+    public List<MapPinDto> getPinsByGuideId(Long guideId) {
+        if (!accountRepository.existsById(guideId)) {
+            throw new EntityNotFoundException("Guide with id " + guideId + " was not found");
+        }
+
+        List<MapPin> pins = mapPinRepository.findByCreatorId(guideId);
+        return pins.stream().map(this::convertToDto).toList();
+    }
+
     @Transactional
     public Long createMapPin(Long guideId, CreateMapPinRequest request) {
         Account creator = accountRepository.findById(guideId)
