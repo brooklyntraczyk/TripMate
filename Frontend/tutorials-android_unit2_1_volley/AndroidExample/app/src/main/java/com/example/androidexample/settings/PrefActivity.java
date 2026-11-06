@@ -9,6 +9,7 @@ import android.widget.Button;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
@@ -97,11 +98,14 @@ public class PrefActivity extends AppCompatActivity{
         dogs = findViewById(R.id.dog_choice);
         submit_warning = findViewById(R.id.submit_warning);
 
-        cancel_button.setBackgroundColor(Color.rgb(55,90,60));
-        submit_button.setBackgroundColor(Color.rgb(55,90,60));
+        android.content.res.ColorStateList greenTint = android.content.res.ColorStateList.valueOf(Color.rgb(55, 95, 79));
+        cancel_button.setBackgroundTintList(greenTint);
+        submit_button.setBackgroundTintList(greenTint);
+        cancel_button.setTextColor(Color.WHITE);
+        submit_button.setTextColor(Color.WHITE);
 
         ConstraintLayout background = findViewById(R.id.signup_background);
-        background.setBackgroundColor(Color.rgb(200, 200, 200));
+        background.setBackgroundColor(Color.rgb(150, 170, 160));
 
         checkProfileExists();
 
@@ -115,76 +119,98 @@ public class PrefActivity extends AppCompatActivity{
 
                 //radio buttons
                 gender_choice = gender.getCheckedRadioButtonId();
-                RadioButton selected_gender =  findViewById(gender_choice);
+                RadioButton selected_gender = findViewById(gender_choice);
                 String stored_gender;
-                if(gender_choice != -1){
+                if (gender_choice != -1) {
                     stored_gender = selected_gender.getText().toString();
                 } else {
                     stored_gender = null;
                 }
                 age_choice = age_range.getCheckedRadioButtonId();
-                RadioButton selected_age =  findViewById(age_choice);
+                RadioButton selected_age = findViewById(age_choice);
                 String stored_age;
-                if(age_choice != -1){
+                if (age_choice != -1) {
                     stored_age = selected_age.getText().toString();
                 } else {
                     stored_age = null;
                 }
                 group_choice = group_size.getCheckedRadioButtonId();
-                RadioButton selected_group =  findViewById(group_choice);
+                RadioButton selected_group = findViewById(group_choice);
                 String stored_group;
-                if(group_choice != -1){
+                if (group_choice != -1) {
                     stored_group = selected_group.getText().toString();
                 } else {
                     stored_group = null;
                 }
                 budget_choice = budget_range.getCheckedRadioButtonId();
-                RadioButton selected_budget =  findViewById(budget_choice);
+                RadioButton selected_budget = findViewById(budget_choice);
                 String stored_budget;
-                if(budget_choice != -1){
+                if (budget_choice != -1) {
                     stored_budget = selected_budget.getText().toString();
                 } else {
                     stored_budget = null;
                 }
                 time_choice = time.getCheckedRadioButtonId();
-                RadioButton selected_time =  findViewById(time_choice);
+                RadioButton selected_time = findViewById(time_choice);
                 String stored_time;
-                if(time_choice != -1){
+                if (time_choice != -1) {
                     stored_time = selected_time.getText().toString();
                 } else {
                     stored_time = null;
                 }
                 season_choice = season.getCheckedRadioButtonId();
-                RadioButton selected_season =  findViewById(season_choice);
+                RadioButton selected_season = findViewById(season_choice);
                 String stored_season;
-                if(season_choice != -1){
+                if (season_choice != -1) {
                     stored_season = selected_season.getText().toString();
                 } else {
                     stored_season = null;
                 }
                 dog_choice = dogs.getCheckedRadioButtonId();
-                RadioButton selected_dog =  findViewById(dog_choice);
+                RadioButton selected_dog = findViewById(dog_choice);
                 String stored_dog;
-                if(dog_choice != -1){
+                if (dog_choice != -1) {
                     stored_dog = selected_dog.getText().toString();
                 } else {
                     stored_dog = null;
                 }
 
                 //check if responded
-                if (stored_countries.isEmpty() || stored_states.isEmpty() ||stored_activities.isEmpty()
-                        ||(stored_gender == null) || (stored_season == null) || (stored_age == null)
-                        || (stored_group == null) || (stored_budget == null) || (stored_dog == null)
-                        || stored_time == null) {
-                    submit_warning.setText("Please Set All Preferences");
-                    submit_warning.setTextColor(Color.RED);
-                }  else {
-                   if (profileExists){
-                        makePutReq();
-                    } else {
-                         makePostReq();
-                    }
-                    finish();                }    //*************************************8
+
+                String errorMessage = null;
+
+                if (stored_countries.trim().isEmpty()) {
+                    errorMessage = "Please enter preferred countries";
+                } else if (stored_states.trim().isEmpty()) {
+                    errorMessage = "Please enter preferred states";
+                } else if (stored_activities.trim().isEmpty()) {
+                    errorMessage = "Please enter preferred activities";
+                } else if (stored_group == null) {
+                    errorMessage = "Please select a group size";
+                } else if (stored_age == null) {
+                    errorMessage = "Please select an age range";
+                } else if (stored_budget == null) {
+                    errorMessage = "Please select a budget";
+                } else if (stored_time == null) {
+                    errorMessage = "Please select a time of day";
+                } else if (stored_gender == null) {
+                    errorMessage = "Please select a gender preference";
+                } else if (stored_season == null) {
+                    errorMessage = "Please select a season";
+                } else if (stored_dog == null) {
+                    errorMessage = "Please select a dog preference";
+                }
+
+                if (errorMessage != null) {
+                    Toast.makeText(PrefActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                    return;
+                }
+
+                if (profileExists) {
+                    makePutReq();
+                } else {
+                    makePostReq();
+                }
             }
 
         });
@@ -265,30 +291,40 @@ public class PrefActivity extends AppCompatActivity{
         StringRequest postRequest = new StringRequest(
                 Request.Method.POST,
                 prefsURL,
+
                 new Response.Listener<String>() {
                     @Override
                     public void onResponse(String response) {
-                        Log.d("Volley Response", response);
+                        Log.d("PREF_SAVE", "POST success: " + response);
 
-                        try {
-                            JSONObject jsonObject = new JSONObject(response);
+                        Toast.makeText(
+                                PrefActivity.this,
+                                "Preferences saved!",
+                                Toast.LENGTH_SHORT
+                        ).show();
 
-                            //String user_id = jsonObject.getString(MainActivity.global_username); //jwt
-                            String user_id = jsonObject.optString("username", "");
-
-                            Log.d("Username", user_id);
-
-                        } catch (JSONException e) {
-                            Log.e("JSON Error", e.toString());
-                        }
+                        setResult(RESULT_OK);
+                        finish();
                     }
-                },
+
+
+    },
+
                 new Response.ErrorListener() {
                     @Override
                     public void onErrorResponse(VolleyError error) {
-                        Log.e("Volley Error", error.toString());
+                        int status = error.networkResponse != null
+                                ? error.networkResponse.statusCode : -1;
+
+                        Log.e("PREF_SAVE", "POST failed: " + status, error);
+
+                        Toast.makeText(
+                                PrefActivity.this,
+                                "Save failed (HTTP " + status + ")",
+                                Toast.LENGTH_LONG).show();
                     }
                 }
+
         ) {
             @Override
             public byte[] getBody() {
@@ -316,6 +352,18 @@ public class PrefActivity extends AppCompatActivity{
             @Override
             public String getBodyContentType() {
                 return "application/json; charset=UTF-8";
+            }
+            @Override
+            public java.util.Map<String, String> getHeaders() {
+                java.util.Map<String, String> headers = new java.util.HashMap<>();
+
+                String token = getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "");
+
+                if (!token.isEmpty()) {
+                    headers.put("Authorization", "Bearer " + token);
+                }
+
+                return headers;
             }
         };
 
@@ -406,6 +454,11 @@ public class PrefActivity extends AppCompatActivity{
                     @Override
                     public void onResponse(String response) {
                         Log.d("Volley Response", response);
+                        Toast.makeText(PrefActivity.this, "Preferences saved!", Toast.LENGTH_SHORT).show();
+
+                        setResult(RESULT_OK);
+                        finish();
+
 
                         try {
                             JSONObject jsonObject = new JSONObject(response);
@@ -424,6 +477,11 @@ public class PrefActivity extends AppCompatActivity{
                     @Override
                     public void onErrorResponse(VolleyError error) {
                         Log.e("Volley Error", error.toString());
+                        int status = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+
+                        Log.e("PREF_SAVE", "Save failed. HTTP status: " + status, error);
+
+                        Toast.makeText(PrefActivity.this, "Could not save preferences (" + status + ")", Toast.LENGTH_LONG).show();
                     }
                 }
         ) {
@@ -454,34 +512,74 @@ public class PrefActivity extends AppCompatActivity{
             public String getBodyContentType() {
                 return "application/json; charset=UTF-8";
             }
+            @Override
+            public java.util.Map<String, String> getHeaders() {
+                java.util.Map<String, String> headers =
+                        new java.util.HashMap<>();
+
+                String token = getSharedPreferences("TripMate", MODE_PRIVATE)
+                        .getString("jwt", "");
+
+                if (!token.isEmpty()) {
+                    headers.put("Authorization", "Bearer " + token);
+                }
+
+                return headers;
+            }
         };
 
         // Adding request to the Volley request queue
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(putRequest);
     }
 
+
+
     private void checkProfileExists() {
+        submit_warning.setText("Checking saved preferences...");
+
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
                 prefsURL,
-                new Response.Listener<String>() {
-                    @Override
-                    public void onResponse(String response) {
-                        profileExists = true;
-                        Log.d("Profile", "Profile exists");
-                    }
+                response -> {
+                    profileExists = true;
+                    submit_button.setEnabled(true);
+                    submit_warning.setText("");
+                    Log.d("Profile", "Preferences already exist");
                 },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
+                error -> {
+                    int status = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+
+                    if (status == 404) {
                         profileExists = false;
-                        Log.d("Profile", "Profile does not exist");
+                        submit_warning.setText("");
+                        Log.d("Profile", "No preferences saved yet");
+                    } else {
+                        submit_warning.setText("Could not check preferences (HTTP " + status + ")");
+                        Log.e("Profile", "Preference check failed", error);
                     }
+
+                    submit_button.setEnabled(true);
                 }
-        );
+        ) {
+            @Override
+            public java.util.Map<String, String> getHeaders() {
+                java.util.Map<String, String> headers =
+                        new java.util.HashMap<>();
+
+                String token = getSharedPreferences("TripMate", MODE_PRIVATE)
+                        .getString("jwt", "");
+
+                if (!token.isEmpty()) {
+                    headers.put("Authorization", "Bearer " + token);
+                }
+
+                return headers;
+            }
+        };
 
         VolleySingleton.getInstance(getApplicationContext())
                 .addToRequestQueue(getRequest);
     }
-
 }
+
+

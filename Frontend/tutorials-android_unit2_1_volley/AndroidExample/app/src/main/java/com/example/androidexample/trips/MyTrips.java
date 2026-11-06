@@ -11,6 +11,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import java.util.HashMap;
 import java.util.Map;
+import android.graphics.drawable.GradientDrawable;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -46,7 +47,7 @@ public class MyTrips extends AppCompatActivity {
         TextView title = new TextView(this);
         title.setText("My Trips");
         title.setTextSize(32);
-        title.setTextColor(Color.rgb(55, 95, 79));
+        title.setTextColor(Color.rgb(255, 247, 235));
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, 0, 0, 10);
@@ -204,7 +205,11 @@ public class MyTrips extends AppCompatActivity {
             LinearLayout tripBox = new LinearLayout(this);
             tripBox.setOrientation(LinearLayout.VERTICAL);
             tripBox.setPadding(35, 30, 35, 30);
-            tripBox.setBackgroundColor(Color.rgb(255, 247, 235));
+            //rounded cream background
+            GradientDrawable roundedBox = new GradientDrawable();
+            roundedBox.setColor(Color.rgb(255, 247, 235));
+            roundedBox.setCornerRadius(20 * getResources().getDisplayMetrics().density); //makes boxes consistent
+            tripBox.setBackground(roundedBox);
 
             //spacing between trip boxes
             LinearLayout.LayoutParams boxParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);

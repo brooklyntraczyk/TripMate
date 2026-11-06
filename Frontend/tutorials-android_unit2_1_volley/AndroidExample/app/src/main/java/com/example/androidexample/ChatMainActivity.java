@@ -24,6 +24,7 @@ import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.google.android.material.textfield.TextInputEditText;
 import com.example.androidexample.admin.AdminActivity;
+import android.graphics.drawable.GradientDrawable;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -84,12 +85,12 @@ public class ChatMainActivity extends AppCompatActivity {
         background.setBackgroundColor(Color.rgb(150, 170, 160));
 
         title.setTextSize(30);
-        title.setTextColor(Color.rgb(55, 90, 60));
+        title.setTextColor(Color.rgb(255, 247, 235));
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
 
         home_button.setTextColor(Color.WHITE);
-        home_button.setBackgroundColor(Color.rgb(55, 90, 60));
-
+        home_button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(55, 95, 79)));
         /* home button listener */
         home_button.setOnClickListener(view -> {
             boolean fromAdmin = getIntent().getBooleanExtra("fromAdmin", false);
@@ -401,19 +402,25 @@ public class ChatMainActivity extends AppCompatActivity {
             }
         }
 
+        //replaced by brook to improve UI
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.VERTICAL);
-        row.setPadding(16, 16, 16, 16);
+        row.setPadding(dp(18), dp(14), dp(18), dp(14));
         row.setTag(chatId);
+        //rounded cream card
+        row.setBackground(roundedBackground(Color.rgb(255, 247, 235), 18));
 
         TextView nameView = new TextView(this);
         nameView.setText(username);
         nameView.setTextSize(18);
         nameView.setTypeface(null, android.graphics.Typeface.BOLD);
+        nameView.setTextColor(Color.rgb(55, 95, 79));
 
         TextView lastMessageView = new TextView(this);
         lastMessageView.setText(lastMessage);
         lastMessageView.setTextSize(14);
+        lastMessageView.setTextColor(Color.DKGRAY); //brook
+        lastMessageView.setPadding(0, dp(5), 0, 0); //brook
 
         row.addView(nameView);
         row.addView(lastMessageView);
@@ -456,4 +463,14 @@ public class ChatMainActivity extends AppCompatActivity {
         }
     }
 
+    //added by brook to help the UI
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density);
+    }
+    private GradientDrawable roundedBackground(int color, int radius) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(dp(radius));
+        return drawable;
+    }
 }

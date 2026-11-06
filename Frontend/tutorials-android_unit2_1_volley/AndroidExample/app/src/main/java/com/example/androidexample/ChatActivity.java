@@ -9,6 +9,8 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -68,6 +70,21 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         backMainBtn = (Button) findViewById(R.id.chat_back_button);
         msgEtx = (EditText) findViewById(R.id.chat_input);
         messages = (LinearLayout) findViewById(R.id.messages);
+
+        //Brook styling - TripMate new colors
+        int green = Color.rgb(55, 95, 79);
+        int sage = Color.rgb(150, 170, 160);
+        //message input styling
+        msgEtx.setTextColor(green);
+        msgEtx.setHintTextColor(Color.GRAY);
+        msgEtx.setBackground(roundedBackground(Color.WHITE, 15));
+        msgEtx.setPadding(dp(14), dp(10), dp(14), dp(10));
+        //send button styling
+        sendBtn.setBackgroundTintList(android.content.res.ColorStateList.valueOf(green));
+        sendBtn.setTextColor(Color.WHITE);
+        //back button styling
+        backMainBtn.setBackgroundTintList(android.content.res.ColorStateList.valueOf(green));
+        backMainBtn.setTextColor(Color.WHITE);
 
 
         /* connect this activity to the websocket instance */
@@ -229,27 +246,49 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         Volley.newRequestQueue(this).add(request);
     }
 
-    //helper method to add messages to linear layout chat
+    //helper method to add messages to linear layout chat - brook tweaked it
+
     private void addMessageToLayout(String text, int senderId) {
+
+        boolean isMine = senderId == myUserId;
+
+        //outer row controls message alignment
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(isMine ? Gravity.END : Gravity.START);
+        row.setPadding(dp(10), dp(4), dp(10), dp(4));
+
+        //message bubble
         TextView messageView = new TextView(this);
-
         messageView.setText(text);
-        messageView.setTextSize(18);
-        messageView.setPadding(16, 12, 16, 12);
+        messageView.setTextSize(16);
+        messageView.setPadding(dp(14), dp(10), dp(14), dp(10));
 
-        LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT);
-
-        if (senderId == myUserId) {
-            messageView.setGravity(Gravity.END);
+        if (isMine) {
+            messageView.setTextColor(Color.WHITE);
+            messageView.setBackground(roundedBackground(Color.rgb(55, 95, 79), 18));
         } else {
-            messageView.setGravity(Gravity.START);
+            messageView.setTextColor(Color.rgb(55, 95, 79));
+            messageView.setBackground(roundedBackground(Color.rgb(255, 247, 235), 18));
         }
 
-        params.setMargins(0, 4, 0, 4);
-        messages.addView(messageView, params);
+        //limit bubble width
+        int maxWidth = getResources().getDisplayMetrics().widthPixels - dp(90);
+        messageView.setMaxWidth(maxWidth);
+        row.addView(messageView);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        messages.addView(row, params);
     }
 
+
+    //added by brook for UI help :3
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density);
+    }
+    private GradientDrawable roundedBackground(int color, int radius) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(dp(radius));
+        return drawable;
+    }
 }
