@@ -1,4 +1,4 @@
-package __ps_5.group_planner.trip.service.map_pins;
+package __ps_5.group_planner.trip.service.map_pin;
 
 import __ps_5.group_planner.account.entity.Account;
 import __ps_5.group_planner.account.repository.AccountRepository;
