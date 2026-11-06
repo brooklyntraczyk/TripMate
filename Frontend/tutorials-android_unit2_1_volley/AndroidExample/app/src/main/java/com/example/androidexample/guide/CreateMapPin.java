@@ -132,22 +132,23 @@ public class CreateMapPin extends AppCompatActivity {
 
         //create button listener
         create.setOnClickListener(view -> {
-            //get responses
             getInputInformation();
 
-            //check if responded AND put or post request
             if (stored_title.isEmpty() || stored_description.isEmpty()
-                    ||(stored_category == null) || (stored_lat == -1) || (stored_long == -1)) {
-                title.append("\n PLEASE FILL OUT FULL FORM");
-            }  else {
+                    || stored_category == null
+                    || stored_lat == -1 || stored_long == -1) {
+
+                title.append("\nPLEASE FILL OUT FULL FORM");
+
+            } else {
                 if (pinExists) {
+                    Log.d("MAP PIN", "Sending PUT for ID: " + mapid);
                     makePutReq();
                 } else {
+                    Log.d("MAP PIN", "Sending POST");
                     makePostReq();
                 }
             }
-            Intent intent = new Intent(this, MapActivity.class);
-            startActivity(intent);
         });
 
         }
@@ -194,7 +195,17 @@ public class CreateMapPin extends AppCompatActivity {
                     jsonObject.put("title", stored_title);
                     jsonObject.put("description", stored_description);
                     jsonObject.put("category", stored_category);
-                    jsonObject.put("locationPicture", stored_image);
+//                    // Convert image into Base64
+//                    String encodedImage = android.util.Base64.encodeToString(
+//                            stored_image,
+//                            android.util.Base64.NO_WRAP
+//                    );
+//
+//                    // Put image string into an array
+//                    JSONArray pictureArray = new JSONArray();
+//                    pictureArray.put(encodedImage);
+
+//                    jsonObject.put("locationPicture", pictureArray);
 
                 } catch (JSONException e) {
                     Log.e("JSON Error", e.toString());
@@ -261,7 +272,17 @@ public class CreateMapPin extends AppCompatActivity {
                     jsonObject.put("title", stored_title);
                     jsonObject.put("description", stored_description);
                     jsonObject.put("category", stored_category);
-                    jsonObject.put("locationPicture", stored_image);
+//                    // Convert image into Base64
+//                    String encodedImage = android.util.Base64.encodeToString(
+//                            stored_image,
+//                            android.util.Base64.NO_WRAP
+//                    );
+//
+//                    // Put image string into an array
+//                    JSONArray pictureArray = new JSONArray();
+//                    pictureArray.put(encodedImage);
+//
+//                    jsonObject.put("locationPicture", pictureArray);
 
                 } catch (JSONException e) {
                     Log.e("JSON Error", e.toString());
@@ -355,50 +376,58 @@ public class CreateMapPin extends AppCompatActivity {
     private void Getid() {
         String req_URL = mapURL + "/my-pins";
 
+        // Prevent submission until we know whether a pin exists
+        create.setEnabled(false);
+
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
                 req_URL,
-                new Response.Listener<String>() {
-                    @Override
-                    public void onResponse(String response) {
 
-                        Log.d("GET Response", response);
+                response -> {
+                    Log.d("GET Response", response);
 
-                        try {
-                            // Get the main JSON object
-                            JSONObject jsonObject = new JSONObject(response);
+                    try {
+                        JSONObject jsonObject = new JSONObject(response);
+                        JSONArray mapArray = jsonObject.getJSONArray("data");
 
-                            // Get the data array
-                            JSONArray mapArray = jsonObject.getJSONArray("data");
+                        if (mapArray.length() > 0) {
+                            // User already has a pin
+                            JSONObject map = mapArray.getJSONObject(0);
 
-                            // Check if the array has at least one instance
-                            if (mapArray.length() > 0) {
+                            mapid = map.getInt("id");
+                            pinExists = true;
 
-                                // Get the FIRST map pin
-                                JSONObject map = mapArray.getJSONObject(0);
+                            Log.d("MAP ID", "Existing pin ID: " + mapid);
+                            Log.d("MAP PIN", "User already has a pin. Will UPDATE.");
 
-                                // Save its ID
-                                mapid = map.getInt("id");
+                        } else {
+                            // User does not have a pin
+                            pinExists = false;
 
-                                Log.d("MAP ID", "First map ID: " + mapid);
-
-                                // Check if ID has pin
-                                checkMapPinExists();
-
-                            } else {
-                                Log.d("MAP ID", "No map pins found");
-                            }
-
-                        } catch (JSONException e) {
-                            Log.e("JSON Error", e.toString());
+                            Log.d("MAP PIN", "No existing pin. Will CREATE.");
                         }
+
+                        create.setEnabled(true);
+
+                    } catch (JSONException e) {
+                        Log.e("JSON Error", e.toString());
+                        title.append("\nCould not retrieve map pin.");
                     }
                 },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-                        Log.e("GET Error", error.toString());
+
+                error -> {
+                    Log.e("GET Error", error.toString());
+
+                    if (error.networkResponse != null) {
+                        Log.e("GET Status",
+                                String.valueOf(error.networkResponse.statusCode));
+
+                        Log.e("GET Response",
+                                new String(error.networkResponse.data,
+                                        StandardCharsets.UTF_8));
                     }
+
+                    title.append("\nCould not check existing map pin.");
                 }
         ) {
             @Override
@@ -420,14 +449,14 @@ public class CreateMapPin extends AppCompatActivity {
         stored_description = Objects.requireNonNull(loc_description.getText()).toString();
         stored_lat = Double.parseDouble(Objects.requireNonNull(loc_lat.getText()).toString());
         stored_long = Double.parseDouble(Objects.requireNonNull(loc_long.getText()).toString());
-        String imageText = Objects.requireNonNull(loc_image.getText().toString());
-        //get image
-        String[] values = imageText.split(",");
-        stored_image = new byte[values.length];
-
-        for (int i = 0; i < values.length; i++) {
-            stored_image[i] = (byte) Integer.parseInt(values[i].trim());
-        }
+       // String imageText = Objects.requireNonNull(loc_image.getText().toString());
+//        //get image
+//        String[] values = imageText.split(",");
+//        stored_image = new byte[values.length];
+//
+//        for (int i = 0; i < values.length; i++) {
+//            stored_image[i] = (byte) Integer.parseInt(values[i].trim());
+//        }
         //get radio button category choice
         category_choice = category.getCheckedRadioButtonId();
         RadioButton selected_gender =  findViewById(category_choice);
