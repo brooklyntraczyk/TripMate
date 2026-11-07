@@ -34,6 +34,22 @@ public class TripService {
                 .toList();
     }
 
+    public List<TripDto> getAllFeaturedTrips() {
+        List<Trip> tripList = tripRepository.findAll();
+        return tripList.stream()
+                .filter(Trip::isFeatured)
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    public List<TripDto> getAllPublicTrips() {
+        List<Trip> tripList = tripRepository.findAll();
+        return tripList.stream()
+                .filter(trip -> trip.getIsPrivate().equalsIgnoreCase("false"))
+                .map(this::convertToDto)
+                .toList();
+    }
+
     @Transactional
     public void updateTrip(Long id, UpdateTripRequest request, String username) throws EntityNotFoundException {
         Trip trip = tripRepository.findById(id)
@@ -42,6 +58,15 @@ public class TripService {
         verifyTripOwnership(trip, username);
 
         tripMapper.updateEntityFromRequest(request, trip);
+        tripRepository.save(trip);
+    }
+
+    @Transactional
+    public void setFeaturedTripStatus(Long id, boolean isFeatured) {
+        Trip trip = tripRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Trip with id " + id + " was not found"));
+
+        trip.setFeatured(isFeatured);
         tripRepository.save(trip);
     }
 

@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -62,6 +63,34 @@ public class TripController {
         return ResponseEntity.ok(new ApiResponse("All trips successfully found!", dtos));
     }
 
+    @GetMapping("/all-featured")
+    @Operation(summary = "Get all available featured trips", description = "Retrieves all available featured trips.")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200",
+                    description = "All featured trips returned",
+                    content = @Content(schema = @Schema(implementation = TripDto.class, type = "array"))
+            )
+    })
+    public ResponseEntity<ApiResponse> getAllFeaturedTrips() {
+        List<TripDto> dtos = tripService.getAllFeaturedTrips();
+        return ResponseEntity.ok(new ApiResponse("All featured trips successfully found!", dtos));
+    }
+
+    @GetMapping("/all-public")
+    @Operation(summary = "Get all available public trips", description = "Retrieves all available public trips.")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200",
+                    description = "All public trips returned",
+                    content = @Content(schema = @Schema(implementation = TripDto.class, type = "array"))
+            )
+    })
+    public ResponseEntity<ApiResponse> getAllPublicTrips() {
+        List<TripDto> dtos = tripService.getAllPublicTrips();
+        return ResponseEntity.ok(new ApiResponse("All public trips successfully found!", dtos));
+    }
+
     @PutMapping("/{id}")
     @Operation(summary = "Update a trip", description = "Update a trip given an ID and a request body.")
     @ApiResponses(value = {
@@ -79,6 +108,20 @@ public class TripController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
         } catch (AccessDeniedException e) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
+    @PatchMapping("/{id}/set-is-featured")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse> setTripToFeatured(
+            @PathVariable Long id,
+            @RequestParam boolean isFeatured
+    ) {
+        try {
+            tripService.setFeaturedTripStatus(id, isFeatured);
+            return ResponseEntity.ok(new ApiResponse("trip's feature status was successfully updated", null));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
         }
     }
 
