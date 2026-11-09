@@ -24,6 +24,7 @@ public class Trip {
     private String description;
     @Column(nullable = false)
     private String isPrivate;
+    private boolean featured;
     private List<String> activities;
 
     @ManyToOne

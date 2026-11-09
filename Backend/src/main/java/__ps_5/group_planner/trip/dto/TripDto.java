@@ -14,5 +14,6 @@ public class TripDto {
     private String description;
     private String isPrivate;
     private String inviteCode;
+    private boolean featured;
     private List<String> activities;
 }
