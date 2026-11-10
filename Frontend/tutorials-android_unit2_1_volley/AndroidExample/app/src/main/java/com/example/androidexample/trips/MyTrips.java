@@ -20,6 +20,10 @@ import android.widget.AdapterView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.text.SimpleDateFormat;
+import android.widget.FrameLayout;
+import java.util.Date;
+import java.util.Locale;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -35,6 +39,8 @@ import org.json.JSONObject;
 public class MyTrips extends AppCompatActivity {
 
     private LinearLayout tripsLayout;
+    private Spinner sortSpinner;
+    private final ArrayList<JSONObject> allTrips = new ArrayList<>();
     private TextView statusText;
     private Button homeButton;
     private final Set<String> ownedGroupInviteCodes = new HashSet<>();
@@ -91,8 +97,80 @@ public class MyTrips extends AppCompatActivity {
         homeButton.setTextColor(Color.WHITE);
         homeButton.setAllCaps(false);
 
+
         //add fixed title, scrolling trips, and fixed bottom button
         pageLayout.addView(title);
+
+        //sort dropdown
+        sortSpinner = new Spinner(this);
+
+        //cream rounded background
+        GradientDrawable spinnerBackground = new GradientDrawable();
+        spinnerBackground.setColor(Color.rgb(255, 247, 235));
+        spinnerBackground.setCornerRadius(18 * getResources().getDisplayMetrics().density);
+
+        //container for spinner and arrow
+        FrameLayout spinnerContainer = new FrameLayout(this);
+        spinnerContainer.setBackground(spinnerBackground);
+
+        LinearLayout.LayoutParams spinnerParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (52 * getResources().getDisplayMetrics().density));
+        spinnerParams.setMargins(0, 15, 0, 25);
+        spinnerContainer.setLayoutParams(spinnerParams);
+
+        //make spinner fill container
+        FrameLayout.LayoutParams spinnerLayoutParams = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
+
+        sortSpinner.setLayoutParams(spinnerLayoutParams);
+        sortSpinner.setBackgroundColor(Color.TRANSPARENT);
+        sortSpinner.setPadding(25, 10, 65, 10);
+
+        spinnerContainer.addView(sortSpinner);
+
+        //dropdown arrow so it's more obvious this is a filter
+        TextView dropdownArrow = new TextView(this);
+        dropdownArrow.setText("▼");
+        dropdownArrow.setTextSize(18);
+        dropdownArrow.setTextColor(Color.rgb(55, 95, 79));
+        dropdownArrow.setGravity(Gravity.CENTER);
+
+        FrameLayout.LayoutParams arrowParams = new FrameLayout.LayoutParams((int) (55 * getResources().getDisplayMetrics().density), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.END);
+
+        dropdownArrow.setLayoutParams(arrowParams);
+        dropdownArrow.setOnClickListener(v -> sortSpinner.performClick());
+        spinnerContainer.addView(dropdownArrow);
+
+        //sort options
+        String[] sortOptions = {
+                "Default",
+                "Name A-Z",
+                "Name Z-A",
+                "Date: Earliest First",
+                "Date: Latest First"
+        };
+
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                sortOptions
+        );
+
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+
+        sortSpinner.setAdapter(adapter);
+        sortSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, android.view.View view, int position, long id) {
+                if (!allTrips.isEmpty()) {
+                    displaySortedTrips();
+                }
+            }
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+        pageLayout.addView(spinnerContainer);
+
         pageLayout.addView(statusText);
         pageLayout.addView(scrollView);
         pageLayout.addView(homeButton);
@@ -135,11 +213,11 @@ public class MyTrips extends AppCompatActivity {
                             return;
                         }
 
-                        //display every trip
+                        allTrips.clear();
                         for (int i = 0; i < data.length(); i++) {
-                            JSONObject trip = data.getJSONObject(i);
-                            addTripBox(trip);
+                            allTrips.add(data.getJSONObject(i));
                         }
+                        displaySortedTrips();
 
                     } catch (JSONException e) {
                         Log.e("TRIP JSON ERROR", e.toString());
@@ -367,5 +445,51 @@ public class MyTrips extends AppCompatActivity {
 
         VolleySingleton.getInstance(getApplicationContext())
                 .addToRequestQueue(request);
+    }
+
+    private void displaySortedTrips() {
+
+        tripsLayout.removeAllViews();
+
+        ArrayList<JSONObject> sortedTrips = new ArrayList<>(allTrips);
+
+        String selected = sortSpinner.getSelectedItem().toString();
+
+        if (selected.equals("Name A-Z")) {
+            sortedTrips.sort((a, b) ->
+                    a.optString("tripName", "").compareToIgnoreCase(b.optString("tripName", "")));
+
+        } else if (selected.equals("Name Z-A")) {
+            sortedTrips.sort((a, b) ->
+                    b.optString("tripName", "").compareToIgnoreCase(a.optString("tripName", "")));
+
+        } else if (selected.equals("Date: Earliest First")) {
+            sortedTrips.sort((a, b) ->
+                    getTripDate(a).compareTo(getTripDate(b)));
+
+        } else if (selected.equals("Date: Latest First")) {
+            sortedTrips.sort((a, b) ->
+                    getTripDate(b).compareTo(getTripDate(a)));
+        }
+
+        for (JSONObject trip : sortedTrips) {
+            addTripBox(trip);
+        }
+    }
+
+    //helper method for displaysortedtrips()
+    private Date getTripDate(JSONObject trip) {
+        JSONArray dates = trip.optJSONArray("dates");
+        if (dates != null && dates.length() > 0) {
+            try {
+                SimpleDateFormat format = new SimpleDateFormat("MM/dd/yyyy", Locale.US);
+                format.setLenient(false);
+                return format.parse(dates.getString(0));
+            } catch (Exception e) {
+                Log.e("DATE SORT", "Could not parse date", e);
+            }
+        }
+
+        return new Date(Long.MAX_VALUE);
     }
 }
