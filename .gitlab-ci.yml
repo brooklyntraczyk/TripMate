@@ -83,6 +83,9 @@ android-build:
   before_script:
     - export GRADLE_USER_HOME=`pwd`/.gradle
     - cd Frontend/tutorials-android_unit2_1_volley/AndroidExample
+    - wget -q https://services.gradle.org/distributions/gradle-8.0-bin.zip
+    - unzip -q gradle-8.0-bin.zip
+    - export PATH=`pwd`/gradle-8.0/bin:$PATH
     - gradle wrapper
     - chmod +x gradlew
   script:
@@ -101,6 +104,9 @@ android-test:
   before_script:
     - export GRADLE_USER_HOME=`pwd`/.gradle
     - cd Frontend/tutorials-android_unit2_1_volley/AndroidExample
+    - wget -q https://services.gradle.org/distributions/gradle-8.0-bin.zip
+    - unzip -q gradle-8.0-bin.zip
+    - export PATH=`pwd`/gradle-8.0/bin:$PATH
     - gradle wrapper
     - chmod +x gradlew
   script:
