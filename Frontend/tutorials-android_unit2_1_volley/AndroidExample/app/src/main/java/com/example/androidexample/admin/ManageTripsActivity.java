@@ -1,4 +1,3 @@
-
 package com.example.androidexample.admin;
 
 import android.app.AlertDialog;
@@ -12,6 +11,14 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Spinner;
+import android.widget.EditText;
+import android.text.TextWatcher;
+import android.text.Editable;
+import com.android.volley.toolbox.StringRequest;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Locale;
 import android.widget.ArrayAdapter;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -38,6 +45,8 @@ public class ManageTripsActivity extends AppCompatActivity {
     private final int lightSage = Color.rgb(230, 238, 232);
     private LinearLayout tripsContainer;
     private Spinner statusSpinner;
+    private EditText searchInput;
+    private final ArrayList<JSONObject> allTrips = new ArrayList<>();
 
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density);
@@ -83,18 +92,40 @@ public class ManageTripsActivity extends AppCompatActivity {
         subtitle.setPadding(0, dp(3), 0, dp(15));
         root.addView(subtitle);
 
-        String[] filters = {"All Trips", "Planning", "Adventure", "Complete"};
+        // Search and filter all trips, including their homepage featured status.
+        searchInput = new EditText(this);
+        searchInput.setSingleLine(true);
+        searchInput.setHint("Search trips by name or location...");
+        searchInput.setTextSize(15);
+        searchInput.setPadding(dp(12), dp(8), dp(12), dp(8));
+        searchInput.setBackground(roundedBackground(cream, 12));
+        root.addView(searchInput, new LinearLayout.LayoutParams(-1, dp(50)));
+
+        String[] filters = {"All Trips", "Featured Only", "Not Featured", "Name A-Z", "Name Z-A"};
         statusSpinner = new Spinner(this);
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, filters);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item, filters);
         statusSpinner.setAdapter(adapter);
         statusSpinner.setBackground(roundedBackground(cream, 12));
-        root.addView(statusSpinner, new LinearLayout.LayoutParams(-1, dp(50)));
+        LinearLayout.LayoutParams spinnerParams = new LinearLayout.LayoutParams(-1, dp(50));
+        spinnerParams.setMargins(0, dp(8), 0, dp(8));
+        root.addView(statusSpinner, spinnerParams);
 
-        Button filterButton = button("APPLY FILTER");
-        LinearLayout.LayoutParams filterParams = new LinearLayout.LayoutParams(-1, dp(50));
-        filterParams.setMargins(0, dp(8), 0, dp(12));
-        root.addView(filterButton, filterParams);
-        filterButton.setOnClickListener(v -> loadTrips());
+        Button refreshButton = button("REFRESH TRIPS");
+        root.addView(refreshButton, new LinearLayout.LayoutParams(-1, dp(50)));
+        refreshButton.setOnClickListener(v -> loadTrips());
+        statusSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(android.widget.AdapterView<?> parent,
+                                                 android.view.View view, int position, long id) { displayTrips(); }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) { }
+        });
+        searchInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                displayTrips();
+            }
+            @Override public void afterTextChanged(Editable s) { }
+        });
 
         ScrollView scroll = new ScrollView(this);
         tripsContainer = new LinearLayout(this);
@@ -122,10 +153,8 @@ public class ManageTripsActivity extends AppCompatActivity {
         tripsContainer.removeAllViews();
         tripsContainer.addView(text("Loading trips...", 16, Color.WHITE, false));
 
-        String status = statusSpinner.getSelectedItemPosition() == 0 ? "" : statusSpinner.getSelectedItem().toString().toLowerCase(java.util.Locale.ROOT);
-
-        String url = BASE_URL + "/admin/trips" + (status.isEmpty() ? "" : "?status=" + status);
-
+        // Admin endpoint includes trips that are not public; those cannot be featured.
+        String url = BASE_URL + "/admin/trips";
         JsonObjectRequest request = new JsonObjectRequest(
                 Request.Method.GET, url, null,
                 response -> {
@@ -134,18 +163,22 @@ public class ManageTripsActivity extends AppCompatActivity {
                         showMessage("Could not read trips response. Check ApiResponse JSON format.");
                         return;
                     }
-                    displayTrips(trips);
+                    allTrips.clear();
+                    for (int i = 0; i < trips.length(); i++) {
+                        JSONObject trip = trips.optJSONObject(i);
+                        if (trip != null) allTrips.add(trip);
+                    }
+                    displayTrips();
                 },
                 error -> {
                     int code = error.networkResponse == null ? -1 : error.networkResponse.statusCode;
                     showMessage("Could not load trips" + (code == -1 ? " (network error)" : " (HTTP " + code + ")"));
                 }) {
-            @Override
-            public Map<String, String> getHeaders() throws AuthFailureError {
+            @Override public Map<String, String> getHeaders() throws AuthFailureError {
                 return authHeaders();
             }
         };
-
+        request.setShouldCache(false);
         Volley.newRequestQueue(this).add(request);
     }
 
@@ -166,68 +199,107 @@ public class ManageTripsActivity extends AppCompatActivity {
         return null;
     }
 
-    private void displayTrips(JSONArray trips) {
+    private void displayTrips() {
+        if (tripsContainer == null || searchInput == null || statusSpinner == null) return;
         tripsContainer.removeAllViews();
-
-        if (trips.length() == 0) {
-            tripsContainer.addView(text("No trips found for this filter.", 16, Color.WHITE, false));
+        String search = searchInput.getText().toString().trim().toLowerCase(Locale.ROOT);
+        int filter = statusSpinner.getSelectedItemPosition();
+        ArrayList<JSONObject> visible = new ArrayList<>();
+        for (JSONObject trip : allTrips) {
+            String title = firstNonEmpty(trip, "name", "title", "tripName");
+            String location = firstNonEmpty(trip, "location", "destination");
+            if (!title.toLowerCase(Locale.ROOT).contains(search) && !location.toLowerCase(Locale.ROOT).contains(search)) continue;
+            boolean featured = trip.optBoolean("featured", false);
+            if (filter == 1 && !featured) continue;
+            if (filter == 2 && featured) continue;
+            visible.add(trip);
+        }
+        if (filter == 3 || filter == 4) {
+            Collections.sort(visible, Comparator.comparing(t -> firstNonEmpty(t, "name", "title", "tripName"), String.CASE_INSENSITIVE_ORDER));
+            if (filter == 4) Collections.reverse(visible);
+        }
+        if (visible.isEmpty()) {
+            tripsContainer.addView(text("No matching trips found.", 16, Color.WHITE, false));
             return;
         }
+        for (JSONObject trip : visible) addTripCard(trip);
+    }
 
-        for (int i = 0; i < trips.length(); i++) {
-            JSONObject trip = trips.optJSONObject(i);
-            if (trip == null) continue;
+    private void addTripCard(JSONObject trip) {
+        long id = trip.optLong("id", -1);
+        String title = firstNonEmpty(trip, "name", "title", "tripName");
+        if (title.isEmpty()) title = "Trip #" + id;
+        final String tripTitle = title;
+        boolean featured = trip.optBoolean("featured", false);
+        // Backend schema exposes isPrivate as a string. Accept string or boolean JSON.
+        boolean isPrivate = "true".equalsIgnoreCase(trip.optString("isPrivate", "false"));
 
-            long id = trip.optLong("id", -1);
-            String title = firstNonEmpty(trip, "name", "title", "tripName");
-            if (title.isEmpty()) {
-                title = "Trip #" + (id == -1 ? (i + 1) : id);
-            }
-            final String tripTitle = title;
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(15), dp(14), dp(15), dp(14));
+        card.setBackground(roundedBackground(cream, 16));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.setMargins(0, 0, 0, dp(12));
 
-            LinearLayout card = new LinearLayout(this);
-            card.setOrientation(LinearLayout.VERTICAL);
-            card.setPadding(dp(15), dp(14), dp(15), dp(14));
-            card.setBackground(roundedBackground(cream, 16));
+        card.addView(text(title, 19, green, true));
+        if (id != -1) card.addView(text("Trip ID: " + id, 13, Color.DKGRAY, false));
+        String location = firstNonEmpty(trip, "location", "destination");
+        if (!location.isEmpty()) card.addView(text("Location: " + location, 14, green, false));
+        String status = firstNonEmpty(trip, "status", "tripStatus");
+        if (!status.isEmpty()) card.addView(text("Status: " + status, 14, green, false));
+        String description = firstNonEmpty(trip, "description");
+        if (!description.isEmpty()) card.addView(text(description, 14, Color.DKGRAY, false));
 
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-            params.setMargins(0, 0, 0, dp(12));
+        card.addView(text(featured ? "★ Featured on homepage" : "Not featured",
+                14, green, true));
+        if (isPrivate) card.addView(text("Private trip — cannot add to homepage",
+                13, Color.DKGRAY, false));
 
-            card.addView(text(title, 19, green, true));
+        Button detailsButton = button("VIEW DETAILS");
+        card.addView(detailsButton);
+        detailsButton.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle("Trip details")
+                .setMessage(trip.toString())
+                .setPositiveButton("CLOSE", null)
+                .show());
 
-            if (id != -1) {
-                card.addView(text("Trip ID: " + id, 13, Color.DKGRAY, false));
-            }
+        if (id != -1) {
+            Button featureButton = button(featured
+                    ? "REMOVE FROM HOMEPAGE" : "ADD TO HOMEPAGE");
+            featureButton.setEnabled(featured || !isPrivate);
+            card.addView(featureButton);
+            featureButton.setOnClickListener(v -> {
+                featureButton.setEnabled(false);
+                setFeatured(id, !featured, featureButton);
+            });
 
-            String status = firstNonEmpty(trip, "status", "tripStatus");
-            if (!status.isEmpty()) {
-                card.addView(text("Status: " + status, 14, green, false));
-            }
-
-            String description = firstNonEmpty(trip, "description", "destination");
-            if (!description.isEmpty()) {
-                card.addView(text(description, 14, Color.DKGRAY, false));
-            }
-
-            Button detailsButton = button("VIEW DETAILS");
-            card.addView(detailsButton);
-            detailsButton.setOnClickListener(v ->
-                    new AlertDialog.Builder(this)
-                            .setTitle("Trip details")
-                            .setMessage(trip.toString())
-                            .setPositiveButton("CLOSE", null)
-                            .show()
-            );
-
-            if (id != -1) {
-                Button deleteButton = button("DELETE TRIP");
-                card.addView(deleteButton);
-                deleteButton.setOnClickListener(v ->
-                        confirmDelete(id, tripTitle));
-            }
-
-            tripsContainer.addView(card, params);
+            Button deleteButton = button("DELETE TRIP");
+            card.addView(deleteButton);
+            deleteButton.setOnClickListener(v -> confirmDelete(id, tripTitle));
         }
+        tripsContainer.addView(card, params);
+    }
+
+    private void setFeatured(long id, boolean featured, Button featureButton) {
+        String url = BASE_URL + "/trip/" + id
+                + "/set-is-featured?isFeatured=" + featured;
+        StringRequest request = new StringRequest(Request.Method.PATCH, url,
+                response -> {
+                    Toast.makeText(this, featured ? "Added to homepage" : "Removed from homepage",
+                            Toast.LENGTH_SHORT).show();
+                    loadTrips();
+                },
+                error -> {
+                    featureButton.setEnabled(true);
+                    int code = error.networkResponse == null ? -1 : error.networkResponse.statusCode;
+                    Toast.makeText(this, "Could not update featured status" + (code == -1 ? " (network error)" : " (HTTP " + code + ")"),
+                            Toast.LENGTH_LONG).show();
+                }) {
+            @Override public Map<String, String> getHeaders() throws AuthFailureError {
+                return authHeaders();
+            }
+        };
+        Volley.newRequestQueue(this).add(request);
     }
 
     private String firstNonEmpty(JSONObject object, String... keys) {
