@@ -9,5 +9,7 @@ import java.util.List;
 public class ChatDto {
     private Long id;
     private ChatType type;
+    private String name;
+    private Long groupId;
     private List<String> participants;
 }

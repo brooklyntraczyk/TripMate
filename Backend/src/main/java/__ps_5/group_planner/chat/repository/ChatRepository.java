@@ -14,6 +14,8 @@ public interface ChatRepository extends JpaRepository<Chat, Long> {
     List<Chat> findByParticipantsId(Long accountId);
     boolean existsByIdAndParticipantsId(Long chatId, Long accountId);
 
+    Optional<Chat> findByTripGroupId(Long groupId);
+
     @Query("select c from Chat c join c.participants a1 join c.participants a2 " +
             "where c.type = :type and a1.id = :firstId and a2.id = :secondId")
     Optional<Chat> findDirectChat(@Param("type") ChatType type,
