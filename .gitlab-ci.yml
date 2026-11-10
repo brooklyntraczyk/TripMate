@@ -12,6 +12,9 @@ maven-build:
   stage: mavenbuild
   tags:
     - springboot_tag
+  before_script:
+    - export JAVA_HOME="/usr/lib/jvm/java-17-openjdk"
+    - export PATH="$JAVA_HOME/bin:$PATH"
   script:
     - cd Backend
     - mvn package
@@ -28,6 +31,9 @@ maven-test:
   stage: maventest
   tags:
     - springboot_tag
+  before_script:
+    - export JAVA_HOME="/usr/lib/jvm/java-17-openjdk"
+    - export PATH="$JAVA_HOME/bin:$PATH"
   script:
     - cd Backend
     - mvn test
@@ -41,6 +47,9 @@ auto-deploy:
   stage: mavendeploy
   tags:
     - springboot_tag
+  before_script:
+    - export JAVA_HOME="/usr/lib/jvm/java-17-openjdk"
+    - export PATH="$JAVA_HOME/bin:$PATH"
   script:
     - cd Backend
     - sudo mv target/*.jar /target/web-demo.jar
