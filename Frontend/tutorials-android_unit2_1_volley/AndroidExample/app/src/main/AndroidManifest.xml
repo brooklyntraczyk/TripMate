@@ -63,6 +63,9 @@
             android:name=".trips.MyTrips"
             android:exported="false" />
         <activity
+        android:name=".trips.GroupChatActivity"
+        android:exported="false" />
+        <activity
             android:name=".trips.EditTripActivity"
             android:exported="false" />
         <activity android:name=".trips.MyGroupsActivity"
