@@ -79,10 +79,8 @@ android-build:
     - android_tag
   before_script:
     - export GRADLE_USER_HOME=`pwd`/.gradle
-    - GRADLEW_PATH=$(find . -name gradlew -type f)
-    - echo "Found gradlew at: $GRADLEW_PATH"
-    - chmod +x "$GRADLEW_PATH"
-    - cd "$(dirname "$GRADLEW_PATH")"
+    - cd Frontend/tutorials-android_unit2_1_volley
+    - chmod +x gradlew
   script:
     - ./gradlew build
   only:
@@ -98,10 +96,8 @@ android-test:
     - android_tag
   before_script:
     - export GRADLE_USER_HOME=`pwd`/.gradle
-    - GRADLEW_PATH=$(find . -name gradlew -type f)
-    - echo "Found gradlew at: $GRADLEW_PATH"
-    - chmod +x "$GRADLEW_PATH"
-    - cd "$(dirname "$GRADLEW_PATH")"
+    - cd Frontend/tutorials-android_unit2_1_volley
+    - chmod +x gradlew
   script:
     - ./gradlew test
   only:
