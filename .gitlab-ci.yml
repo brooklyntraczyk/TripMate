@@ -7,7 +7,6 @@ stages:
 
 variables:
   JAVA_HOME: "/usr/lib/jvm/java-17-openjdk-17.0.20.1.1-1.2.el9.x86_64"
-  JAVACMD: "/usr/lib/jvm/java-17-openjdk-17.0.20.1.1-1.2.el9.x86_64/bin/java"
 
 maven-build:
   stage: mavenbuild
@@ -15,8 +14,10 @@ maven-build:
     - springboot_tag
   before_script:
     - export JAVA_HOME="/usr/lib/jvm/java-17-openjdk-17.0.20.1.1-1.2.el9.x86_64"
-    - export JAVACMD="/usr/lib/jvm/java-17-openjdk-17.0.20.1.1-1.2.el9.x86_64/bin/java"
     - export PATH="$JAVA_HOME/bin:$PATH"
+    - wget -q https://archive.apache.org/dist/maven/maven-3/3.9.6/binaries/apache-maven-3.9.6-bin.tar.gz
+    - tar xzf apache-maven-3.9.6-bin.tar.gz
+    - export PATH="$(pwd)/apache-maven-3.9.6/bin:$PATH"
     - mvn -version
   script:
     - cd Backend
@@ -36,8 +37,11 @@ maven-test:
     - springboot_tag
   before_script:
     - export JAVA_HOME="/usr/lib/jvm/java-17-openjdk-17.0.20.1.1-1.2.el9.x86_64"
-    - export JAVACMD="/usr/lib/jvm/java-17-openjdk-17.0.20.1.1-1.2.el9.x86_64/bin/java"
     - export PATH="$JAVA_HOME/bin:$PATH"
+    - wget -q https://archive.apache.org/dist/maven/maven-3/3.9.6/binaries/apache-maven-3.9.6-bin.tar.gz
+    - tar xzf apache-maven-3.9.6-bin.tar.gz
+    - export PATH="$(pwd)/apache-maven-3.9.6/bin:$PATH"
+    - mvn -version
   script:
     - cd Backend
     - mvn test
@@ -53,8 +57,10 @@ auto-deploy:
     - springboot_tag
   before_script:
     - export JAVA_HOME="/usr/lib/jvm/java-17-openjdk-17.0.20.1.1-1.2.el9.x86_64"
-    - export JAVACMD="/usr/lib/jvm/java-17-openjdk-17.0.20.1.1-1.2.el9.x86_64/bin/java"
     - export PATH="$JAVA_HOME/bin:$PATH"
+    - wget -q https://archive.apache.org/dist/maven/maven-3/3.9.6/binaries/apache-maven-3.9.6-bin.tar.gz
+    - tar xzf apache-maven-3.9.6-bin.tar.gz
+    - export PATH="$(pwd)/apache-maven-3.9.6/bin:$PATH"
   script:
     - cd Backend
     - sudo mv target/*.jar /target/web-demo.jar
