@@ -371,10 +371,13 @@ public class GroupDetailsActivity extends AppCompatActivity {
                 .addToRequestQueue(request);
     }
 
-    //delete the selected group
+    //delete the selected group - Jess added more error messages for debugging
     private void deleteGroup() {
 
         String url = "http://coms-3090-044.class.las.iastate.edu:8080/group/" + groupId;
+
+        Log.d("DELETE_GROUP", "Deleting group ID: " + groupId);
+        Log.d("DELETE_GROUP", "URL: " + url);
 
         JsonObjectRequest request = new JsonObjectRequest(
                 Request.Method.DELETE,
@@ -382,15 +385,27 @@ public class GroupDetailsActivity extends AppCompatActivity {
                 null,
 
                 response -> {
+                    Log.d("DELETE_GROUP", "Delete response: " + response);
+
                     Toast.makeText(this, "Group deleted!", Toast.LENGTH_SHORT).show();
                     finish();
                 },
 
                 error -> {
-                    int code = error.networkResponse != null
-                            ? error.networkResponse.statusCode : -1;
 
-                    Log.e("DELETE_GROUP", "Delete failed: " + code, error);
+                    int code = -1;
+                    String responseBody = "No response body";
+
+                    if (error.networkResponse != null) {
+                        code = error.networkResponse.statusCode;
+
+                        if (error.networkResponse.data != null) {
+                            responseBody = new String(error.networkResponse.data);
+                        }
+                    }
+
+                    Log.e("DELETE_GROUP", "Delete failed: " + code);
+                    Log.e("DELETE_GROUP", "Server response: " + responseBody, error);
 
                     statusMessage("Could not delete group: " + code);
                 }

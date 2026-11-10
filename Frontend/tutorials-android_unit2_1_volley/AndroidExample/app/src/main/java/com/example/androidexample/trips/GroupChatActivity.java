@@ -139,6 +139,7 @@ public class GroupChatActivity extends AppCompatActivity implements WebSocketLis
      */
     @Override
     public void onWebSocketMessage(String message) {
+        Log.d("CHAT_WEBSOCKET", message);
         runOnUiThread(() -> {
             try {
                 JSONObject json = new JSONObject(message);
@@ -146,7 +147,7 @@ public class GroupChatActivity extends AppCompatActivity implements WebSocketLis
                 String content = json.getString("content");
                 int senderId = json.optInt("senderId", -1);
 
-                addMessageToLayout(content, senderId);
+                addMessageToLayout(content, senderId, username);
 
             } catch (JSONException e) {
                 Log.e("CHAT_WS", "Could not parse message: " + message, e);
@@ -216,18 +217,17 @@ public class GroupChatActivity extends AppCompatActivity implements WebSocketLis
                         for (int i = 0; i < messageArray.length(); i++) {
                             JSONObject message =
                                     messageArray.getJSONObject(i);
+                            Log.d("CHAT_MESSAGE", message.toString());
 
                             String content =
                                     message.optString(
                                             "content",
                                             message.optString("message", ""));
 
-                            int senderId =
-                                    message.optInt(
-                                            "senderId",
-                                            message.optInt("sender_id", -1));
+                            int senderId = message.optInt("senderId", message.optInt("sender_id", -1));
+                            String senderUsername = message.optString("username", "Unknown");
 
-                            addMessageToLayout(content, senderId);
+                            addMessageToLayout(content, senderId, senderUsername);
                         }
 
                     } catch (JSONException e) {
@@ -247,19 +247,29 @@ public class GroupChatActivity extends AppCompatActivity implements WebSocketLis
         Volley.newRequestQueue(this).add(request);
     }
 
-    //helper method to add messages to linear layout chat - brook tweaked it
+    //helper method to add messages to linear layout chat for group chat
 
-    private void addMessageToLayout(String text, int senderId) {
+    private void addMessageToLayout(String text, int senderId, String senderUsername) {
 
         boolean isMine = senderId == myUserId;
 
-        //outer row controls message alignment
+        // Outer row controls message alignment
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(isMine ? Gravity.END : Gravity.START);
         row.setPadding(dp(10), dp(4), dp(10), dp(4));
 
-        //message bubble
+        // Container stacks username above message
+        LinearLayout messageContainer = new LinearLayout(this);
+        messageContainer.setOrientation(LinearLayout.VERTICAL);
+
+        // Username above message
+        TextView usernameView = new TextView(this);
+        usernameView.setText(senderUsername);
+        usernameView.setTextSize(12);
+        usernameView.setTextColor(Color.BLACK);
+
+        // Message bubble (your original code)
         TextView messageView = new TextView(this);
         messageView.setText(text);
         messageView.setTextSize(16);
@@ -268,19 +278,31 @@ public class GroupChatActivity extends AppCompatActivity implements WebSocketLis
         if (isMine) {
             messageView.setTextColor(Color.WHITE);
             messageView.setBackground(roundedBackground(Color.rgb(55, 95, 79), 18));
+            usernameView.setGravity(Gravity.END);
         } else {
             messageView.setTextColor(Color.rgb(55, 95, 79));
             messageView.setBackground(roundedBackground(Color.rgb(255, 247, 235), 18));
+            usernameView.setGravity(Gravity.START);
         }
 
-        //limit bubble width
+        // Limit bubble width
         int maxWidth = getResources().getDisplayMetrics().widthPixels - dp(90);
         messageView.setMaxWidth(maxWidth);
-        row.addView(messageView);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+
+        // Add username and message to container
+        messageContainer.addView(usernameView);
+        messageContainer.addView(messageView);
+
+        // Add container to aligned row
+        row.addView(messageContainer);
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+
         messages.addView(row, params);
     }
-
 
     //added by brook for UI help :3
     private int dp(int value) {
