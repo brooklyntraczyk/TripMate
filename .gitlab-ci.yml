@@ -79,6 +79,8 @@ android-build:
     - android_tag
   before_script:
     - export GRADLE_USER_HOME=`pwd`/.gradle
+    - pwd
+    - ls -la
     - chmod +x ./Frontend/gradlew
   script:
     - cd Frontend
