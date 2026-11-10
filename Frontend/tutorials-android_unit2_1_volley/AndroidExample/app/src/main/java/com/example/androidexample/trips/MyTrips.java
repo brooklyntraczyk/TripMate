@@ -11,7 +11,15 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 import android.graphics.drawable.GradientDrawable;
+import android.widget.Spinner;
+import android.widget.ArrayAdapter;
+import android.widget.AdapterView;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -29,6 +37,8 @@ public class MyTrips extends AppCompatActivity {
     private LinearLayout tripsLayout;
     private TextView statusText;
     private Button homeButton;
+    private final Set<String> ownedGroupInviteCodes = new HashSet<>();
+    private boolean groupsLoaded = false;
 
     private final String URL = "http://coms-3090-044.class.las.iastate.edu:8080/account/my-trips";
     //GET request
@@ -285,13 +295,77 @@ public class MyTrips extends AppCompatActivity {
             tripBox.addView(descriptionText);
             tripBox.addView(activitiesView);
             tripBox.addView(privateText);
-            tripBox.addView(editButton);
-
+            String inviteCode = trip.optString("inviteCode", "");
+            boolean isGroupOwner = groupsLoaded && !inviteCode.isEmpty() && ownedGroupInviteCodes.contains(inviteCode);
+            if (isGroupOwner) {
+                tripBox.addView(editButton);
+            }
             //add trip box to page
             tripsLayout.addView(tripBox);
 
         } catch (JSONException e) {
             Log.e("TRIP DISPLAY ERROR", e.toString());
         }
+    }
+
+    private void loadOwnedGroups() {
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080/group/my-groups";
+
+        long userId = getSharedPreferences("TripMate", MODE_PRIVATE).getLong("userId", -1);
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+
+                response -> {
+                    try {
+                        JSONObject json = new JSONObject(response);
+                        JSONArray groups = json.optJSONArray("data");
+
+                        ownedGroupInviteCodes.clear();
+
+                        if (groups != null && userId != -1) {
+                            for (int i = 0; i < groups.length(); i++) {
+                                JSONObject group = groups.getJSONObject(i);
+
+                                long ownerId = group.optLong("ownerId", -1);
+
+                                if (ownerId == userId) {
+                                    String inviteCode = group.optString("inviteCode", "");
+
+                                    if (!inviteCode.isEmpty()) {
+                                        ownedGroupInviteCodes.add(inviteCode);
+                                    }
+                                }
+                            }
+                        }
+
+                        groupsLoaded = true;
+                        makeGetReq();
+
+                    } catch (JSONException e) {
+                        Log.e("GROUP ERROR", "Could not read groups", e);
+                        statusText.setText("Could not check group ownership.");
+                    }
+                },
+
+                error -> {
+                    Log.e("GROUP ERROR", "Could not load groups", error);
+                    statusText.setText("Could not verify group ownership.");
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+
+                String token = getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "");
+
+                headers.put("Authorization", "Bearer " + token);
+                return headers;
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
     }
 }

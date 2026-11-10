@@ -101,10 +101,9 @@ public class ManageTripsActivity extends AppCompatActivity {
         searchInput.setBackground(roundedBackground(cream, 12));
         root.addView(searchInput, new LinearLayout.LayoutParams(-1, dp(50)));
 
-        String[] filters = {"All Trips", "Featured Only", "Not Featured", "Name A-Z", "Name Z-A"};
+        String[] filters = {"All Trips", "Featured Only", "Not Featured", "Public Only", "Private Only", "Name A-Z", "Name Z-A"};
         statusSpinner = new Spinner(this);
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_dropdown_item, filters);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, filters);
         statusSpinner.setAdapter(adapter);
         statusSpinner.setBackground(roundedBackground(cream, 12));
         LinearLayout.LayoutParams spinnerParams = new LinearLayout.LayoutParams(-1, dp(50));
@@ -208,21 +207,38 @@ public class ManageTripsActivity extends AppCompatActivity {
         for (JSONObject trip : allTrips) {
             String title = firstNonEmpty(trip, "name", "title", "tripName");
             String location = firstNonEmpty(trip, "location", "destination");
-            if (!title.toLowerCase(Locale.ROOT).contains(search) && !location.toLowerCase(Locale.ROOT).contains(search)) continue;
+
+            // Search by trip name or location
+            if (!title.toLowerCase(Locale.ROOT).contains(search) && !location.toLowerCase(Locale.ROOT).contains(search)) {
+                continue;
+            }
+            // Check featured and privacy status
             boolean featured = trip.optBoolean("featured", false);
-            if (filter == 1 && !featured) continue;
-            if (filter == 2 && featured) continue;
+            boolean isPrivate = Boolean.parseBoolean(trip.optString("isPrivate", "false"));
+            // Apply filters
+            if (filter == 1 && !featured) continue;  // Featured Only
+            if (filter == 2 && featured) continue;   // Not Featured
+            if (filter == 3 && isPrivate) continue;  // Public Only
+            if (filter == 4 && !isPrivate) continue; // Private Only
+
             visible.add(trip);
         }
-        if (filter == 3 || filter == 4) {
+        // Sort alphabetically
+        if (filter == 5 || filter == 6) {
             Collections.sort(visible, Comparator.comparing(t -> firstNonEmpty(t, "name", "title", "tripName"), String.CASE_INSENSITIVE_ORDER));
-            if (filter == 4) Collections.reverse(visible);
+            if (filter == 6) {
+                Collections.reverse(visible);
+            }
         }
+        // No matching trips
         if (visible.isEmpty()) {
             tripsContainer.addView(text("No matching trips found.", 16, Color.WHITE, false));
             return;
         }
-        for (JSONObject trip : visible) addTripCard(trip);
+        // Display matching trips
+        for (JSONObject trip : visible) {
+            addTripCard(trip);
+        }
     }
 
     private void addTripCard(JSONObject trip) {
@@ -231,54 +247,97 @@ public class ManageTripsActivity extends AppCompatActivity {
         if (title.isEmpty()) title = "Trip #" + id;
         final String tripTitle = title;
         boolean featured = trip.optBoolean("featured", false);
-        // Backend schema exposes isPrivate as a string. Accept string or boolean JSON.
-        boolean isPrivate = "true".equalsIgnoreCase(trip.optString("isPrivate", "false"));
+        // Check whether the trip is private
+        // Handles both string and boolean JSON values
+        boolean isPrivate = Boolean.parseBoolean(
+                trip.optString("isPrivate", "false")
+        );
 
+        // Create trip card
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(15), dp(14), dp(15), dp(14));
         card.setBackground(roundedBackground(cream, 16));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(-1, -2);
         params.setMargins(0, 0, 0, dp(12));
 
+        // Trip name
         card.addView(text(title, 19, green, true));
-        if (id != -1) card.addView(text("Trip ID: " + id, 13, Color.DKGRAY, false));
+
+        // Trip ID
+        if (id != -1) {
+            card.addView(text("Trip ID: " + id, 13, Color.DKGRAY, false));
+        }
+
+        // Location
         String location = firstNonEmpty(trip, "location", "destination");
-        if (!location.isEmpty()) card.addView(text("Location: " + location, 14, green, false));
+        if (!location.isEmpty()) {
+            card.addView(text("Location: " + location, 14, green, false));
+        }
+
+        // Trip status
         String status = firstNonEmpty(trip, "status", "tripStatus");
-        if (!status.isEmpty()) card.addView(text("Status: " + status, 14, green, false));
+        if (!status.isEmpty()) {
+            card.addView(text("Status: " + status, 14, green, false));
+        }
+
+        // Description
         String description = firstNonEmpty(trip, "description");
-        if (!description.isEmpty()) card.addView(text(description, 14, Color.DKGRAY, false));
+        if (!description.isEmpty()) {
+            card.addView(text(description, 14, Color.DKGRAY, false));
+        }
 
-        card.addView(text(featured ? "★ Featured on homepage" : "Not featured",
-                14, green, true));
-        if (isPrivate) card.addView(text("Private trip — cannot add to homepage",
-                13, Color.DKGRAY, false));
+        // Featured status
+        card.addView(text(featured ? "★ Featured on homepage" : "Not featured", 14, green, true
+        ));
 
+        // Public or private status
+        if (isPrivate) {
+            card.addView(text("Private Trip - Cannot Feature", 13, Color.DKGRAY, false
+            ));
+        } else {
+            card.addView(text("Public Trip", 13, green, false));
+        }
+
+        // View details button
         Button detailsButton = button("VIEW DETAILS");
         card.addView(detailsButton);
-        detailsButton.setOnClickListener(v -> new AlertDialog.Builder(this)
-                .setTitle("Trip details")
-                .setMessage(trip.toString())
-                .setPositiveButton("CLOSE", null)
-                .show());
+
+        detailsButton.setOnClickListener(v ->
+                new AlertDialog.Builder(this)
+                        .setTitle("Trip details")
+                        .setMessage(trip.toString())
+                        .setPositiveButton("CLOSE", null)
+                        .show()
+        );
 
         if (id != -1) {
-            Button featureButton = button(featured
-                    ? "REMOVE FROM HOMEPAGE" : "ADD TO HOMEPAGE");
-            featureButton.setEnabled(featured || !isPrivate);
-            card.addView(featureButton);
-            featureButton.setOnClickListener(v -> {
-                featureButton.setEnabled(false);
-                setFeatured(id, !featured, featureButton);
-            });
 
+            // Only public trips can be featured
+            if (!isPrivate) {
+                Button featureButton = button(featured ? "REMOVE FROM HOMEPAGE" : "ADD TO HOMEPAGE");
+
+                card.addView(featureButton);
+
+                featureButton.setOnClickListener(v -> {
+                    featureButton.setEnabled(false);
+                    setFeatured(id, !featured, featureButton);
+                });
+            }
+
+            // Delete trip button (available for both public and private)
             Button deleteButton = button("DELETE TRIP");
             card.addView(deleteButton);
-            deleteButton.setOnClickListener(v -> confirmDelete(id, tripTitle));
+
+            deleteButton.setOnClickListener(v ->
+                    confirmDelete(id, tripTitle));
         }
+
         tripsContainer.addView(card, params);
     }
+
 
     private void setFeatured(long id, boolean featured, Button featureButton) {
         String url = BASE_URL + "/trip/" + id

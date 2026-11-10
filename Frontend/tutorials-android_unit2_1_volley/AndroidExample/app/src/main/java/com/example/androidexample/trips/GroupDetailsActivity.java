@@ -39,6 +39,7 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
     private long groupId;
     private String groupName;
+    private boolean isOwner;
 
     private LinearLayout tripsList;
     private LinearLayout membersList;
@@ -84,8 +85,7 @@ public class GroupDetailsActivity extends AppCompatActivity {
         long ownerId = getIntent().getLongExtra("ownerId", -1);
 
         long currentUserId = getSharedPreferences("TripMate", MODE_PRIVATE).getLong("userId", -1);
-        boolean isOwner = ownerId != -1 && currentUserId != -1 && ownerId == currentUserId;
-
+        isOwner = ownerId != -1 && currentUserId != -1 && ownerId == currentUserId;
         if (groupId == -1) {
             finish();
             return;
@@ -151,7 +151,9 @@ public class GroupDetailsActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        tripsCard.addView(createTripButton);
+        if (isOwner) {
+            tripsCard.addView(createTripButton);
+        }
 
         LinearLayout.LayoutParams cardParams =
                 new LinearLayout.LayoutParams(-1, -2);
@@ -547,6 +549,9 @@ public class GroupDetailsActivity extends AppCompatActivity {
                         String tripName = trip.optString("tripName", "Unnamed Trip");
                         String location = trip.optString("location", "Not specified");
                         String description = trip.optString("description", "");
+                        long tripId = trip.optLong("id", -1);
+                        String maxPeople = trip.optString("maxPeople", "");
+                        String isPrivate = trip.optString("isPrivate", "false");
 
                         JSONArray datesArray = trip.optJSONArray("dates");
                         String dates = "Dates not specified";
@@ -598,6 +603,45 @@ public class GroupDetailsActivity extends AppCompatActivity {
                             descriptionText.setTextColor(Color.DKGRAY);
 
                             tripCard.addView(descriptionText);
+                        }
+
+                        // Only group owners can edit trips
+                        if (isOwner && tripId != -1) {
+
+                            Button editTripButton = createButton("EDIT TRIP", green);
+
+                            editTripButton.setOnClickListener(v -> {
+
+                                JSONArray activitiesArray = trip.optJSONArray("activities");
+                                StringBuilder activitiesText = new StringBuilder();
+
+                                if (activitiesArray != null) {
+                                    for (int j = 0; j < activitiesArray.length(); j++) {
+                                        if (j > 0) {
+                                            activitiesText.append(", ");
+                                        }
+                                        activitiesText.append(activitiesArray.optString(j));
+                                    }
+                                }
+
+                                Intent intent = new Intent(
+                                        GroupDetailsActivity.this,
+                                        EditTripActivity.class
+                                );
+
+                                intent.putExtra("tripId", tripId);
+                                intent.putExtra("tripName", tripName);
+                                intent.putExtra("location", location);
+                                intent.putExtra("maxPeople", maxPeople);
+                                intent.putExtra("description", description);
+                                intent.putExtra("isPrivate", isPrivate);
+                                intent.putExtra("dates", datesText.getText().toString().replace("Dates: ", ""));
+                                intent.putExtra("activities", activitiesText.toString());
+
+                                startActivity(intent);
+                            });
+
+                            tripCard.addView(editTripButton);
                         }
 
                         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
