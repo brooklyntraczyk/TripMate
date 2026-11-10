@@ -82,9 +82,11 @@ android-build:
     - android_tag
   before_script:
     - export GRADLE_USER_HOME=`pwd`/.gradle
-  script:
     - cd Frontend/tutorials-android_unit2_1_volley/AndroidExample
-    - gradle build
+    - gradle wrapper
+    - chmod +x gradlew
+  script:
+    - ./gradlew build
   only:
     refs:
       - main
@@ -98,9 +100,11 @@ android-test:
     - android_tag
   before_script:
     - export GRADLE_USER_HOME=`pwd`/.gradle
-  script:
     - cd Frontend/tutorials-android_unit2_1_volley/AndroidExample
-    - gradle test
+    - gradle wrapper
+    - chmod +x gradlew
+  script:
+    - ./gradlew test
   only:
     refs:
       - main
