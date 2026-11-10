@@ -291,13 +291,21 @@ public class CreateGroupActivity extends AppCompatActivity {
                     Request.Method.POST,
                     GROUP_URL,
                     body,
-
+//response body changed to create chat
                     response -> {
                         Log.d("CREATE_GROUP", "POST response: " + response);
-                        statusText.setText("Group created!");
 
-                        //return to My Groups, which refreshes in onResume
-                        finish();
+                        long groupId = response.optLong("data", -1);
+
+                        if (groupId == -1) {
+                            statusText.setText("Group created, but could not find its ID.");
+                            Log.e("CREATE_GROUP", "Could not find group ID: " + response);
+                            return;
+                        }
+
+                        statusText.setText("Group created! Setting up chat...");
+
+                        createGroupChat(groupId, token);
                     },
 
                     error -> {
@@ -334,6 +342,72 @@ public class CreateGroupActivity extends AppCompatActivity {
             createButton.setEnabled(true);
             statusText.setText("Could not create group request.");
         }
+    }
+
+    //Jess: adding group groupchats
+    private void createGroupChat(long groupId, String token) {
+
+        String chatURL = "http://coms-3090-044.class.las.iastate.edu:8080/chats/group/"
+                + groupId;
+
+        JsonObjectRequest chatRequest = new JsonObjectRequest(
+                Request.Method.POST,
+                chatURL,
+                null,
+
+                response -> {
+                    Log.d("CREATE_GROUP_CHAT", "Chat created: " + response);
+
+                    JSONObject chatData = response.optJSONObject("data");
+
+                    if (chatData == null) {
+                        statusText.setText("Could not retrieve chat information.");
+                        Log.e("GROUP_CHAT", "Missing data object: " + response);
+                        return;
+                    }
+
+                    int conversationId = chatData.optInt("id", -1);
+
+                    if (conversationId == -1) {
+                        statusText.setText("Could not retrieve chat ID.");
+                        Log.e("GROUP_CHAT", "Missing chat ID: " + response);
+                        return;
+                    }
+
+                    if (conversationId == -1) {
+                        statusText.setText("Chat created, but could not retrieve chat ID.");
+                        return;
+                    }
+
+                    Log.d("CREATE_GROUP_CHAT", "Conversation ID: " + conversationId);
+
+                    statusText.setText("Group and chat created!");
+
+                    finish();
+                },
+
+                error -> {
+                    statusText.setText("Group created, but chat setup failed.");
+
+                    if (error.networkResponse != null) {
+                        Log.e("CREATE_GROUP_CHAT",
+                                "Chat creation failed: "
+                                        + error.networkResponse.statusCode);
+                    } else {
+                        Log.e("CREATE_GROUP_CHAT", "Network error", error);
+                    }
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Authorization", "Bearer " + token);
+                return headers;
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(chatRequest);
     }
 
     //generate a random 8-character invite code

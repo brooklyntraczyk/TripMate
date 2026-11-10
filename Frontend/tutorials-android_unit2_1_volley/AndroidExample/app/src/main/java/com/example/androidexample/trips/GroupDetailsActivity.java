@@ -194,12 +194,7 @@ public class GroupDetailsActivity extends AppCompatActivity {
         mainLayout.addView(chatButton);
 
         chatButton.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    GroupDetailsActivity.this,
-                    GroupChatActivity.class
-            );
-            intent.putExtra("groupId", groupId);
-            startActivity(intent);
+            openGroupChat();
         });
 
         //edit group button
@@ -246,6 +241,134 @@ public class GroupDetailsActivity extends AppCompatActivity {
                 loadGroupTrips();
             }
         }
+    }
+
+    // finds users of groups, and then creates chat using
+    //helper method
+    private void openGroupChat() {
+
+        String token = getSharedPreferences("TripMate", MODE_PRIVATE)
+                .getString("jwt", "");
+
+        if (token.isEmpty()) {
+            statusMessage("Please log in again.");
+            return;
+        }
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080"
+                + "/group/" + groupId + "/accounts";
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+
+                response -> {
+                    Log.d("GROUP_CHAT", "Members response: " + response);
+
+                    JSONArray members = response.optJSONArray("data");
+
+                    if (members == null) {
+                        statusMessage("Could not retrieve group members.");
+                        return;
+                    }
+
+                    // Collect usernames
+                    for (int i = 0; i < members.length(); i++) {
+                        JSONObject member = members.optJSONObject(i);
+
+                        if (member != null) {
+                            String username = member.optString("username", "");
+
+                            Log.d("GROUP_CHAT", "Member: " + username);
+                        }
+                    }
+
+                    // Open or create the chat for this TripMate group
+                    createOrOpenGroupChat(token);
+                },
+
+                error -> {
+                    int code = error.networkResponse != null
+                            ? error.networkResponse.statusCode : -1;
+
+                    Log.e("GROUP_CHAT", "Could not retrieve members: " + code, error);
+                    statusMessage("Could not retrieve group members.");
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getGroupAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+    //creates group chat
+    private void createOrOpenGroupChat(String token) {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080"
+                + "/chats/group/" + groupId;
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.POST,
+                url,
+                null,
+
+                response -> {
+                    Log.d("GROUP_CHAT", "Chat response: " + response);
+
+                    JSONObject chatData = response.optJSONObject("data");
+
+                    if (chatData == null) {
+                        chatData = response;
+                    }
+
+                    int conversationId = chatData.optInt("id", -1);
+
+                    if (conversationId == -1) {
+                        statusMessage("Could not retrieve chat ID.");
+                        return;
+                    }
+
+                    long currentUserId = getSharedPreferences("TripMate", MODE_PRIVATE)
+                            .getLong("userId", -1);
+
+                    Intent intent = new Intent(
+                            GroupDetailsActivity.this,
+                            GroupChatActivity.class
+                    );
+
+                    intent.putExtra("conversationId", conversationId);
+                    intent.putExtra("myUserId", (int) currentUserId);
+                    intent.putExtra("token", token);
+
+                    String username = getSharedPreferences("TripMate", MODE_PRIVATE)
+                            .getString("username", "");
+
+                    intent.putExtra("username", username);
+
+                    startActivity(intent);
+                },
+
+                error -> {
+                    int code = error.networkResponse != null
+                            ? error.networkResponse.statusCode : -1;
+
+                    Log.e("GROUP_CHAT", "Chat request failed: " + code, error);
+                    statusMessage("Could not open group chat.");
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getGroupAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
     }
 
     //delete the selected group
