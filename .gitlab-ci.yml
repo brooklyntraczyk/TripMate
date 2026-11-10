@@ -79,10 +79,9 @@ android-build:
     - android_tag
   before_script:
     - export GRADLE_USER_HOME=`pwd`/.gradle
-    - ls -la Frontend
-    - chmod +x ./Frontend/gradlew
+    - chmod +x ./Frontend/tutorials-android_unit2_1_volley/gradlew
   script:
-    - cd Frontend
+    - cd Frontend/tutorials-android_unit2_1_volley
     - ./gradlew build
   only:
     refs:
@@ -97,9 +96,9 @@ android-test:
     - android_tag
   before_script:
     - export GRADLE_USER_HOME=`pwd`/.gradle
-    - chmod +x ./Frontend/gradlew
+    - chmod +x ./Frontend/tutorials-android_unit2_1_volley/gradlew
   script:
-    - cd Frontend
+    - cd Frontend/tutorials-android_unit2_1_volley
     - ./gradlew test
   only:
     refs:
