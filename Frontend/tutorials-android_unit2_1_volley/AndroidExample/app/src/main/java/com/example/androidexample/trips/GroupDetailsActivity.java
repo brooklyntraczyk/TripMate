@@ -189,6 +189,19 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
         mainLayout.addView(membersCard, cardParams);
 
+        //groupChat button
+        Button chatButton = createButton("CHAT WITH GROUP", green);
+        mainLayout.addView(chatButton);
+
+        chatButton.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    GroupDetailsActivity.this,
+                    GroupChatActivity.class
+            );
+            intent.putExtra("groupId", groupId);
+            startActivity(intent);
+        });
+
         //edit group button
         if (isOwner) {
             Button editGroupButton = createButton("EDIT GROUP", green);
