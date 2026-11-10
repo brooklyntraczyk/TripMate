@@ -83,9 +83,12 @@ android-build:
   before_script:
     - export GRADLE_USER_HOME=`pwd`/.gradle
     - cd Frontend/tutorials-android_unit2_1_volley/AndroidExample
-    - wget -q https://services.gradle.org/distributions/gradle-8.0-bin.zip
-    - unzip -q gradle-8.0-bin.zip
-    - export PATH=`pwd`/gradle-8.0/bin:$PATH
+    - GRADLE_URL=$(grep distributionUrl gradle/wrapper/gradle-wrapper.properties | cut -d'=' -f2- | tr -d '\r')
+    - echo "Downloading exact Gradle version from: $GRADLE_URL"
+    - wget -q "$GRADLE_URL" -O gradle-dist.zip
+    - unzip -q gradle-dist.zip
+    - GRADLE_DIR=$(ls -d gradle-*/ | head -n 1)
+    - export PATH=`pwd`/$GRADLE_DIR/bin:$PATH
     - gradle wrapper
     - chmod +x gradlew
   script:
@@ -104,9 +107,11 @@ android-test:
   before_script:
     - export GRADLE_USER_HOME=`pwd`/.gradle
     - cd Frontend/tutorials-android_unit2_1_volley/AndroidExample
-    - wget -q https://services.gradle.org/distributions/gradle-8.0-bin.zip
-    - unzip -q gradle-8.0-bin.zip
-    - export PATH=`pwd`/gradle-8.0/bin:$PATH
+    - GRADLE_URL=$(grep distributionUrl gradle/wrapper/gradle-wrapper.properties | cut -d'=' -f2- | tr -d '\r')
+    - wget -q "$GRADLE_URL" -O gradle-dist.zip
+    - unzip -q gradle-dist.zip
+    - GRADLE_DIR=$(ls -d gradle-*/ | head -n 1)
+    - export PATH=`pwd`/$GRADLE_DIR/bin:$PATH
     - gradle wrapper
     - chmod +x gradlew
   script:
