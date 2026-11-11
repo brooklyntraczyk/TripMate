@@ -12,6 +12,10 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import android.widget.ImageView;
 import android.content.res.ColorStateList;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.MotionEvent;
+import android.widget.HorizontalScrollView;
 
 import android.widget.Toast;
 
@@ -48,8 +52,46 @@ public class HomeActivity extends AppCompatActivity {
     private boolean showOlderAnnouncements = false;
     private final String announcementUrl = "http://coms-3090-044.class.las.iastate.edu:8080/announcement";
     private AnnouncementWebSocketManager announcementWebSocketManager;
+    //featured trips
+    private LinearLayout featuredTripsList;
+    private TextView featuredStatus;
+    private HorizontalScrollView featuredScroll;
+
+    private final Handler carouselHandler = new Handler(Looper.getMainLooper());
+    private boolean carouselRunning = false;
+    private long pauseCarouselUntil = 0;
+
+    private final String featuredUrl = "http://coms-3090-044.class.las.iastate.edu:8080/trip/all-featured";
 
     private String token;
+
+    //slowly move the featured row while the homepage is visible
+    private final Runnable carouselTask = new Runnable() {
+        @Override
+        public void run() {
+            if (!carouselRunning || featuredScroll == null) {
+                return;
+            }
+
+            if (System.currentTimeMillis() >= pauseCarouselUntil
+                    && featuredTripsList.getChildCount() > 1) {
+
+                int maxScroll = Math.max(0, featuredTripsList.getWidth() - featuredScroll.getWidth() + featuredScroll.getPaddingLeft() + featuredScroll.getPaddingRight());
+
+                if (maxScroll > 0) {
+                    if (featuredScroll.getScrollX() >= maxScroll) {
+                        //pause at the end before returning to the beginning
+                        featuredScroll.smoothScrollTo(0, 0);
+                        pauseCarouselUntil = System.currentTimeMillis() + 4000;
+                    } else {
+                        featuredScroll.scrollBy(dp(1), 0);
+                    }
+                }
+            }
+
+            carouselHandler.postDelayed(this, 50);
+        }
+    };
 
 
     //convert dp to pixels
@@ -138,7 +180,54 @@ public class HomeActivity extends AppCompatActivity {
         contentLayout.addView(welcomeText);
         contentLayout.addView(announcementsLayout);
 
-        //featured trips will be added here later
+        //featured trips section
+        TextView featuredTitle = new TextView(this);
+        featuredTitle.setText("Find your next adventure");
+        featuredTitle.setTextSize(24);
+        featuredTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        featuredTitle.setTextColor(Color.WHITE);
+        featuredTitle.setPadding(0, dp(24), 0, dp(4));
+        contentLayout.addView(featuredTitle);
+
+        TextView featuredSubtitle = new TextView(this);
+        featuredSubtitle.setText("Public trips picked by TripMate admins");
+        featuredSubtitle.setTextSize(14);
+        featuredSubtitle.setTextColor(cream);
+        featuredSubtitle.setPadding(0, 0, 0, dp(12));
+        contentLayout.addView(featuredSubtitle);
+
+        featuredStatus = new TextView(this);
+        featuredStatus.setText("Loading featured trips...");
+        featuredStatus.setTextColor(cream);
+        featuredStatus.setTextSize(14);
+        contentLayout.addView(featuredStatus);
+
+        featuredScroll = new HorizontalScrollView(this);
+        featuredScroll.setHorizontalScrollBarEnabled(false);
+        featuredScroll.setFillViewport(false);
+
+        featuredTripsList = new LinearLayout(this);
+        featuredTripsList.setOrientation(LinearLayout.HORIZONTAL);
+        featuredTripsList.setPadding(0, dp(4), 0, dp(12));
+
+        featuredScroll.addView(featuredTripsList);
+
+        contentLayout.addView(featuredScroll, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        //let users swipe freely, then wait before automatically moving again
+        featuredScroll.setOnTouchListener((view, event) -> {
+            pauseCarouselUntil = System.currentTimeMillis() + 8000;
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                carouselHandler.removeCallbacks(carouselTask);
+            } else if (event.getActionMasked() == MotionEvent.ACTION_UP || event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+                carouselHandler.removeCallbacks(carouselTask);
+                if (carouselRunning) {
+                    carouselHandler.postDelayed(carouselTask, 50);
+                }
+            }
+            //false allows the scroll view to handle the swipe normally
+            return false;
+        });
 
         scrollView.addView(contentLayout);
 
@@ -506,6 +595,208 @@ public class HomeActivity extends AppCompatActivity {
         };
 
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);
+    }
+
+    //refresh featured trips whenever the user returns to the homepage
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadFeaturedTrips();
+        carouselRunning = true;
+        pauseCarouselUntil = System.currentTimeMillis() + 4000;
+        carouselHandler.removeCallbacks(carouselTask);
+        carouselHandler.postDelayed(carouselTask, 50);
+    }
+
+    @Override
+    protected void onPause() {
+        carouselRunning = false;
+        carouselHandler.removeCallbacks(carouselTask);
+        super.onPause();
+    }
+
+    //get the trips selected by admins
+    private void loadFeaturedTrips() {
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                featuredUrl,
+                null,
+
+                response -> {
+                    JSONArray trips = response.optJSONArray("data");
+
+                    if (trips == null) {
+                        featuredStatus.setVisibility(android.view.View.VISIBLE);
+                        featuredStatus.setText("Could not read featured trips.");
+                        Log.e("FEATURED_TRIPS", "Unexpected response: " + response);
+                        return;
+                    }
+
+                    featuredTripsList.removeAllViews();
+                    featuredScroll.scrollTo(0, 0);
+
+                    for (int i = 0; i < trips.length(); i++) {
+                        JSONObject trip = trips.optJSONObject(i);
+
+                        if (trip != null) {
+                            addFeaturedTripCard(trip);
+                        }
+                    }
+
+                    boolean empty = featuredTripsList.getChildCount() == 0;
+
+                    featuredStatus.setVisibility(empty ? android.view.View.VISIBLE : android.view.View.GONE);
+
+                    featuredStatus.setText("No featured trips yet. Check back soon!");
+                },
+
+                error -> {
+                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+
+                    featuredStatus.setVisibility(android.view.View.VISIBLE);
+                    featuredStatus.setText(code == -1 ? "Could not connect to load featured trips." : "Could not load featured trips: " + code);
+                    Log.e("FEATURED_TRIPS", "GET failed: " + code, error);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        //refresh from the server rather than showing an old cached selection
+        request.setShouldCache(false);
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+    //create one rounded trip card using its existing information
+    private void addFeaturedTripCard(JSONObject trip) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(18), dp(18), dp(18), dp(18));
+        card.setBackground(roundedBackground(cream, 20));
+
+        //show most of one card and a little of the next on a phone
+        int screenWidth = getResources().getDisplayMetrics().widthPixels;
+        int cardWidth = Math.min(dp(300), Math.max(dp(180), screenWidth - dp(76)));
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(cardWidth, LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.setMarginEnd(dp(12));
+
+        TextView badge = new TextView(this);
+        badge.setText("★ ADMIN PICK");
+        badge.setTextSize(12);
+        badge.setTextColor(green);
+        badge.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        badge.setPadding(0, 0, 0, dp(12));
+
+        TextView name = new TextView(this);
+        name.setText(tripText(trip, "tripName", "Unnamed trip"));
+        name.setTextSize(23);
+        name.setTextColor(green);
+        name.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        name.setMaxLines(2);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+
+        TextView location = new TextView(this);
+        location.setText(tripText(trip, "location", "Location not provided"));
+        location.setTextSize(16);
+        location.setTextColor(Color.DKGRAY);
+        location.setPadding(0, dp(8), 0, dp(8));
+
+        TextView dates = new TextView(this);
+        String dateText = joinTripValues(trip.optJSONArray("dates"), " – ");
+        dates.setText(dateText.isEmpty() ? "Dates to be announced" : dateText);
+        dates.setTextSize(14);
+        dates.setTextColor(green);
+
+        TextView description = new TextView(this);
+        description.setText(tripText(trip, "description", "Explore this featured adventure."));
+        description.setTextSize(15);
+        description.setTextColor(Color.DKGRAY);
+        description.setPadding(0, dp(12), 0, dp(12));
+        description.setMaxLines(3);
+        description.setEllipsize(android.text.TextUtils.TruncateAt.END);
+
+        card.addView(badge);
+        card.addView(name);
+        card.addView(location);
+        card.addView(dates);
+        card.addView(description);
+
+        String activities = joinTripValues(trip.optJSONArray("activities"), " • ");
+
+        if (!activities.isEmpty()) {
+            TextView activityText = new TextView(this);
+            activityText.setText(activities);
+            activityText.setTextSize(13);
+            activityText.setTextColor(green);
+            activityText.setMaxLines(2);
+            activityText.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            card.addView(activityText);
+        }
+
+        //show the full existing details when a card is tapped
+        card.setOnClickListener(v -> {
+            String details =
+                    "Location: " + tripText(trip, "location", "Not provided")
+                            + "\n\nDates: "
+                            + (dateText.isEmpty() ? "Not provided" : dateText)
+                            + "\n\n"
+                            + tripText(trip, "description", "No description provided.")
+                            + (activities.isEmpty() ? "" : "\n\nActivities: " + activities);
+
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle(tripText(trip, "tripName", "Trip details"))
+                    .setMessage(details)
+                    .setPositiveButton("CLOSE", null)
+                    .show();
+        });
+
+        card.setFocusable(true);
+        featuredTripsList.addView(card, params);
+    }
+
+    //avoid displaying the word "null" for missing fields
+    private String tripText(JSONObject trip, String key, String fallback) {
+        if (trip.isNull(key)) {
+            return fallback;
+        }
+
+        String value = trip.optString(key, "").trim();
+
+        return value.isEmpty() || value.equalsIgnoreCase("null") ? fallback : value;
+    }
+
+    //format existing date and activity arrays
+    private String joinTripValues(JSONArray values, String separator) {
+        if (values == null) {
+            return "";
+        }
+
+        StringBuilder result = new StringBuilder();
+
+        for (int i = 0; i < values.length(); i++) {
+            if (values.isNull(i)) {
+                continue;
+            }
+
+            String value = values.optString(i, "").trim();
+
+            if (value.isEmpty()) {
+                continue;
+            }
+
+            if (result.length() > 0) {
+                result.append(separator);
+            }
+
+            result.append(value);
+        }
+
+        return result.toString();
     }
 
 
