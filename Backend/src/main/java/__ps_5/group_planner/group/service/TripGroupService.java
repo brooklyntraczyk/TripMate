@@ -13,6 +13,7 @@ import __ps_5.group_planner.group.request.CreateTripGroupRequest;
 import __ps_5.group_planner.group.request.UpdateTripGroupRequest;
 import __ps_5.group_planner.many_to_many_entities.AccountTripGroup;
 import __ps_5.group_planner.many_to_many_entities.AccountTripGroupRepository;
+import __ps_5.group_planner.trip.dto.TripDto;
 import __ps_5.group_planner.trip.entity.Trip;
 import __ps_5.group_planner.trip.mapper.TripMapper;
 import __ps_5.group_planner.trip.repository.TripRepository;
@@ -66,6 +67,15 @@ public class TripGroupService {
                 .toList();
     }
 
+    public List<TripDto> getAllGroupTrips(Long groupId) {
+        TripGroup group = tripGroupRepository.findById(groupId)
+                .orElseThrow(() -> new EntityNotFoundException("Group with id " + groupId + " was not found"));
+
+        List<Trip> trips = tripRepository.findAllByTripGroupId(groupId);
+
+        return trips.stream().map(this::convertToTripDto).toList();
+    }
+
     @Transactional
     public Long createGroup(CreateTripGroupRequest request, String ownerUsername) throws EntityNotFoundException {
         Account owner = accountRepository.findByUsername(ownerUsername)
@@ -75,6 +85,8 @@ public class TripGroupService {
         tripGroup.setOwner(owner);
         tripGroup.setOwnerId(owner.getId());
         tripGroup.setCreatedAt(LocalDateTime.now().toString());
+
+        tripGroup.setNumOfMembers(1);
 
         tripGroupRepository.save(tripGroup);
 
@@ -115,6 +127,15 @@ public class TripGroupService {
             throw new AccessDeniedException("You are not the owner of this group");
         }
 
+        String newInviteCode = request.getInviteCode();
+        if (newInviteCode != null && !newInviteCode.isBlank()) {
+            tripGroupRepository.findByInviteCode(newInviteCode).ifPresent(existingGroup -> {
+                if (!existingGroup.getId().equals(groupId)) {
+                    throw new IllegalStateException("Invite code '" + newInviteCode + "' is already in use by another group.");
+                }
+            });
+        }
+
         tripGroupMapper.updateEntityFromRequest(request, tripGroup);
         tripGroupRepository.save(tripGroup);
     }
@@ -139,6 +160,19 @@ public class TripGroupService {
                 .orElseThrow(() -> new EntityNotFoundException("You are not a member of this group"));
 
         tripGroup.getAccounts().remove(accountTripGroup);
+
+        if (tripGroup.getNumOfMembers() > 0) {
+            tripGroup.setNumOfMembers(tripGroup.getNumOfMembers() - 1);
+        }
+        tripGroupRepository.save(tripGroup);
+    }
+
+    @Transactional
+    public void addAccountToGroupWithInviteCode(String inviteCode, String accountUsername) throws EntityNotFoundException {
+        TripGroup tripGroup = tripGroupRepository.findByInviteCode(inviteCode)
+                .orElseThrow(() -> new EntityNotFoundException("Group with invite code '" + inviteCode + "' was not found"));
+
+        addAccountToGroup(tripGroup.getId(), accountUsername);
     }
 
     @Transactional
@@ -165,13 +199,24 @@ public class TripGroupService {
             throw new IllegalStateException("Account is already added to this group.");
         }
 
+        if (tripGroup.getNumOfMembers() >= tripGroup.getMaxMembers()) {
+            throw new IllegalStateException("Group is at max capacity.");
+        }
+
         AccountTripGroup accGroup = new AccountTripGroup();
         accGroup.setJoinedAt(LocalDateTime.now());
 
         tripGroup.addAccountTripGroup(accGroup);
         acc.addAccountGroup(accGroup);
 
+        tripGroup.setNumOfMembers(tripGroup.getNumOfMembers() + 1);
+
         accountTripGroupRepository.save(accGroup);
+        tripGroupRepository.save(tripGroup);
+    }
+
+    private TripDto convertToTripDto(Trip trip) {
+        return tripMapper.toDto(trip);
     }
 
     public TripGroupDto convertToDto(TripGroup tripGroup) {
