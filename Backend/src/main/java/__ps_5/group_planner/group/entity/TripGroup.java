@@ -56,4 +56,14 @@ public class TripGroup {
         this.accounts.add(accountTripGroup);
         accountTripGroup.setTripGroup(this);
     }
+
+    public void incrementNumOfMembers() {
+        this.numOfMembers++;
+    }
+
+    public void decrementNumOfMembers() {
+        if (this.numOfMembers > 0) {
+            this.numOfMembers--;
+        }
+    }
 }
