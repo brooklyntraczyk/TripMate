@@ -152,6 +152,12 @@ public class ChatService {
         }
     }
 
+
+    @Transactional
+    public void deleteChatForGroup(Long groupId) {
+        chatRepository.findByTripGroupId(groupId).ifPresent(chatRepository::delete);
+    }
+
     @Transactional
     public MessageDto editMessage(Long messageId, Long accountId, String newContent) {
         Message message = messageRepository.findById(messageId)
@@ -172,6 +178,7 @@ public class ChatService {
         }
         messageRepository.delete(message);
     }
+
 
     private Chat findEditableGroupChat(Long chatId, Long accountId) {
         Chat chat = chatRepository.findById(chatId)
