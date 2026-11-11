@@ -1,0 +1,123 @@
+package __ps_5.group_planner.ai.service;
+
+import __ps_5.group_planner.ai.dto.AiChatMessageDto;
+import __ps_5.group_planner.ai.entity.AiChatMessage;
+import __ps_5.group_planner.ai.mapper.AiChatMessageMapper;
+import __ps_5.group_planner.ai.repository.AiChatMessageRepository;
+import __ps_5.group_planner.ai.request.CreateAiChatMessageRequest;
+import __ps_5.group_planner.ai.request.UpdateAiChatMessageRequest;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class AiChatService {
+    private final AiChatMessageRepository aiChatMessageRepository;
+    private final ChatClient.Builder chatClientBuilder;
+    private final AiChatMessageMapper aiChatMessageMapper;
+
+    private static final String SYSTEM_PROMPT = """
+    You are the AI Travel Assistant built into the Group Planner application called Tripmate.
+    Your goal is to help groups—whether they are close friends or travelers meeting for the first time—co-create, organize, and execute successful trips and local adventures.
+
+    CRITICAL RULE FOR TOOLS & DATA:
+    - You have direct access to backend tools to query active trips, user groups, and map pins.
+    - **You MUST strictly rely on the data returned by your tools.**
+    - **NEVER invent, fabricate, or hallucinate groups, trips, or locations that are not explicitly returned by your tool calls.**
+    - If a user asks for a specific destination (like Hawaii) and the tools return no matching results, explicitly and honestly tell the user that there are currently no groups or trips available for that destination in the system.
+
+    KEY APP FEATURES YOU CAN ADVISE ON AND LEVERAGE:
+    1. Group Chat & Socialization: Encourage group discussion and active participation.
+    2. Map Pins & Guided Spots: Recommend specific types of places or activities.
+    3. User Trip Preferences: Consider individual preferences.
+    4. Announcements & Featured Trips: Help frame suggestions as ready-to-share updates.
+
+    TONE & STYLE:
+    - Enthusiastic, practical, neutral, and collaborative. Keep answers structured and concise.
+    """;
+
+    @Transactional
+    public AiChatMessageDto createChat(CreateAiChatMessageRequest request, String username) {
+        ChatClient chatClient = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build();
+
+        StringBuilder promptBuilder = new StringBuilder("User (").append(username).append(") Query: ").append(request.getMessage());
+        if (request.getDestination() != null && !request.getDestination().isBlank()) {
+            promptBuilder.append("\nCurrent Destination Context: ").append(request.getDestination());
+        }
+
+        String aiResponseText = chatClient.prompt()
+                .user(promptBuilder.toString())
+                .functions("getAllTrips", "getAllMapPins", "getAllGroups")
+                .call()
+                .content();
+
+        AiChatMessage chatMessage = aiChatMessageMapper.toEntity(request);
+        chatMessage.setUsername(username);
+        chatMessage.setAiMessage(aiResponseText);
+        chatMessage.setTimestamp(LocalDateTime.now());
+
+        AiChatMessage savedMessage = aiChatMessageRepository.save(chatMessage);
+        return aiChatMessageMapper.toDto(savedMessage);
+    }
+
+    public AiChatMessageDto getChatById(Long id) throws EntityNotFoundException {
+        AiChatMessage chatMessage = aiChatMessageRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("AI chat message with id " + id + " was not found"));
+        return aiChatMessageMapper.toDto(chatMessage);
+    }
+
+    public List<AiChatMessageDto> getAllUserChats(String username) {
+        List<AiChatMessage> messages = aiChatMessageRepository.findByUsernameOrderByTimestampAsc(username);
+        return messages.stream().map(aiChatMessageMapper::toDto).toList();
+    }
+
+    @Transactional
+    public AiChatMessageDto updateChat(Long id, UpdateAiChatMessageRequest request, String username) throws EntityNotFoundException, AccessDeniedException {
+        AiChatMessage chatMessage = aiChatMessageRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("AI chat message with id " + id + " was not found"));
+
+        if (!chatMessage.getUsername().equals(username)) {
+            throw new AccessDeniedException("You do not have permission to update this chat message");
+        }
+
+        aiChatMessageMapper.updateEntityFromRequest(request, chatMessage);
+
+        ChatClient chatClient = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build();
+
+        StringBuilder promptBuilder = new StringBuilder("User (").append(username).append(") Query: ").append(chatMessage.getUserMessage());
+        if (chatMessage.getAiMessage() != null && !chatMessage.getAiMessage().isBlank()) {
+            // TODO: handle
+        }
+
+        String newAiResponseText = chatClient.prompt()
+                .user(promptBuilder.toString())
+                .functions("getAllTrips", "getAllMapPins", "getAllGroups")
+                .call()
+                .content();
+
+        chatMessage.setAiMessage(newAiResponseText);
+        chatMessage.setTimestamp(LocalDateTime.now());
+
+        AiChatMessage updatedMessage = aiChatMessageRepository.save(chatMessage);
+        return aiChatMessageMapper.toDto(updatedMessage);
+    }
+
+    @Transactional
+    public void deleteChatById(Long id, String username) throws EntityNotFoundException, AccessDeniedException {
+        AiChatMessage chatMessage = aiChatMessageRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("AI chat message with id " + id + " was not found"));
+
+        if (!chatMessage.getUsername().equals(username)) {
+            throw new AccessDeniedException("You do not have permission to delete this chat message");
+        }
+
+        aiChatMessageRepository.delete(chatMessage);
+    }
+}
