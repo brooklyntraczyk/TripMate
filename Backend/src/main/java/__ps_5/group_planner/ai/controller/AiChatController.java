@@ -23,32 +23,11 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/ai/chats")
+@RequestMapping("/api/ai/chat")
 @RequiredArgsConstructor
 @Tag(name = "AI Chat Controller", description = "Endpoints for managing AI chat interactions")
 public class AiChatController {
-
     private final AiChatService aiChatService;
-
-    @PostMapping
-    @Operation(summary = "Create an AI chat interaction", description = "Given a create chat request payload, queries the AI, and saves the conversation history.")
-    @ApiResponses(value = {
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
-                    description = "Chat created successfully",
-                    content = @Content(schema = @Schema(implementation = AiChatMessageDto.class))),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Account not found")
-    })
-    public ResponseEntity<ApiResponse> createChat(
-            @Valid @RequestBody CreateAiChatMessageRequest request,
-            @AuthenticationPrincipal AccountDetails currentUser) {
-        try {
-            String username = currentUser != null ? currentUser.getUsername() : "Anonymous";
-            AiChatMessageDto chatDto = aiChatService.createChat(request, username);
-            return ResponseEntity.ok(new ApiResponse("AI chat interaction created successfully", chatDto));
-        } catch (EntityNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
-        }
-    }
 
     @GetMapping("/{id}")
     @Operation(summary = "Get chat by id", description = "Given a chat interaction ID, gets the stored prompt and response")
@@ -81,6 +60,26 @@ public class AiChatController {
             String username = currentUser != null ? currentUser.getUsername() : "Anonymous";
             List<AiChatMessageDto> chats = aiChatService.getAllUserChats(username);
             return ResponseEntity.ok(new ApiResponse("User chat history found", chats));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
+    @PostMapping
+    @Operation(summary = "Create an AI chat interaction", description = "Given a create chat request payload, queries the AI, and saves the conversation history.")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    description = "Chat created successfully",
+                    content = @Content(schema = @Schema(implementation = AiChatMessageDto.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Account not found")
+    })
+    public ResponseEntity<ApiResponse> createChat(
+            @Valid @RequestBody CreateAiChatMessageRequest request,
+            @AuthenticationPrincipal AccountDetails currentUser) {
+        try {
+            String username = currentUser != null ? currentUser.getUsername() : "Anonymous";
+            AiChatMessageDto chatDto = aiChatService.createChat(request, username);
+            return ResponseEntity.ok(new ApiResponse("AI chat interaction created successfully", chatDto));
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
         }

@@ -6,6 +6,5 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UpdateAiChatMessageRequest {
-    private String userMessage;
-    private String destination;
+    private String message;
 }

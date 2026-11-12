@@ -1,5 +1,7 @@
 package __ps_5.group_planner.ai.service;
 
+import __ps_5.group_planner.account.entity.Account;
+import __ps_5.group_planner.account.repository.AccountRepository;
 import __ps_5.group_planner.ai.dto.AiChatMessageDto;
 import __ps_5.group_planner.ai.entity.AiChatMessage;
 import __ps_5.group_planner.ai.mapper.AiChatMessageMapper;
@@ -20,6 +22,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AiChatService {
     private final AiChatMessageRepository aiChatMessageRepository;
+    private final AccountRepository accountRepository;
     private final ChatClient.Builder chatClientBuilder;
     private final AiChatMessageMapper aiChatMessageMapper;
 
@@ -43,30 +46,6 @@ public class AiChatService {
     - Enthusiastic, practical, neutral, and collaborative. Keep answers structured and concise.
     """;
 
-    @Transactional
-    public AiChatMessageDto createChat(CreateAiChatMessageRequest request, String username) {
-        ChatClient chatClient = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build();
-
-        StringBuilder promptBuilder = new StringBuilder("User (").append(username).append(") Query: ").append(request.getMessage());
-        if (request.getDestination() != null && !request.getDestination().isBlank()) {
-            promptBuilder.append("\nCurrent Destination Context: ").append(request.getDestination());
-        }
-
-        String aiResponseText = chatClient.prompt()
-                .user(promptBuilder.toString())
-                .functions("getAllTrips", "getAllMapPins", "getAllGroups")
-                .call()
-                .content();
-
-        AiChatMessage chatMessage = aiChatMessageMapper.toEntity(request);
-        chatMessage.setUsername(username);
-        chatMessage.setAiMessage(aiResponseText);
-        chatMessage.setTimestamp(LocalDateTime.now());
-
-        AiChatMessage savedMessage = aiChatMessageRepository.save(chatMessage);
-        return aiChatMessageMapper.toDto(savedMessage);
-    }
-
     public AiChatMessageDto getChatById(Long id) throws EntityNotFoundException {
         AiChatMessage chatMessage = aiChatMessageRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("AI chat message with id " + id + " was not found"));
@@ -74,8 +53,35 @@ public class AiChatService {
     }
 
     public List<AiChatMessageDto> getAllUserChats(String username) {
-        List<AiChatMessage> messages = aiChatMessageRepository.findByUsernameOrderByTimestampAsc(username);
+        accountRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException("Account with username " + username + " was not found"));
+
+        List<AiChatMessage> messages = aiChatMessageRepository.findByAccountUsernameOrderByTimestampAsc(username);
         return messages.stream().map(aiChatMessageMapper::toDto).toList();
+    }
+
+    @Transactional
+    public AiChatMessageDto createChat(CreateAiChatMessageRequest request, String username) {
+        Account account = accountRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException("Account with username " + username + " was not found"));
+
+        ChatClient chatClient = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build();
+
+        String prompt = String.format("User (%s) Query: %s", username, request.getMessage());
+
+        String aiResponseText = chatClient.prompt()
+                .user(prompt)
+                .functions("getAllTrips", "getAllMapPins", "getAllGroups")
+                .call()
+                .content();
+
+        AiChatMessage chatMessage = aiChatMessageMapper.toEntity(request);
+        chatMessage.setAccount(account);
+        chatMessage.setAiMessage(aiResponseText);
+        chatMessage.setTimestamp(LocalDateTime.now());
+
+        AiChatMessage savedMessage = aiChatMessageRepository.save(chatMessage);
+        return aiChatMessageMapper.toDto(savedMessage);
     }
 
     @Transactional
@@ -83,7 +89,7 @@ public class AiChatService {
         AiChatMessage chatMessage = aiChatMessageRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("AI chat message with id " + id + " was not found"));
 
-        if (!chatMessage.getUsername().equals(username)) {
+        if (!chatMessage.getAccount().getUsername().equals(username)) {
             throw new AccessDeniedException("You do not have permission to update this chat message");
         }
 
@@ -91,13 +97,10 @@ public class AiChatService {
 
         ChatClient chatClient = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build();
 
-        StringBuilder promptBuilder = new StringBuilder("User (").append(username).append(") Query: ").append(chatMessage.getUserMessage());
-        if (chatMessage.getAiMessage() != null && !chatMessage.getAiMessage().isBlank()) {
-            // TODO: handle
-        }
+        String prompt = String.format("User (%s) Query: %s", username, chatMessage.getUserMessage());
 
         String newAiResponseText = chatClient.prompt()
-                .user(promptBuilder.toString())
+                .user(prompt)
                 .functions("getAllTrips", "getAllMapPins", "getAllGroups")
                 .call()
                 .content();
@@ -114,7 +117,7 @@ public class AiChatService {
         AiChatMessage chatMessage = aiChatMessageRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("AI chat message with id " + id + " was not found"));
 
-        if (!chatMessage.getUsername().equals(username)) {
+        if (!chatMessage.getAccount().getUsername().equals(username)) {
             throw new AccessDeniedException("You do not have permission to delete this chat message");
         }
 

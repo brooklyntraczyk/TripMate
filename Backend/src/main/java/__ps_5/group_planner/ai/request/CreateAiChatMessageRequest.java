@@ -9,5 +9,4 @@ import lombok.Setter;
 public class CreateAiChatMessageRequest {
     @NotBlank
     private String message;
-    private String destination;
 }
