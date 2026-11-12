@@ -6,7 +6,9 @@ import __ps_5.group_planner.ai.dto.AiChatMessageDto;
 import __ps_5.group_planner.ai.entity.AiChatMessage;
 import __ps_5.group_planner.ai.mapper.AiChatMessageMapper;
 import __ps_5.group_planner.ai.repository.AiChatMessageRepository;
+import __ps_5.group_planner.ai.request.CompromiseRequest;
 import __ps_5.group_planner.ai.request.CreateAiChatMessageRequest;
+import __ps_5.group_planner.ai.request.ItineraryRequest;
 import __ps_5.group_planner.ai.request.UpdateAiChatMessageRequest;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -66,7 +68,6 @@ public class AiChatService {
                 .orElseThrow(() -> new EntityNotFoundException("Account with username " + username + " was not found"));
 
         ChatClient chatClient = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build();
-
         String prompt = String.format("User (%s) Query: %s", username, request.getMessage());
 
         String aiResponseText = chatClient.prompt()
@@ -96,7 +97,6 @@ public class AiChatService {
         aiChatMessageMapper.updateEntityFromRequest(request, chatMessage);
 
         ChatClient chatClient = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build();
-
         String prompt = String.format("User (%s) Query: %s", username, chatMessage.getUserMessage());
 
         String newAiResponseText = chatClient.prompt()
@@ -122,5 +122,74 @@ public class AiChatService {
         }
 
         aiChatMessageRepository.delete(chatMessage);
+    }
+
+    @Transactional
+    public AiChatMessageDto getSuggestionsAndSave(String destination, String username) {
+        String prompt = String.format(
+                "Give me 3 unique, fun activities for a group trip to %s. Keep it short and engaging.",
+                destination
+        );
+        String aiResponse = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build()
+                .prompt().user(prompt).call().content();
+
+        return saveSpecializedChat("Get suggestions for destination: " + destination, aiResponse, username);
+    }
+
+    @Transactional
+    public AiChatMessageDto getPackingListAndSave(String destination, String season, String activityType, String username) {
+        String prompt = String.format(
+                "Generate a smart packing list for a group trip to %s during %s, focusing on %s activities. " +
+                        "Divide the list into two clear categories: 'Group Shared Items' (like coolers, gear, or navigation tools) " +
+                        "and 'Individual Essentials'. Keep it concise.",
+                destination, season, activityType
+        );
+        String aiResponse = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build()
+                .prompt().user(prompt).call().content();
+
+        return saveSpecializedChat(String.format("Get packing list for %s (%s, %s activities)", destination, season, activityType), aiResponse, username);
+    }
+
+    @Transactional
+    public AiChatMessageDto generateItineraryAndSave(ItineraryRequest request, String username) {
+        String prompt = String.format(
+                "Create a %d-day itinerary for a group trip to %s. Focus on these interests: %s. " +
+                        "Format it clearly with Day 1, Day 2, etc., keeping descriptions concise.",
+                request.getDays(), request.getDestination(), request.getInterests()
+        );
+        String aiResponse = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build()
+                .prompt().user(prompt).call().content();
+
+        return saveSpecializedChat(String.format("Generate %d-day itinerary for %s focusing on %s", request.getDays(), request.getDestination(), request.getInterests()), aiResponse, username);
+    }
+
+    @Transactional
+    public AiChatMessageDto resolveCompromiseAndSave(CompromiseRequest request, String username) {
+        String ideasJoined = String.join(", ", request.getConflictingIdeas());
+        String prompt = String.format(
+                "A travel group cannot agree on what to do and has these conflicting preferences: [%s]. " +
+                        "Act as a neutral travel mediator. Suggest 2 creative compromises or a hybrid itinerary " +
+                        "that blends these ideas so everyone is happy.",
+                ideasJoined
+        );
+        String aiResponse = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build()
+                .prompt().user(prompt).call().content();
+
+        return saveSpecializedChat("Resolve compromise for conflicting ideas: " + ideasJoined, aiResponse, username);
+    }
+
+    @Transactional
+    public AiChatMessageDto saveSpecializedChat(String userQuery, String aiResponseText, String username) {
+        Account account = accountRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException("Account with username " + username + " was not found"));
+
+        AiChatMessage chatMessage = new AiChatMessage();
+        chatMessage.setAccount(account);
+        chatMessage.setUserMessage(userQuery);
+        chatMessage.setAiMessage(aiResponseText);
+        chatMessage.setTimestamp(LocalDateTime.now());
+
+        AiChatMessage savedMessage = aiChatMessageRepository.save(chatMessage);
+        return aiChatMessageMapper.toDto(savedMessage);
     }
 }

@@ -2,7 +2,9 @@ package __ps_5.group_planner.ai.controller;
 
 import __ps_5.group_planner.account.security.accounts.AccountDetails;
 import __ps_5.group_planner.ai.dto.AiChatMessageDto;
+import __ps_5.group_planner.ai.request.CompromiseRequest;
 import __ps_5.group_planner.ai.request.CreateAiChatMessageRequest;
+import __ps_5.group_planner.ai.request.ItineraryRequest;
 import __ps_5.group_planner.ai.request.UpdateAiChatMessageRequest;
 import __ps_5.group_planner.ai.service.AiChatService;
 import __ps_5.group_planner.response.ApiResponse;
@@ -19,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -29,15 +32,24 @@ import java.util.List;
 public class AiChatController {
     private final AiChatService aiChatService;
 
+    private String getAuthenticatedUsername(AccountDetails currentUser) {
+        if (currentUser == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User is not authenticated");
+        }
+        return currentUser.getUsername();
+    }
+
     @GetMapping("/{id}")
     @Operation(summary = "Get chat by id", description = "Given a chat interaction ID, gets the stored prompt and response")
     @ApiResponses(value = {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
                     description = "Chat found",
                     content = @Content(schema = @Schema(implementation = AiChatMessageDto.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Unauthorized"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Chat not found")
     })
-    public ResponseEntity<ApiResponse> getChatById(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse> getChatById(@PathVariable Long id, @AuthenticationPrincipal AccountDetails currentUser) {
+        getAuthenticatedUsername(currentUser);
         try {
             AiChatMessageDto chatDto = aiChatService.getChatById(id);
             return ResponseEntity.ok(new ApiResponse("AI chat found", chatDto));
@@ -53,11 +65,12 @@ public class AiChatController {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
                     description = "Chats found",
                     content = @Content(schema = @Schema(implementation = AiChatMessageDto.class, type = "array"))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Unauthorized"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Account not found")
     })
     public ResponseEntity<ApiResponse> getAllUserChats(@AuthenticationPrincipal AccountDetails currentUser) {
         try {
-            String username = currentUser != null ? currentUser.getUsername() : "Anonymous";
+            String username = getAuthenticatedUsername(currentUser);
             List<AiChatMessageDto> chats = aiChatService.getAllUserChats(username);
             return ResponseEntity.ok(new ApiResponse("User chat history found", chats));
         } catch (EntityNotFoundException e) {
@@ -71,13 +84,14 @@ public class AiChatController {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
                     description = "Chat created successfully",
                     content = @Content(schema = @Schema(implementation = AiChatMessageDto.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Unauthorized"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Account not found")
     })
     public ResponseEntity<ApiResponse> createChat(
             @Valid @RequestBody CreateAiChatMessageRequest request,
             @AuthenticationPrincipal AccountDetails currentUser) {
         try {
-            String username = currentUser != null ? currentUser.getUsername() : "Anonymous";
+            String username = getAuthenticatedUsername(currentUser);
             AiChatMessageDto chatDto = aiChatService.createChat(request, username);
             return ResponseEntity.ok(new ApiResponse("AI chat interaction created successfully", chatDto));
         } catch (EntityNotFoundException e) {
@@ -89,15 +103,16 @@ public class AiChatController {
     @Operation(summary = "Update an AI chat message", description = "Given a chat ID and update request body, updates the query and refreshes the AI response.")
     @ApiResponses(value = {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Chat updated successfully"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Chat not found"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "You do not have permission to update this chat")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Unauthorized"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "You do not have permission to update this chat"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Chat not found")
     })
     public ResponseEntity<ApiResponse> updateChat(
             @PathVariable Long id,
             @RequestBody UpdateAiChatMessageRequest request,
             @AuthenticationPrincipal AccountDetails currentUser) {
         try {
-            String username = currentUser != null ? currentUser.getUsername() : "Anonymous";
+            String username = getAuthenticatedUsername(currentUser);
             AiChatMessageDto updated = aiChatService.updateChat(id, request, username);
             return ResponseEntity.ok(new ApiResponse("AI chat update was successful", updated));
         } catch (EntityNotFoundException e) {
@@ -111,14 +126,15 @@ public class AiChatController {
     @Operation(summary = "Delete an AI chat interaction", description = "Given a chat ID and verification, deletes the saved chat record.")
     @ApiResponses(value = {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Chat deletion success"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Chat not found"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "You do not have permission to delete this chat")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Unauthorized"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "You do not have permission to delete this chat"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Chat not found")
     })
     public ResponseEntity<ApiResponse> deleteChatById(
             @PathVariable Long id,
             @AuthenticationPrincipal AccountDetails currentUser) {
         try {
-            String username = currentUser != null ? currentUser.getUsername() : "Anonymous";
+            String username = getAuthenticatedUsername(currentUser);
             aiChatService.deleteChatById(id, username);
             return ResponseEntity.ok(new ApiResponse("AI chat message was deleted", null));
         } catch (EntityNotFoundException e) {
@@ -128,53 +144,61 @@ public class AiChatController {
         }
     }
 
-//    @GetMapping("/suggestions")
-//    public String getSuggestions(@RequestParam String destination) {
-//        String prompt = String.format(
-//                "Give me 3 unique, fun activities for a group trip to %s. Keep it short and engaging.",
-//                destination
-//        );
-//
-//        return ChatClient.create(chatModel).prompt().user(prompt).call().content();
-//    }
-//
-//    @GetMapping("/packing-list")
-//    public String getPackingList(
-//            @RequestParam String destination,
-//            @RequestParam String season,
-//            @RequestParam String activityType) {
-//        String prompt = String.format(
-//                "Generate a smart packing list for a group trip to %s during %s, focusing on %s activities. " +
-//                        "Divide the list into two clear categories: 'Group Shared Items' (like coolers, gear, or navigation tools) " +
-//                        "and 'Individual Essentials'. Keep it concise.",
-//                destination, season, activityType
-//        );
-//
-//        return ChatClient.create(chatModel).prompt().user(prompt).call().content();
-//    }
-//
-//    @PostMapping("/itinerary")
-//    public String generateItinerary(@RequestBody ItineraryRequest request) {
-//        String prompt = String.format(
-//                "Create a %d-day itinerary for a group trip to %s. Focus on these interests: %s. " +
-//                        "Format it clearly with Day 1, Day 2, etc., keeping descriptions concise.",
-//                request.getDays(), request.getDestination(), request.getInterests()
-//        );
-//
-//        return ChatClient.create(chatModel).prompt().user(prompt).call().content();
-//    }
-//
-//    @PostMapping("/compromise")
-//    public String resolveCompromise(@RequestBody CompromiseRequest request) {
-//        String ideasJoined = String.join(", ", request.getConflictingIdeas());
-//
-//        String prompt = String.format(
-//                "A travel group cannot agree on what to do and has these conflicting preferences: [%s]. " +
-//                        "Act as a neutral travel mediator. Suggest 2 creative compromises or a hybrid itinerary " +
-//                        "that blends these ideas so everyone is happy.",
-//                ideasJoined
-//        );
-//
-//        return ChatClient.create(chatModel).prompt().user(prompt).call().content();
-//    }
+    @GetMapping("/suggestions")
+    @Operation(summary = "Get destination suggestions", description = "Returns activity suggestions and saves them to user history")
+    public ResponseEntity<ApiResponse> getSuggestions(
+            @RequestParam String destination,
+            @AuthenticationPrincipal AccountDetails currentUser) {
+        try {
+            String username = getAuthenticatedUsername(currentUser);
+            AiChatMessageDto savedChat = aiChatService.getSuggestionsAndSave(destination, username);
+            return ResponseEntity.ok(new ApiResponse("Destination suggestions retrieved and saved successfully", savedChat));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
+    @GetMapping("/packing-list")
+    @Operation(summary = "Generate packing list", description = "Returns a packing list and saves it to user history")
+    public ResponseEntity<ApiResponse> getPackingList(
+            @RequestParam String destination,
+            @RequestParam String season,
+            @RequestParam String activityType,
+            @AuthenticationPrincipal AccountDetails currentUser) {
+        try {
+            String username = getAuthenticatedUsername(currentUser);
+            AiChatMessageDto savedChat = aiChatService.getPackingListAndSave(destination, season, activityType, username);
+            return ResponseEntity.ok(new ApiResponse("Packing list generated and saved successfully", savedChat));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
+    @PostMapping("/itinerary")
+    @Operation(summary = "Generate itinerary", description = "Creates an itinerary and saves it to user history")
+    public ResponseEntity<ApiResponse> generateItinerary(
+            @RequestBody ItineraryRequest request,
+            @AuthenticationPrincipal AccountDetails currentUser) {
+        try {
+            String username = getAuthenticatedUsername(currentUser);
+            AiChatMessageDto savedChat = aiChatService.generateItineraryAndSave(request, username);
+            return ResponseEntity.ok(new ApiResponse("Itinerary generated and saved successfully", savedChat));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
+    @PostMapping("/compromise")
+    @Operation(summary = "Resolve travel compromise", description = "Mediates conflicting group ideas and saves the result to user history")
+    public ResponseEntity<ApiResponse> resolveCompromise(
+            @RequestBody CompromiseRequest request,
+            @AuthenticationPrincipal AccountDetails currentUser) {
+        try {
+            String username = getAuthenticatedUsername(currentUser);
+            AiChatMessageDto savedChat = aiChatService.resolveCompromiseAndSave(request, username);
+            return ResponseEntity.ok(new ApiResponse("Compromise suggestions generated and saved successfully", savedChat));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
 }
