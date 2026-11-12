@@ -82,14 +82,14 @@ public class HomeActivity extends AppCompatActivity {
                     if (featuredScroll.getScrollX() >= maxScroll) {
                         //pause at the end before returning to the beginning
                         featuredScroll.smoothScrollTo(0, 0);
-                        pauseCarouselUntil = System.currentTimeMillis() + 4000;
+                        pauseCarouselUntil = System.currentTimeMillis() + 1000;
                     } else {
                         featuredScroll.scrollBy(dp(1), 0);
                     }
                 }
             }
 
-            carouselHandler.postDelayed(this, 50);
+            carouselHandler.postDelayed(this, 60);
         }
     };
 
@@ -222,7 +222,7 @@ public class HomeActivity extends AppCompatActivity {
             } else if (event.getActionMasked() == MotionEvent.ACTION_UP || event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
                 carouselHandler.removeCallbacks(carouselTask);
                 if (carouselRunning) {
-                    carouselHandler.postDelayed(carouselTask, 50);
+                    carouselHandler.postDelayed(carouselTask, 60);
                 }
             }
             //false allows the scroll view to handle the swipe normally
@@ -603,9 +603,9 @@ public class HomeActivity extends AppCompatActivity {
         super.onResume();
         loadFeaturedTrips();
         carouselRunning = true;
-        pauseCarouselUntil = System.currentTimeMillis() + 4000;
+        pauseCarouselUntil = System.currentTimeMillis() + 1000;
         carouselHandler.removeCallbacks(carouselTask);
-        carouselHandler.postDelayed(carouselTask, 50);
+        carouselHandler.postDelayed(carouselTask, 60);
     }
 
     @Override
