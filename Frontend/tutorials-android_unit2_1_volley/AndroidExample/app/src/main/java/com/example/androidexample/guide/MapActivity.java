@@ -11,6 +11,10 @@ import android.util.Log;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.TextView;
+import android.graphics.drawable.GradientDrawable;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -53,7 +57,11 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
 
    private TextView location_info;
 
-   private ConstraintLayout background;
+    private LinearLayout background;
+
+    private Button viewLocation;
+
+    private TextView selectedTitle;
 
    private Button create_pin;
    private Button delete_pin;
@@ -75,72 +83,226 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.map_activity);
 
-        //jwt stuff
-        android.content.SharedPreferences prefs = getSharedPreferences("TripMate", MODE_PRIVATE);
+        // JWT stuff
+        android.content.SharedPreferences prefs =
+                getSharedPreferences("TripMate", MODE_PRIVATE);
+
         token = prefs.getString("jwt", null);
 
-        locationClient = LocationServices.getFusedLocationProviderClient(this);
-        mapView = findViewById(R.id.mapView);
-        background = findViewById(R.id.map_layout);
-        home = findViewById(R.id.map_home);
-        title = findViewById(R.id.map_title);
-        location_info = findViewById(R.id.location_info);
-//        create_pin = findViewById(R.id.create_pin_map);
-//        delete_pin = findViewById(R.id.del_pin_map);
+        locationClient =
+                LocationServices.getFusedLocationProviderClient(this);
 
-        //set UI
+        // MAIN BACKGROUND
+        background = new LinearLayout(this);
+        background.setOrientation(LinearLayout.VERTICAL);
         background.setBackgroundColor(Color.rgb(150, 170, 160));
-        title.setGravity(Gravity.CENTER);
-        title.setTextSize(25);
+
+        // HEADER
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setGravity(Gravity.CENTER);
+        header.setPadding(dp(10), dp(8), dp(10), dp(8));
+
+        header.setBackgroundColor(Color.rgb(255, 247, 235));
+
+        title = new TextView(this);
+        title.setText("Trips Near You!");
+        title.setTextSize(23);
         title.setTypeface(DEFAULT_BOLD);
         title.setTextColor(Color.rgb(55, 95, 79));
-        location_info.setTextSize(15);
-        location_info.setTextColor(Color.BLACK);
-        location_info.setText("Click a pin to see location infomation");
+        title.setGravity(Gravity.CENTER);
 
+        TextView subtitle = new TextView(this);
+        subtitle.setText("Explore places shared by travelers");
+        subtitle.setTextSize(12);
+        subtitle.setTextColor(Color.rgb(100, 120, 108));
+        subtitle.setGravity(Gravity.CENTER);
 
+        header.addView(title);
+        header.addView(subtitle);
+
+        background.addView(header,
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        dp(75)
+                ));
+
+        // MAP CONTAINER
+        FrameLayout mapContainer = new FrameLayout(this);
+
+        mapView = new MapView(this);
+
+        mapContainer.addView(mapView,
+                new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.MATCH_PARENT
+                ));
+
+        // Small instruction on map
+        TextView mapHint = new TextView(this);
+        mapHint.setText("  Tap a pin to explore  ");
+        mapHint.setTextSize(12);
+        mapHint.setTextColor(Color.rgb(55, 95, 79));
+        mapHint.setPadding(dp(10), dp(7), dp(10), dp(7));
+
+        mapHint.setBackground(createBackground(
+                Color.rgb(255, 247, 235), 20));
+
+        FrameLayout.LayoutParams hintParams =
+                new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.WRAP_CONTENT,
+                        FrameLayout.LayoutParams.WRAP_CONTENT,
+                        Gravity.TOP | Gravity.START
+                );
+
+        hintParams.setMargins(dp(12), dp(12), 0, 0);
+
+        mapContainer.addView(mapHint, hintParams);
+
+        background.addView(mapContainer,
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        0,
+                        1
+                ));
+
+        // LOCATION INFORMATION CARD
+        LinearLayout locationCard = new LinearLayout(this);
+        locationCard.setOrientation(LinearLayout.VERTICAL);
+        locationCard.setPadding(dp(18), dp(15), dp(18), dp(15));
+
+        locationCard.setBackground(createBackground(
+                Color.rgb(255, 247, 235), 22));
+
+        LinearLayout.LayoutParams cardParams =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+
+        cardParams.setMargins(dp(12), dp(12), dp(12), dp(5));
+
+        // Small label
+        TextView cardLabel = new TextView(this);
+        cardLabel.setText("SELECTED LOCATION");
+        cardLabel.setTextSize(11);
+        cardLabel.setTypeface(DEFAULT_BOLD);
+        cardLabel.setTextColor(Color.rgb(120, 140, 128));
+
+        // Location title
+        selectedTitle = new TextView(this);
+        selectedTitle.setText("No location selected");
+        selectedTitle.setTextSize(19);
+        selectedTitle.setTypeface(DEFAULT_BOLD);
+        selectedTitle.setTextColor(Color.rgb(55, 95, 79));
+        selectedTitle.setPadding(0, dp(5), 0, dp(4));
+
+        // Location description
+        location_info = new TextView(this);
+        location_info.setText("Click a pin on the map to see its details.");
+        location_info.setTextSize(14);
+        location_info.setTextColor(Color.rgb(75, 85, 78));
+
+        // View location button
+        viewLocation = new Button(this);
+        viewLocation.setText("View Location");
+        viewLocation.setTextColor(Color.WHITE);
+        viewLocation.setTextSize(14);
+        viewLocation.setAllCaps(false);
+        viewLocation.setTypeface(DEFAULT_BOLD);
+
+        viewLocation.setBackground(createBackground(
+                Color.rgb(55, 95, 79), 30));
+
+        viewLocation.setEnabled(false);
+        viewLocation.setAlpha(0.5f);
+
+        LinearLayout.LayoutParams buttonParams =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        dp(45)
+                );
+
+        buttonParams.setMargins(0, dp(12), 0, 0);
+
+        locationCard.addView(cardLabel);
+        locationCard.addView(selectedTitle);
+        locationCard.addView(location_info);
+        locationCard.addView(viewLocation, buttonParams);
+
+        background.addView(locationCard, cardParams);
+
+        // BOTTOM NAVIGATION
+        LinearLayout bottom = new LinearLayout(this);
+        bottom.setGravity(Gravity.CENTER);
+        bottom.setPadding(dp(10), dp(5), dp(10), dp(10));
+
+        home = new Button(this);
+        home.setText("⌂   Home");
+        home.setTextSize(14);
+        home.setTextColor(Color.WHITE);
+        home.setAllCaps(false);
+        home.setTypeface(DEFAULT_BOLD);
+
+        home.setBackground(createBackground(
+                Color.rgb(55, 95, 79), 35));
+
+        LinearLayout.LayoutParams homeParams =
+                new LinearLayout.LayoutParams(
+                        dp(150),
+                        dp(45)
+                );
+
+        bottom.addView(home, homeParams);
+
+        background.addView(bottom,
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        dp(60)
+                ));
+
+        // SET SCREEN
+        setContentView(background);
+
+        // INITIALIZE MAP
         mapView.onCreate(savedInstanceState);
         mapView.getMapAsync(this);
 
-        //home button listener
+        // HOME BUTTON
         home.setOnClickListener(view -> {
             Intent intent = new Intent(this, HomeActivity.class);
             startActivity(intent);
         });
 
-//        //Location button listener
-//        seeLocation.setOnClickListener(view -> {
-//            if (selectedLocation != null) {
-//                Intent intent = new Intent(this, GuideLocationActivity.class);
-//
-//                try {
-//                    intent.putExtra("id", selectedLocation.getInt("id"));
-//                    intent.putExtra("title", selectedLocation.getString("title"));
-//                    intent.putExtra("description", selectedLocation.getString("description"));
-//
-//                    startActivity(intent);
-//
-//                } catch (JSONException e) {
-//                    e.printStackTrace();
-//                }
-//            } else {
-//                location_info.setText("Please click a location first!");
-//            }
-//        });
+        // VIEW LOCATION BUTTON
+        viewLocation.setOnClickListener(view -> {
 
-//        //create pin button listener
-//        create_pin.setOnClickListener(view -> {
-//            Intent intent = new Intent(this, CreateMapPin.class);
-//            startActivity(intent);
-//        });
-//
-//        //create pin button listener
-//        delete_pin.setOnClickListener(view -> {
-//           deletePin();
-//        });
-   }
+            if (selectedLocation != null) {
+
+                Intent intent = new Intent(
+                        this, GuideLocationActivity.class);
+
+                try {
+                    intent.putExtra(
+                            "id", selectedLocation.getInt("id"));
+
+                    intent.putExtra(
+                            "title", selectedLocation.getString("title"));
+
+                    intent.putExtra(
+                            "description",
+                            selectedLocation.getString("description"));
+
+                    startActivity(intent);
+
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
+
+            }
+        });
+    }
 
     /**
      * initializes Google Maps map
@@ -157,16 +319,28 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
         getPhoneLocation();
 
         googleMap.setOnMarkerClickListener(marker -> {
+
             Object locationObject = marker.getTag();
 
             if (locationObject != null) {
+
                 selectedLocation = (JSONObject) locationObject;
 
                 try {
-                     String locationTitle = selectedLocation.getString("title");
-                     String locationDescription = selectedLocation.getString("description");
-                     location_info.setText("LOCATION: " + locationTitle + "\n" + locationDescription);
 
+                    String locationTitle =
+                            selectedLocation.getString("title");
+
+                    String locationDescription =
+                            selectedLocation.getString("description");
+
+                    selectedTitle.setText(locationTitle);
+
+                    location_info.setText(locationDescription);
+
+                    // Enable View Location button
+                    viewLocation.setEnabled(true);
+                    viewLocation.setAlpha(1.0f);
 
                 } catch (JSONException e) {
                     e.printStackTrace();
@@ -226,6 +400,31 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
         }
     }
 
+    /**
+     * added for design
+     * @param color
+     * @param radius
+     * @return
+     */
+    private GradientDrawable createBackground(int color, int radius) {
+
+        GradientDrawable shape = new GradientDrawable();
+
+        shape.setColor(color);
+        shape.setCornerRadius(dp(radius));
+
+        return shape;
+    }
+
+    /**
+     * converts dp to pixels
+     * @param value
+     * @return
+     */
+    private int dp(int value) {
+        return (int) (value *
+                getResources().getDisplayMetrics().density + 0.5f);
+    }
     /**
      * receives all map pins created from database using
      * GET request
