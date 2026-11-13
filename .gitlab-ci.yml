@@ -8,7 +8,7 @@ stages:
 maven-build:
   stage: mavenbuild
   tags:
-    - springboot_tag
+    - main_backend
   variables:
     JAVA_HOME: "/usr/lib/jvm/java-17-openjdk-17.0.20.1.1-1.2.el9.x86_64"
   before_script:
@@ -33,7 +33,7 @@ maven-build:
 maven-test:
   stage: maventest
   tags:
-    - springboot_tag
+    - main_backend
   variables:
     JAVA_HOME: "/usr/lib/jvm/java-17-openjdk-17.0.20.1.1-1.2.el9.x86_64"
   before_script:
@@ -55,7 +55,7 @@ maven-test:
 auto-deploy:
   stage: mavendeploy
   tags:
-    - springboot_tag
+    - main_backend
   variables:
     JAVA_HOME: "/usr/lib/jvm/java-17-openjdk-17.0.20.1.1-1.2.el9.x86_64"
   before_script:
@@ -79,7 +79,7 @@ android-build:
   image: afirefly/android-ci:java17
   stage: androidbuild
   tags:
-    - android_tag
+    - main_frontend
   before_script: |
     export GRADLE_USER_HOME=`pwd`/.gradle
     cd Frontend/tutorials-android_unit2_1_volley/AndroidExample
@@ -109,7 +109,7 @@ android-test:
   image: afirefly/android-ci:java17
   stage: androidtest
   tags:
-    - android_tag
+    - main_frontend
   before_script: |
     export GRADLE_USER_HOME=`pwd`/.gradle
     cd Frontend/tutorials-android_unit2_1_volley/AndroidExample
