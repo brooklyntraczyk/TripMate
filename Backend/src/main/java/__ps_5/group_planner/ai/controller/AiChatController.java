@@ -123,7 +123,7 @@ public class AiChatController {
     }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "Delete an AI chat interaction", description = "Given a chat ID and verification, deletes the saved chat record.")
+    @Operation(summary = "Delete an AI chat interaction", description = "Given a chat ID, deletes the saved chat record.")
     @ApiResponses(value = {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Chat deletion success"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Unauthorized"),
@@ -145,7 +145,7 @@ public class AiChatController {
     }
 
     @GetMapping("/suggestions")
-    @Operation(summary = "Get destination suggestions", description = "Returns activity suggestions and saves them to user history")
+    @Operation(summary = "Get destination suggestions", description = "Given a destination, returns activity suggestions and saves them to user history")
     public ResponseEntity<ApiResponse> getSuggestions(
             @RequestParam String destination,
             @AuthenticationPrincipal AccountDetails currentUser) {
@@ -159,7 +159,7 @@ public class AiChatController {
     }
 
     @GetMapping("/packing-list")
-    @Operation(summary = "Generate packing list", description = "Returns a packing list and saves it to user history")
+    @Operation(summary = "Generate packing list", description = "Given a destination, season, and activity type, returns a packing list and saves it to user history")
     public ResponseEntity<ApiResponse> getPackingList(
             @RequestParam String destination,
             @RequestParam String season,
@@ -175,7 +175,7 @@ public class AiChatController {
     }
 
     @PostMapping("/itinerary")
-    @Operation(summary = "Generate itinerary", description = "Creates an itinerary and saves it to user history")
+    @Operation(summary = "Generate itinerary", description = "Given an itinerary request, creates an itinerary and saves it to user history")
     public ResponseEntity<ApiResponse> generateItinerary(
             @RequestBody ItineraryRequest request,
             @AuthenticationPrincipal AccountDetails currentUser) {
@@ -189,7 +189,7 @@ public class AiChatController {
     }
 
     @PostMapping("/compromise")
-    @Operation(summary = "Resolve travel compromise", description = "Mediates conflicting group ideas and saves the result to user history")
+    @Operation(summary = "Resolve travel compromise", description = "Given a compromise request, mediates conflicting group ideas and saves the result to user history")
     public ResponseEntity<ApiResponse> resolveCompromise(
             @RequestBody CompromiseRequest request,
             @AuthenticationPrincipal AccountDetails currentUser) {
