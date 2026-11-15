@@ -80,23 +80,17 @@ android-build:
   stage: androidbuild
   tags:
     - main_frontend
-  before_script: |
-    export GRADLE_USER_HOME=`pwd`/.gradle
-    cd Frontend/tutorials-android_unit2_1_volley/AndroidExample
-    
-    GRADLE_URL=$(grep distributionUrl gradle/wrapper/gradle-wrapper.properties | cut -d'=' -f2- | tr -d '\r' | sed 's/\\//g')
-    echo "Trying to download Gradle from: $GRADLE_URL"
-    
-    if ! wget -q "$GRADLE_URL" -O gradle-dist.zip; then
-      echo "Wrapper URL download failed, falling back to stable Gradle 8.5..."
-      wget -q https://services.gradle.org/distributions/gradle-8.5-bin.zip -O gradle-dist.zip
-    fi
-    
-    unzip -q gradle-dist.zip
-    GRADLE_DIR=$(ls -d gradle-*/ | head -n 1)
-    export PATH=`pwd`/$GRADLE_DIR/bin:$PATH
-    gradle wrapper
-    chmod +x gradlew
+  before_script:
+    - export GRADLE_USER_HOME="$(pwd)/.gradle"
+    - cd Frontend/tutorials-android_unit2_1_volley/AndroidExample
+    - GRADLE_URL=$(grep distributionUrl gradle/wrapper/gradle-wrapper.properties | cut -d'=' -f2- | tr -d '\r' | sed 's/\\//g')
+    - echo "Trying to download Gradle from - $GRADLE_URL"
+    - wget -q "$GRADLE_URL" -O gradle-dist.zip || wget -q https://services.gradle.org/distributions/gradle-8.5-bin.zip -O gradle-dist.zip
+    - unzip -q gradle-dist.zip
+    - GRADLE_DIR=$(ls -d gradle-*/ | head -n 1)
+    - export PATH="$(pwd)/$GRADLE_DIR/bin:$PATH"
+    - gradle wrapper
+    - chmod +x gradlew
   script:
     - ./gradlew build
   only:
@@ -110,23 +104,17 @@ android-test:
   stage: androidtest
   tags:
     - main_frontend
-  before_script: |
-    export GRADLE_USER_HOME=`pwd`/.gradle
-    cd Frontend/tutorials-android_unit2_1_volley/AndroidExample
-    
-    GRADLE_URL=$(grep distributionUrl gradle/wrapper/gradle-wrapper.properties | cut -d'=' -f2- | tr -d '\r' | sed 's/\\//g')
-    echo "Trying to download Gradle from: $GRADLE_URL"
-    
-    if ! wget -q "$GRADLE_URL" -O gradle-dist.zip; then
-      echo "Wrapper URL download failed, falling back to stable Gradle 8.5..."
-      wget -q https://services.gradle.org/distributions/gradle-8.5-bin.zip -O gradle-dist.zip
-    fi
-    
-    unzip -q gradle-dist.zip
-    GRADLE_DIR=$(ls -d gradle-*/ | head -n 1)
-    export PATH=`pwd`/$GRADLE_DIR/bin:$PATH
-    gradle wrapper
-    chmod +x gradlew
+  before_script:
+    - export GRADLE_USER_HOME="$(pwd)/.gradle"
+    - cd Frontend/tutorials-android_unit2_1_volley/AndroidExample
+    - GRADLE_URL=$(grep distributionUrl gradle/wrapper/gradle-wrapper.properties | cut -d'=' -f2- | tr -d '\r' | sed 's/\\//g')
+    - echo "Trying to download Gradle from - $GRADLE_URL"
+    - wget -q "$GRADLE_URL" -O gradle-dist.zip || wget -q https://services.gradle.org/distributions/gradle-8.5-bin.zip -O gradle-dist.zip
+    - unzip -q gradle-dist.zip
+    - GRADLE_DIR=$(ls -d gradle-*/ | head -n 1)
+    - export PATH="$(pwd)/$GRADLE_DIR/bin:$PATH"
+    - gradle wrapper
+    - chmod +x gradlew
   script:
     - ./gradlew test
   only:
