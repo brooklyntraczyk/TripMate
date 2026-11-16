@@ -25,7 +25,7 @@ public class TripItineraryActivity extends AppCompatActivity {
     private final int cream = Color.rgb(255, 247, 235);
     private final int sage = Color.rgb(150, 170, 160);
     private LinearLayout activitiesList;
-    private final ArrayList<String> activities = new ArrayList<>();
+    private final ArrayList<String[]> activities = new ArrayList<>();
 
     private long tripId;
     private long groupId;
@@ -206,14 +206,15 @@ public class TripItineraryActivity extends AppCompatActivity {
                             return;
                         }
 
-                        String activity =
-                                name + "\n" +
-                                        "Date: " + date + "\n" +
-                                        "Time: " + time + "\n" +
-                                        "Location: " + location +
-                                        (description.isEmpty() ? "" : "\n" + description);
+                        //String activity =name + "\n" +"Date: " + date + "\n" +"Time: " + time + "\n" +"Location: " + location +(description.isEmpty() ? "" : "\n" + description);
 
-                        activities.add(activity);
+                        activities.add(new String[]{
+                                name,
+                                date,
+                                time,
+                                location,
+                                description
+                        });
                         refreshActivities();
 
                         Toast.makeText(this, "Activity added!", Toast.LENGTH_SHORT).show();
@@ -224,6 +225,7 @@ public class TripItineraryActivity extends AppCompatActivity {
 
         dialog.show();
     }
+
 
 
     private void refreshActivities() {
@@ -241,22 +243,198 @@ public class TripItineraryActivity extends AppCompatActivity {
             return;
         }
 
-        for (String activity : activities) {
+        for (int i = 0; i < activities.size(); i++) {
+
+            String[] activity = activities.get(i);
+            final int index = i;
+
+            LinearLayout activityCard = new LinearLayout(this);
+            activityCard.setOrientation(LinearLayout.VERTICAL);
+            activityCard.setPadding(dp(15), dp(15), dp(15), dp(15));
+            activityCard.setBackgroundColor(cream);
 
             TextView activityText = new TextView(this);
-            activityText.setText(activity);
+
+            String details =
+                    activity[0] + "\n" +
+                            "Date: " + activity[1] + "\n" +
+                            "Time: " + activity[2] + "\n" +
+                            "Location: " + activity[3] +
+                            (activity[4].isEmpty() ? "" : "\n" + activity[4]);
+
+            activityText.setText(details);
             activityText.setTextSize(16);
             activityText.setTextColor(green);
-            activityText.setPadding(dp(15), dp(15), dp(15), dp(15));
 
-            activityText.setBackgroundColor(cream);
+            activityCard.addView(activityText);
 
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+            Button editButton = new Button(this);
+            editButton.setText("EDIT ACTIVITY");
+            editButton.setTextColor(Color.WHITE);
+            editButton.setBackgroundTintList(
+                    android.content.res.ColorStateList.valueOf(green)
+            );
+
+            editButton.setOnClickListener(v -> showEditActivityDialog(index));
+
+            activityCard.addView(editButton);
+
+            LinearLayout.LayoutParams params =
+                    new LinearLayout.LayoutParams(-1, -2);
 
             params.bottomMargin = dp(10);
 
-            activitiesList.addView(activityText, params);
+            activitiesList.addView(activityCard, params);
         }
     }
+
+
+    private void showEditActivityDialog(int index) {
+
+        String[] activity = activities.get(index);
+
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(20), dp(10), dp(20), dp(10));
+
+        EditText nameInput = new EditText(this);
+        nameInput.setHint("Activity Name");
+        nameInput.setText(activity[0]);
+        form.addView(nameInput);
+
+        EditText dateInput = new EditText(this);
+        dateInput.setHint("Select Date");
+        dateInput.setText(activity[1]);
+        dateInput.setFocusable(false);
+        dateInput.setClickable(true);
+        form.addView(dateInput);
+
+        dateInput.setOnClickListener(v -> {
+            Calendar calendar = Calendar.getInstance();
+
+            // Use the activity's existing date
+            try {
+                String[] parts = activity[1].split("-");
+                calendar.set(
+                        Integer.parseInt(parts[2]),
+                        Integer.parseInt(parts[0]) - 1,
+                        Integer.parseInt(parts[1])
+                );
+            } catch (Exception ignored) {
+            }
+
+            DatePickerDialog picker = new DatePickerDialog(
+                    this,
+                    (view, year, month, day) -> {
+                        String date = String.format(
+                                java.util.Locale.US,
+                                "%02d-%02d-%04d",
+                                month + 1, day, year
+                        );
+                        dateInput.setText(date);
+                    },
+                    calendar.get(Calendar.YEAR),
+                    calendar.get(Calendar.MONTH),
+                    calendar.get(Calendar.DAY_OF_MONTH)
+            );
+
+            picker.show();
+        });
+
+        EditText timeInput = new EditText(this);
+        timeInput.setHint("Select Time");
+        timeInput.setText(activity[2]);
+        timeInput.setFocusable(false);
+        timeInput.setClickable(true);
+        form.addView(timeInput);
+
+        timeInput.setOnClickListener(v -> {
+            Calendar calendar = Calendar.getInstance();
+
+            try {
+                String[] parts = activity[2].split(":");
+                calendar.set(Calendar.HOUR_OF_DAY, Integer.parseInt(parts[0]));
+                calendar.set(Calendar.MINUTE, Integer.parseInt(parts[1]));
+            } catch (Exception ignored) {
+            }
+
+            TimePickerDialog picker = new TimePickerDialog(
+                    this,
+                    (view, hour, minute) -> {
+                        String time = String.format(
+                                java.util.Locale.US,
+                                "%02d:%02d",
+                                hour, minute
+                        );
+                        timeInput.setText(time);
+                    },
+                    calendar.get(Calendar.HOUR_OF_DAY),
+                    calendar.get(Calendar.MINUTE),
+                    false
+            );
+
+            picker.show();
+        });
+
+        EditText locationInput = new EditText(this);
+        locationInput.setHint("Location");
+        locationInput.setText(activity[3]);
+        form.addView(locationInput);
+
+        EditText descriptionInput = new EditText(this);
+        descriptionInput.setHint("Description (optional)");
+        descriptionInput.setText(activity[4]);
+        form.addView(descriptionInput);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Edit Itinerary Activity")
+                .setView(form)
+                .setPositiveButton("SAVE CHANGES", null)
+                .setNegativeButton("CANCEL", null)
+                .create();
+
+        dialog.setOnShowListener(v -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
+
+                        String name = nameInput.getText().toString().trim();
+                        String date = dateInput.getText().toString().trim();
+                        String time = timeInput.getText().toString().trim();
+                        String location = locationInput.getText().toString().trim();
+                        String description = descriptionInput.getText().toString().trim();
+
+                        if (name.isEmpty()) {
+                            nameInput.setError("Enter an activity name");
+                            return;
+                        }
+
+                        if (date.isEmpty() || time.isEmpty()) {
+                            Toast.makeText(this, "Select a date and time", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+
+                        if (location.isEmpty()) {
+                            locationInput.setError("Enter a location");
+                            return;
+                        }
+
+                        activities.set(index, new String[]{
+                                name,
+                                date,
+                                time,
+                                location,
+                                description
+                        });
+
+                        refreshActivities();
+
+                        Toast.makeText(this, "Activity updated!", Toast.LENGTH_SHORT).show();
+
+                        dialog.dismiss();
+                    });
+        });
+
+        dialog.show();
+    }
+
 
 }
