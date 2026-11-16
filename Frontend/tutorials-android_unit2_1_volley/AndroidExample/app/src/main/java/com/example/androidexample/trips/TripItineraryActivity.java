@@ -227,7 +227,6 @@ public class TripItineraryActivity extends AppCompatActivity {
     }
 
 
-
     private void refreshActivities() {
 
         activitiesList.removeAllViews();
@@ -255,8 +254,7 @@ public class TripItineraryActivity extends AppCompatActivity {
 
             TextView activityText = new TextView(this);
 
-            String details =
-                    activity[0] + "\n" +
+            String details = activity[0] + "\n" +
                             "Date: " + activity[1] + "\n" +
                             "Time: " + activity[2] + "\n" +
                             "Location: " + activity[3] +
@@ -271,16 +269,25 @@ public class TripItineraryActivity extends AppCompatActivity {
             Button editButton = new Button(this);
             editButton.setText("EDIT ACTIVITY");
             editButton.setTextColor(Color.WHITE);
-            editButton.setBackgroundTintList(
-                    android.content.res.ColorStateList.valueOf(green)
-            );
+            editButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(green));
 
             editButton.setOnClickListener(v -> showEditActivityDialog(index));
 
             activityCard.addView(editButton);
 
-            LinearLayout.LayoutParams params =
-                    new LinearLayout.LayoutParams(-1, -2);
+            // Delete activity button
+            Button deleteButton = new Button(this);
+            deleteButton.setText("DELETE ACTIVITY");
+            deleteButton.setTextColor(Color.WHITE);
+            deleteButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.RED));
+
+            deleteButton.setOnClickListener(v -> {
+                showDeleteActivityDialog(index);
+            });
+
+            activityCard.addView(deleteButton);
+
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
 
             params.bottomMargin = dp(10);
 
@@ -323,14 +330,8 @@ public class TripItineraryActivity extends AppCompatActivity {
             } catch (Exception ignored) {
             }
 
-            DatePickerDialog picker = new DatePickerDialog(
-                    this,
-                    (view, year, month, day) -> {
-                        String date = String.format(
-                                java.util.Locale.US,
-                                "%02d-%02d-%04d",
-                                month + 1, day, year
-                        );
+            DatePickerDialog picker = new DatePickerDialog(this, (view, year, month, day) -> {
+                        String date = String.format(java.util.Locale.US, "%02d-%02d-%04d", month + 1, day, year);
                         dateInput.setText(date);
                     },
                     calendar.get(Calendar.YEAR),
@@ -436,5 +437,26 @@ public class TripItineraryActivity extends AppCompatActivity {
         dialog.show();
     }
 
+
+    private void showDeleteActivityDialog(int index) {
+
+        String[] activity = activities.get(index);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Delete Activity")
+                .setMessage("Are you sure you want to delete \"" + activity[0] + "\" from the itinerary?")
+                .setNegativeButton("CANCEL", null)
+                .setPositiveButton("DELETE", (dialog, which) -> {
+
+                    //Remove the selected activity
+                    activities.remove(index);
+
+                    //Refresh the itinerary display
+                    refreshActivities();
+
+                    Toast.makeText(this, "Activity deleted!", Toast.LENGTH_SHORT).show();
+                })
+                .show();
+    }
 
 }
