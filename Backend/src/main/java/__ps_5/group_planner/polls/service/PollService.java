@@ -4,6 +4,8 @@ import __ps_5.group_planner.account.entity.Account;
 import __ps_5.group_planner.account.repository.AccountRepository;
 import __ps_5.group_planner.polls.dto.PollDto;
 import __ps_5.group_planner.polls.entity.Poll;
+import __ps_5.group_planner.polls.entity.PollOption;
+import __ps_5.group_planner.polls.entity.PollVote;
 import __ps_5.group_planner.polls.mapper.PollMapper;
 import __ps_5.group_planner.polls.repository.PollOptionRepository;
 import __ps_5.group_planner.polls.repository.PollRepository;
@@ -64,6 +66,82 @@ public class PollService {
                 .orElseThrow(() -> new EntityNotFoundException("Poll with id " + pollId + " was not found"));
 
         pollRepository.delete(poll);
+    }
+
+    @Transactional
+    public Long createPollOption(Long pollId, String optionText) throws EntityNotFoundException {
+        Poll poll = pollRepository.findById(pollId)
+                .orElseThrow(() -> new EntityNotFoundException("Poll with id " + pollId + " was not found"));
+
+        PollOption option = new PollOption();
+        option.setOptionText(optionText);
+        option.setPoll(poll);
+
+        pollOptionRepository.save(option);
+        return option.getId();
+    }
+
+    public List<PollOption> getPollOptions(Long pollId) throws EntityNotFoundException {
+        Poll poll = pollRepository.findById(pollId)
+                .orElseThrow(() -> new EntityNotFoundException("Poll with id " + pollId + " was not found"));
+        return poll.getOptions();
+    }
+
+    @Transactional
+    public void updatePollOption(Long optionId, String newOptionText) throws EntityNotFoundException {
+        PollOption option = pollOptionRepository.findById(optionId)
+                .orElseThrow(() -> new EntityNotFoundException("Poll option with id " + optionId + " was not found"));
+
+        option.setOptionText(newOptionText);
+        pollOptionRepository.save(option);
+    }
+
+    @Transactional
+    public void deletePollOption(Long optionId) throws EntityNotFoundException {
+        PollOption option = pollOptionRepository.findById(optionId)
+                .orElseThrow(() -> new EntityNotFoundException("Poll option with id " + optionId + " was not found"));
+
+        pollOptionRepository.delete(option);
+    }
+
+    @Transactional
+    public void castVote(Long userId, Long optionId) throws EntityNotFoundException {
+        Account voter = accountRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("Account with id " + userId + " was not found"));
+
+        PollOption selectedOption = pollOptionRepository.findById(optionId)
+                .orElseThrow(() -> new EntityNotFoundException("Poll option with id " + optionId + " was not found"));
+
+        Long pollId = selectedOption.getPoll().getId();
+
+        pollVoteRepository.findByVoterIdAndPollOption_Poll_Id(userId, pollId)
+                .ifPresentOrElse(
+                        existingVote -> {
+                            existingVote.setPollOption(selectedOption);
+                            pollVoteRepository.save(existingVote);
+                        },
+                        () -> {
+                            PollVote newVote = new PollVote();
+                            newVote.setVoter(voter);
+                            newVote.setPollOption(selectedOption);
+                            pollVoteRepository.save(newVote);
+                        }
+                );
+    }
+
+    @Transactional
+    public void removeVote(Long userId, Long pollId) throws EntityNotFoundException {
+        PollVote vote = pollVoteRepository.findByVoterIdAndPollOption_Poll_Id(userId, pollId)
+                .orElseThrow(() -> new EntityNotFoundException("No vote found for user " + userId + " on poll " + pollId));
+
+        pollVoteRepository.delete(vote);
+    }
+
+    public List<PollVote> getVotesForOption(Long optionId) throws EntityNotFoundException {
+        PollOption option = pollOptionRepository.findById(optionId)
+                .orElseThrow(() -> new EntityNotFoundException("Poll option with id " + optionId + " was not found"));
+
+        return option.getVotes();
     }
 
     private PollDto convertToDto(Poll poll) {
