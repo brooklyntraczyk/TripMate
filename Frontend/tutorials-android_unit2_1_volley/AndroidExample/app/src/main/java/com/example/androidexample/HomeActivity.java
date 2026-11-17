@@ -82,14 +82,14 @@ public class HomeActivity extends AppCompatActivity {
                     if (featuredScroll.getScrollX() >= maxScroll) {
                         //pause at the end before returning to the beginning
                         featuredScroll.smoothScrollTo(0, 0);
-                        pauseCarouselUntil = System.currentTimeMillis() + 4000;
+                        pauseCarouselUntil = System.currentTimeMillis() + 1000;
                     } else {
                         featuredScroll.scrollBy(dp(1), 0);
                     }
                 }
             }
 
-            carouselHandler.postDelayed(this, 50);
+            carouselHandler.postDelayed(this, 60);
         }
     };
 
@@ -222,7 +222,7 @@ public class HomeActivity extends AppCompatActivity {
             } else if (event.getActionMasked() == MotionEvent.ACTION_UP || event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
                 carouselHandler.removeCallbacks(carouselTask);
                 if (carouselRunning) {
-                    carouselHandler.postDelayed(carouselTask, 50);
+                    carouselHandler.postDelayed(carouselTask, 60);
                 }
             }
             //false allows the scroll view to handle the swipe normally
@@ -603,9 +603,9 @@ public class HomeActivity extends AppCompatActivity {
         super.onResume();
         loadFeaturedTrips();
         carouselRunning = true;
-        pauseCarouselUntil = System.currentTimeMillis() + 4000;
+        pauseCarouselUntil = System.currentTimeMillis() + 1000;
         carouselHandler.removeCallbacks(carouselTask);
-        carouselHandler.postDelayed(carouselTask, 50);
+        carouselHandler.postDelayed(carouselTask, 60);
     }
 
     @Override
@@ -623,6 +623,7 @@ public class HomeActivity extends AppCompatActivity {
                 null,
 
                 response -> {
+                    Log.d("FEATURED_RESPONSE", response.toString());
                     JSONArray trips = response.optJSONArray("data");
 
                     if (trips == null) {
@@ -738,7 +739,9 @@ public class HomeActivity extends AppCompatActivity {
             card.addView(activityText);
         }
 
-        //show the full existing details when a card is tapped
+
+//show full trip details when card is tapped
+
         card.setOnClickListener(v -> {
             String details =
                     "Location: " + tripText(trip, "location", "Not provided")
@@ -748,12 +751,23 @@ public class HomeActivity extends AppCompatActivity {
                             + tripText(trip, "description", "No description provided.")
                             + (activities.isEmpty() ? "" : "\n\nActivities: " + activities);
 
+            // Get invite code
+            String inviteCode = tripText(trip, "inviteCode", "");
+
+            if (!inviteCode.isEmpty()) {
+                details += "\n\nGroup Invite Code: " + inviteCode;
+            } else {
+                details += "\n\nGroup Invite Code: Not available";
+            }
+
             new androidx.appcompat.app.AlertDialog.Builder(this)
                     .setTitle(tripText(trip, "tripName", "Trip details"))
                     .setMessage(details)
                     .setPositiveButton("CLOSE", null)
                     .show();
         });
+
+
 
         card.setFocusable(true);
         featuredTripsList.addView(card, params);
