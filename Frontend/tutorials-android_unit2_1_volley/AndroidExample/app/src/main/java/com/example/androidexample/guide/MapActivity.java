@@ -281,7 +281,7 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
             if (selectedLocation != null) {
 
                 Intent intent = new Intent(
-                        this, GuideLocationActivity.class);
+                        this,TravellerLocationActivity.class);
 
                 try {
                     intent.putExtra(
