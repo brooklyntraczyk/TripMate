@@ -1,5 +1,6 @@
 package __ps_5.group_planner.polls.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,6 +21,7 @@ public class PollOption {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "poll_id", nullable = false)
+    @JsonIgnore
     private Poll poll;
 
     @OneToMany(mappedBy = "pollOption", cascade = CascadeType.ALL, orphanRemoval = true)

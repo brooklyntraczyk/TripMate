@@ -2,7 +2,10 @@ package __ps_5.group_planner.polls.service;
 
 import __ps_5.group_planner.account.entity.Account;
 import __ps_5.group_planner.account.repository.AccountRepository;
+import __ps_5.group_planner.group.entity.TripGroup;
+import __ps_5.group_planner.group.repository.TripGroupRepository;
 import __ps_5.group_planner.polls.dto.PollDto;
+import __ps_5.group_planner.polls.dto.PollVoteDto;
 import __ps_5.group_planner.polls.entity.Poll;
 import __ps_5.group_planner.polls.entity.PollOption;
 import __ps_5.group_planner.polls.entity.PollVote;
@@ -26,6 +29,7 @@ public class PollService {
     private final PollOptionRepository pollOptionRepository;
     private final PollVoteRepository pollVoteRepository;
     private final AccountRepository accountRepository;
+    private final TripGroupRepository tripGroupRepository;
     private final PollMapper pollMapper;
 
     public PollDto getPollById(Long id) throws EntityNotFoundException {
@@ -40,12 +44,16 @@ public class PollService {
     }
 
     @Transactional
-    public Long createPoll(Long creatorId, CreatePollRequest request) throws EntityNotFoundException {
+    public Long createPoll(Long creatorId, Long groupId, CreatePollRequest request) throws EntityNotFoundException {
         Account owner = accountRepository.findById(creatorId)
                 .orElseThrow(() -> new EntityNotFoundException("Your account with id " + creatorId + " was not found"));
 
+        TripGroup tripGroup = tripGroupRepository.findById(groupId)
+                .orElseThrow(() -> new EntityNotFoundException("Trip group with id " + groupId + " was not found"));
+
         Poll poll = pollMapper.toEntity(request);
         poll.setOwner(owner);
+        poll.setTripGroup(tripGroup);
         pollRepository.save(poll);
 
         return poll.getId();
@@ -116,7 +124,7 @@ public class PollService {
 
         pollVoteRepository.findByVoterIdAndPollOption_Poll_Id(userId, pollId)
                 .ifPresentOrElse(
-                        existingVote -> {
+                        (PollVote existingVote) -> {
                             existingVote.setPollOption(selectedOption);
                             pollVoteRepository.save(existingVote);
                         },
@@ -137,11 +145,19 @@ public class PollService {
         pollVoteRepository.delete(vote);
     }
 
-    public List<PollVote> getVotesForOption(Long optionId) throws EntityNotFoundException {
+    public List<PollVoteDto> getVotesForOption(Long optionId) throws EntityNotFoundException {
         PollOption option = pollOptionRepository.findById(optionId)
                 .orElseThrow(() -> new EntityNotFoundException("Poll option with id " + optionId + " was not found"));
 
-        return option.getVotes();
+        return option.getVotes().stream().map(vote -> {
+            PollVoteDto dto = new PollVoteDto();
+            dto.setId(vote.getId());
+            if (vote.getVoter() != null) {
+                dto.setVoterId(vote.getVoter().getId());
+                dto.setVoterUsername(vote.getVoter().getUsername());
+            }
+            return dto;
+        }).toList();
     }
 
     private PollDto convertToDto(Poll poll) {
