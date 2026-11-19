@@ -161,6 +161,58 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
         mainLayout.addView(tripsCard, cardParams);
 
+
+        // Group polls section
+        LinearLayout pollsCard = new LinearLayout(this);
+        pollsCard.setOrientation(LinearLayout.VERTICAL);
+        pollsCard.setPadding(dp(15), dp(15), dp(15), dp(15));
+        pollsCard.setBackground(roundedBackground(cream, 16));
+
+        // Header with small add button
+        LinearLayout pollsHeader = new LinearLayout(this);
+        pollsHeader.setOrientation(LinearLayout.HORIZONTAL);
+        pollsHeader.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView pollsTitle = createTitle("Group Polls");
+
+        pollsHeader.addView(pollsTitle, new LinearLayout.LayoutParams(0, -2, 1));
+
+        Button addPollButton = createButton("+ NEW", green);
+        addPollButton.setTextSize(11);
+        addPollButton.setMinWidth(0);
+        addPollButton.setMinimumWidth(0);
+        addPollButton.setMinHeight(0);
+        addPollButton.setMinimumHeight(0);
+        addPollButton.setPadding(dp(10), dp(4), dp(10), dp(4));
+
+        pollsHeader.addView(addPollButton);
+
+        pollsCard.addView(pollsHeader);
+
+        // Container for polls
+        LinearLayout pollsList = new LinearLayout(this);
+        pollsList.setOrientation(LinearLayout.VERTICAL);
+
+        TextView noPollsText = new TextView(this);
+        noPollsText.setText("No polls yet. Create one to get started!");
+        noPollsText.setTextSize(14);
+        noPollsText.setTextColor(Color.DKGRAY);
+        noPollsText.setPadding(0, dp(8), 0, dp(8));
+
+        pollsList.addView(noPollsText);
+        pollsCard.addView(pollsList);
+
+        // Temporary button action
+        addPollButton.setOnClickListener(v -> {
+            Toast.makeText(this, "Create poll coming next!", Toast.LENGTH_SHORT).show();
+        });
+
+        LinearLayout.LayoutParams pollsParams = new LinearLayout.LayoutParams(-1, -2);
+        pollsParams.bottomMargin = dp(20);
+
+        mainLayout.addView(pollsCard, pollsParams);
+
+
         //members section
         LinearLayout membersCard = new LinearLayout(this);
         membersCard.setOrientation(LinearLayout.VERTICAL);
