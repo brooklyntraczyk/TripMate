@@ -202,10 +202,7 @@ public class GroupDetailsActivity extends AppCompatActivity {
         pollsList.addView(noPollsText);
         pollsCard.addView(pollsList);
 
-        // Temporary button action
-        addPollButton.setOnClickListener(v -> {
-            Toast.makeText(this, "Create poll coming next!", Toast.LENGTH_SHORT).show();
-        });
+        addPollButton.setOnClickListener(v -> showCreatePollDialog());
 
         LinearLayout.LayoutParams pollsParams = new LinearLayout.LayoutParams(-1, -2);
         pollsParams.bottomMargin = dp(20);
@@ -1041,5 +1038,94 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
         return headers;
     }
+
+
+    private void showCreatePollDialog() {
+
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(20), dp(10), dp(20), dp(10));
+
+        EditText questionInput = new EditText(this);
+        questionInput.setHint("Poll Question");
+        form.addView(questionInput);
+
+        EditText descriptionInput = new EditText(this);
+        descriptionInput.setHint("Description (optional)");
+        form.addView(descriptionInput);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Create Group Poll")
+                .setView(form)
+                .setPositiveButton("CREATE", null)
+                .setNegativeButton("CANCEL", null)
+                .create();
+
+        dialog.setOnShowListener(v -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                    .setOnClickListener(button -> {
+
+                        String question = questionInput.getText().toString().trim();
+                        String description = descriptionInput.getText().toString().trim();
+
+                        if (question.isEmpty()) {
+                            questionInput.setError("Enter a poll question");
+                            return;
+                        }
+
+                        createPoll(question, description, dialog);
+                    });
+        });
+
+        dialog.show();
+    }
+
+
+    private void createPoll(String question, String description,
+                            AlertDialog dialog) {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080/poll/group/"
+                + groupId;
+
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("question", question);
+            body.put("description", description);
+        } catch (Exception e) {
+            Toast.makeText(this, "Error creating poll", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.POST,
+                url,
+                body,
+                response -> {
+                    Toast.makeText(this,
+                            "Poll created!",
+                            Toast.LENGTH_SHORT).show();
+
+                    dialog.dismiss();
+                },
+                error -> {
+                    Toast.makeText(this,
+                            "Failed to create poll",
+                            Toast.LENGTH_SHORT).show();
+                }
+        ) {
+            @Override
+            public java.util.Map<String, String> getHeaders() {
+                java.util.Map<String, String> headers = new java.util.HashMap<>();
+                String token = getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "");
+
+                headers.put("Authorization", "Bearer " + token);
+                return headers;
+            }
+        };
+
+        VolleySingleton.getInstance(this).addToRequestQueue(request);
+    }
+
 
 }
