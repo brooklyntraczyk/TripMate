@@ -43,6 +43,14 @@ public class PollService {
         return polls.stream().map(this::convertToDto).toList();
     }
 
+    public List<PollDto> getPollsByGroupId(Long groupId) throws EntityNotFoundException {
+        if (!tripGroupRepository.existsById(groupId)) {
+            throw new EntityNotFoundException("Trip group with id " + groupId + " was not found");
+        }
+        List<Poll> polls = pollRepository.findByTripGroup_Id(groupId);
+        return polls.stream().map(this::convertToDto).toList();
+    }
+
     @Transactional
     public Long createPoll(Long creatorId, Long groupId, CreatePollRequest request) throws EntityNotFoundException {
         Account owner = accountRepository.findById(creatorId)

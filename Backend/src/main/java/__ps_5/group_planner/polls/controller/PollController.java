@@ -64,6 +64,25 @@ public class PollController {
         return ResponseEntity.ok(new ApiResponse("All polls were found", polls));
     }
 
+    @GetMapping("/group/{groupId}")
+    @Operation(summary = "Get all polls by group ID", description = "Given a group ID, returns all polls with that group")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200",
+                    description = "Group polls found",
+                    content = @Content(schema = @Schema(implementation = PollDto.class, type = "array"))
+            ),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Group not found")
+    })
+    public ResponseEntity<ApiResponse> getPollsByGroupId(@PathVariable Long groupId) {
+        try {
+            List<PollDto> polls = pollService.getPollsByGroupId(groupId);
+            return ResponseEntity.ok(new ApiResponse("Polls for group " + groupId + " were found", polls));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
     @PostMapping("/group/{groupId}")
     @Operation(summary = "Create a poll", description = "Given a poll request body and group id, create a poll owned by the current user for that group")
     @ApiResponses(value = {
