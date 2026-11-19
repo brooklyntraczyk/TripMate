@@ -1,4 +1,3 @@
-
 package com.example.androidexample;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -23,10 +22,8 @@ public class BrooklynSystemTest {
 
     @Test
     public void emptyLoginShowsError() {
-
         // Attempt to log in without credentials
         onView(withText("Log in")).perform(click());
-
         // Verify the expected validation message appears
         onView(withText("Please enter your username and password.")).check(matches(androidx.test.espresso.matcher.ViewMatchers.isDisplayed()));
     }
