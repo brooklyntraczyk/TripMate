@@ -29,7 +29,7 @@ public class BrooklynSystemTest {
 
     // CREATE - make sure the app checks for a trip name
     @Test
-    public void testCreateTrip() {
+    public void testCreateTrip() throws InterruptedException{
 
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), CreateTripActivity.class);
         intent.putExtra("groupId", TEST_GROUP_ID);
@@ -38,6 +38,9 @@ public class BrooklynSystemTest {
 
             // Wait for the group settings request
             onView(withText("Create Trip")).check(matches(isDisplayed()));
+
+            // Wait for the group settings to load
+            Thread.sleep(3000);
 
             // Try creating a trip without a name
             onView(withText("CREATE TRIP")).perform(click());
