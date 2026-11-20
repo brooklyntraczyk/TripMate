@@ -63,23 +63,31 @@
             android:name=".trips.MyTrips"
             android:exported="false" />
         <activity
-        android:name=".trips.GroupChatActivity"
-        android:exported="false" />
+            android:name=".trips.GroupChatActivity"
+            android:exported="false" />
+        <activity
+            android:name=".trips.TripItineraryActivity"
+            android:exported="false" />
         <activity
             android:name=".trips.EditTripActivity"
             android:exported="false" />
-        <activity android:name=".trips.MyGroupsActivity"
+        <activity
+            android:name=".trips.MyGroupsActivity"
             android:exported="false"/>
-        <activity android:name=".trips.CreateGroupActivity"
+        <activity
+            android:name=".trips.CreateGroupActivity"
             android:exported="false"/>
         <activity
             android:name=".settings.SettingsActivity"
             android:exported="false" />
-        <activity android:name=".ChatMainActivity"
+        <activity
+            android:name=".ChatMainActivity"
             android:exported="false" />
-        <activity android:name=".ChatActivity"
+        <activity
+            android:name=".ChatActivity"
             android:exported="false" />
-        <activity android:name=".guide.MapActivity"
+        <activity
+            android:name=".guide.MapActivity"
             android:exported="false" />
         <activity
             android:name=".settings.ProfileDisplay"
@@ -87,27 +95,27 @@
         <activity
             android:name=".settings.PrefActivity"
             android:exported="false"/>
-        <activity android:name=".settings.AllUserPrefs"
-            android:exported="false"
-            />
-        <activity android:name=".guide.GuideLocationActivity"
-            android:exported="false"
-            />
-        <activity android:name=".guide.CreateMapPin"
-            android:exported="false"
-            />
-        <activity android:name=".guide.GuideSettings"
-            android:exported="false"
-            />
-        <activity android:name=".guide.TravellerLocationActivity"
-            android:exported="false"
-            />
-        <activity android:name=".guide.GuideLocationForm"
-            android:exported="false"
-            />
-        <activity android:name=".guide.ListAllLocations"
-            android:exported="false"
-            />
+        <activity
+            android:name=".settings.AllUserPrefs"
+            android:exported="false" />
+        <activity
+            android:name=".guide.GuideLocationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".guide.CreateMapPin"
+            android:exported="false" />
+        <activity
+            android:name=".guide.GuideSettings"
+            android:exported="false" />
+        <activity
+            android:name=".guide.TravellerLocationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".guide.GuideLocationForm"
+            android:exported="false" />
+        <activity
+            android:name=".guide.ListAllLocations"
+            android:exported="false" />
         <activity
             android:name=".settings.EditProfileActivity"
             android:exported="false" />

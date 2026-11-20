@@ -805,6 +805,23 @@ public class GroupDetailsActivity extends AppCompatActivity {
                             tripCard.addView(descriptionText);
                         }
 
+                        if (tripId != -1) {
+                            // All group members can view the trip itinerary
+                            Button itineraryButton = createButton("VIEW ITINERARY", green);
+
+                            itineraryButton.setOnClickListener(v -> {
+                                Intent intent = new Intent(GroupDetailsActivity.this, TripItineraryActivity.class);
+
+                                intent.putExtra("tripId", tripId);
+                                intent.putExtra("tripName", tripName);
+                                intent.putExtra("groupId", groupId);
+
+                                startActivity(intent);
+                            });
+
+                            tripCard.addView(itineraryButton);
+                        }
+
                         // Only group owners can edit trips
                         if (isOwner && tripId != -1) {
 
