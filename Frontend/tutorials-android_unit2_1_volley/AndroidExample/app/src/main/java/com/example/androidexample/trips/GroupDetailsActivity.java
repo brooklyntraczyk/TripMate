@@ -43,6 +43,7 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
     private LinearLayout tripsList;
     private LinearLayout membersList;
+    private LinearLayout pollsList;
 
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density);
@@ -190,7 +191,7 @@ public class GroupDetailsActivity extends AppCompatActivity {
         pollsCard.addView(pollsHeader);
 
         // Container for polls
-        LinearLayout pollsList = new LinearLayout(this);
+        pollsList = new LinearLayout(this);
         pollsList.setOrientation(LinearLayout.VERTICAL);
 
         TextView noPollsText = new TextView(this);
@@ -279,6 +280,7 @@ public class GroupDetailsActivity extends AppCompatActivity {
         setContentView(scrollView);
     }
 
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -290,6 +292,10 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
             if (tripsList != null) {
                 loadGroupTrips();
+            }
+
+            if (pollsList != null) {
+                loadGroupPolls();
             }
         }
     }
@@ -947,22 +953,22 @@ public class GroupDetailsActivity extends AppCompatActivity {
                     dialog.setOnShowListener(v -> {
                         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
 
-                                    String newName = nameInput.getText()
-                                            .toString().trim();
+                            String newName = nameInput.getText()
+                                    .toString().trim();
 
-                                    if (newName.isEmpty()) {
-                                        nameInput.setError("Enter a group name");
-                                        return;
-                                    }
+                            if (newName.isEmpty()) {
+                                nameInput.setError("Enter a group name");
+                                return;
+                            }
 
-                                    updateGroup(
-                                            group,
-                                            newName,
-                                            privateCheckBox.isChecked()
-                                    );
+                            updateGroup(
+                                    group,
+                                    newName,
+                                    privateCheckBox.isChecked()
+                            );
 
-                                    dialog.dismiss();
-                                });
+                            dialog.dismiss();
+                        });
                     });
 
                     dialog.show();
@@ -1101,8 +1107,7 @@ public class GroupDetailsActivity extends AppCompatActivity {
     private void createPoll(String question, String description,
                             AlertDialog dialog) {
 
-        String url = "http://coms-3090-044.class.las.iastate.edu:8080/poll/group/"
-                + groupId;
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080/poll/group/" + groupId;
 
         JSONObject body = new JSONObject();
 
@@ -1118,13 +1123,21 @@ public class GroupDetailsActivity extends AppCompatActivity {
                 Request.Method.POST,
                 url,
                 body,
-                response -> {
-                    Toast.makeText(this,
-                            "Poll created!",
-                            Toast.LENGTH_SHORT).show();
 
+                response -> {
+                    Toast.makeText(this, "Poll created!", Toast.LENGTH_SHORT).show();
                     dialog.dismiss();
+                    loadGroupPolls();
+
+                    long pollId = response.optLong("data", -1);
+
+                    if (pollId != -1) {
+                        showAddPollOptionDialog(pollId);
+                    } else {
+                        statusMessage("Poll created, but could not find its ID.");
+                    }
                 },
+
                 error -> {
                     Toast.makeText(this,
                             "Failed to create poll",
@@ -1144,5 +1157,335 @@ public class GroupDetailsActivity extends AppCompatActivity {
         VolleySingleton.getInstance(this).addToRequestQueue(request);
     }
 
+    private void showAddPollOptionDialog(long pollId) {
 
+        EditText optionInput = new EditText(this);
+        optionInput.setHint("Enter an option");
+        optionInput.setSingleLine(true);
+
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(dp(20), dp(10), dp(20), dp(10));
+        layout.addView(optionInput);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Add Poll Option")
+                .setView(layout)
+                .setPositiveButton("ADD", null)
+                .setNegativeButton("CANCEL", null)
+                .create();
+
+        dialog.setOnShowListener(v -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                    .setOnClickListener(button -> {
+
+                        String option = optionInput.getText().toString().trim();
+
+                        if (option.isEmpty()) {
+                            optionInput.setError("Enter an option");
+                            return;
+                        }
+
+                        addPollOption(pollId, option, dialog);
+                    });
+        });
+
+        dialog.show();
+    }
+
+
+
+    private void addPollOption(long pollId, String option, AlertDialog dialog) {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080"
+                + "/poll/" + pollId + "/options?optionText="
+                + android.net.Uri.encode(option);
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.POST,
+                url,
+                null,
+
+                response -> {
+                    Toast.makeText(this, "Option added!", Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+
+                    loadGroupPolls();
+
+                    new AlertDialog.Builder(this)
+                            .setTitle("Add Another Option?")
+                            .setMessage("Would you like to add another answer to this poll?")
+                            .setPositiveButton("YES", (d, which) ->
+                                    showAddPollOptionDialog(pollId))
+                            .setNegativeButton("NO", null)
+                            .show();
+                },
+
+                error -> {
+                    int code = error.networkResponse != null
+                            ? error.networkResponse.statusCode : -1;
+
+                    Log.e("POLL_OPTION", "Failed: HTTP " + code, error);
+                    statusMessage("Could not add option: HTTP " + code);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getGroupAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+
+    private void loadGroupPolls() {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080"
+                + "/poll/group/" + groupId;
+
+        pollsList.removeAllViews();
+
+        TextView loadingText = new TextView(this);
+        loadingText.setText("Loading polls...");
+        loadingText.setTextColor(Color.DKGRAY);
+        pollsList.addView(loadingText);
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+
+                response -> {
+                    Log.d("GROUP_POLLS", "Response: " + response);
+
+                    pollsList.removeAllViews();
+
+                    JSONArray polls = response.optJSONArray("data");
+
+                    if (polls == null) {
+                        showPollsMessage("Could not read group polls.");
+                        return;
+                    }
+
+                    if (polls.length() == 0) {
+                        showPollsMessage("No polls yet. Create one to get started!");
+                        return;
+                    }
+
+                    for (int i = 0; i < polls.length(); i++) {
+
+                        JSONObject poll = polls.optJSONObject(i);
+
+                        if (poll == null) {
+                            continue;
+                        }
+
+                        long pollId = poll.optLong("id", -1);
+                        String question = poll.optString("question", "Untitled Poll");
+                        String description = poll.optString("description", "");
+
+                        // Poll card
+                        LinearLayout pollCard = new LinearLayout(this);
+                        pollCard.setOrientation(LinearLayout.VERTICAL);
+                        pollCard.setPadding(dp(12), dp(12), dp(12), dp(12));
+                        pollCard.setBackground(
+                                roundedBackground(Color.rgb(230, 238, 232), 12)
+                        );
+
+                        // Poll question
+                        TextView questionText = new TextView(this);
+                        questionText.setText(question);
+                        questionText.setTextSize(18);
+                        questionText.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                        questionText.setTextColor(green);
+                        pollCard.addView(questionText);
+
+                        // Poll description
+                        if (!description.isEmpty()
+                                && !description.equalsIgnoreCase("null")) {
+
+                            TextView descriptionText = new TextView(this);
+                            descriptionText.setText(description);
+                            descriptionText.setTextColor(Color.DKGRAY);
+                            descriptionText.setPadding(0, dp(4), 0, dp(8));
+
+                            pollCard.addView(descriptionText);
+                        }
+
+                        if (pollId != -1) {
+
+                            // Load answer choices for this poll
+                            LinearLayout optionsList = new LinearLayout(this);
+                            optionsList.setOrientation(LinearLayout.VERTICAL);
+
+                            pollCard.addView(optionsList);
+
+                            loadPollOptions(pollId, optionsList);
+
+                            // Add another answer choice
+                            Button optionButton = createButton("ADD OPTION", green);
+                            optionButton.setOnClickListener(v ->
+                                    showAddPollOptionDialog(pollId));
+
+                            pollCard.addView(optionButton);
+                        }
+
+                        // Add poll card to screen
+                        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+
+                        params.bottomMargin = dp(10);
+
+                        pollsList.addView(pollCard, params);
+                    }
+                },
+
+                error -> {
+                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+
+                    Log.e("GROUP_POLLS", "Failed: HTTP " + code, error);
+
+                    pollsList.removeAllViews();
+                    showPollsMessage("Could not load polls: HTTP " + code);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getGroupAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+
+    private void showPollsMessage(String message) {
+
+        TextView messageText = new TextView(this);
+        messageText.setText(message);
+        messageText.setTextSize(14);
+        messageText.setTextColor(Color.DKGRAY);
+
+        pollsList.addView(messageText);
+    }
+
+
+    private void voteOnPoll(long optionId) {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080" + "/poll/options/" + optionId + "/vote";
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.POST,
+                url,
+                null,
+
+                response -> {
+                    Toast.makeText(this, "Vote submitted!", Toast.LENGTH_SHORT).show();
+                    loadGroupPolls();
+                },
+
+                error -> {
+                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+
+                    Log.e("POLL_VOTE", "Failed: HTTP " + code, error);
+                    statusMessage("Could not submit vote: HTTP " + code);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getGroupAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+    private void loadPollOptions(long pollId, LinearLayout optionsList) {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080" + "/poll/" + pollId + "/options";
+
+        optionsList.removeAllViews();
+
+        TextView loadingText = new TextView(this);
+        loadingText.setText("Loading options...");
+        loadingText.setTextColor(Color.DKGRAY);
+        optionsList.addView(loadingText);
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+
+                response -> {
+                    optionsList.removeAllViews();
+
+                    JSONArray options = response.optJSONArray("data");
+
+                    if (options == null || options.length() == 0) {
+                        TextView emptyText = new TextView(this);
+                        emptyText.setText("No options yet.");
+                        emptyText.setTextColor(Color.DKGRAY);
+                        optionsList.addView(emptyText);
+                        return;
+                    }
+
+                    for (int i = 0; i < options.length(); i++) {
+
+                        JSONObject option = options.optJSONObject(i);
+
+                        if (option == null) {
+                            continue;
+                        }
+
+                        long optionId = option.optLong("id", -1);
+                        String optionName = option.optString("text", "Unknown Option");
+
+                        Button voteButton = createButton(optionName, green);
+
+                        LinearLayout.LayoutParams params =
+                                new LinearLayout.LayoutParams(-1, -2);
+                        params.bottomMargin = dp(6);
+
+                        if (optionId != -1) {
+                            voteButton.setOnClickListener(v -> {
+                                new AlertDialog.Builder(this)
+                                        .setTitle("Vote for this option?")
+                                        .setMessage(optionName)
+                                        .setPositiveButton("VOTE", (dialog, which) ->
+                                                voteOnPoll(optionId))
+                                        .setNegativeButton("CANCEL", null)
+                                        .show();
+                            });
+                        } else {
+                            voteButton.setEnabled(false);
+                        }
+
+                        optionsList.addView(voteButton, params);
+                    }
+                },
+
+                error -> {
+                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+
+                    Log.e("POLL_OPTIONS", "Failed: HTTP " + code, error);
+
+                    optionsList.removeAllViews();
+
+                    TextView errorText = new TextView(this);
+                    errorText.setText("Could not load options: HTTP " + code);
+                    errorText.setTextColor(Color.DKGRAY);
+                    optionsList.addView(errorText);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getGroupAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);
+    }
 }
