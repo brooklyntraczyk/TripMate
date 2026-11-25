@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TravellerLocationActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.guide</a> &gt; <span class="el_source">TravellerLocationActivity.java</span></div><h1>TravellerLocationActivity.java</h1><pre class="source lang-java linenums">package com.example.androidexample.guide;
+
+import static android.graphics.Typeface.DEFAULT_BOLD;
+
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.util.Base64;
+import android.util.Log;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.R;
+import com.example.androidexample.VolleySingleton;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
+
+<span class="nc" id="L32">public class TravellerLocationActivity extends AppCompatActivity {</span>
+    private ImageView image;
+    private TextView title;
+    private TextView descript;
+    private TextView address;
+    private TextView link;
+    private TextView activities;
+    private TextView guides;
+    private Button back;
+    private ConstraintLayout background;
+    private String token;
+    private TextView errmsg;
+
+<span class="nc" id="L45">    private String guideURL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/guides&quot;;</span>
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L49">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L50">        setContentView(R.layout.traveller_locationpg);</span>
+
+        //jwt stuff
+<span class="nc" id="L53">        android.content.SharedPreferences prefs = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE);</span>
+<span class="nc" id="L54">        token = prefs.getString(&quot;jwt&quot;, null);</span>
+
+        //initailize UI variables
+<span class="nc" id="L57">        image = findViewById(R.id.trav_loc_image);</span>
+<span class="nc" id="L58">        title = findViewById(R.id.trav_loc_title);</span>
+<span class="nc" id="L59">        descript = findViewById(R.id.trav_loc_descript);</span>
+<span class="nc" id="L60">        address = findViewById(R.id.trav_loc_address);</span>
+<span class="nc" id="L61">        link = findViewById(R.id.trav_loc_link);</span>
+<span class="nc" id="L62">        guides = findViewById(R.id.trav_loc_guides);</span>
+<span class="nc" id="L63">        activities = findViewById(R.id.trav_loc_activites);</span>
+<span class="nc" id="L64">        back = findViewById(R.id.trav_loc_back);</span>
+<span class="nc" id="L65">        background = findViewById(R.id.trav_loc_background);</span>
+
+
+        //initialize UI elements
+<span class="nc" id="L69">        background.setBackgroundColor(Color.rgb(150, 170, 160));</span>
+<span class="nc" id="L70">        title.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L71">        title.setTextSize(25);</span>
+<span class="nc" id="L72">        title.setTypeface(DEFAULT_BOLD);</span>
+<span class="nc" id="L73">        title.setTextColor(Color.rgb(55, 95, 79));</span>
+<span class="nc" id="L74">        guides.setTextSize(20);</span>
+<span class="nc" id="L75">        guides.setTextColor(Color.BLACK);</span>
+<span class="nc" id="L76">        link.setTextSize(20);</span>
+<span class="nc" id="L77">        link.setTextColor(Color.BLUE);</span>
+<span class="nc" id="L78">        activities.setTextSize(20);</span>
+<span class="nc" id="L79">        activities.setTextColor(Color.BLACK);</span>
+<span class="nc" id="L80">        address.setTextSize(20);</span>
+<span class="nc" id="L81">        address.setTextColor(Color.BLACK);</span>
+<span class="nc" id="L82">        descript.setTextSize(20);</span>
+<span class="nc" id="L83">        descript.setTextColor(Color.BLACK);</span>
+
+        //GET INFO
+<span class="nc" id="L86">        makeGetReq();</span>
+
+        //back button
+<span class="nc" id="L89">        back.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L90">            finish();</span>
+<span class="nc" id="L91">        });</span>
+
+
+<span class="nc" id="L94">    }</span>
+
+    private void makeGetReq() {
+<span class="nc" id="L97">        String req_URL = guideURL + &quot;/&quot; + token;</span>
+<span class="nc" id="L98">        StringRequest getRequest = new StringRequest(</span>
+                Request.Method.GET,
+                req_URL,
+<span class="nc" id="L101">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String response) {
+
+<span class="nc" id="L105">                        Log.d(&quot;GET Response&quot;, response);</span>
+
+                        try {
+<span class="nc" id="L108">                            JSONObject jsonObject = new JSONObject(response);</span>
+
+<span class="nc" id="L110">                            JSONObject data = jsonObject.getJSONObject(&quot;data&quot;);</span>
+
+<span class="nc" id="L112">                            String setTitle = data.getString(&quot;title&quot;);</span>
+<span class="nc" id="L113">                            String setAddress = data.getString(&quot;location&quot;);</span>
+<span class="nc" id="L114">                            String setDescript = data.getString(&quot;description&quot;);</span>
+<span class="nc" id="L115">                            String setGuides = data.getString(&quot;guideUsers&quot;);</span>
+<span class="nc" id="L116">                            String setLink = data.getString(&quot;link&quot;);</span>
+<span class="nc" id="L117">                            String setActivities = data.getString(&quot;activities&quot;);</span>
+<span class="nc" id="L118">                            String base64Image = jsonObject.getString(&quot;pictures&quot;);</span>
+
+<span class="nc" id="L120">                            byte[] imageBytes = Base64.decode(base64Image, Base64.DEFAULT);</span>
+
+<span class="nc" id="L122">                            Bitmap bitmap = BitmapFactory.decodeByteArray(</span>
+                                    imageBytes, 0, imageBytes.length
+                            );
+
+
+                            //display prefs
+<span class="nc" id="L128">                            title.setText(setTitle);</span>
+<span class="nc" id="L129">                            address.setText(&quot;Address: &quot; + setAddress);</span>
+<span class="nc" id="L130">                            descript.setText(setDescript);</span>
+<span class="nc" id="L131">                            guides.setText(&quot;Current Guides: &quot; + setGuides);</span>
+<span class="nc" id="L132">                            link.setText(&quot;Location Link: &quot; + setLink);</span>
+<span class="nc" id="L133">                            activities.setText(&quot;Activities: &quot; + setActivities);</span>
+<span class="nc" id="L134">                            image.setImageBitmap(bitmap);</span>
+
+
+<span class="nc" id="L137">                        } catch (JSONException e) {</span>
+<span class="nc" id="L138">                            Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="nc" id="L139">                        }</span>
+<span class="nc" id="L140">                    }</span>
+                },
+<span class="nc" id="L142">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L145">                        Log.e(&quot;GET Error&quot;, error.toString());</span>
+<span class="nc" id="L146">                    }</span>
+                }
+<span class="nc" id="L148">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L151">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L155">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L156">                .addToRequestQueue(getRequest);</span>
+<span class="nc" id="L157">    }</span>
+
+    private Map&lt;String, String&gt; getAuthHeaders() {
+<span class="nc" id="L160">        Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L161">        headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="nc" id="L162">        return headers;</span>
+    }
+
+}
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

@@ -1,0 +1,1011 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GroupDetailsActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.trips</a> &gt; <span class="el_source">GroupDetailsActivity.java</span></div><h1>GroupDetailsActivity.java</h1><pre class="source lang-java linenums">package com.example.androidexample.trips;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.util.Log;
+import android.widget.Toast;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import android.widget.CheckBox;
+import com.android.volley.VolleyError;
+import java.nio.charset.StandardCharsets;
+
+import com.android.volley.Request;
+import android.util.Log;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.example.androidexample.VolleySingleton;
+import android.widget.EditText;
+import androidx.appcompat.app.AlertDialog;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+<span class="nc" id="L33">public class GroupDetailsActivity extends AppCompatActivity {</span>
+
+<span class="nc" id="L35">    private final int green = Color.rgb(55, 95, 79);</span>
+<span class="nc" id="L36">    private final int cream = Color.rgb(255, 247, 235);</span>
+<span class="nc" id="L37">    private final int sage = Color.rgb(150, 170, 160);</span>
+<span class="nc" id="L38">    private final int orange = Color.rgb(255, 157, 27);</span>
+
+    private long groupId;
+    private String groupName;
+    private boolean isOwner;
+
+    private LinearLayout tripsList;
+    private LinearLayout membersList;
+
+    private int dp(int value) {
+<span class="nc" id="L48">        return (int) (value * getResources().getDisplayMetrics().density);</span>
+    }
+
+    private GradientDrawable roundedBackground(int color, int radius) {
+<span class="nc" id="L52">        GradientDrawable drawable = new GradientDrawable();</span>
+<span class="nc" id="L53">        drawable.setColor(color);</span>
+<span class="nc" id="L54">        drawable.setCornerRadius(dp(radius));</span>
+<span class="nc" id="L55">        return drawable;</span>
+    }
+
+    private TextView createTitle(String text) {
+<span class="nc" id="L59">        TextView title = new TextView(this);</span>
+<span class="nc" id="L60">        title.setText(text);</span>
+<span class="nc" id="L61">        title.setTextSize(22);</span>
+<span class="nc" id="L62">        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L63">        title.setTextColor(green);</span>
+<span class="nc" id="L64">        title.setPadding(0, dp(10), 0, dp(12));</span>
+<span class="nc" id="L65">        return title;</span>
+    }
+
+    private Button createButton(String text, int color) {
+<span class="nc" id="L69">        Button button = new Button(this);</span>
+<span class="nc" id="L70">        button.setText(text);</span>
+<span class="nc" id="L71">        button.setTextSize(15);</span>
+<span class="nc bnc" id="L72" title="All 2 branches missed.">        button.setTextColor(color == orange ? green : Color.WHITE);</span>
+<span class="nc" id="L73">        button.setBackground(roundedBackground(color, 12));</span>
+<span class="nc" id="L74">        return button;</span>
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L79">        super.onCreate(savedInstanceState);</span>
+
+<span class="nc" id="L81">        groupId = getIntent().getLongExtra(&quot;groupId&quot;, -1);</span>
+<span class="nc" id="L82">        groupName = getIntent().getStringExtra(&quot;groupName&quot;);</span>
+<span class="nc" id="L83">        String inviteCode = getIntent().getStringExtra(&quot;inviteCode&quot;);</span>
+
+<span class="nc" id="L85">        long ownerId = getIntent().getLongExtra(&quot;ownerId&quot;, -1);</span>
+
+<span class="nc" id="L87">        long currentUserId = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getLong(&quot;userId&quot;, -1);</span>
+<span class="nc bnc" id="L88" title="All 6 branches missed.">        isOwner = ownerId != -1 &amp;&amp; currentUserId != -1 &amp;&amp; ownerId == currentUserId;</span>
+<span class="nc bnc" id="L89" title="All 2 branches missed.">        if (groupId == -1) {</span>
+<span class="nc" id="L90">            finish();</span>
+<span class="nc" id="L91">            return;</span>
+        }
+
+<span class="nc bnc" id="L94" title="All 2 branches missed.">        if (groupName == null) {</span>
+<span class="nc" id="L95">            groupName = &quot;Group Details&quot;;</span>
+        }
+
+<span class="nc" id="L98">        ScrollView scrollView = new ScrollView(this);</span>
+<span class="nc" id="L99">        scrollView.setBackgroundColor(sage);</span>
+
+<span class="nc" id="L101">        LinearLayout mainLayout = new LinearLayout(this);</span>
+<span class="nc" id="L102">        mainLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L103">        mainLayout.setPadding(dp(20), dp(30), dp(20), dp(30));</span>
+
+<span class="nc" id="L105">        TextView title = new TextView(this);</span>
+<span class="nc" id="L106">        title.setText(groupName);</span>
+<span class="nc" id="L107">        title.setTextSize(30);</span>
+<span class="nc" id="L108">        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L109">        title.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L110">        title.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L111">        title.setPadding(0, 0, 0, dp(25));</span>
+
+<span class="nc" id="L113">        mainLayout.addView(title);</span>
+        //display group invite code
+<span class="nc" id="L115">        TextView inviteCodeText = new TextView(this);</span>
+<span class="nc bnc" id="L116" title="All 6 branches missed.">        inviteCodeText.setText(inviteCode != null &amp;&amp; !inviteCode.trim().isEmpty() &amp;&amp; !inviteCode.equalsIgnoreCase(&quot;null&quot;) ? &quot;Invite Code: &quot; + inviteCode : &quot;Invite code unavailable&quot;);</span>
+<span class="nc" id="L117">        inviteCodeText.setTextSize(18);</span>
+<span class="nc" id="L118">        inviteCodeText.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L119">        inviteCodeText.setTextColor(cream);</span>
+<span class="nc" id="L120">        inviteCodeText.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L121">        inviteCodeText.setPadding(0, 0, 0, dp(20));</span>
+
+<span class="nc" id="L123">        mainLayout.addView(inviteCodeText);</span>
+
+        //trips section
+<span class="nc" id="L126">        LinearLayout tripsCard = new LinearLayout(this);</span>
+<span class="nc" id="L127">        tripsCard.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L128">        tripsCard.setPadding(dp(15), dp(15), dp(15), dp(15));</span>
+<span class="nc" id="L129">        tripsCard.setBackground(roundedBackground(cream, 16));</span>
+
+<span class="nc" id="L131">        tripsCard.addView(createTitle(&quot;Group Trips&quot;));</span>
+
+<span class="nc" id="L133">        tripsList = new LinearLayout(this);</span>
+<span class="nc" id="L134">        tripsList.setOrientation(LinearLayout.VERTICAL);</span>
+
+<span class="nc" id="L136">        TextView tripsPlaceholder = new TextView(this);</span>
+<span class="nc" id="L137">        tripsPlaceholder.setText(&quot;Trip information will appear here.&quot;);</span>
+<span class="nc" id="L138">        tripsPlaceholder.setTextColor(Color.DKGRAY);</span>
+<span class="nc" id="L139">        tripsList.addView(tripsPlaceholder);</span>
+
+<span class="nc" id="L141">        tripsCard.addView(tripsList);</span>
+
+<span class="nc" id="L143">        Button createTripButton = createButton(&quot;CREATE TRIP&quot;, green);</span>
+
+<span class="nc" id="L145">        createTripButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L146">            Intent intent = new Intent(</span>
+                    GroupDetailsActivity.this,
+                    CreateTripActivity.class
+            );
+<span class="nc" id="L150">            intent.putExtra(&quot;groupId&quot;, groupId);</span>
+<span class="nc" id="L151">            startActivity(intent);</span>
+<span class="nc" id="L152">        });</span>
+
+<span class="nc bnc" id="L154" title="All 2 branches missed.">        if (isOwner) {</span>
+<span class="nc" id="L155">            tripsCard.addView(createTripButton);</span>
+        }
+
+<span class="nc" id="L158">        LinearLayout.LayoutParams cardParams =</span>
+                new LinearLayout.LayoutParams(-1, -2);
+<span class="nc" id="L160">        cardParams.bottomMargin = dp(20);</span>
+
+<span class="nc" id="L162">        mainLayout.addView(tripsCard, cardParams);</span>
+
+        //members section
+<span class="nc" id="L165">        LinearLayout membersCard = new LinearLayout(this);</span>
+<span class="nc" id="L166">        membersCard.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L167">        membersCard.setPadding(dp(15), dp(15), dp(15), dp(15));</span>
+<span class="nc" id="L168">        membersCard.setBackground(roundedBackground(cream, 16));</span>
+
+<span class="nc" id="L170">        membersCard.addView(createTitle(&quot;Group Members&quot;));</span>
+
+<span class="nc" id="L172">        membersList = new LinearLayout(this);</span>
+<span class="nc" id="L173">        membersList.setOrientation(LinearLayout.VERTICAL);</span>
+
+<span class="nc" id="L175">        TextView membersPlaceholder = new TextView(this);</span>
+<span class="nc" id="L176">        membersPlaceholder.setText(&quot;Group members will appear here.&quot;);</span>
+<span class="nc" id="L177">        membersPlaceholder.setTextColor(Color.DKGRAY);</span>
+<span class="nc" id="L178">        membersList.addView(membersPlaceholder);</span>
+
+<span class="nc" id="L180">        membersCard.addView(membersList);</span>
+
+<span class="nc bnc" id="L182" title="All 2 branches missed.">        if (isOwner) {</span>
+<span class="nc" id="L183">            Button removeMemberButton = createButton(&quot;REMOVE MEMBER&quot;, green);</span>
+
+<span class="nc" id="L185">            removeMemberButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L186">                showRemoveMemberDialog();</span>
+<span class="nc" id="L187">            });</span>
+
+<span class="nc" id="L189">            membersCard.addView(removeMemberButton);</span>
+        }
+
+<span class="nc" id="L192">        mainLayout.addView(membersCard, cardParams);</span>
+
+        //groupChat button
+<span class="nc" id="L195">        Button chatButton = createButton(&quot;CHAT WITH GROUP&quot;, green);</span>
+<span class="nc" id="L196">        mainLayout.addView(chatButton);</span>
+
+<span class="nc" id="L198">        chatButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L199">            openGroupChat();</span>
+<span class="nc" id="L200">        });</span>
+
+        //edit group button
+<span class="nc bnc" id="L203" title="All 2 branches missed.">        if (isOwner) {</span>
+<span class="nc" id="L204">            Button editGroupButton = createButton(&quot;EDIT GROUP&quot;, green);</span>
+<span class="nc" id="L205">            editGroupButton.setOnClickListener(v -&gt; showEditGroupDialog());</span>
+<span class="nc" id="L206">            mainLayout.addView(editGroupButton);</span>
+        }
+        //delete group button
+<span class="nc" id="L209">        Button deleteButton = createButton(&quot;DELETE GROUP&quot;, Color.RED);</span>
+
+<span class="nc" id="L211">        deleteButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L212">            new androidx.appcompat.app.AlertDialog.Builder(this)</span>
+<span class="nc" id="L213">                    .setTitle(&quot;Delete Group&quot;)</span>
+<span class="nc" id="L214">                    .setMessage(&quot;Are you sure you want to delete this group?&quot;)</span>
+<span class="nc" id="L215">                    .setNegativeButton(&quot;CANCEL&quot;, null)</span>
+<span class="nc" id="L216">                    .setPositiveButton(&quot;DELETE&quot;, (dialog, which) -&gt; {</span>
+<span class="nc" id="L217">                        deleteGroup();</span>
+<span class="nc" id="L218">                    })</span>
+<span class="nc" id="L219">                    .show();</span>
+<span class="nc" id="L220">        });</span>
+
+<span class="nc bnc" id="L222" title="All 2 branches missed.">        if (isOwner) {</span>
+<span class="nc" id="L223">            mainLayout.addView(deleteButton);</span>
+        }
+<span class="nc" id="L225">        Button backButton = createButton(&quot;BACK&quot;, green);</span>
+<span class="nc" id="L226">        backButton.setOnClickListener(v -&gt; finish());</span>
+<span class="nc" id="L227">        mainLayout.addView(backButton);</span>
+
+<span class="nc" id="L229">        scrollView.addView(mainLayout);</span>
+<span class="nc" id="L230">        setContentView(scrollView);</span>
+<span class="nc" id="L231">    }</span>
+
+    @Override
+    protected void onResume() {
+<span class="nc" id="L235">        super.onResume();</span>
+
+<span class="nc bnc" id="L237" title="All 2 branches missed.">        if (groupId != -1) {</span>
+<span class="nc bnc" id="L238" title="All 2 branches missed.">            if (membersList != null) {</span>
+<span class="nc" id="L239">                loadGroupMembers();</span>
+            }
+
+<span class="nc bnc" id="L242" title="All 2 branches missed.">            if (tripsList != null) {</span>
+<span class="nc" id="L243">                loadGroupTrips();</span>
+            }
+        }
+<span class="nc" id="L246">    }</span>
+
+    // finds users of groups, and then creates chat using
+    //helper method
+    private void openGroupChat() {
+
+<span class="nc" id="L252">        String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE)</span>
+<span class="nc" id="L253">                .getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="nc bnc" id="L255" title="All 2 branches missed.">        if (token.isEmpty()) {</span>
+<span class="nc" id="L256">            statusMessage(&quot;Please log in again.&quot;);</span>
+<span class="nc" id="L257">            return;</span>
+        }
+
+<span class="nc" id="L260">        String url = &quot;http://coms-3090-044.class.las.iastate.edu:8080&quot;</span>
+                + &quot;/group/&quot; + groupId + &quot;/accounts&quot;;
+
+<span class="nc" id="L263">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                url,
+                null,
+
+                response -&gt; {
+<span class="nc" id="L269">                    Log.d(&quot;GROUP_CHAT&quot;, &quot;Members response: &quot; + response);</span>
+
+<span class="nc" id="L271">                    JSONArray members = response.optJSONArray(&quot;data&quot;);</span>
+
+<span class="nc bnc" id="L273" title="All 2 branches missed.">                    if (members == null) {</span>
+<span class="nc" id="L274">                        statusMessage(&quot;Could not retrieve group members.&quot;);</span>
+<span class="nc" id="L275">                        return;</span>
+                    }
+
+                    // Collect usernames
+<span class="nc bnc" id="L279" title="All 2 branches missed.">                    for (int i = 0; i &lt; members.length(); i++) {</span>
+<span class="nc" id="L280">                        JSONObject member = members.optJSONObject(i);</span>
+
+<span class="nc bnc" id="L282" title="All 2 branches missed.">                        if (member != null) {</span>
+<span class="nc" id="L283">                            String username = member.optString(&quot;username&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L285">                            Log.d(&quot;GROUP_CHAT&quot;, &quot;Member: &quot; + username);</span>
+                        }
+                    }
+
+                    // Open or create the chat for this TripMate group
+<span class="nc" id="L290">                    createOrOpenGroupChat(token);</span>
+<span class="nc" id="L291">                },</span>
+
+                error -&gt; {
+<span class="nc bnc" id="L294" title="All 2 branches missed.">                    int code = error.networkResponse != null</span>
+<span class="nc" id="L295">                            ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L297">                    Log.e(&quot;GROUP_CHAT&quot;, &quot;Could not retrieve members: &quot; + code, error);</span>
+<span class="nc" id="L298">                    statusMessage(&quot;Could not retrieve group members.&quot;);</span>
+<span class="nc" id="L299">                }</span>
+<span class="nc" id="L300">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L303">                return getGroupAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L307">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L308">                .addToRequestQueue(request);</span>
+<span class="nc" id="L309">    }</span>
+
+    //creates group chat
+    private void createOrOpenGroupChat(String token) {
+
+<span class="nc" id="L314">        String url = &quot;http://coms-3090-044.class.las.iastate.edu:8080&quot;</span>
+                + &quot;/chats/group/&quot; + groupId;
+
+<span class="nc" id="L317">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.POST,
+                url,
+                null,
+
+                response -&gt; {
+<span class="nc" id="L323">                    Log.d(&quot;GROUP_CHAT&quot;, &quot;Chat response: &quot; + response);</span>
+
+<span class="nc" id="L325">                    JSONObject chatData = response.optJSONObject(&quot;data&quot;);</span>
+
+<span class="nc bnc" id="L327" title="All 2 branches missed.">                    if (chatData == null) {</span>
+<span class="nc" id="L328">                        chatData = response;</span>
+                    }
+
+<span class="nc" id="L331">                    int conversationId = chatData.optInt(&quot;id&quot;, -1);</span>
+
+<span class="nc bnc" id="L333" title="All 2 branches missed.">                    if (conversationId == -1) {</span>
+<span class="nc" id="L334">                        statusMessage(&quot;Could not retrieve chat ID.&quot;);</span>
+<span class="nc" id="L335">                        return;</span>
+                    }
+
+<span class="nc" id="L338">                    long currentUserId = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE)</span>
+<span class="nc" id="L339">                            .getLong(&quot;userId&quot;, -1);</span>
+
+<span class="nc" id="L341">                    Intent intent = new Intent(</span>
+                            GroupDetailsActivity.this,
+                            GroupChatActivity.class
+                    );
+
+<span class="nc" id="L346">                    intent.putExtra(&quot;conversationId&quot;, conversationId);</span>
+<span class="nc" id="L347">                    intent.putExtra(&quot;myUserId&quot;, (int) currentUserId);</span>
+<span class="nc" id="L348">                    intent.putExtra(&quot;token&quot;, token);</span>
+
+<span class="nc" id="L350">                    String username = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE)</span>
+<span class="nc" id="L351">                            .getString(&quot;username&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L353">                    intent.putExtra(&quot;username&quot;, username);</span>
+
+<span class="nc" id="L355">                    startActivity(intent);</span>
+<span class="nc" id="L356">                },</span>
+
+                error -&gt; {
+<span class="nc bnc" id="L359" title="All 2 branches missed.">                    int code = error.networkResponse != null</span>
+<span class="nc" id="L360">                            ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L362">                    Log.e(&quot;GROUP_CHAT&quot;, &quot;Chat request failed: &quot; + code, error);</span>
+<span class="nc" id="L363">                    statusMessage(&quot;Could not open group chat.&quot;);</span>
+<span class="nc" id="L364">                }</span>
+<span class="nc" id="L365">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L368">                return getGroupAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L372">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L373">                .addToRequestQueue(request);</span>
+<span class="nc" id="L374">    }</span>
+
+    //delete the selected group - Jess added more error messages for debugging
+    private void deleteGroup() {
+
+<span class="nc" id="L379">        String url = &quot;http://coms-3090-044.class.las.iastate.edu:8080/group/&quot; + groupId;</span>
+
+<span class="nc" id="L381">        Log.d(&quot;DELETE_GROUP&quot;, &quot;Deleting group ID: &quot; + groupId);</span>
+<span class="nc" id="L382">        Log.d(&quot;DELETE_GROUP&quot;, &quot;URL: &quot; + url);</span>
+
+<span class="nc" id="L384">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.DELETE,
+                url,
+                null,
+
+                response -&gt; {
+<span class="nc" id="L390">                    Log.d(&quot;DELETE_GROUP&quot;, &quot;Delete response: &quot; + response);</span>
+
+<span class="nc" id="L392">                    Toast.makeText(this, &quot;Group deleted!&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L393">                    finish();</span>
+<span class="nc" id="L394">                },</span>
+
+                error -&gt; {
+
+<span class="nc" id="L398">                    int code = -1;</span>
+<span class="nc" id="L399">                    String responseBody = &quot;No response body&quot;;</span>
+
+<span class="nc bnc" id="L401" title="All 2 branches missed.">                    if (error.networkResponse != null) {</span>
+<span class="nc" id="L402">                        code = error.networkResponse.statusCode;</span>
+
+<span class="nc bnc" id="L404" title="All 2 branches missed.">                        if (error.networkResponse.data != null) {</span>
+<span class="nc" id="L405">                            responseBody = new String(error.networkResponse.data);</span>
+                        }
+                    }
+
+<span class="nc" id="L409">                    Log.e(&quot;DELETE_GROUP&quot;, &quot;Delete failed: &quot; + code);</span>
+<span class="nc" id="L410">                    Log.e(&quot;DELETE_GROUP&quot;, &quot;Server response: &quot; + responseBody, error);</span>
+
+<span class="nc" id="L412">                    statusMessage(&quot;Could not delete group: &quot; + code);</span>
+<span class="nc" id="L413">                }</span>
+<span class="nc" id="L414">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L417">                Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+
+<span class="nc" id="L419">                String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE)</span>
+<span class="nc" id="L420">                        .getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L422">                headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+
+<span class="nc" id="L424">                return headers;</span>
+            }
+        };
+
+<span class="nc" id="L428">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L429">                .addToRequestQueue(request);</span>
+<span class="nc" id="L430">    }</span>
+
+    //display an error message
+    private void statusMessage(String message) {
+<span class="nc" id="L434">        Toast.makeText(this, message, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L435">    }</span>
+
+    private void testGroupEndpoints() {
+
+<span class="nc" id="L439">        String baseUrl = &quot;http://coms-3090-044.class.las.iastate.edu:8080/group/&quot; + groupId;</span>
+
+<span class="nc" id="L441">        String[] urls = {</span>
+                baseUrl,
+                baseUrl + &quot;/accounts&quot;
+        };
+
+<span class="nc bnc" id="L446" title="All 2 branches missed.">        for (String url : urls) {</span>
+
+<span class="nc" id="L448">            JsonObjectRequest request = new JsonObjectRequest(</span>
+                    Request.Method.GET,
+                    url,
+                    null,
+
+                    response -&gt; {
+<span class="nc" id="L454">                        Log.d(&quot;GROUP_TEST&quot;, &quot;URL: &quot; + url);</span>
+<span class="nc" id="L455">                        Log.d(&quot;GROUP_TEST&quot;, &quot;Response: &quot; + response.toString());</span>
+<span class="nc" id="L456">                    },</span>
+
+                    error -&gt; {
+<span class="nc bnc" id="L459" title="All 2 branches missed.">                        int code = error.networkResponse != null</span>
+<span class="nc" id="L460">                                ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L462">                        Log.e(&quot;GROUP_TEST&quot;, &quot;URL: &quot; + url + &quot; failed: &quot; + code);</span>
+<span class="nc" id="L463">                    }</span>
+<span class="nc" id="L464">            ) {</span>
+                @Override
+                public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L467">                    Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+
+<span class="nc" id="L469">                    String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE)</span>
+<span class="nc" id="L470">                            .getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L472">                    headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+
+<span class="nc" id="L474">                    return headers;</span>
+                }
+            };
+
+<span class="nc" id="L478">            VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L479">                    .addToRequestQueue(request);</span>
+        }
+<span class="nc" id="L481">    }</span>
+
+
+    //show popup for removing a member
+    private void showRemoveMemberDialog() {
+
+<span class="nc" id="L487">        EditText usernameInput = new EditText(this);</span>
+<span class="nc" id="L488">        usernameInput.setHint(&quot;Enter member username&quot;);</span>
+<span class="nc" id="L489">        usernameInput.setSingleLine(true);</span>
+
+<span class="nc" id="L491">        LinearLayout container = new LinearLayout(this);</span>
+<span class="nc" id="L492">        container.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L493">        container.setPadding(dp(20), dp(10), dp(20), dp(10));</span>
+<span class="nc" id="L494">        container.addView(usernameInput);</span>
+
+<span class="nc" id="L496">        new AlertDialog.Builder(this)</span>
+<span class="nc" id="L497">                .setTitle(&quot;Remove Group Member&quot;)</span>
+<span class="nc" id="L498">                .setMessage(&quot;Enter the username of the member you want to remove.&quot;)</span>
+<span class="nc" id="L499">                .setView(container)</span>
+<span class="nc" id="L500">                .setPositiveButton(&quot;REMOVE&quot;, (dialog, which) -&gt; {</span>
+
+<span class="nc" id="L502">                    String username = usernameInput.getText()</span>
+<span class="nc" id="L503">                            .toString().trim();</span>
+
+<span class="nc bnc" id="L505" title="All 2 branches missed.">                    if (username.isEmpty()) {</span>
+<span class="nc" id="L506">                        statusMessage(&quot;Please enter a username.&quot;);</span>
+<span class="nc" id="L507">                        return;</span>
+                    }
+
+<span class="nc" id="L510">                    new AlertDialog.Builder(this)</span>
+<span class="nc" id="L511">                            .setTitle(&quot;Confirm Removal&quot;)</span>
+<span class="nc" id="L512">                            .setMessage(&quot;Remove &quot; + username + &quot; from this group?&quot;)</span>
+<span class="nc" id="L513">                            .setPositiveButton(&quot;REMOVE&quot;,</span>
+<span class="nc" id="L514">                                    (d, w) -&gt; removeGroupMember(username))</span>
+<span class="nc" id="L515">                            .setNegativeButton(&quot;CANCEL&quot;, null)</span>
+<span class="nc" id="L516">                            .show();</span>
+<span class="nc" id="L517">                })</span>
+<span class="nc" id="L518">                .setNegativeButton(&quot;CANCEL&quot;, null)</span>
+<span class="nc" id="L519">                .show();</span>
+<span class="nc" id="L520">    }</span>
+
+    //PATCH remove member from group
+    private void removeGroupMember(String username) {
+
+<span class="nc" id="L525">        String url = &quot;http://coms-3090-044.class.las.iastate.edu:8080&quot;</span>
+                + &quot;/group/&quot; + groupId + &quot;/remove/&quot;
+<span class="nc" id="L527">                + android.net.Uri.encode(username);</span>
+
+<span class="nc" id="L529">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.PATCH,
+                url,
+                null,
+
+                response -&gt; {
+<span class="nc" id="L535">                    Toast.makeText(this, username + &quot; removed from group!&quot;, Toast.LENGTH_SHORT).show();</span>
+
+<span class="nc" id="L537">                    loadGroupMembers();</span>
+<span class="nc" id="L538">                },</span>
+
+                error -&gt; {
+<span class="nc bnc" id="L541" title="All 2 branches missed.">                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L543">                    Log.e(&quot;REMOVE_MEMBER&quot;, &quot;Failed: HTTP &quot; + code, error);</span>
+
+<span class="nc bnc" id="L545" title="All 2 branches missed.">                    if (code == 403) {</span>
+<span class="nc" id="L546">                        statusMessage(&quot;Only the group owner can remove members.&quot;);</span>
+<span class="nc bnc" id="L547" title="All 2 branches missed.">                    } else if (code == 404) {</span>
+<span class="nc" id="L548">                        statusMessage(&quot;Group or member not found.&quot;);</span>
+                    } else {
+<span class="nc" id="L550">                        statusMessage(&quot;Could not remove member: HTTP &quot; + code);</span>
+                    }
+<span class="nc" id="L552">                }</span>
+<span class="nc" id="L553">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L556">                Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L557">                String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;jwt&quot;, &quot;&quot;);</span>
+<span class="nc" id="L558">                headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="nc" id="L559">                return headers;</span>
+            }
+        };
+
+<span class="nc" id="L563">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L564">                .addToRequestQueue(request);</span>
+<span class="nc" id="L565">    }</span>
+
+    //retrieve and display the members of this group
+    private void loadGroupMembers() {
+
+<span class="nc" id="L570">        String url = &quot;http://coms-3090-044.class.las.iastate.edu:8080&quot; + &quot;/group/&quot; + groupId + &quot;/accounts&quot;;</span>
+
+<span class="nc" id="L572">        membersList.removeAllViews();</span>
+
+<span class="nc" id="L574">        TextView loadingText = new TextView(this);</span>
+<span class="nc" id="L575">        loadingText.setText(&quot;Loading group members...&quot;);</span>
+<span class="nc" id="L576">        loadingText.setTextColor(Color.DKGRAY);</span>
+<span class="nc" id="L577">        membersList.addView(loadingText);</span>
+
+<span class="nc" id="L579">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                url,
+                null,
+
+                response -&gt; {
+<span class="nc" id="L585">                    Log.d(&quot;GROUP_MEMBERS&quot;, &quot;Response: &quot; + response);</span>
+
+<span class="nc" id="L587">                    membersList.removeAllViews();</span>
+
+<span class="nc" id="L589">                    JSONArray members = response.optJSONArray(&quot;data&quot;);</span>
+
+<span class="nc bnc" id="L591" title="All 2 branches missed.">                    if (members == null) {</span>
+<span class="nc" id="L592">                        showMembersMessage(&quot;Could not read group members.&quot;);</span>
+<span class="nc" id="L593">                        return;</span>
+                    }
+
+<span class="nc bnc" id="L596" title="All 2 branches missed.">                    if (members.length() == 0) {</span>
+<span class="nc" id="L597">                        showMembersMessage(&quot;No members found.&quot;);</span>
+<span class="nc" id="L598">                        return;</span>
+                    }
+
+<span class="nc bnc" id="L601" title="All 2 branches missed.">                    for (int i = 0; i &lt; members.length(); i++) {</span>
+
+<span class="nc" id="L603">                        JSONObject member = members.optJSONObject(i);</span>
+
+<span class="nc bnc" id="L605" title="All 2 branches missed.">                        if (member == null) {</span>
+<span class="nc" id="L606">                            continue;</span>
+                        }
+
+<span class="nc" id="L609">                        String username = member.optString(&quot;username&quot;, &quot;Unknown User&quot;);</span>
+
+<span class="nc" id="L611">                        TextView memberText = new TextView(this);</span>
+<span class="nc" id="L612">                        memberText.setText(&quot;• &quot; + username);</span>
+<span class="nc" id="L613">                        memberText.setTextSize(16);</span>
+<span class="nc" id="L614">                        memberText.setTextColor(green);</span>
+<span class="nc" id="L615">                        memberText.setPadding(0, dp(8), 0, dp(8));</span>
+
+<span class="nc" id="L617">                        membersList.addView(memberText);</span>
+                    }
+<span class="nc" id="L619">                },</span>
+
+                error -&gt; {
+<span class="nc bnc" id="L622" title="All 2 branches missed.">                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L624">                    Log.e(&quot;GROUP_MEMBERS&quot;, &quot;Failed: HTTP &quot; + code, error);</span>
+
+<span class="nc" id="L626">                    membersList.removeAllViews();</span>
+<span class="nc" id="L627">                    showMembersMessage(&quot;Could not load members: HTTP &quot; + code);</span>
+<span class="nc" id="L628">                }</span>
+<span class="nc" id="L629">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L632">                Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+
+<span class="nc" id="L634">                String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L636">                headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+
+<span class="nc" id="L638">                return headers;</span>
+            }
+        };
+
+<span class="nc" id="L642">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L643">                .addToRequestQueue(request);</span>
+<span class="nc" id="L644">    }</span>
+
+    //display a message inside the group members section
+    private void showMembersMessage(String message) {
+
+<span class="nc" id="L649">        TextView messageText = new TextView(this);</span>
+<span class="nc" id="L650">        messageText.setText(message);</span>
+<span class="nc" id="L651">        messageText.setTextSize(14);</span>
+<span class="nc" id="L652">        messageText.setTextColor(Color.DKGRAY);</span>
+
+<span class="nc" id="L654">        membersList.addView(messageText);</span>
+<span class="nc" id="L655">    }</span>
+
+
+    //retrieve and display trips belonging to this group
+    private void loadGroupTrips() {
+
+<span class="nc" id="L661">        String url = &quot;http://coms-3090-044.class.las.iastate.edu:8080&quot; + &quot;/group/&quot; + groupId + &quot;/trips&quot;;</span>
+
+<span class="nc" id="L663">        tripsList.removeAllViews();</span>
+
+<span class="nc" id="L665">        TextView loadingText = new TextView(this);</span>
+<span class="nc" id="L666">        loadingText.setText(&quot;Loading group trips...&quot;);</span>
+<span class="nc" id="L667">        loadingText.setTextColor(Color.DKGRAY);</span>
+<span class="nc" id="L668">        tripsList.addView(loadingText);</span>
+
+<span class="nc" id="L670">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                url,
+                null,
+
+                response -&gt; {
+<span class="nc" id="L676">                    Log.d(&quot;GROUP_TRIPS&quot;, &quot;Response: &quot; + response);</span>
+
+<span class="nc" id="L678">                    tripsList.removeAllViews();</span>
+
+<span class="nc" id="L680">                    JSONArray trips = response.optJSONArray(&quot;data&quot;);</span>
+
+<span class="nc bnc" id="L682" title="All 2 branches missed.">                    if (trips == null) {</span>
+<span class="nc" id="L683">                        showTripsMessage(&quot;Could not read group trips.&quot;);</span>
+<span class="nc" id="L684">                        return;</span>
+                    }
+
+<span class="nc bnc" id="L687" title="All 2 branches missed.">                    if (trips.length() == 0) {</span>
+<span class="nc" id="L688">                        showTripsMessage(&quot;No trips created yet.&quot;);</span>
+<span class="nc" id="L689">                        return;</span>
+                    }
+
+<span class="nc bnc" id="L692" title="All 2 branches missed.">                    for (int i = 0; i &lt; trips.length(); i++) {</span>
+
+<span class="nc" id="L694">                        JSONObject trip = trips.optJSONObject(i);</span>
+
+<span class="nc bnc" id="L696" title="All 2 branches missed.">                        if (trip == null) {</span>
+<span class="nc" id="L697">                            continue;</span>
+                        }
+
+<span class="nc" id="L700">                        String tripName = trip.optString(&quot;tripName&quot;, &quot;Unnamed Trip&quot;);</span>
+<span class="nc" id="L701">                        String location = trip.optString(&quot;location&quot;, &quot;Not specified&quot;);</span>
+<span class="nc" id="L702">                        String description = trip.optString(&quot;description&quot;, &quot;&quot;);</span>
+<span class="nc" id="L703">                        long tripId = trip.optLong(&quot;id&quot;, -1);</span>
+<span class="nc" id="L704">                        String maxPeople = trip.optString(&quot;maxPeople&quot;, &quot;&quot;);</span>
+<span class="nc" id="L705">                        String isPrivate = trip.optString(&quot;isPrivate&quot;, &quot;false&quot;);</span>
+
+<span class="nc" id="L707">                        JSONArray datesArray = trip.optJSONArray(&quot;dates&quot;);</span>
+<span class="nc" id="L708">                        String dates = &quot;Dates not specified&quot;;</span>
+
+<span class="nc bnc" id="L710" title="All 4 branches missed.">                        if (datesArray != null &amp;&amp; datesArray.length() &gt; 0) {</span>
+<span class="nc" id="L711">                            StringBuilder dateBuilder = new StringBuilder();</span>
+
+<span class="nc bnc" id="L713" title="All 2 branches missed.">                            for (int j = 0; j &lt; datesArray.length(); j++) {</span>
+<span class="nc bnc" id="L714" title="All 2 branches missed.">                                if (j &gt; 0) {</span>
+<span class="nc" id="L715">                                    dateBuilder.append(&quot; - &quot;);</span>
+                                }
+<span class="nc" id="L717">                                dateBuilder.append(datesArray.optString(j));</span>
+                            }
+
+<span class="nc" id="L720">                            dates = dateBuilder.toString();</span>
+                        }
+
+<span class="nc" id="L723">                        LinearLayout tripCard = new LinearLayout(this);</span>
+<span class="nc" id="L724">                        tripCard.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L725">                        tripCard.setPadding(dp(12), dp(12), dp(12), dp(12));</span>
+<span class="nc" id="L726">                        tripCard.setBackground(roundedBackground(</span>
+<span class="nc" id="L727">                                Color.rgb(230, 238, 232), 12));</span>
+
+<span class="nc" id="L729">                        TextView nameText = new TextView(this);</span>
+<span class="nc" id="L730">                        nameText.setText(tripName);</span>
+<span class="nc" id="L731">                        nameText.setTextSize(18);</span>
+<span class="nc" id="L732">                        nameText.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L733">                        nameText.setTextColor(green);</span>
+
+<span class="nc" id="L735">                        TextView locationText = new TextView(this);</span>
+<span class="nc" id="L736">                        locationText.setText(&quot;Location: &quot; + location);</span>
+<span class="nc" id="L737">                        locationText.setTextSize(15);</span>
+<span class="nc" id="L738">                        locationText.setTextColor(Color.DKGRAY);</span>
+
+<span class="nc" id="L740">                        TextView datesText = new TextView(this);</span>
+<span class="nc" id="L741">                        datesText.setText(&quot;Dates: &quot; + dates);</span>
+<span class="nc" id="L742">                        datesText.setTextSize(15);</span>
+<span class="nc" id="L743">                        datesText.setTextColor(Color.DKGRAY);</span>
+
+<span class="nc" id="L745">                        tripCard.addView(nameText);</span>
+<span class="nc" id="L746">                        tripCard.addView(locationText);</span>
+<span class="nc" id="L747">                        tripCard.addView(datesText);</span>
+
+<span class="nc bnc" id="L749" title="All 4 branches missed.">                        if (!description.isEmpty() &amp;&amp; !description.equalsIgnoreCase(&quot;null&quot;)) {</span>
+
+<span class="nc" id="L751">                            TextView descriptionText = new TextView(this);</span>
+<span class="nc" id="L752">                            descriptionText.setText(description);</span>
+<span class="nc" id="L753">                            descriptionText.setTextSize(14);</span>
+<span class="nc" id="L754">                            descriptionText.setTextColor(Color.DKGRAY);</span>
+
+<span class="nc" id="L756">                            tripCard.addView(descriptionText);</span>
+                        }
+
+<span class="nc bnc" id="L759" title="All 2 branches missed.">                        if (tripId != -1) {</span>
+                            // All group members can view the trip itinerary
+<span class="nc" id="L761">                            Button itineraryButton = createButton(&quot;VIEW ITINERARY&quot;, green);</span>
+
+<span class="nc" id="L763">                            itineraryButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L764">                                Intent intent = new Intent(GroupDetailsActivity.this, TripItineraryActivity.class);</span>
+
+<span class="nc" id="L766">                                intent.putExtra(&quot;tripId&quot;, tripId);</span>
+<span class="nc" id="L767">                                intent.putExtra(&quot;tripName&quot;, tripName);</span>
+<span class="nc" id="L768">                                intent.putExtra(&quot;groupId&quot;, groupId);</span>
+
+<span class="nc" id="L770">                                startActivity(intent);</span>
+<span class="nc" id="L771">                            });</span>
+
+<span class="nc" id="L773">                            tripCard.addView(itineraryButton);</span>
+                        }
+
+                        // Only group owners can edit trips
+<span class="nc bnc" id="L777" title="All 4 branches missed.">                        if (isOwner &amp;&amp; tripId != -1) {</span>
+
+<span class="nc" id="L779">                            Button editTripButton = createButton(&quot;EDIT TRIP&quot;, green);</span>
+
+<span class="nc" id="L781">                            editTripButton.setOnClickListener(v -&gt; {</span>
+
+<span class="nc" id="L783">                                JSONArray activitiesArray = trip.optJSONArray(&quot;activities&quot;);</span>
+<span class="nc" id="L784">                                StringBuilder activitiesText = new StringBuilder();</span>
+
+<span class="nc bnc" id="L786" title="All 2 branches missed.">                                if (activitiesArray != null) {</span>
+<span class="nc bnc" id="L787" title="All 2 branches missed.">                                    for (int j = 0; j &lt; activitiesArray.length(); j++) {</span>
+<span class="nc bnc" id="L788" title="All 2 branches missed.">                                        if (j &gt; 0) {</span>
+<span class="nc" id="L789">                                            activitiesText.append(&quot;, &quot;);</span>
+                                        }
+<span class="nc" id="L791">                                        activitiesText.append(activitiesArray.optString(j));</span>
+                                    }
+                                }
+
+<span class="nc" id="L795">                                Intent intent = new Intent(</span>
+                                        GroupDetailsActivity.this,
+                                        EditTripActivity.class
+                                );
+
+<span class="nc" id="L800">                                intent.putExtra(&quot;tripId&quot;, tripId);</span>
+<span class="nc" id="L801">                                intent.putExtra(&quot;tripName&quot;, tripName);</span>
+<span class="nc" id="L802">                                intent.putExtra(&quot;location&quot;, location);</span>
+<span class="nc" id="L803">                                intent.putExtra(&quot;maxPeople&quot;, maxPeople);</span>
+<span class="nc" id="L804">                                intent.putExtra(&quot;description&quot;, description);</span>
+<span class="nc" id="L805">                                intent.putExtra(&quot;isPrivate&quot;, isPrivate);</span>
+<span class="nc" id="L806">                                intent.putExtra(&quot;dates&quot;, datesText.getText().toString().replace(&quot;Dates: &quot;, &quot;&quot;));</span>
+<span class="nc" id="L807">                                intent.putExtra(&quot;activities&quot;, activitiesText.toString());</span>
+
+<span class="nc" id="L809">                                startActivity(intent);</span>
+<span class="nc" id="L810">                            });</span>
+
+<span class="nc" id="L812">                            tripCard.addView(editTripButton);</span>
+                        }
+
+<span class="nc" id="L815">                        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);</span>
+<span class="nc" id="L816">                        params.bottomMargin = dp(10);</span>
+
+<span class="nc" id="L818">                        tripsList.addView(tripCard, params);</span>
+                    }
+<span class="nc" id="L820">                },</span>
+
+                error -&gt; {
+<span class="nc bnc" id="L823" title="All 2 branches missed.">                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L825">                    Log.e(&quot;GROUP_TRIPS&quot;, &quot;Failed: HTTP &quot; + code, error);</span>
+
+<span class="nc" id="L827">                    tripsList.removeAllViews();</span>
+<span class="nc" id="L828">                    showTripsMessage(&quot;Could not load trips: HTTP &quot; + code);</span>
+<span class="nc" id="L829">                }</span>
+<span class="nc" id="L830">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L833">                Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+
+<span class="nc" id="L835">                String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L837">                headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+
+<span class="nc" id="L839">                return headers;</span>
+            }
+        };
+
+<span class="nc" id="L843">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="nc" id="L844">    }</span>
+
+
+    private void showTripsMessage(String message) {
+
+<span class="nc" id="L849">        TextView messageText = new TextView(this);</span>
+<span class="nc" id="L850">        messageText.setText(message);</span>
+<span class="nc" id="L851">        messageText.setTextSize(14);</span>
+<span class="nc" id="L852">        messageText.setTextColor(Color.DKGRAY);</span>
+
+<span class="nc" id="L854">        tripsList.addView(messageText);</span>
+<span class="nc" id="L855">    }</span>
+
+
+    private void showEditGroupDialog() {
+
+<span class="nc" id="L860">        String url = &quot;http://coms-3090-044.class.las.iastate.edu:8080/group/&quot; + groupId;</span>
+
+<span class="nc" id="L862">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                url,
+                null,
+
+                response -&gt; {
+<span class="nc" id="L868">                    JSONObject group = response.optJSONObject(&quot;data&quot;);</span>
+
+<span class="nc bnc" id="L870" title="All 2 branches missed.">                    if (group == null) {</span>
+<span class="nc" id="L871">                        statusMessage(&quot;Could not load group information.&quot;);</span>
+<span class="nc" id="L872">                        return;</span>
+                    }
+
+<span class="nc" id="L875">                    EditText nameInput = new EditText(this);</span>
+<span class="nc" id="L876">                    nameInput.setSingleLine(true);</span>
+<span class="nc" id="L877">                    nameInput.setHint(&quot;Group Name&quot;);</span>
+<span class="nc" id="L878">                    nameInput.setText(group.optString(&quot;groupName&quot;, groupName));</span>
+
+<span class="nc" id="L880">                    CheckBox privateCheckBox = new CheckBox(this);</span>
+<span class="nc" id="L881">                    privateCheckBox.setText(&quot;Private Group&quot;);</span>
+<span class="nc" id="L882">                    privateCheckBox.setChecked(group.optBoolean(&quot;private&quot;, false));</span>
+
+<span class="nc" id="L884">                    LinearLayout layout = new LinearLayout(this);</span>
+<span class="nc" id="L885">                    layout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L886">                    layout.setPadding(dp(20), dp(10), dp(20), dp(10));</span>
+
+<span class="nc" id="L888">                    layout.addView(nameInput);</span>
+<span class="nc" id="L889">                    layout.addView(privateCheckBox);</span>
+
+<span class="nc" id="L891">                    AlertDialog dialog = new AlertDialog.Builder(this)</span>
+<span class="nc" id="L892">                            .setTitle(&quot;Edit Group&quot;)</span>
+<span class="nc" id="L893">                            .setView(layout)</span>
+<span class="nc" id="L894">                            .setPositiveButton(&quot;SAVE CHANGES&quot;, null)</span>
+<span class="nc" id="L895">                            .setNegativeButton(&quot;CANCEL&quot;, null)</span>
+<span class="nc" id="L896">                            .create();</span>
+
+<span class="nc" id="L898">                    dialog.setOnShowListener(v -&gt; {</span>
+<span class="nc" id="L899">                        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -&gt; {</span>
+
+<span class="nc" id="L901">                                    String newName = nameInput.getText()</span>
+<span class="nc" id="L902">                                            .toString().trim();</span>
+
+<span class="nc bnc" id="L904" title="All 2 branches missed.">                                    if (newName.isEmpty()) {</span>
+<span class="nc" id="L905">                                        nameInput.setError(&quot;Enter a group name&quot;);</span>
+<span class="nc" id="L906">                                        return;</span>
+                                    }
+
+<span class="nc" id="L909">                                    updateGroup(</span>
+                                            group,
+                                            newName,
+<span class="nc" id="L912">                                            privateCheckBox.isChecked()</span>
+                                    );
+
+<span class="nc" id="L915">                                    dialog.dismiss();</span>
+<span class="nc" id="L916">                                });</span>
+<span class="nc" id="L917">                    });</span>
+
+<span class="nc" id="L919">                    dialog.show();</span>
+<span class="nc" id="L920">                },</span>
+
+                error -&gt; {
+<span class="nc" id="L923">                    Log.e(&quot;EDIT_GROUP&quot;, &quot;Could not retrieve group&quot;, error);</span>
+<span class="nc" id="L924">                    statusMessage(&quot;Could not load group details.&quot;);</span>
+<span class="nc" id="L925">                }</span>
+<span class="nc" id="L926">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L929">                return getGroupAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L933">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L934">                .addToRequestQueue(request);</span>
+<span class="nc" id="L935">    }</span>
+
+
+    private void updateGroup(JSONObject group, String newName, boolean isPrivate) {
+
+<span class="nc" id="L940">        String url = &quot;http://coms-3090-044.class.las.iastate.edu:8080/group/&quot; + groupId;</span>
+
+<span class="nc" id="L942">        JSONObject body = new JSONObject();</span>
+
+        try {
+<span class="nc" id="L945">            body.put(&quot;groupName&quot;, newName);</span>
+<span class="nc" id="L946">            body.put(&quot;private&quot;, isPrivate);</span>
+
+            //preserve existing values
+<span class="nc" id="L949">            body.put(&quot;numOfMembers&quot;, group.optInt(&quot;numOfMembers&quot;, 0));</span>
+<span class="nc" id="L950">            body.put(&quot;maxMembers&quot;, group.optInt(&quot;maxMembers&quot;, 0));</span>
+<span class="nc" id="L951">            body.put(&quot;status&quot;, group.optString(&quot;status&quot;, &quot;PLANNING&quot;));</span>
+
+<span class="nc bnc" id="L953" title="All 4 branches missed.">            if (!group.isNull(&quot;inviteCode&quot;) &amp;&amp; group.has(&quot;inviteCode&quot;)) {</span>
+<span class="nc" id="L954">                body.put(&quot;inviteCode&quot;, group.optString(&quot;inviteCode&quot;));</span>
+            }
+
+<span class="nc" id="L957">        } catch (Exception e) {</span>
+<span class="nc" id="L958">            Log.e(&quot;EDIT_GROUP&quot;, &quot;Could not build update request&quot;, e);</span>
+<span class="nc" id="L959">            statusMessage(&quot;Could not prepare group update.&quot;);</span>
+<span class="nc" id="L960">            return;</span>
+<span class="nc" id="L961">        }</span>
+
+<span class="nc" id="L963">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.PUT,
+                url,
+                body,
+
+                response -&gt; {
+<span class="nc" id="L969">                    Log.d(&quot;EDIT_GROUP&quot;, &quot;Updated: &quot; + response);</span>
+
+<span class="nc" id="L971">                    Toast.makeText(this, &quot;Group updated successfully!&quot;, Toast.LENGTH_SHORT).show();</span>
+
+<span class="nc" id="L973">                    groupName = newName;</span>
+
+                    //reopen the page with refreshed group details
+<span class="nc" id="L976">                    Intent intent = new Intent(this, MyGroupsActivity.class);</span>
+<span class="nc" id="L977">                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);</span>
+<span class="nc" id="L978">                    startActivity(intent);</span>
+<span class="nc" id="L979">                    finish();</span>
+<span class="nc" id="L980">                },</span>
+
+                error -&gt; {
+<span class="nc bnc" id="L983" title="All 2 branches missed.">                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L985">                    Log.e(&quot;EDIT_GROUP&quot;, &quot;Update failed: HTTP &quot; + code, error);</span>
+
+<span class="nc" id="L987">                    statusMessage(&quot;Could not update group: HTTP &quot; + code);</span>
+<span class="nc" id="L988">                }</span>
+<span class="nc" id="L989">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L992">                return getGroupAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L996">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L997">                .addToRequestQueue(request);</span>
+<span class="nc" id="L998">    }</span>
+
+    private Map&lt;String, String&gt; getGroupAuthHeaders() {
+<span class="nc" id="L1001">        Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+
+<span class="nc" id="L1003">        String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L1005">        headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+
+<span class="nc" id="L1007">        return headers;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

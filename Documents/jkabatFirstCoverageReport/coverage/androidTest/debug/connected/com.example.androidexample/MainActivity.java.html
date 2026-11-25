@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MainActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample</a> &gt; <span class="el_source">MainActivity.java</span></div><h1>MainActivity.java</h1><pre class="source lang-java linenums">
+package com.example.androidexample;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.graphics.Typeface;
+
+import com.example.androidexample.auth.LoginActivity;
+
+// TripMate's new not lame color scheme!!!!!!!!!!!!!!!!!!!!
+// Sage Gray (150, 170, 160) - Main background color.
+// Forest Green (55, 95, 79) - Titles, text, and navigation.
+// Cream (255, 247, 235) - Cards, input fields, and secondary buttons.
+// Orange (255, 157, 27) - Main action buttons.
+// Muted Gray-Green (105, 115, 105) - Placeholder text.
+// White (255, 255, 255) - Light text.
+// Dark Gray (68, 68, 68) - Secondary text.
+//theres a lot to update still to make it look happier
+
+<span class="nc" id="L30">public class MainActivity extends AppCompatActivity implements View.OnClickListener {</span>
+
+    //public static String global_username;
+
+    //convert dp to pixels
+    private int dp(int value) {
+<span class="nc" id="L36">        return (int) (value * getResources().getDisplayMetrics().density);</span>
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L41">        super.onCreate(savedInstanceState);</span>
+
+        //create main layout with forest green background
+<span class="nc" id="L44">        FrameLayout mainLayout = new FrameLayout(this);</span>
+<span class="nc" id="L45">        mainLayout.setBackgroundResource(R.drawable.bg_gradient);</span>
+        //create centered content layout
+<span class="nc" id="L47">        LinearLayout centerLayout = new LinearLayout(this);</span>
+<span class="nc" id="L48">        centerLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L49">        centerLayout.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L50">        centerLayout.setPadding(dp(30), dp(20), dp(30), dp(20));</span>
+
+        //create TripMate title
+<span class="nc" id="L53">        TextView title = new TextView(this);</span>
+<span class="nc" id="L54">        title.setText(&quot;TripMate&quot;);</span>
+<span class="nc" id="L55">        title.setTextSize(40);</span>
+<span class="nc" id="L56">        title.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L57">        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L58">        title.setGravity(Gravity.CENTER);</span>
+
+        //create subtitle
+<span class="nc" id="L61">        TextView subtitle = new TextView(this);</span>
+<span class="nc" id="L62">        subtitle.setText(&quot;Plan together. Travel together.&quot;);</span>
+<span class="nc" id="L63">        subtitle.setTextSize(17);</span>
+<span class="nc" id="L64">        subtitle.setTextColor(Color.rgb(255, 247, 235));</span>
+<span class="nc" id="L65">        subtitle.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L66">        subtitle.setPadding(0, dp(12), 0, dp(38));</span>
+
+        //create orange rounded login button
+<span class="nc" id="L69">        Button loginButton = new Button(this);</span>
+<span class="nc" id="L70">        loginButton.setText(&quot;Let's Go!&quot;);</span>
+<span class="nc" id="L71">        loginButton.setTextSize(18);</span>
+<span class="nc" id="L72">        loginButton.setTextColor(Color.rgb(23, 63, 50));</span>
+<span class="nc" id="L73">        loginButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L74">        loginButton.setAllCaps(false);</span>
+<span class="nc" id="L75">        loginButton.setBackgroundResource(R.drawable.bg_orange_button);</span>
+<span class="nc" id="L76">        loginButton.setBackgroundTintList(null);</span>
+
+        //button sizing
+<span class="nc" id="L79">        LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(58));</span>
+
+        //add centered content
+<span class="nc" id="L82">        centerLayout.addView(title);</span>
+<span class="nc" id="L83">        centerLayout.addView(subtitle);</span>
+<span class="nc" id="L84">        centerLayout.addView(loginButton, buttonParams);</span>
+
+        //keep content centered on screen
+<span class="nc" id="L87">        FrameLayout.LayoutParams centerParams = new FrameLayout.LayoutParams(</span>
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER);
+
+<span class="nc" id="L92">        mainLayout.addView(centerLayout, centerParams);</span>
+
+        //create mountain illustration
+<span class="nc" id="L95">        ImageView mountainImage = new ImageView(this);</span>
+<span class="nc" id="L96">        mountainImage.setImageResource(R.drawable.mountani_range_long); //yes I spelled it wrong oops</span>
+<span class="nc" id="L97">        mountainImage.setScaleType(ImageView.ScaleType.FIT_END);</span>
+
+        //mountain height
+<span class="nc" id="L100">        int mountainHeight = dp(220);</span>
+
+        //place mountains at bottom
+<span class="nc" id="L103">        FrameLayout.LayoutParams mountainParams = new FrameLayout.LayoutParams(</span>
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                mountainHeight,
+                Gravity.BOTTOM);
+
+<span class="nc" id="L108">        mainLayout.addView(mountainImage, mountainParams);</span>
+
+        //display layout
+<span class="nc" id="L111">        setContentView(mainLayout);</span>
+
+        //open login screen
+<span class="nc" id="L114">        loginButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L115">            Intent intent = new Intent(MainActivity.this, LoginActivity.class);</span>
+<span class="nc" id="L116">            startActivity(intent);</span>
+<span class="nc" id="L117">        });</span>
+<span class="nc" id="L118">    }</span>
+
+    @Override
+    public void onClick(View v) {
+        //not currently used
+<span class="nc" id="L123">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

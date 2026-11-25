@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ListAllLocations.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.guide</a> &gt; <span class="el_source">ListAllLocations.java</span></div><h1>ListAllLocations.java</h1><pre class="source lang-java linenums">package com.example.androidexample.guide;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.util.Log;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.R;
+import com.example.androidexample.VolleySingleton;
+import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.Marker;
+import com.google.android.gms.maps.model.MarkerOptions;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+import org.w3c.dom.Text;
+
+import java.util.HashMap;
+import java.util.Map;
+
+<span class="nc" id="L30">public class ListAllLocations extends AppCompatActivity {</span>
+    private Button back;
+    private LinearLayout list;
+    private ConstraintLayout background;
+    private String token;
+<span class="nc" id="L35">    private String guideURL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/guides&quot;;</span>
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L38">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L39">        setContentView(R.layout.listalllocations);</span>
+
+        //set UI variables
+<span class="nc" id="L42">        back = findViewById(R.id.all_loc_back);</span>
+<span class="nc" id="L43">        list = findViewById(R.id.all_loc_list);</span>
+<span class="nc" id="L44">        background = findViewById(R.id.list_all_loc_background);</span>
+
+        //set UI
+<span class="nc" id="L47">        background.setBackgroundColor(Color.rgb(150, 170, 160));</span>
+
+        //jwt stuff
+<span class="nc" id="L50">        android.content.SharedPreferences prefs = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE);</span>
+<span class="nc" id="L51">        token = prefs.getString(&quot;jwt&quot;, null);</span>
+
+        //display location list
+<span class="nc" id="L54">        getAllLocations();</span>
+
+        //back button
+<span class="nc" id="L57">        back.setOnClickListener(view -&gt; {</span>
+<span class="nc" id="L58">            Intent intent = new Intent(this, GuideSettings.class);</span>
+<span class="nc" id="L59">            startActivity(intent);</span>
+<span class="nc" id="L60">        });</span>
+<span class="nc" id="L61">    }</span>
+
+    private void getAllLocations() {
+<span class="nc" id="L64">        String req_URL = guideURL;</span>
+<span class="nc" id="L65">        StringRequest getRequest = new StringRequest(</span>
+                Request.Method.GET,
+                req_URL,
+
+                response -&gt; {
+<span class="nc" id="L70">                    Log.d(&quot;GET Response&quot;, response);</span>
+
+                    try {
+<span class="nc" id="L73">                        JSONObject jsonObject = new JSONObject(response);</span>
+<span class="nc" id="L74">                        JSONArray locations = jsonObject.getJSONArray(&quot;data&quot;);</span>
+
+<span class="nc bnc" id="L76" title="All 2 branches missed.">                        for (int i = 0; i &lt; locations.length(); i++) {</span>
+<span class="nc" id="L77">                            JSONObject locationObject = locations.getJSONObject(i);</span>
+
+<span class="nc" id="L79">                            String address = locationObject.getString(&quot;location&quot;);</span>
+<span class="nc" id="L80">                            String link = locationObject.getString(&quot;link&quot;);</span>
+<span class="nc" id="L81">                            String title = locationObject.getString(&quot;title&quot;);</span>
+
+<span class="nc" id="L83">                            TextView location = new TextView(this);</span>
+<span class="nc" id="L84">                            location.setText(title + &quot;\n&quot; + address + &quot;\n&quot; + link);</span>
+<span class="nc" id="L85">                            location.setTextSize(20);</span>
+<span class="nc" id="L86">                            location.setTextColor(Color.BLACK);</span>
+<span class="nc" id="L87">                            list.addView(location);</span>
+
+
+                        }
+
+
+<span class="nc" id="L93">                    } catch (JSONException e) {</span>
+<span class="nc" id="L94">                        Log.e(&quot;JSON Error&quot;, &quot;Could not parse map locations&quot;, e);</span>
+<span class="nc" id="L95">                    }</span>
+<span class="nc" id="L96">                },</span>
+
+                error -&gt; {
+<span class="nc" id="L99">                    Log.e(&quot;GET Error&quot;, error.toString());</span>
+
+<span class="nc bnc" id="L101" title="All 2 branches missed.">                    if (error.networkResponse != null) {</span>
+<span class="nc" id="L102">                        Log.e(&quot;GET Status Code&quot;,</span>
+<span class="nc" id="L103">                                String.valueOf(error.networkResponse.statusCode));</span>
+
+<span class="nc bnc" id="L105" title="All 2 branches missed.">                        if (error.networkResponse.data != null) {</span>
+<span class="nc" id="L106">                            String errorBody = new String(error.networkResponse.data);</span>
+<span class="nc" id="L107">                            Log.e(&quot;GET Error Response&quot;, errorBody);</span>
+                        }
+                    }
+<span class="nc" id="L110">                }</span>
+<span class="nc" id="L111">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L114">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L118">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L119">                .addToRequestQueue(getRequest);</span>
+<span class="nc" id="L120">    }</span>
+
+    private Map&lt;String, String&gt; getAuthHeaders() {
+<span class="nc" id="L123">        Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L124">        headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="nc" id="L125">        return headers;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

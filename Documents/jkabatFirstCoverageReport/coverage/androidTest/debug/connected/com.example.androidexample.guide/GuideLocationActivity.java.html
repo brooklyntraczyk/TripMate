@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GuideLocationActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.guide</a> &gt; <span class="el_source">GuideLocationActivity.java</span></div><h1>GuideLocationActivity.java</h1><pre class="source lang-java linenums">package com.example.androidexample.guide;
+
+import static android.graphics.Typeface.DEFAULT_BOLD;
+
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.util.Base64;
+import android.util.Log;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.TextView;
+import org.json.JSONArray;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.HomeActivity;
+import com.example.androidexample.R;
+import com.example.androidexample.VolleySingleton;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
+
+<span class="nc" id="L35">public class GuideLocationActivity extends AppCompatActivity {</span>
+
+    private ImageView image;
+    private TextView title;
+    private TextView descript;
+    private TextView address;
+    private TextView link;
+    private TextView activities;
+    private TextView guides;
+    private Button back;
+    private Button del_loc;
+    private Button del_pin;
+    private TextView errmsg;
+    private ConstraintLayout background;
+    private Button createPin;
+    private String token;
+<span class="nc" id="L51">    private int guideid = -1;</span>
+    private int mapid;
+
+<span class="nc" id="L54">    private String guideURL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/guides&quot;;</span>
+
+<span class="nc" id="L56">    private String mapURL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/map-pin&quot;;</span>
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L60">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L61">        setContentView(R.layout.guide_locationpg);</span>
+
+        //jwt stuff
+<span class="nc" id="L64">        android.content.SharedPreferences prefs = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE);</span>
+<span class="nc" id="L65">        token = prefs.getString(&quot;jwt&quot;, null);</span>
+
+        //initailize UI variables
+<span class="nc" id="L68">        image = findViewById(R.id.guide_loc_image);</span>
+<span class="nc" id="L69">        title = findViewById(R.id.guide_loc_title);</span>
+<span class="nc" id="L70">        descript = findViewById(R.id.guide_loc_descript);</span>
+<span class="nc" id="L71">        address = findViewById(R.id.guide_loc_address);</span>
+<span class="nc" id="L72">        link = findViewById(R.id.guide_loc_link);</span>
+<span class="nc" id="L73">        guides = findViewById(R.id.guide_loc_guides);</span>
+<span class="nc" id="L74">        activities = findViewById(R.id.guide_loc_activities);</span>
+<span class="nc" id="L75">        back = findViewById(R.id.guide_loc_back);</span>
+<span class="nc" id="L76">        del_loc = findViewById(R.id.guide_loc_del);</span>
+<span class="nc" id="L77">        del_pin = findViewById(R.id.guide_loc_del_pin);</span>
+<span class="nc" id="L78">        background = findViewById(R.id.guide_loc_background);</span>
+<span class="nc" id="L79">        errmsg = findViewById(R.id.guide_loc_err);</span>
+<span class="nc" id="L80">        createPin = findViewById(R.id.guide_loc_create_pin);</span>
+
+        //initialize UI elements
+<span class="nc" id="L83">        background.setBackgroundColor(Color.rgb(150, 170, 160));</span>
+<span class="nc" id="L84">        title.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L85">        title.setTextSize(25);</span>
+<span class="nc" id="L86">        title.setTypeface(DEFAULT_BOLD);</span>
+<span class="nc" id="L87">        title.setTextColor(Color.rgb(55, 95, 79));</span>
+<span class="nc" id="L88">        guides.setTextSize(20);</span>
+<span class="nc" id="L89">        guides.setTextColor(Color.BLACK);</span>
+<span class="nc" id="L90">        link.setTextSize(20);</span>
+<span class="nc" id="L91">        link.setTextColor(Color.BLUE);</span>
+<span class="nc" id="L92">        activities.setTextSize(20);</span>
+<span class="nc" id="L93">        activities.setTextColor(Color.BLACK);</span>
+<span class="nc" id="L94">        address.setTextSize(20);</span>
+<span class="nc" id="L95">        address.setTextColor(Color.BLACK);</span>
+<span class="nc" id="L96">        descript.setTextSize(20);</span>
+<span class="nc" id="L97">        descript.setTextColor(Color.BLACK);</span>
+<span class="nc" id="L98">        errmsg.setTextSize(20);</span>
+<span class="nc" id="L99">        errmsg.setTextColor(Color.BLACK);</span>
+
+        //get Guide id
+<span class="nc" id="L102">        Getid();</span>
+
+        //GET INFO
+<span class="nc" id="L105">        makeGetReq();</span>
+
+        //back button
+<span class="nc" id="L108">        back.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L109">            finish();</span>
+<span class="nc" id="L110">        });</span>
+
+        //delete location button listener
+<span class="nc" id="L113">        del_loc.setOnClickListener(view -&gt; {</span>
+<span class="nc" id="L114">            deleteLoc();</span>
+<span class="nc" id="L115">        });</span>
+
+        //delete pin button listener
+<span class="nc" id="L118">        del_pin.setOnClickListener(view -&gt; {</span>
+<span class="nc" id="L119">            deletePin();</span>
+<span class="nc" id="L120">        });</span>
+
+        //map pin button listener
+<span class="nc" id="L123">        createPin.setOnClickListener(view -&gt; {</span>
+<span class="nc" id="L124">            Intent intent = new Intent(this, CreateMapPin.class);</span>
+<span class="nc" id="L125">            startActivity(intent);</span>
+<span class="nc" id="L126">        });</span>
+
+
+<span class="nc" id="L129">    }</span>
+
+
+    private void makeGetReq() {
+<span class="nc" id="L133">        String req_URL = guideURL + &quot;/me&quot;;</span>
+
+<span class="nc" id="L135">        StringRequest getRequest = new StringRequest(</span>
+                Request.Method.GET,
+                req_URL,
+<span class="nc" id="L138">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String response) {
+
+<span class="nc" id="L142">                        Log.d(&quot;GET Response&quot;, response);</span>
+
+                        try {
+                            // Get the main JSON object
+<span class="nc" id="L146">                            JSONObject jsonObject = new JSONObject(response);</span>
+
+                            // DATA IS A SINGLE OBJECT, NOT AN ARRAY
+<span class="nc" id="L149">                            JSONObject guide = jsonObject.getJSONObject(&quot;data&quot;);</span>
+
+                            // Get guide information
+<span class="nc" id="L152">                            String setTitle = guide.getString(&quot;title&quot;);</span>
+<span class="nc" id="L153">                            String setAddress = guide.getString(&quot;location&quot;);</span>
+<span class="nc" id="L154">                            String setDescript = guide.getString(&quot;description&quot;);</span>
+<span class="nc" id="L155">                            String setLink = guide.getString(&quot;link&quot;);</span>
+<span class="nc" id="L156">                            String setActivities = guide.getString(&quot;activities&quot;);</span>
+<span class="nc" id="L157">                            guideid = guide.getInt(&quot;id&quot;);</span>
+
+                            // guideUsers is an array
+<span class="nc" id="L160">                            JSONArray guideUsers = guide.getJSONArray(&quot;guideUsers&quot;);</span>
+
+<span class="nc" id="L162">                            String setGuides = guideUsers.toString();</span>
+
+                            // Pictures is an array of Base64 strings
+<span class="nc" id="L165">                            JSONArray pictures = guide.getJSONArray(&quot;pictures&quot;);</span>
+
+<span class="nc bnc" id="L167" title="All 2 branches missed.">                            if (pictures.length() &gt; 0) {</span>
+
+<span class="nc" id="L169">                                String base64Image = pictures.getString(0);</span>
+
+<span class="nc" id="L171">                                byte[] imageBytes = Base64.decode(</span>
+                                        base64Image,
+                                        Base64.DEFAULT
+                                );
+
+<span class="nc" id="L176">                                Bitmap bitmap = BitmapFactory.decodeByteArray(</span>
+                                        imageBytes,
+                                        0,
+                                        imageBytes.length
+                                );
+
+<span class="nc bnc" id="L182" title="All 2 branches missed.">                                if (bitmap != null) {</span>
+<span class="nc" id="L183">                                    image.setImageBitmap(bitmap);</span>
+                                }
+                            }
+
+                            // Display guide information
+<span class="nc" id="L188">                            title.setText(setTitle);</span>
+<span class="nc" id="L189">                            address.setText(&quot;Address: &quot; + setAddress);</span>
+<span class="nc" id="L190">                            descript.setText(setDescript);</span>
+<span class="nc" id="L191">                            guides.setText(&quot;Current Guides: &quot; + setGuides);</span>
+<span class="nc" id="L192">                            link.setText(&quot;Location Link: &quot; + setLink);</span>
+<span class="nc" id="L193">                            activities.setText(&quot;Activities: &quot; + setActivities);</span>
+
+<span class="nc" id="L195">                        } catch (JSONException e) {</span>
+<span class="nc" id="L196">                            Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="nc" id="L197">                        }</span>
+<span class="nc" id="L198">                    }</span>
+                },
+<span class="nc" id="L200">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L203">                        Log.e(&quot;GET Error&quot;, error.toString());</span>
+<span class="nc" id="L204">                    }</span>
+                }
+<span class="nc" id="L206">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L209">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L213">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L214">                .addToRequestQueue(getRequest);</span>
+<span class="nc" id="L215">    }</span>
+
+    private void Getid() {
+<span class="nc" id="L218">        String req_URL = mapURL + &quot;/my-pins&quot;;</span>
+
+<span class="nc" id="L220">        StringRequest getRequest = new StringRequest(</span>
+                Request.Method.GET,
+                req_URL,
+<span class="nc" id="L223">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String response) {
+
+<span class="nc" id="L227">                        Log.d(&quot;GET Response&quot;, response);</span>
+
+                        try {
+                            // Get the main JSON object
+<span class="nc" id="L231">                            JSONObject jsonObject = new JSONObject(response);</span>
+
+                            // Get the data array
+<span class="nc" id="L234">                            JSONArray mapArray = jsonObject.getJSONArray(&quot;data&quot;);</span>
+
+                            // Check if the array has at least one instance
+<span class="nc bnc" id="L237" title="All 2 branches missed.">                            if (mapArray.length() &gt; 0) {</span>
+
+                                // Get the FIRST map pin
+<span class="nc" id="L240">                                JSONObject map = mapArray.getJSONObject(0);</span>
+
+                                // Save its ID
+<span class="nc" id="L243">                                mapid = map.getInt(&quot;id&quot;);</span>
+
+<span class="nc" id="L245">                                Log.d(&quot;MAP ID&quot;, &quot;First map ID: &quot; + mapid);</span>
+
+
+<span class="nc" id="L248">                            } else {</span>
+<span class="nc" id="L249">                                Log.d(&quot;MAP ID&quot;, &quot;No map pins found&quot;);</span>
+                            }
+
+<span class="nc" id="L252">                        } catch (JSONException e) {</span>
+<span class="nc" id="L253">                            Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="nc" id="L254">                        }</span>
+<span class="nc" id="L255">                    }</span>
+                },
+<span class="nc" id="L257">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L260">                        Log.e(&quot;GET Error&quot;, error.toString());</span>
+<span class="nc" id="L261">                    }</span>
+                }
+<span class="nc" id="L263">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L266">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L270">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L271">                .addToRequestQueue(getRequest);</span>
+<span class="nc" id="L272">    }</span>
+
+    private Map&lt;String, String&gt; getAuthHeaders() {
+<span class="nc" id="L275">        Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L276">        headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="nc" id="L277">        return headers;</span>
+    }
+
+    private void deletePin(){
+        //create DELETE request
+<span class="nc" id="L282">        String URL = mapURL + &quot;/&quot; + mapid;</span>
+<span class="nc" id="L283">        StringRequest deleteRequest = new StringRequest(</span>
+                Request.Method.DELETE,
+                URL,
+
+                response -&gt; {
+<span class="nc" id="L288">                    errmsg.setText(&quot;Pin deleted!&quot;);</span>
+<span class="nc" id="L289">                },</span>
+
+                error -&gt; {
+
+<span class="nc bnc" id="L293" title="All 2 branches missed.">                    if (error.networkResponse != null) {</span>
+
+<span class="nc" id="L295">                        errmsg.setText(&quot;Delete failed: &quot; + error.networkResponse.statusCode);</span>
+
+                    }
+                    else {
+<span class="nc" id="L299">                        errmsg.setText(&quot;Could not connect to server.&quot;);</span>
+                    }
+<span class="nc" id="L301">                }</span>
+<span class="nc" id="L302">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L305">                return getAuthHeaders();</span>
+            }
+        };
+
+        //send request
+<span class="nc" id="L310">        VolleySingleton</span>
+<span class="nc" id="L311">                .getInstance(getApplicationContext())</span>
+<span class="nc" id="L312">                .addToRequestQueue(deleteRequest);</span>
+<span class="nc" id="L313">    }</span>
+
+
+
+    private void deleteLoc(){
+        //create DELETE request
+<span class="nc" id="L319">        String URL = guideURL + &quot;/me&quot;;</span>
+<span class="nc" id="L320">        StringRequest deleteRequest = new StringRequest(</span>
+                Request.Method.DELETE,
+                URL,
+
+                response -&gt; {
+<span class="nc" id="L325">                    errmsg.setText(&quot;Location deleted!&quot;);</span>
+<span class="nc" id="L326">                },</span>
+
+                error -&gt; {
+
+<span class="nc bnc" id="L330" title="All 2 branches missed.">                    if (error.networkResponse != null) {</span>
+
+<span class="nc" id="L332">                        errmsg.setText(&quot;Delete failed: &quot; + error.networkResponse.statusCode);</span>
+
+                    }
+                    else {
+<span class="nc" id="L336">                        errmsg.setText(&quot;Could not connect to server.&quot;);</span>
+                    }
+<span class="nc" id="L338">                }</span>
+<span class="nc" id="L339">        ){</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L342">                return getAuthHeaders();</span>
+            }
+        };
+
+        //send request
+<span class="nc" id="L347">        VolleySingleton</span>
+<span class="nc" id="L348">                .getInstance(getApplicationContext())</span>
+<span class="nc" id="L349">                .addToRequestQueue(deleteRequest);</span>
+<span class="nc" id="L350">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

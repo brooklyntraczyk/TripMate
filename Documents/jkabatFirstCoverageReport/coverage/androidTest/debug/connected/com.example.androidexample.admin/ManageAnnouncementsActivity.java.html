@@ -1,0 +1,728 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ManageAnnouncementsActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.admin</a> &gt; <span class="el_source">ManageAnnouncementsActivity.java</span></div><h1>ManageAnnouncementsActivity.java</h1><pre class="source lang-java linenums">
+package com.example.androidexample.admin;
+
+import android.app.AlertDialog;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.example.androidexample.VolleySingleton;
+import com.example.androidexample.WebSocketListener;
+
+import org.java_websocket.handshake.ServerHandshake;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Activity that allows TripMate admins to manage announcements.
+ * Admins can create, view, edit, and delete announcements.
+ * Uses REST API requests and WebSocket connections to keep
+ * announcement information updated.
+ *
+ * @author Brooklyn Traczyk
+ */
+<span class="nc" id="L42">public class ManageAnnouncementsActivity extends AppCompatActivity {</span>
+
+    //app colors
+<span class="nc" id="L45">    private final int green = Color.rgb(55, 95, 79);</span>
+<span class="nc" id="L46">    private final int cream = Color.rgb(255, 247, 235);</span>
+<span class="nc" id="L47">    private final int sage = Color.rgb(150, 170, 160);</span>
+
+<span class="nc" id="L49">    private final String announcementUrl =</span>
+            &quot;http://coms-3090-044.class.las.iastate.edu:8080/announcement&quot;;
+
+    private LinearLayout announcementList;
+<span class="nc" id="L53">    private JSONArray announcements = new JSONArray();</span>
+
+    private AnnouncementWebSocketManager announcementWebSocketManager;
+
+    /**
+     * Converts density-independent pixels into screen pixels.
+     *
+     * @param value the measurement in dp
+     * @return the converted measurement in pixels
+     */
+    private int dp(int value) {
+<span class="nc" id="L64">        return (int) (value * getResources().getDisplayMetrics().density);</span>
+    }
+
+    /**
+     * Creates a rounded background for UI elements.
+     *
+     * @param color the background color
+     * @param radius the corner radius in dp
+     * @return a GradientDrawable with the specified color and radius
+     */
+    private GradientDrawable roundedBackground(int color, int radius) {
+<span class="nc" id="L75">        GradientDrawable background = new GradientDrawable();</span>
+<span class="nc" id="L76">        background.setColor(color);</span>
+<span class="nc" id="L77">        background.setCornerRadius(dp(radius));</span>
+<span class="nc" id="L78">        return background;</span>
+    }
+
+    /**
+     * Creates a button styled with the TripMate color scheme.
+     *
+     * @param text the text displayed on the button
+     * @return a styled Button
+     */
+    private Button createButton(String text) {
+<span class="nc" id="L88">        Button button = new Button(this);</span>
+<span class="nc" id="L89">        button.setText(text);</span>
+<span class="nc" id="L90">        button.setTextColor(cream);</span>
+<span class="nc" id="L91">        button.setTextSize(13);</span>
+<span class="nc" id="L92">        button.setBackgroundTintList(ColorStateList.valueOf(green));</span>
+<span class="nc" id="L93">        return button;</span>
+    }
+
+    /**
+     * Initializes the Manage Announcements screen and its UI components.
+     * Creates buttons for adding announcements and returning to the dashboard.
+     * Sets up the announcement list and loads existing announcements.
+     *
+     * @param savedInstanceState the previously saved activity state, or null if the activity is newly created
+     */
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L105">        super.onCreate(savedInstanceState);</span>
+
+        //main layout
+<span class="nc" id="L108">        LinearLayout mainLayout = new LinearLayout(this);</span>
+<span class="nc" id="L109">        mainLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L110">        mainLayout.setBackgroundColor(sage);</span>
+
+<span class="nc" id="L112">        ScrollView scrollView = new ScrollView(this);</span>
+
+<span class="nc" id="L114">        LinearLayout contentLayout = new LinearLayout(this);</span>
+<span class="nc" id="L115">        contentLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L116">        contentLayout.setPadding(dp(20), dp(25), dp(20), dp(20));</span>
+
+        //page title
+<span class="nc" id="L119">        TextView title = new TextView(this);</span>
+<span class="nc" id="L120">        title.setText(&quot;Manage Announcements&quot;);</span>
+<span class="nc" id="L121">        title.setTextSize(28);</span>
+<span class="nc" id="L122">        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L123">        title.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L124">        title.setGravity(Gravity.CENTER);</span>
+
+        //page description
+<span class="nc" id="L127">        TextView subtitle = new TextView(this);</span>
+<span class="nc" id="L128">        subtitle.setText(&quot;Create, edit, and delete TripMate announcements.&quot;);</span>
+<span class="nc" id="L129">        subtitle.setTextSize(15);</span>
+<span class="nc" id="L130">        subtitle.setTextColor(cream);</span>
+<span class="nc" id="L131">        subtitle.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L132">        subtitle.setPadding(0, dp(8), 0, dp(20));</span>
+
+        //create announcement button
+<span class="nc" id="L135">        Button createAnnouncementButton = createButton(&quot;CREATE ANNOUNCEMENT&quot;);</span>
+
+<span class="nc" id="L137">        createAnnouncementButton.setOnClickListener(v -&gt;</span>
+<span class="nc" id="L138">                showAnnouncementDialog(null));</span>
+
+        //section heading
+<span class="nc" id="L141">        TextView sectionTitle = new TextView(this);</span>
+<span class="nc" id="L142">        sectionTitle.setText(&quot;Existing Announcements&quot;);</span>
+<span class="nc" id="L143">        sectionTitle.setTextSize(21);</span>
+<span class="nc" id="L144">        sectionTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L145">        sectionTitle.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L146">        sectionTitle.setPadding(0, dp(20), 0, dp(12));</span>
+
+        //announcement list
+<span class="nc" id="L149">        announcementList = new LinearLayout(this);</span>
+<span class="nc" id="L150">        announcementList.setOrientation(LinearLayout.VERTICAL);</span>
+
+        //back button
+<span class="nc" id="L153">        Button backButton = createButton(&quot;BACK TO DASHBOARD&quot;);</span>
+
+<span class="nc" id="L155">        backButton.setOnClickListener(v -&gt; finish());</span>
+
+<span class="nc" id="L157">        contentLayout.addView(title);</span>
+<span class="nc" id="L158">        contentLayout.addView(subtitle);</span>
+<span class="nc" id="L159">        contentLayout.addView(createAnnouncementButton);</span>
+<span class="nc" id="L160">        contentLayout.addView(sectionTitle);</span>
+<span class="nc" id="L161">        contentLayout.addView(announcementList);</span>
+
+<span class="nc" id="L163">        scrollView.addView(contentLayout);</span>
+
+<span class="nc" id="L165">        mainLayout.addView(scrollView, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));</span>
+
+<span class="nc" id="L167">        mainLayout.addView(backButton);</span>
+
+<span class="nc" id="L169">        setContentView(mainLayout);</span>
+
+        //load announcements from backend
+<span class="nc" id="L172">        loadAnnouncements();</span>
+<span class="nc" id="L173">    }</span>
+
+    /**
+     * Retrieves the saved JWT token and creates authorization headers.
+     * These headers are used to authenticate requests to the backend.
+     *
+     * @return a map containing the Authorization header
+     */
+    private Map&lt;String, String&gt; getAuthHeaders() {
+<span class="nc" id="L182">        Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+
+<span class="nc" id="L184">        String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L186">        headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+
+<span class="nc" id="L188">        return headers;</span>
+    }
+
+    /**
+     * Sends a GET request to retrieve all announcements from the backend.
+     * Processes the returned JSON data and updates the announcement list.
+     * Displays an error message if the request fails.
+     */
+    private void loadAnnouncements() {
+
+<span class="nc" id="L198">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                announcementUrl + &quot;/all&quot;,
+                null,
+
+                response -&gt; {
+<span class="nc" id="L204">                    Log.d(&quot;ADMIN_ANNOUNCEMENTS&quot;, &quot;GET: &quot; + response);</span>
+
+<span class="nc" id="L206">                    Object data = response.opt(&quot;data&quot;);</span>
+<span class="nc" id="L207">                    JSONArray result = null;</span>
+
+<span class="nc bnc" id="L209" title="All 2 branches missed.">                    if (data instanceof JSONArray) {</span>
+<span class="nc" id="L210">                        result = (JSONArray) data;</span>
+<span class="nc bnc" id="L211" title="All 2 branches missed.">                    } else if (data instanceof JSONObject) {</span>
+<span class="nc" id="L212">                        JSONObject object = (JSONObject) data;</span>
+
+<span class="nc" id="L214">                        result = object.optJSONArray(&quot;announcements&quot;);</span>
+
+<span class="nc bnc" id="L216" title="All 2 branches missed.">                        if (result == null) {</span>
+<span class="nc" id="L217">                            result = object.optJSONArray(&quot;content&quot;);</span>
+                        }
+                    }
+
+<span class="nc bnc" id="L221" title="All 2 branches missed.">                    if (result != null) {</span>
+<span class="nc" id="L222">                        announcements = result;</span>
+<span class="nc" id="L223">                        displayAnnouncements();</span>
+                    } else {
+<span class="nc" id="L225">                        Toast.makeText(this,</span>
+                                &quot;Could not read announcement list&quot;,
+<span class="nc" id="L227">                                Toast.LENGTH_SHORT).show();</span>
+                    }
+<span class="nc" id="L229">                },</span>
+
+                error -&gt; {
+<span class="nc bnc" id="L232" title="All 2 branches missed.">                    int code = error.networkResponse != null</span>
+<span class="nc" id="L233">                            ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L235">                    Log.e(&quot;ADMIN_ANNOUNCEMENTS&quot;, &quot;GET failed: &quot; + code, error);</span>
+
+<span class="nc" id="L237">                    Toast.makeText(this,</span>
+                            &quot;Could not load announcements: &quot; + code,
+<span class="nc" id="L239">                            Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L240">                }</span>
+<span class="nc" id="L241">        ) {</span>
+            /**
+             * Provides authorization headers for the GET announcement request.
+             *
+             * @return a map containing the JWT authorization header
+             */
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L249">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L253">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
+<span class="nc" id="L254">    }</span>
+
+    /**
+     * Displays existing announcements as cards on the screen.
+     * Shows each announcement's title, content, and management buttons.
+     * Allows admins to edit or delete individual announcements.
+     */
+    private void displayAnnouncements() {
+
+<span class="nc" id="L263">        announcementList.removeAllViews();</span>
+
+<span class="nc bnc" id="L265" title="All 2 branches missed.">        if (announcements.length() == 0) {</span>
+<span class="nc" id="L266">            TextView emptyText = new TextView(this);</span>
+<span class="nc" id="L267">            emptyText.setText(&quot;No announcements yet.&quot;);</span>
+<span class="nc" id="L268">            emptyText.setTextSize(16);</span>
+<span class="nc" id="L269">            emptyText.setTextColor(cream);</span>
+
+<span class="nc" id="L271">            announcementList.addView(emptyText);</span>
+<span class="nc" id="L272">            return;</span>
+        }
+
+        //show newest announcements first
+<span class="nc bnc" id="L276" title="All 2 branches missed.">        for (int i = announcements.length() - 1; i &gt;= 0; i--) {</span>
+
+<span class="nc" id="L278">            JSONObject announcement = announcements.optJSONObject(i);</span>
+
+<span class="nc bnc" id="L280" title="All 2 branches missed.">            if (announcement == null) {</span>
+<span class="nc" id="L281">                continue;</span>
+            }
+
+<span class="nc" id="L284">            long id = announcement.optLong(&quot;id&quot;, -1);</span>
+<span class="nc" id="L285">            String title = announcement.optString(&quot;title&quot;, &quot;&quot;);</span>
+<span class="nc" id="L286">            String content = announcement.optString(&quot;content&quot;, &quot;&quot;);</span>
+
+            //announcement card
+<span class="nc" id="L289">            LinearLayout card = new LinearLayout(this);</span>
+<span class="nc" id="L290">            card.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L291">            card.setPadding(dp(15), dp(12), dp(15), dp(12));</span>
+<span class="nc" id="L292">            card.setBackground(roundedBackground(cream, 15));</span>
+
+<span class="nc" id="L294">            LinearLayout.LayoutParams cardParams =</span>
+                    new LinearLayout.LayoutParams(-1, -2);
+
+<span class="nc" id="L297">            cardParams.bottomMargin = dp(12);</span>
+
+            //announcement title
+<span class="nc" id="L300">            TextView titleText = new TextView(this);</span>
+<span class="nc" id="L301">            titleText.setText(title);</span>
+<span class="nc" id="L302">            titleText.setTextSize(19);</span>
+<span class="nc" id="L303">            titleText.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L304">            titleText.setTextColor(green);</span>
+
+            //announcement content
+<span class="nc" id="L307">            TextView contentText = new TextView(this);</span>
+<span class="nc" id="L308">            contentText.setText(content);</span>
+<span class="nc" id="L309">            contentText.setTextSize(15);</span>
+<span class="nc" id="L310">            contentText.setTextColor(Color.DKGRAY);</span>
+<span class="nc" id="L311">            contentText.setPadding(0, dp(8), 0, dp(10));</span>
+
+            //button row
+<span class="nc" id="L314">            LinearLayout buttonRow = new LinearLayout(this);</span>
+<span class="nc" id="L315">            buttonRow.setOrientation(LinearLayout.HORIZONTAL);</span>
+
+<span class="nc" id="L317">            Button editButton = createButton(&quot;EDIT&quot;);</span>
+<span class="nc" id="L318">            Button deleteButton = createButton(&quot;DELETE&quot;);</span>
+
+<span class="nc" id="L320">            LinearLayout.LayoutParams editParams =</span>
+                    new LinearLayout.LayoutParams(0, -2, 1);
+
+<span class="nc" id="L323">            LinearLayout.LayoutParams deleteParams =</span>
+                    new LinearLayout.LayoutParams(0, -2, 1);
+
+<span class="nc" id="L326">            deleteParams.leftMargin = dp(8);</span>
+
+<span class="nc" id="L328">            buttonRow.addView(editButton, editParams);</span>
+<span class="nc" id="L329">            buttonRow.addView(deleteButton, deleteParams);</span>
+
+<span class="nc" id="L331">            card.addView(titleText);</span>
+<span class="nc" id="L332">            card.addView(contentText);</span>
+<span class="nc" id="L333">            card.addView(buttonRow);</span>
+
+<span class="nc" id="L335">            announcementList.addView(card, cardParams);</span>
+
+            //edit announcement
+<span class="nc" id="L338">            editButton.setOnClickListener(v -&gt;</span>
+<span class="nc" id="L339">                    showAnnouncementDialog(announcement));</span>
+
+            //delete announcement
+<span class="nc" id="L342">            deleteButton.setOnClickListener(v -&gt;</span>
+<span class="nc" id="L343">                    confirmDelete(id));</span>
+        }
+<span class="nc" id="L345">    }</span>
+
+    /**
+     * Opens a dialog for creating or editing an announcement.
+     * Pre-fills the fields when editing an existing announcement.
+     * Validates the title and content before saving.
+     *
+     * @param existing the announcement to edit, or null when creating a new one
+     */
+    private void showAnnouncementDialog(JSONObject existing) {
+
+<span class="nc bnc" id="L356" title="All 2 branches missed.">        boolean editing = existing != null;</span>
+
+<span class="nc" id="L358">        LinearLayout dialogLayout = new LinearLayout(this);</span>
+<span class="nc" id="L359">        dialogLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L360">        dialogLayout.setPadding(dp(20), dp(10), dp(20), 0);</span>
+
+<span class="nc" id="L362">        EditText titleInput = new EditText(this);</span>
+<span class="nc" id="L363">        titleInput.setHint(&quot;Announcement title&quot;);</span>
+<span class="nc" id="L364">        titleInput.setSingleLine(true);</span>
+
+<span class="nc" id="L366">        EditText contentInput = new EditText(this);</span>
+<span class="nc" id="L367">        contentInput.setHint(&quot;Announcement content&quot;);</span>
+<span class="nc" id="L368">        contentInput.setMinLines(3);</span>
+<span class="nc" id="L369">        contentInput.setGravity(Gravity.TOP);</span>
+
+<span class="nc bnc" id="L371" title="All 2 branches missed.">        if (editing) {</span>
+<span class="nc" id="L372">            titleInput.setText(existing.optString(&quot;title&quot;, &quot;&quot;));</span>
+<span class="nc" id="L373">            contentInput.setText(existing.optString(&quot;content&quot;, &quot;&quot;));</span>
+        }
+
+<span class="nc" id="L376">        dialogLayout.addView(titleInput);</span>
+<span class="nc" id="L377">        dialogLayout.addView(contentInput);</span>
+
+<span class="nc" id="L379">        AlertDialog dialog = new AlertDialog.Builder(this)</span>
+<span class="nc bnc" id="L380" title="All 2 branches missed.">                .setTitle(editing ? &quot;Edit Announcement&quot; : &quot;New Announcement&quot;)</span>
+<span class="nc" id="L381">                .setView(dialogLayout)</span>
+<span class="nc" id="L382">                .setPositiveButton(&quot;SAVE&quot;, null)</span>
+<span class="nc" id="L383">                .setNegativeButton(&quot;CANCEL&quot;, null)</span>
+<span class="nc" id="L384">                .create();</span>
+
+<span class="nc" id="L386">        dialog.setOnShowListener(v -&gt; {</span>
+
+<span class="nc" id="L388">            dialog.getButton(AlertDialog.BUTTON_POSITIVE)</span>
+<span class="nc" id="L389">                    .setOnClickListener(view -&gt; {</span>
+
+<span class="nc" id="L391">                        String title = titleInput.getText().toString().trim();</span>
+<span class="nc" id="L392">                        String content = contentInput.getText().toString().trim();</span>
+
+<span class="nc bnc" id="L394" title="All 4 branches missed.">                        if (title.isEmpty() || content.isEmpty()) {</span>
+<span class="nc" id="L395">                            Toast.makeText(this,</span>
+                                    &quot;Please enter a title and content&quot;,
+<span class="nc" id="L397">                                    Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L398">                            return;</span>
+                        }
+
+<span class="nc bnc" id="L401" title="All 2 branches missed.">                        if (editing) {</span>
+<span class="nc" id="L402">                            long id = existing.optLong(&quot;id&quot;, -1);</span>
+
+<span class="nc bnc" id="L404" title="All 2 branches missed.">                            if (id == -1) {</span>
+<span class="nc" id="L405">                                Toast.makeText(this,</span>
+                                        &quot;Missing announcement ID&quot;,
+<span class="nc" id="L407">                                        Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L408">                                return;</span>
+                            }
+
+<span class="nc" id="L411">                            updateAnnouncement(id, title, content, dialog);</span>
+
+<span class="nc" id="L413">                        } else {</span>
+<span class="nc" id="L414">                            createAnnouncement(title, content, dialog);</span>
+                        }
+<span class="nc" id="L416">                    });</span>
+<span class="nc" id="L417">        });</span>
+
+<span class="nc" id="L419">        dialog.show();</span>
+<span class="nc" id="L420">    }</span>
+
+    /**
+     * Sends a POST request to create a new announcement.
+     * Includes the announcement title and content in the request body.
+     * Refreshes the announcement list after successful creation.
+     *
+     * @param title the title of the new announcement
+     * @param content the content of the new announcement
+     * @param dialog the dialog to close after successful creation
+     */
+    private void createAnnouncement(
+            String title,
+            String content,
+            AlertDialog dialog) {
+
+        try {
+<span class="nc" id="L437">            JSONObject body = new JSONObject();</span>
+<span class="nc" id="L438">            body.put(&quot;title&quot;, title);</span>
+<span class="nc" id="L439">            body.put(&quot;content&quot;, content);</span>
+
+<span class="nc" id="L441">            JsonObjectRequest request = new JsonObjectRequest(</span>
+                    Request.Method.POST,
+                    announcementUrl,
+                    body,
+
+                    response -&gt; {
+<span class="nc" id="L447">                        Toast.makeText(this,</span>
+                                &quot;Announcement created!&quot;,
+<span class="nc" id="L449">                                Toast.LENGTH_SHORT).show();</span>
+
+<span class="nc" id="L451">                        dialog.dismiss();</span>
+<span class="nc" id="L452">                        loadAnnouncements();</span>
+<span class="nc" id="L453">                    },</span>
+
+                    error -&gt; {
+<span class="nc bnc" id="L456" title="All 2 branches missed.">                        int code = error.networkResponse != null</span>
+<span class="nc" id="L457">                                ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L459">                        Log.e(&quot;ADMIN_ANNOUNCEMENTS&quot;, &quot;POST failed&quot;, error);</span>
+
+<span class="nc" id="L461">                        Toast.makeText(this,</span>
+                                &quot;Could not create announcement: &quot; + code,
+<span class="nc" id="L463">                                Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L464">                    }</span>
+<span class="nc" id="L465">            ) {</span>
+                /**
+                 * Provides authorization headers for the POST announcement request.
+                 *
+                 * @return a map containing the JWT authorization header
+                 */
+                @Override
+                public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L473">                    return getAuthHeaders();</span>
+                }
+            };
+
+<span class="nc" id="L477">            VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
+
+<span class="nc" id="L479">        } catch (JSONException e) {</span>
+<span class="nc" id="L480">            Log.e(&quot;ADMIN_ANNOUNCEMENTS&quot;, &quot;POST JSON error&quot;, e);</span>
+<span class="nc" id="L481">        }</span>
+<span class="nc" id="L482">    }</span>
+
+    /**
+     * Sends a PUT request to update an existing announcement.
+     * Includes the announcement ID, title, and content in the request body.
+     * Refreshes the announcement list after a successful update.
+     *
+     * @param id the ID of the announcement being updated
+     * @param title the updated announcement title
+     * @param content the updated announcement content
+     * @param dialog the dialog to close after a successful update
+     */
+    private void updateAnnouncement(
+            long id,
+            String title,
+            String content,
+            AlertDialog dialog) {
+
+        try {
+<span class="nc" id="L501">            JSONObject body = new JSONObject();</span>
+
+<span class="nc" id="L503">            body.put(&quot;id&quot;, id);</span>
+<span class="nc" id="L504">            body.put(&quot;title&quot;, title);</span>
+<span class="nc" id="L505">            body.put(&quot;content&quot;, content);</span>
+
+<span class="nc" id="L507">            JsonObjectRequest request = new JsonObjectRequest(</span>
+                    Request.Method.PUT,
+                    announcementUrl,
+                    body,
+
+                    response -&gt; {
+<span class="nc" id="L513">                        Toast.makeText(this,</span>
+                                &quot;Announcement updated!&quot;,
+<span class="nc" id="L515">                                Toast.LENGTH_SHORT).show();</span>
+
+<span class="nc" id="L517">                        dialog.dismiss();</span>
+<span class="nc" id="L518">                        loadAnnouncements();</span>
+<span class="nc" id="L519">                    },</span>
+
+                    error -&gt; {
+<span class="nc bnc" id="L522" title="All 2 branches missed.">                        int code = error.networkResponse != null</span>
+<span class="nc" id="L523">                                ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L525">                        Log.e(&quot;ADMIN_ANNOUNCEMENTS&quot;, &quot;PUT failed&quot;, error);</span>
+
+<span class="nc" id="L527">                        Toast.makeText(this, &quot;Could not update announcement: &quot; + code, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L528">                    }</span>
+<span class="nc" id="L529">            ) {</span>
+                /**
+                 * Provides authorization headers for the PUT announcement request.
+                 *
+                 * @return a map containing the JWT authorization header
+                 */
+                @Override
+                public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L537">                    return getAuthHeaders();</span>
+                }
+            };
+
+<span class="nc" id="L541">            VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
+
+<span class="nc" id="L543">        } catch (JSONException e) {</span>
+<span class="nc" id="L544">            Log.e(&quot;ADMIN_ANNOUNCEMENTS&quot;, &quot;PUT JSON error&quot;, e);</span>
+<span class="nc" id="L545">        }</span>
+<span class="nc" id="L546">    }</span>
+
+    /**
+     * Displays a confirmation dialog before deleting an announcement.
+     * Checks that the announcement ID is valid before continuing.
+     *
+     * @param id the ID of the announcement to delete
+     */
+    private void confirmDelete(long id) {
+
+<span class="nc bnc" id="L556" title="All 2 branches missed.">        if (id == -1) {</span>
+<span class="nc" id="L557">            Toast.makeText(this,</span>
+                    &quot;Missing announcement ID&quot;,
+<span class="nc" id="L559">                    Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L560">            return;</span>
+        }
+
+<span class="nc" id="L563">        new AlertDialog.Builder(this)</span>
+<span class="nc" id="L564">                .setTitle(&quot;Delete Announcement&quot;)</span>
+<span class="nc" id="L565">                .setMessage(&quot;Are you sure you want to delete this announcement?&quot;)</span>
+<span class="nc" id="L566">                .setPositiveButton(&quot;DELETE&quot;, (dialog, which) -&gt;</span>
+<span class="nc" id="L567">                        deleteAnnouncement(id))</span>
+<span class="nc" id="L568">                .setNegativeButton(&quot;CANCEL&quot;, null)</span>
+<span class="nc" id="L569">                .show();</span>
+<span class="nc" id="L570">    }</span>
+
+    /**
+     * Sends a DELETE request to remove an announcement from the backend.
+     * Uses the announcement ID to identify which announcement to delete.
+     * Refreshes the announcement list after successful deletion.
+     *
+     * @param id the ID of the announcement to delete
+     */
+    private void deleteAnnouncement(long id) {
+
+<span class="nc" id="L581">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.DELETE,
+                announcementUrl + &quot;/&quot; + id,
+                null,
+
+                response -&gt; {
+<span class="nc" id="L587">                    Toast.makeText(this,</span>
+                            &quot;Announcement deleted!&quot;,
+<span class="nc" id="L589">                            Toast.LENGTH_SHORT).show();</span>
+
+<span class="nc" id="L591">                    loadAnnouncements();</span>
+<span class="nc" id="L592">                },</span>
+
+                error -&gt; {
+<span class="nc bnc" id="L595" title="All 2 branches missed.">                    int code = error.networkResponse != null</span>
+<span class="nc" id="L596">                            ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L598">                    Log.e(&quot;ADMIN_ANNOUNCEMENTS&quot;, &quot;DELETE failed&quot;, error);</span>
+
+<span class="nc" id="L600">                    Toast.makeText(this,</span>
+                            &quot;Could not delete announcement: &quot; + code,
+<span class="nc" id="L602">                            Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L603">                }</span>
+<span class="nc" id="L604">        ) {</span>
+            /**
+             * Provides authorization headers for the DELETE announcement request.
+             *
+             * @return a map containing the JWT authorization header
+             */
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L612">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L616">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
+<span class="nc" id="L617">    }</span>
+
+    /**
+     * Starts the WebSocket connection when the activity becomes visible.
+     * Uses the saved JWT token to connect to the announcement WebSocket.
+     * Registers listeners for connection events and announcement updates.
+     */
+    @Override
+    protected void onStart() {
+<span class="nc" id="L626">        super.onStart();</span>
+
+<span class="nc" id="L628">        String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE)</span>
+<span class="nc" id="L629">                .getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L631">        announcementWebSocketManager =</span>
+<span class="nc" id="L632">                new AnnouncementWebSocketManager(new WebSocketListener() {</span>
+
+                    /**
+                     * Handles a successful WebSocket connection.
+                     * Logs a message when the connection is established.
+                     *
+                     * @param handshake the server handshake information
+                     */
+                    @Override
+                    public void onWebSocketOpen(ServerHandshake handshake) {
+<span class="nc" id="L642">                        Log.d(&quot;ADMIN_ANNOUNCEMENTS&quot;, &quot;WebSocket connected&quot;);</span>
+<span class="nc" id="L643">                    }</span>
+
+                    /**
+                     * Handles incoming WebSocket messages containing announcement updates.
+                     * Processes JSON messages and refreshes the displayed announcements.
+                     * Updates the UI on the main thread.
+                     *
+                     * @param message the message received from the WebSocket server
+                     */
+                    @Override
+                    public void onWebSocketMessage(String message) {
+                        try {
+<span class="nc" id="L655">                            JSONObject json = new JSONObject(message);</span>
+
+<span class="nc" id="L657">                            runOnUiThread(() -&gt; {</span>
+<span class="nc" id="L658">                                String action = json.optString(&quot;action&quot;);</span>
+
+<span class="nc bnc" id="L660" title="All 2 branches missed.">                                if (action.equals(&quot;HISTORY&quot;)) {</span>
+<span class="nc" id="L661">                                    JSONArray data = json.optJSONArray(&quot;data&quot;);</span>
+
+<span class="nc bnc" id="L663" title="All 2 branches missed.">                                    if (data != null) {</span>
+<span class="nc" id="L664">                                        announcements = data;</span>
+<span class="nc" id="L665">                                        displayAnnouncements();</span>
+                                    }
+
+<span class="nc" id="L668">                                } else {</span>
+<span class="nc" id="L669">                                    loadAnnouncements();</span>
+                                }
+<span class="nc" id="L671">                            });</span>
+
+<span class="nc" id="L673">                        } catch (JSONException e) {</span>
+<span class="nc" id="L674">                            Log.e(&quot;ADMIN_ANNOUNCEMENTS&quot;,</span>
+                                    &quot;WebSocket JSON error&quot;, e);
+<span class="nc" id="L676">                        }</span>
+<span class="nc" id="L677">                    }</span>
+
+                    /**
+                     * Handles the closing of the WebSocket connection.
+                     * Logs when the connection has been disconnected.
+                     *
+                     * @param code the WebSocket closing status code
+                     * @param reason the reason the connection was closed
+                     * @param remote true if the server initiated the close
+                     */
+                    @Override
+                    public void onWebSocketClose(
+                            int code,
+                            String reason,
+                            boolean remote) {
+
+<span class="nc" id="L693">                        Log.d(&quot;ADMIN_ANNOUNCEMENTS&quot;,</span>
+                                &quot;WebSocket disconnected&quot;);
+<span class="nc" id="L695">                    }</span>
+
+                    /**
+                     * Handles errors that occur during WebSocket communication.
+                     * Logs the exception for debugging.
+                     *
+                     * @param ex the exception that caused the WebSocket error
+                     */
+                    @Override
+                    public void onWebSocketError(Exception ex) {
+<span class="nc" id="L705">                        Log.e(&quot;ADMIN_ANNOUNCEMENTS&quot;,</span>
+                                &quot;WebSocket error&quot;, ex);
+<span class="nc" id="L707">                    }</span>
+                });
+
+<span class="nc" id="L710">        announcementWebSocketManager.connect(token);</span>
+<span class="nc" id="L711">    }</span>
+
+    /**
+     * Disconnects the WebSocket when the activity is no longer visible.
+     * Releases the WebSocket manager to prevent unnecessary connections.
+     */
+    @Override
+    protected void onStop() {
+
+<span class="nc bnc" id="L720" title="All 2 branches missed.">        if (announcementWebSocketManager != null) {</span>
+<span class="nc" id="L721">            announcementWebSocketManager.disconnect();</span>
+<span class="nc" id="L722">            announcementWebSocketManager = null;</span>
+        }
+
+<span class="nc" id="L725">        super.onStop();</span>
+<span class="nc" id="L726">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

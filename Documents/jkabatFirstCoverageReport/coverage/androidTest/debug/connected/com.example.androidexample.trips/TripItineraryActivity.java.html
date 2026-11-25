@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TripItineraryActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.trips</a> &gt; <span class="el_source">TripItineraryActivity.java</span></div><h1>TripItineraryActivity.java</h1><pre class="source lang-java linenums">
+package com.example.androidexample.trips;
+
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
+import android.widget.EditText;
+import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
+import java.util.Calendar;
+import java.util.ArrayList;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+<span class="nc" id="L22">public class TripItineraryActivity extends AppCompatActivity {</span>
+
+<span class="nc" id="L24">    private final int green = Color.rgb(55, 95, 79);</span>
+<span class="nc" id="L25">    private final int cream = Color.rgb(255, 247, 235);</span>
+<span class="nc" id="L26">    private final int sage = Color.rgb(150, 170, 160);</span>
+    private LinearLayout activitiesList;
+<span class="nc" id="L28">    private final ArrayList&lt;String[]&gt; activities = new ArrayList&lt;&gt;();</span>
+
+    private long tripId;
+    private long groupId;
+    private String tripName;
+
+    private int dp(int value) {
+<span class="nc" id="L35">        return (int) (value * getResources().getDisplayMetrics().density);</span>
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L40">        super.onCreate(savedInstanceState);</span>
+
+<span class="nc" id="L42">        tripId = getIntent().getLongExtra(&quot;tripId&quot;, -1);</span>
+<span class="nc" id="L43">        groupId = getIntent().getLongExtra(&quot;groupId&quot;, -1);</span>
+<span class="nc" id="L44">        tripName = getIntent().getStringExtra(&quot;tripName&quot;);</span>
+
+<span class="nc bnc" id="L46" title="All 4 branches missed.">        if (tripId == -1 || groupId == -1) {</span>
+<span class="nc" id="L47">            finish();</span>
+<span class="nc" id="L48">            return;</span>
+        }
+
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        if (tripName == null) {</span>
+<span class="nc" id="L52">            tripName = &quot;Trip&quot;;</span>
+        }
+
+<span class="nc" id="L55">        ScrollView scrollView = new ScrollView(this);</span>
+<span class="nc" id="L56">        scrollView.setBackgroundColor(sage);</span>
+
+<span class="nc" id="L58">        LinearLayout layout = new LinearLayout(this);</span>
+<span class="nc" id="L59">        layout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L60">        layout.setPadding(dp(20), dp(30), dp(20), dp(30));</span>
+
+        // Page title
+<span class="nc" id="L63">        TextView title = new TextView(this);</span>
+<span class="nc" id="L64">        title.setText(tripName + &quot; Itinerary&quot;);</span>
+<span class="nc" id="L65">        title.setTextSize(26);</span>
+<span class="nc" id="L66">        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L67">        title.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L68">        title.setGravity(Gravity.CENTER);</span>
+
+<span class="nc" id="L70">        layout.addView(title);</span>
+
+        // Section title
+<span class="nc" id="L73">        TextView sectionTitle = new TextView(this);</span>
+<span class="nc" id="L74">        sectionTitle.setText(&quot;Planned Activities&quot;);</span>
+<span class="nc" id="L75">        sectionTitle.setTextSize(21);</span>
+<span class="nc" id="L76">        sectionTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L77">        sectionTitle.setTextColor(cream);</span>
+<span class="nc" id="L78">        sectionTitle.setPadding(0, dp(25), 0, dp(15));</span>
+
+<span class="nc" id="L80">        layout.addView(sectionTitle);</span>
+
+        // Container for itinerary activities
+<span class="nc" id="L83">        activitiesList = new LinearLayout(this);</span>
+<span class="nc" id="L84">        activitiesList.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L85">        layout.addView(activitiesList);</span>
+
+<span class="nc" id="L87">        refreshActivities();</span>
+
+        // Add activity button
+<span class="nc" id="L90">        Button addButton = new Button(this);</span>
+<span class="nc" id="L91">        addButton.setText(&quot;ADD ACTIVITY&quot;);</span>
+<span class="nc" id="L92">        addButton.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L93">        addButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(green));</span>
+
+<span class="nc" id="L95">        addButton.setOnClickListener(v -&gt; showAddActivityDialog());</span>
+
+<span class="nc" id="L97">        layout.addView(addButton);</span>
+
+        // Back button
+<span class="nc" id="L100">        Button backButton = new Button(this);</span>
+<span class="nc" id="L101">        backButton.setText(&quot;BACK&quot;);</span>
+<span class="nc" id="L102">        backButton.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L103">        backButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(green));</span>
+<span class="nc" id="L104">        backButton.setOnClickListener(v -&gt; finish());</span>
+
+<span class="nc" id="L106">        layout.addView(backButton);</span>
+
+<span class="nc" id="L108">        scrollView.addView(layout);</span>
+<span class="nc" id="L109">        setContentView(scrollView);</span>
+<span class="nc" id="L110">    }</span>
+
+    private void showAddActivityDialog() {
+
+<span class="nc" id="L114">        LinearLayout form = new LinearLayout(this);</span>
+<span class="nc" id="L115">        form.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L116">        form.setPadding(dp(20), dp(10), dp(20), dp(10));</span>
+
+<span class="nc" id="L118">        EditText nameInput = new EditText(this);</span>
+<span class="nc" id="L119">        nameInput.setHint(&quot;Activity Name&quot;);</span>
+<span class="nc" id="L120">        form.addView(nameInput);</span>
+
+<span class="nc" id="L122">        EditText dateInput = new EditText(this);</span>
+<span class="nc" id="L123">        dateInput.setHint(&quot;Select Date&quot;);</span>
+<span class="nc" id="L124">        dateInput.setFocusable(false);</span>
+<span class="nc" id="L125">        dateInput.setClickable(true);</span>
+<span class="nc" id="L126">        form.addView(dateInput);</span>
+
+<span class="nc" id="L128">        dateInput.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L129">            Calendar calendar = Calendar.getInstance();</span>
+
+<span class="nc" id="L131">            DatePickerDialog picker = new DatePickerDialog(this, (view, year, month, day) -&gt; {</span>
+<span class="nc" id="L132">                String date = String.format(java.util.Locale.US, &quot;%02d-%02d-%04d&quot;, month + 1, day, year);</span>
+<span class="nc" id="L133">                        dateInput.setText(date);</span>
+<span class="nc" id="L134">                    },</span>
+<span class="nc" id="L135">                    calendar.get(Calendar.YEAR),</span>
+<span class="nc" id="L136">                    calendar.get(Calendar.MONTH),</span>
+<span class="nc" id="L137">                    calendar.get(Calendar.DAY_OF_MONTH)</span>
+            );
+
+<span class="nc" id="L140">            picker.show();</span>
+<span class="nc" id="L141">        });</span>
+
+<span class="nc" id="L143">        EditText timeInput = new EditText(this);</span>
+<span class="nc" id="L144">        timeInput.setHint(&quot;Select Time&quot;);</span>
+<span class="nc" id="L145">        timeInput.setFocusable(false);</span>
+<span class="nc" id="L146">        timeInput.setClickable(true);</span>
+<span class="nc" id="L147">        form.addView(timeInput);</span>
+
+<span class="nc" id="L149">        timeInput.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L150">            Calendar calendar = Calendar.getInstance();</span>
+
+<span class="nc" id="L152">            TimePickerDialog picker = new TimePickerDialog(this, (view, hour, minute) -&gt; {</span>
+<span class="nc" id="L153">                        String time = String.format(java.util.Locale.US, &quot;%02d:%02d&quot;, hour, minute);</span>
+<span class="nc" id="L154">                        timeInput.setText(time);</span>
+<span class="nc" id="L155">                    },</span>
+<span class="nc" id="L156">                    calendar.get(Calendar.HOUR_OF_DAY),</span>
+<span class="nc" id="L157">                    calendar.get(Calendar.MINUTE),</span>
+                    false
+            );
+
+<span class="nc" id="L161">            picker.show();</span>
+<span class="nc" id="L162">        });</span>
+
+<span class="nc" id="L164">        EditText locationInput = new EditText(this);</span>
+<span class="nc" id="L165">        locationInput.setHint(&quot;Location&quot;);</span>
+<span class="nc" id="L166">        form.addView(locationInput);</span>
+
+<span class="nc" id="L168">        EditText descriptionInput = new EditText(this);</span>
+<span class="nc" id="L169">        descriptionInput.setHint(&quot;Description (optional)&quot;);</span>
+<span class="nc" id="L170">        form.addView(descriptionInput);</span>
+
+<span class="nc" id="L172">        AlertDialog dialog = new AlertDialog.Builder(this)</span>
+<span class="nc" id="L173">                .setTitle(&quot;Add Itinerary Activity&quot;)</span>
+<span class="nc" id="L174">                .setView(form)</span>
+<span class="nc" id="L175">                .setPositiveButton(&quot;SAVE&quot;, null)</span>
+<span class="nc" id="L176">                .setNegativeButton(&quot;CANCEL&quot;, null)</span>
+<span class="nc" id="L177">                .create();</span>
+
+<span class="nc" id="L179">        dialog.setOnShowListener(v -&gt; {</span>
+<span class="nc" id="L180">            dialog.getButton(AlertDialog.BUTTON_POSITIVE)</span>
+<span class="nc" id="L181">                    .setOnClickListener(button -&gt; {</span>
+
+<span class="nc" id="L183">                        String name = nameInput.getText().toString().trim();</span>
+<span class="nc" id="L184">                        String date = dateInput.getText().toString().trim();</span>
+<span class="nc" id="L185">                        String time = timeInput.getText().toString().trim();</span>
+<span class="nc" id="L186">                        String location = locationInput.getText().toString().trim();</span>
+<span class="nc" id="L187">                        String description = descriptionInput.getText().toString().trim();</span>
+
+<span class="nc bnc" id="L189" title="All 2 branches missed.">                        if (name.isEmpty()) {</span>
+<span class="nc" id="L190">                            nameInput.setError(&quot;Enter an activity name&quot;);</span>
+<span class="nc" id="L191">                            return;</span>
+                        }
+
+<span class="nc bnc" id="L194" title="All 2 branches missed.">                        if (date.isEmpty()) {</span>
+<span class="nc" id="L195">                            Toast.makeText(this, &quot;Select a date&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L196">                            return;</span>
+                        }
+
+<span class="nc bnc" id="L199" title="All 2 branches missed.">                        if (time.isEmpty()) {</span>
+<span class="nc" id="L200">                            Toast.makeText(this, &quot;Select a time&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L201">                            return;</span>
+                        }
+
+<span class="nc bnc" id="L204" title="All 2 branches missed.">                        if (location.isEmpty()) {</span>
+<span class="nc" id="L205">                            locationInput.setError(&quot;Enter a location&quot;);</span>
+<span class="nc" id="L206">                            return;</span>
+                        }
+
+                        //String activity =name + &quot;\n&quot; +&quot;Date: &quot; + date + &quot;\n&quot; +&quot;Time: &quot; + time + &quot;\n&quot; +&quot;Location: &quot; + location +(description.isEmpty() ? &quot;&quot; : &quot;\n&quot; + description);
+
+<span class="nc" id="L211">                        activities.add(new String[]{</span>
+                                name,
+                                date,
+                                time,
+                                location,
+                                description
+                        });
+<span class="nc" id="L218">                        refreshActivities();</span>
+
+<span class="nc" id="L220">                        Toast.makeText(this, &quot;Activity added!&quot;, Toast.LENGTH_SHORT).show();</span>
+
+<span class="nc" id="L222">                        dialog.dismiss();</span>
+<span class="nc" id="L223">                    });</span>
+<span class="nc" id="L224">        });</span>
+
+<span class="nc" id="L226">        dialog.show();</span>
+<span class="nc" id="L227">    }</span>
+
+
+    private void refreshActivities() {
+
+<span class="nc" id="L232">        activitiesList.removeAllViews();</span>
+
+<span class="nc bnc" id="L234" title="All 2 branches missed.">        if (activities.isEmpty()) {</span>
+<span class="nc" id="L235">            TextView emptyText = new TextView(this);</span>
+<span class="nc" id="L236">            emptyText.setText(&quot;No activities planned yet.&quot;);</span>
+<span class="nc" id="L237">            emptyText.setTextSize(16);</span>
+<span class="nc" id="L238">            emptyText.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L239">            emptyText.setPadding(0, dp(10), 0, dp(20));</span>
+
+<span class="nc" id="L241">            activitiesList.addView(emptyText);</span>
+<span class="nc" id="L242">            return;</span>
+        }
+
+<span class="nc bnc" id="L245" title="All 2 branches missed.">        for (int i = 0; i &lt; activities.size(); i++) {</span>
+
+<span class="nc" id="L247">            String[] activity = activities.get(i);</span>
+<span class="nc" id="L248">            final int index = i;</span>
+
+<span class="nc" id="L250">            LinearLayout activityCard = new LinearLayout(this);</span>
+<span class="nc" id="L251">            activityCard.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L252">            activityCard.setPadding(dp(15), dp(15), dp(15), dp(15));</span>
+<span class="nc" id="L253">            activityCard.setBackgroundColor(cream);</span>
+
+<span class="nc" id="L255">            TextView activityText = new TextView(this);</span>
+
+<span class="nc" id="L257">            String details = activity[0] + &quot;\n&quot; +</span>
+                            &quot;Date: &quot; + activity[1] + &quot;\n&quot; +
+                            &quot;Time: &quot; + activity[2] + &quot;\n&quot; +
+                            &quot;Location: &quot; + activity[3] +
+<span class="nc bnc" id="L261" title="All 2 branches missed.">                            (activity[4].isEmpty() ? &quot;&quot; : &quot;\n&quot; + activity[4]);</span>
+
+<span class="nc" id="L263">            activityText.setText(details);</span>
+<span class="nc" id="L264">            activityText.setTextSize(16);</span>
+<span class="nc" id="L265">            activityText.setTextColor(green);</span>
+
+<span class="nc" id="L267">            activityCard.addView(activityText);</span>
+
+<span class="nc" id="L269">            Button editButton = new Button(this);</span>
+<span class="nc" id="L270">            editButton.setText(&quot;EDIT ACTIVITY&quot;);</span>
+<span class="nc" id="L271">            editButton.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L272">            editButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(green));</span>
+
+<span class="nc" id="L274">            editButton.setOnClickListener(v -&gt; showEditActivityDialog(index));</span>
+
+<span class="nc" id="L276">            activityCard.addView(editButton);</span>
+
+            // Delete activity button
+<span class="nc" id="L279">            Button deleteButton = new Button(this);</span>
+<span class="nc" id="L280">            deleteButton.setText(&quot;DELETE ACTIVITY&quot;);</span>
+<span class="nc" id="L281">            deleteButton.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L282">            deleteButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.RED));</span>
+
+<span class="nc" id="L284">            deleteButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L285">                showDeleteActivityDialog(index);</span>
+<span class="nc" id="L286">            });</span>
+
+<span class="nc" id="L288">            activityCard.addView(deleteButton);</span>
+
+<span class="nc" id="L290">            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);</span>
+
+<span class="nc" id="L292">            params.bottomMargin = dp(10);</span>
+
+<span class="nc" id="L294">            activitiesList.addView(activityCard, params);</span>
+        }
+<span class="nc" id="L296">    }</span>
+
+
+    private void showEditActivityDialog(int index) {
+
+<span class="nc" id="L301">        String[] activity = activities.get(index);</span>
+
+<span class="nc" id="L303">        LinearLayout form = new LinearLayout(this);</span>
+<span class="nc" id="L304">        form.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L305">        form.setPadding(dp(20), dp(10), dp(20), dp(10));</span>
+
+<span class="nc" id="L307">        EditText nameInput = new EditText(this);</span>
+<span class="nc" id="L308">        nameInput.setHint(&quot;Activity Name&quot;);</span>
+<span class="nc" id="L309">        nameInput.setText(activity[0]);</span>
+<span class="nc" id="L310">        form.addView(nameInput);</span>
+
+<span class="nc" id="L312">        EditText dateInput = new EditText(this);</span>
+<span class="nc" id="L313">        dateInput.setHint(&quot;Select Date&quot;);</span>
+<span class="nc" id="L314">        dateInput.setText(activity[1]);</span>
+<span class="nc" id="L315">        dateInput.setFocusable(false);</span>
+<span class="nc" id="L316">        dateInput.setClickable(true);</span>
+<span class="nc" id="L317">        form.addView(dateInput);</span>
+
+<span class="nc" id="L319">        dateInput.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L320">            Calendar calendar = Calendar.getInstance();</span>
+
+            // Use the activity's existing date
+            try {
+<span class="nc" id="L324">                String[] parts = activity[1].split(&quot;-&quot;);</span>
+<span class="nc" id="L325">                calendar.set(</span>
+<span class="nc" id="L326">                        Integer.parseInt(parts[2]),</span>
+<span class="nc" id="L327">                        Integer.parseInt(parts[0]) - 1,</span>
+<span class="nc" id="L328">                        Integer.parseInt(parts[1])</span>
+                );
+<span class="nc" id="L330">            } catch (Exception ignored) {</span>
+<span class="nc" id="L331">            }</span>
+
+<span class="nc" id="L333">            DatePickerDialog picker = new DatePickerDialog(this, (view, year, month, day) -&gt; {</span>
+<span class="nc" id="L334">                        String date = String.format(java.util.Locale.US, &quot;%02d-%02d-%04d&quot;, month + 1, day, year);</span>
+<span class="nc" id="L335">                        dateInput.setText(date);</span>
+<span class="nc" id="L336">                    },</span>
+<span class="nc" id="L337">                    calendar.get(Calendar.YEAR),</span>
+<span class="nc" id="L338">                    calendar.get(Calendar.MONTH),</span>
+<span class="nc" id="L339">                    calendar.get(Calendar.DAY_OF_MONTH)</span>
+            );
+
+<span class="nc" id="L342">            picker.show();</span>
+<span class="nc" id="L343">        });</span>
+
+<span class="nc" id="L345">        EditText timeInput = new EditText(this);</span>
+<span class="nc" id="L346">        timeInput.setHint(&quot;Select Time&quot;);</span>
+<span class="nc" id="L347">        timeInput.setText(activity[2]);</span>
+<span class="nc" id="L348">        timeInput.setFocusable(false);</span>
+<span class="nc" id="L349">        timeInput.setClickable(true);</span>
+<span class="nc" id="L350">        form.addView(timeInput);</span>
+
+<span class="nc" id="L352">        timeInput.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L353">            Calendar calendar = Calendar.getInstance();</span>
+
+            try {
+<span class="nc" id="L356">                String[] parts = activity[2].split(&quot;:&quot;);</span>
+<span class="nc" id="L357">                calendar.set(Calendar.HOUR_OF_DAY, Integer.parseInt(parts[0]));</span>
+<span class="nc" id="L358">                calendar.set(Calendar.MINUTE, Integer.parseInt(parts[1]));</span>
+<span class="nc" id="L359">            } catch (Exception ignored) {</span>
+<span class="nc" id="L360">            }</span>
+
+<span class="nc" id="L362">            TimePickerDialog picker = new TimePickerDialog(</span>
+                    this,
+                    (view, hour, minute) -&gt; {
+<span class="nc" id="L365">                        String time = String.format(</span>
+                                java.util.Locale.US,
+                                &quot;%02d:%02d&quot;,
+<span class="nc" id="L368">                                hour, minute</span>
+                        );
+<span class="nc" id="L370">                        timeInput.setText(time);</span>
+<span class="nc" id="L371">                    },</span>
+<span class="nc" id="L372">                    calendar.get(Calendar.HOUR_OF_DAY),</span>
+<span class="nc" id="L373">                    calendar.get(Calendar.MINUTE),</span>
+                    false
+            );
+
+<span class="nc" id="L377">            picker.show();</span>
+<span class="nc" id="L378">        });</span>
+
+<span class="nc" id="L380">        EditText locationInput = new EditText(this);</span>
+<span class="nc" id="L381">        locationInput.setHint(&quot;Location&quot;);</span>
+<span class="nc" id="L382">        locationInput.setText(activity[3]);</span>
+<span class="nc" id="L383">        form.addView(locationInput);</span>
+
+<span class="nc" id="L385">        EditText descriptionInput = new EditText(this);</span>
+<span class="nc" id="L386">        descriptionInput.setHint(&quot;Description (optional)&quot;);</span>
+<span class="nc" id="L387">        descriptionInput.setText(activity[4]);</span>
+<span class="nc" id="L388">        form.addView(descriptionInput);</span>
+
+<span class="nc" id="L390">        AlertDialog dialog = new AlertDialog.Builder(this)</span>
+<span class="nc" id="L391">                .setTitle(&quot;Edit Itinerary Activity&quot;)</span>
+<span class="nc" id="L392">                .setView(form)</span>
+<span class="nc" id="L393">                .setPositiveButton(&quot;SAVE CHANGES&quot;, null)</span>
+<span class="nc" id="L394">                .setNegativeButton(&quot;CANCEL&quot;, null)</span>
+<span class="nc" id="L395">                .create();</span>
+
+<span class="nc" id="L397">        dialog.setOnShowListener(v -&gt; {</span>
+<span class="nc" id="L398">            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -&gt; {</span>
+
+<span class="nc" id="L400">                        String name = nameInput.getText().toString().trim();</span>
+<span class="nc" id="L401">                        String date = dateInput.getText().toString().trim();</span>
+<span class="nc" id="L402">                        String time = timeInput.getText().toString().trim();</span>
+<span class="nc" id="L403">                        String location = locationInput.getText().toString().trim();</span>
+<span class="nc" id="L404">                        String description = descriptionInput.getText().toString().trim();</span>
+
+<span class="nc bnc" id="L406" title="All 2 branches missed.">                        if (name.isEmpty()) {</span>
+<span class="nc" id="L407">                            nameInput.setError(&quot;Enter an activity name&quot;);</span>
+<span class="nc" id="L408">                            return;</span>
+                        }
+
+<span class="nc bnc" id="L411" title="All 4 branches missed.">                        if (date.isEmpty() || time.isEmpty()) {</span>
+<span class="nc" id="L412">                            Toast.makeText(this, &quot;Select a date and time&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L413">                            return;</span>
+                        }
+
+<span class="nc bnc" id="L416" title="All 2 branches missed.">                        if (location.isEmpty()) {</span>
+<span class="nc" id="L417">                            locationInput.setError(&quot;Enter a location&quot;);</span>
+<span class="nc" id="L418">                            return;</span>
+                        }
+
+<span class="nc" id="L421">                        activities.set(index, new String[]{</span>
+                                name,
+                                date,
+                                time,
+                                location,
+                                description
+                        });
+
+<span class="nc" id="L429">                        refreshActivities();</span>
+
+<span class="nc" id="L431">                        Toast.makeText(this, &quot;Activity updated!&quot;, Toast.LENGTH_SHORT).show();</span>
+
+<span class="nc" id="L433">                        dialog.dismiss();</span>
+<span class="nc" id="L434">                    });</span>
+<span class="nc" id="L435">        });</span>
+
+<span class="nc" id="L437">        dialog.show();</span>
+<span class="nc" id="L438">    }</span>
+
+
+    private void showDeleteActivityDialog(int index) {
+
+<span class="nc" id="L443">        String[] activity = activities.get(index);</span>
+
+<span class="nc" id="L445">        new AlertDialog.Builder(this)</span>
+<span class="nc" id="L446">                .setTitle(&quot;Delete Activity&quot;)</span>
+<span class="nc" id="L447">                .setMessage(&quot;Are you sure you want to delete \&quot;&quot; + activity[0] + &quot;\&quot; from the itinerary?&quot;)</span>
+<span class="nc" id="L448">                .setNegativeButton(&quot;CANCEL&quot;, null)</span>
+<span class="nc" id="L449">                .setPositiveButton(&quot;DELETE&quot;, (dialog, which) -&gt; {</span>
+
+                    //Remove the selected activity
+<span class="nc" id="L452">                    activities.remove(index);</span>
+
+                    //Refresh the itinerary display
+<span class="nc" id="L455">                    refreshActivities();</span>
+
+<span class="nc" id="L457">                    Toast.makeText(this, &quot;Activity deleted!&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L458">                })</span>
+<span class="nc" id="L459">                .show();</span>
+<span class="nc" id="L460">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

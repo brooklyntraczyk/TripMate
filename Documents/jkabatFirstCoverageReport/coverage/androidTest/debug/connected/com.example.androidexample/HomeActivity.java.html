@@ -1,0 +1,818 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HomeActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample</a> &gt; <span class="el_source">HomeActivity.java</span></div><h1>HomeActivity.java</h1><pre class="source lang-java linenums">package com.example.androidexample;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+import android.widget.ImageView;
+import android.content.res.ColorStateList;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.MotionEvent;
+import android.widget.HorizontalScrollView;
+
+import android.widget.Toast;
+
+import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.admin.AdminActivity;
+import com.example.androidexample.admin.AnnouncementWebSocketManager;
+import com.example.androidexample.auth.LoginActivity;
+import com.example.androidexample.guide.GuideSettings;
+import com.example.androidexample.guide.MapActivity;
+import com.example.androidexample.settings.SettingsActivity;
+import com.example.androidexample.trips.MyTrips;
+import com.example.androidexample.trips.MyGroupsActivity;
+
+import android.util.Log;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+<span class="fc" id="L44">public class HomeActivity extends AppCompatActivity {</span>
+
+    //app colors
+<span class="fc" id="L47">    private final int green = Color.rgb(55, 95, 79);</span>
+<span class="fc" id="L48">    private final int cream = Color.rgb(255, 247, 235);</span>
+    //announcement UI
+    private LinearLayout announcementList;
+<span class="fc" id="L51">    private JSONArray announcements = new JSONArray();</span>
+<span class="fc" id="L52">    private boolean showOlderAnnouncements = false;</span>
+<span class="fc" id="L53">    private final String announcementUrl = &quot;http://coms-3090-044.class.las.iastate.edu:8080/announcement&quot;;</span>
+    private AnnouncementWebSocketManager announcementWebSocketManager;
+    //featured trips
+    private LinearLayout featuredTripsList;
+    private TextView featuredStatus;
+    private HorizontalScrollView featuredScroll;
+
+<span class="fc" id="L60">    private final Handler carouselHandler = new Handler(Looper.getMainLooper());</span>
+<span class="fc" id="L61">    private boolean carouselRunning = false;</span>
+<span class="fc" id="L62">    private long pauseCarouselUntil = 0;</span>
+
+<span class="fc" id="L64">    private final String featuredUrl = &quot;http://coms-3090-044.class.las.iastate.edu:8080/trip/all-featured&quot;;</span>
+
+    private String token;
+
+    //slowly move the featured row while the homepage is visible
+<span class="fc" id="L69">    private final Runnable carouselTask = new Runnable() {</span>
+        @Override
+        public void run() {
+<span class="pc bpc" id="L72" title="2 of 4 branches missed.">            if (!carouselRunning || featuredScroll == null) {</span>
+<span class="nc" id="L73">                return;</span>
+            }
+
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">            if (System.currentTimeMillis() &gt;= pauseCarouselUntil</span>
+<span class="nc bnc" id="L77" title="All 2 branches missed.">                    &amp;&amp; featuredTripsList.getChildCount() &gt; 1) {</span>
+
+<span class="nc" id="L79">                int maxScroll = Math.max(0, featuredTripsList.getWidth() - featuredScroll.getWidth() + featuredScroll.getPaddingLeft() + featuredScroll.getPaddingRight());</span>
+
+<span class="nc bnc" id="L81" title="All 2 branches missed.">                if (maxScroll &gt; 0) {</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">                    if (featuredScroll.getScrollX() &gt;= maxScroll) {</span>
+                        //pause at the end before returning to the beginning
+<span class="nc" id="L84">                        featuredScroll.smoothScrollTo(0, 0);</span>
+<span class="nc" id="L85">                        pauseCarouselUntil = System.currentTimeMillis() + 1000;</span>
+                    } else {
+<span class="nc" id="L87">                        featuredScroll.scrollBy(dp(1), 0);</span>
+                    }
+                }
+            }
+
+<span class="fc" id="L92">            carouselHandler.postDelayed(this, 60);</span>
+<span class="fc" id="L93">        }</span>
+    };
+
+
+    //convert dp to pixels
+    private int dp(int value) {
+<span class="fc" id="L99">        return (int) (value * getResources().getDisplayMetrics().density);</span>
+    }
+
+    //create rounded background
+    private GradientDrawable roundedBackground(int color, int radius) {
+<span class="fc" id="L104">        GradientDrawable background = new GradientDrawable();</span>
+<span class="fc" id="L105">        background.setColor(color);</span>
+<span class="fc" id="L106">        background.setCornerRadius(dp(radius));</span>
+<span class="fc" id="L107">        return background;</span>
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L112">        super.onCreate(savedInstanceState);</span>
+
+        //jwt
+<span class="fc" id="L115">        token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE)</span>
+<span class="fc" id="L116">                .getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+        //main layout
+<span class="fc" id="L119">        LinearLayout mainLayout = new LinearLayout(this);</span>
+<span class="fc" id="L120">        mainLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="fc" id="L121">        mainLayout.setBackgroundColor(Color.rgb(150, 170, 160));</span>
+
+        //scrollable content
+<span class="fc" id="L124">        ScrollView scrollView = new ScrollView(this);</span>
+<span class="fc" id="L125">        scrollView.setFillViewport(true);</span>
+
+<span class="fc" id="L127">        LinearLayout contentLayout = new LinearLayout(this);</span>
+<span class="fc" id="L128">        contentLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="fc" id="L129">        contentLayout.setPadding(dp(20), dp(25), dp(20), dp(20));</span>
+
+        //title
+<span class="fc" id="L132">        TextView title = new TextView(this);</span>
+<span class="fc" id="L133">        title.setText(&quot;TripMate&quot;);</span>
+<span class="fc" id="L134">        title.setTextSize(36);</span>
+<span class="fc" id="L135">        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="fc" id="L136">        title.setTextColor(Color.WHITE);</span>
+<span class="fc" id="L137">        title.setGravity(Gravity.CENTER);</span>
+
+        //welcome text
+<span class="fc" id="L140">        TextView welcomeText = new TextView(this);</span>
+<span class="fc" id="L141">        welcomeText.setText(&quot;Welcome to TripMate!&quot;);</span>
+<span class="fc" id="L142">        welcomeText.setTextSize(17);</span>
+<span class="fc" id="L143">        welcomeText.setTextColor(cream);</span>
+<span class="fc" id="L144">        welcomeText.setGravity(Gravity.CENTER);</span>
+<span class="fc" id="L145">        welcomeText.setPadding(0, dp(5), 0, dp(8));</span>
+
+        //announcements card
+<span class="fc" id="L148">        LinearLayout announcementsLayout = new LinearLayout(this);</span>
+<span class="fc" id="L149">        announcementsLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="fc" id="L150">        announcementsLayout.setPadding(dp(15), dp(6), dp(15), dp(8));</span>
+<span class="fc" id="L151">        announcementsLayout.setBackground(roundedBackground(cream, 20));</span>
+
+        //announcement title
+<span class="fc" id="L154">        TextView announcementsTitle = new TextView(this);</span>
+<span class="fc" id="L155">        announcementsTitle.setText(&quot;Announcements&quot;);</span>
+<span class="fc" id="L156">        announcementsTitle.setTextSize(18);</span>
+<span class="fc" id="L157">        announcementsTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="fc" id="L158">        announcementsTitle.setTextColor(green);</span>
+
+
+<span class="fc" id="L161">        LinearLayout announcementHeader = new LinearLayout(this);</span>
+<span class="fc" id="L162">        announcementHeader.setOrientation(LinearLayout.HORIZONTAL);</span>
+<span class="fc" id="L163">        announcementHeader.setGravity(Gravity.CENTER_VERTICAL);</span>
+
+<span class="fc" id="L165">        announcementHeader.addView(announcementsTitle, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));</span>
+
+        //announcement list
+<span class="fc" id="L168">        announcementList = new LinearLayout(this);</span>
+<span class="fc" id="L169">        announcementList.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="fc" id="L170">        announcementList.setPadding(0, dp(8), 0, 0);</span>
+
+<span class="fc" id="L172">        announcementsLayout.addView(announcementHeader);</span>
+<span class="fc" id="L173">        announcementsLayout.addView(announcementList);</span>
+
+        //load saved announcements
+<span class="fc" id="L176">        loadAnnouncements();</span>
+
+        //add homepage content
+<span class="fc" id="L179">        contentLayout.addView(title);</span>
+<span class="fc" id="L180">        contentLayout.addView(welcomeText);</span>
+<span class="fc" id="L181">        contentLayout.addView(announcementsLayout);</span>
+
+        //featured trips section
+<span class="fc" id="L184">        TextView featuredTitle = new TextView(this);</span>
+<span class="fc" id="L185">        featuredTitle.setText(&quot;Find your next adventure&quot;);</span>
+<span class="fc" id="L186">        featuredTitle.setTextSize(24);</span>
+<span class="fc" id="L187">        featuredTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="fc" id="L188">        featuredTitle.setTextColor(Color.WHITE);</span>
+<span class="fc" id="L189">        featuredTitle.setPadding(0, dp(24), 0, dp(4));</span>
+<span class="fc" id="L190">        contentLayout.addView(featuredTitle);</span>
+
+<span class="fc" id="L192">        TextView featuredSubtitle = new TextView(this);</span>
+<span class="fc" id="L193">        featuredSubtitle.setText(&quot;Public trips picked by TripMate admins&quot;);</span>
+<span class="fc" id="L194">        featuredSubtitle.setTextSize(14);</span>
+<span class="fc" id="L195">        featuredSubtitle.setTextColor(cream);</span>
+<span class="fc" id="L196">        featuredSubtitle.setPadding(0, 0, 0, dp(12));</span>
+<span class="fc" id="L197">        contentLayout.addView(featuredSubtitle);</span>
+
+<span class="fc" id="L199">        featuredStatus = new TextView(this);</span>
+<span class="fc" id="L200">        featuredStatus.setText(&quot;Loading featured trips...&quot;);</span>
+<span class="fc" id="L201">        featuredStatus.setTextColor(cream);</span>
+<span class="fc" id="L202">        featuredStatus.setTextSize(14);</span>
+<span class="fc" id="L203">        contentLayout.addView(featuredStatus);</span>
+
+<span class="fc" id="L205">        featuredScroll = new HorizontalScrollView(this);</span>
+<span class="fc" id="L206">        featuredScroll.setHorizontalScrollBarEnabled(false);</span>
+<span class="fc" id="L207">        featuredScroll.setFillViewport(false);</span>
+
+<span class="fc" id="L209">        featuredTripsList = new LinearLayout(this);</span>
+<span class="fc" id="L210">        featuredTripsList.setOrientation(LinearLayout.HORIZONTAL);</span>
+<span class="fc" id="L211">        featuredTripsList.setPadding(0, dp(4), 0, dp(12));</span>
+
+<span class="fc" id="L213">        featuredScroll.addView(featuredTripsList);</span>
+
+<span class="fc" id="L215">        contentLayout.addView(featuredScroll, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));</span>
+
+        //let users swipe freely, then wait before automatically moving again
+<span class="fc" id="L218">        featuredScroll.setOnTouchListener((view, event) -&gt; {</span>
+<span class="nc" id="L219">            pauseCarouselUntil = System.currentTimeMillis() + 8000;</span>
+<span class="nc bnc" id="L220" title="All 2 branches missed.">            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {</span>
+<span class="nc" id="L221">                carouselHandler.removeCallbacks(carouselTask);</span>
+<span class="nc bnc" id="L222" title="All 4 branches missed.">            } else if (event.getActionMasked() == MotionEvent.ACTION_UP || event.getActionMasked() == MotionEvent.ACTION_CANCEL) {</span>
+<span class="nc" id="L223">                carouselHandler.removeCallbacks(carouselTask);</span>
+<span class="nc bnc" id="L224" title="All 2 branches missed.">                if (carouselRunning) {</span>
+<span class="nc" id="L225">                    carouselHandler.postDelayed(carouselTask, 60);</span>
+                }
+            }
+            //false allows the scroll view to handle the swipe normally
+<span class="nc" id="L229">            return false;</span>
+        });
+
+<span class="fc" id="L232">        scrollView.addView(contentLayout);</span>
+
+<span class="fc" id="L234">        mainLayout.addView(scrollView, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));</span>
+
+        //bottom navigation bar
+<span class="fc" id="L237">        LinearLayout bottomBar = new LinearLayout(this);</span>
+<span class="fc" id="L238">        bottomBar.setOrientation(LinearLayout.HORIZONTAL);</span>
+<span class="fc" id="L239">        bottomBar.setGravity(Gravity.CENTER);</span>
+<span class="fc" id="L240">        bottomBar.setBackgroundColor(cream);</span>
+<span class="fc" id="L241">        bottomBar.setPadding(dp(5), dp(15), dp(5), dp(15));</span>
+
+        //navigation buttons
+<span class="fc" id="L244">        ImageView createTrip = createNavIcon(R.drawable.ic_groups);</span>
+<span class="fc" id="L245">        ImageView myTrips = createNavIcon(R.drawable.ic_flight);</span>
+<span class="fc" id="L246">        ImageView chat = createNavIcon(R.drawable.ic_chat);</span>
+        //adding map to nav bar
+<span class="fc" id="L248">        ImageView map = createNavIcon(R.drawable.ic_map);</span>
+<span class="fc" id="L249">        ImageView settings = createNavIcon(R.drawable.ic_settings);</span>
+
+        //make navigation sections equal width
+<span class="fc" id="L252">        bottomBar.addView(createTrip, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));</span>
+<span class="fc" id="L253">        bottomBar.addView(myTrips, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));</span>
+<span class="fc" id="L254">        bottomBar.addView(chat, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));</span>
+<span class="fc" id="L255">        bottomBar.addView(map, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));</span>
+<span class="fc" id="L256">        bottomBar.addView(settings, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));</span>
+
+        //add bottom navigation
+<span class="fc" id="L259">        mainLayout.addView(bottomBar);</span>
+
+<span class="fc" id="L261">        setContentView(mainLayout);</span>
+
+<span class="pc bpc" id="L263" title="1 of 2 branches missed.">        if (android.os.Build.VERSION.SDK_INT &gt;= 33) {</span>
+<span class="nc bnc" id="L264" title="All 2 branches missed.">            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)</span>
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+
+<span class="nc" id="L267">                requestPermissions(</span>
+                        new String[]{android.Manifest.permission.POST_NOTIFICATIONS},
+                        100
+                );
+            }
+        }
+
+        //open groups before creating a trip
+<span class="fc" id="L275">        createTrip.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L276">            Intent intent = new Intent(HomeActivity.this, MyGroupsActivity.class);</span>
+<span class="nc" id="L277">            startActivity(intent);</span>
+<span class="nc" id="L278">        });</span>
+
+        //map page
+<span class="fc" id="L281">        map.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L282">            Intent intent = new Intent(HomeActivity.this, MapActivity.class);</span>
+<span class="nc" id="L283">            startActivity(intent);</span>
+<span class="nc" id="L284">        });</span>
+
+        //my trips
+<span class="fc" id="L287">        myTrips.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L288">            Intent intent = new Intent(HomeActivity.this, MyTrips.class);</span>
+<span class="nc" id="L289">            startActivity(intent);</span>
+<span class="nc" id="L290">        });</span>
+
+        //chat
+<span class="fc" id="L293">        chat.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L294">            Intent intent = new Intent(HomeActivity.this, ChatMainActivity.class);</span>
+<span class="nc" id="L295">            startActivity(intent);</span>
+<span class="nc" id="L296">        });</span>
+
+        //settings
+<span class="fc" id="L299">        settings.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L300">            checkUserRole(token);</span>
+<span class="nc" id="L301">        });</span>
+<span class="fc" id="L302">    }</span>
+    //
+    @Override
+    protected void onStart() {
+<span class="fc" id="L306">        super.onStart();</span>
+
+<span class="fc" id="L308">        String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE)</span>
+<span class="fc" id="L309">                .getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="fc" id="L311">        announcementWebSocketManager = new AnnouncementWebSocketManager(new WebSocketListener() {</span>
+
+            @Override
+            public void onWebSocketOpen(org.java_websocket.handshake.ServerHandshake handshake) {
+<span class="fc" id="L315">                Log.d(&quot;ANNOUNCEMENT_WS&quot;, &quot;HomeActivity connected&quot;);</span>
+<span class="fc" id="L316">            }</span>
+
+            @Override
+            public void onWebSocketMessage(String message) {
+                try {
+<span class="fc" id="L321">                    JSONObject json = new JSONObject(message);</span>
+
+<span class="fc" id="L323">                    runOnUiThread(() -&gt; {</span>
+<span class="fc" id="L324">                        String action = json.optString(&quot;action&quot;);</span>
+
+<span class="pc bpc" id="L326" title="1 of 2 branches missed.">                        if (action.equals(&quot;HISTORY&quot;)) {</span>
+<span class="fc" id="L327">                            JSONArray data = json.optJSONArray(&quot;data&quot;);</span>
+
+<span class="pc bpc" id="L329" title="1 of 2 branches missed.">                            if (data != null) {</span>
+<span class="fc" id="L330">                                announcements = data;</span>
+<span class="fc" id="L331">                                displayAnnouncements();</span>
+                            }
+<span class="fc" id="L333">                        } else {</span>
+<span class="nc" id="L334">                            loadAnnouncements();</span>
+
+<span class="nc" id="L336">                            Log.d(&quot;ANNOUNCEMENT_WS&quot;, &quot;Notification action: &quot; + action);</span>
+
+<span class="nc" id="L338">                            Toast.makeText(HomeActivity.this,</span>
+                                    &quot;TripMate announcement updated!&quot;,
+<span class="nc" id="L340">                                    Toast.LENGTH_LONG).show();</span>
+                        }
+<span class="fc" id="L342">                    });</span>
+
+<span class="nc" id="L344">                } catch (Exception e) {</span>
+<span class="nc" id="L345">                    Log.e(&quot;ANNOUNCEMENT_WS&quot;, &quot;Could not parse message&quot;, e);</span>
+<span class="fc" id="L346">                }</span>
+<span class="fc" id="L347">            }</span>
+
+            @Override
+            public void onWebSocketClose(int code, String reason, boolean remote) {
+<span class="fc" id="L351">                Log.d(&quot;ANNOUNCEMENT_WS&quot;, &quot;Disconnected&quot;);</span>
+<span class="fc" id="L352">            }</span>
+
+            @Override
+            public void onWebSocketError(Exception ex) {
+<span class="nc" id="L356">                Log.e(&quot;ANNOUNCEMENT_WS&quot;, &quot;WebSocket error&quot;, ex);</span>
+<span class="nc" id="L357">            }</span>
+        });
+
+<span class="fc" id="L360">        announcementWebSocketManager.connect(token);</span>
+<span class="fc" id="L361">    }</span>
+    @Override
+    protected void onStop() {
+<span class="pc bpc" id="L364" title="1 of 2 branches missed.">        if (announcementWebSocketManager != null) {</span>
+<span class="fc" id="L365">            announcementWebSocketManager.disconnect();</span>
+        }
+
+<span class="fc" id="L368">        super.onStop();</span>
+<span class="fc" id="L369">    }</span>
+
+
+    //create navigation text - remove soon
+    private TextView createNavItem(String text) {
+<span class="nc" id="L374">        TextView item = new TextView(this);</span>
+<span class="nc" id="L375">        item.setText(text);</span>
+<span class="nc" id="L376">        item.setTextSize(13);</span>
+<span class="nc" id="L377">        item.setTextColor(green);</span>
+<span class="nc" id="L378">        item.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L379">        item.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L380">        item.setPadding(dp(2), dp(5), dp(2), dp(5));</span>
+<span class="nc" id="L381">        item.setClickable(true);</span>
+<span class="nc" id="L382">        return item;</span>
+    }
+    //create navigation icon
+    private ImageView createNavIcon(int iconRes) {
+<span class="fc" id="L386">        ImageView item = new ImageView(this);</span>
+
+<span class="fc" id="L388">        item.setImageResource(iconRes);</span>
+<span class="fc" id="L389">        item.setImageTintList(ColorStateList.valueOf(green));</span>
+<span class="fc" id="L390">        item.setScaleType(ImageView.ScaleType.CENTER_INSIDE);</span>
+
+<span class="fc" id="L392">        item.setPadding(dp(15), dp(10), dp(15), dp(10));</span>
+<span class="fc" id="L393">        item.setClickable(true);</span>
+<span class="fc" id="L394">        item.setFocusable(true);</span>
+
+<span class="fc" id="L396">        return item;</span>
+    }
+
+    //load announcements from local storage
+    private void loadAnnouncements() {
+<span class="fc" id="L401">        JsonObjectRequest request = new JsonObjectRequest( //long so not in line</span>
+                Request.Method.GET,
+                announcementUrl + &quot;/all&quot;,
+                null,
+                response -&gt; {
+<span class="fc" id="L406">                    Log.d(&quot;ANNOUNCEMENTS&quot;, &quot;GET response: &quot; + response);</span>
+
+<span class="fc" id="L408">                    Object data = response.opt(&quot;data&quot;);</span>
+<span class="fc" id="L409">                    JSONArray result = null;</span>
+
+<span class="pc bpc" id="L411" title="1 of 2 branches missed.">                    if (data instanceof JSONArray) {</span>
+<span class="fc" id="L412">                        result = (JSONArray) data;</span>
+<span class="nc bnc" id="L413" title="All 2 branches missed.">                    } else if (data instanceof JSONObject) {</span>
+<span class="nc" id="L414">                        JSONObject object = (JSONObject) data;</span>
+
+                        //support common response wrappers until backend format is confirmed
+<span class="nc" id="L417">                        result = object.optJSONArray(&quot;announcements&quot;);</span>
+
+<span class="nc bnc" id="L419" title="All 2 branches missed.">                        if (result == null) {</span>
+<span class="nc" id="L420">                            result = object.optJSONArray(&quot;content&quot;);</span>
+                        }
+                    }
+
+<span class="pc bpc" id="L424" title="1 of 2 branches missed.">                    if (result != null) {</span>
+<span class="fc" id="L425">                        announcements = result;</span>
+<span class="fc" id="L426">                        displayAnnouncements();</span>
+                    } else {
+<span class="nc" id="L428">                        Log.e(&quot;ANNOUNCEMENTS&quot;, &quot;Unexpected GET response: &quot; + response);</span>
+<span class="nc" id="L429">                        Toast.makeText(this, &quot;Could not read announcement list&quot;, Toast.LENGTH_SHORT).show();</span>
+                    }
+<span class="fc" id="L431">                },</span>
+                error -&gt; {
+<span class="nc bnc" id="L433" title="All 2 branches missed.">                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L435">                    Log.e(&quot;ANNOUNCEMENTS&quot;, &quot;GET failed: &quot; + code, error);</span>
+
+<span class="nc" id="L437">                    Toast.makeText(this,</span>
+                            &quot;Could not load announcements: &quot; + code,
+<span class="nc" id="L439">                            Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L440">                }</span>
+<span class="fc" id="L441">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="fc" id="L444">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="fc" id="L448">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
+<span class="fc" id="L449">    }</span>
+
+    //get authorization headers
+    private Map&lt;String, String&gt; getAuthHeaders() {
+<span class="fc" id="L453">        Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L454">        String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;jwt&quot;, &quot;&quot;);</span>
+<span class="fc" id="L455">        headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="pc bpc" id="L456" title="1 of 2 branches missed.">        Log.d(&quot;ANNOUNCEMENTS&quot;, &quot;Sending JWT header: &quot; + !token.isEmpty());</span>
+<span class="fc" id="L457">        return headers;</span>
+    }
+
+    //display all announcements
+    private void displayAnnouncements() {
+<span class="fc" id="L462">        announcementList.removeAllViews();</span>
+
+<span class="pc bpc" id="L464" title="1 of 2 branches missed.">        if (announcements.length() == 0) {</span>
+<span class="nc" id="L465">            TextView emptyText = new TextView(this);</span>
+<span class="nc" id="L466">            emptyText.setText(&quot;Welcome to TripMate! Check here for future updates.&quot;);</span>
+<span class="nc" id="L467">            emptyText.setTextSize(15);</span>
+<span class="nc" id="L468">            emptyText.setTextColor(Color.DKGRAY);</span>
+<span class="nc" id="L469">            announcementList.addView(emptyText);</span>
+<span class="nc" id="L470">            return;</span>
+        }
+
+        //show newest announcement first
+<span class="fc bfc" id="L474" title="All 2 branches covered.">        for (int i = announcements.length() - 1; i &gt;= 0; i--) {</span>
+
+            //hide older announcements unless dropdown is expanded
+<span class="pc bpc" id="L477" title="1 of 4 branches missed.">            if (i &lt; announcements.length() - 1 &amp;&amp; !showOlderAnnouncements) {</span>
+<span class="fc" id="L478">                continue;</span>
+            }
+<span class="fc" id="L480">            JSONObject announcement = announcements.optJSONObject(i);</span>
+
+<span class="pc bpc" id="L482" title="1 of 2 branches missed.">            if (announcement == null) {</span>
+<span class="nc" id="L483">                continue;</span>
+            }
+
+
+<span class="fc" id="L487">            LinearLayout card = new LinearLayout(this);</span>
+<span class="fc" id="L488">            card.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="fc" id="L489">            card.setPadding(dp(10), dp(8), dp(10), dp(8));</span>
+<span class="fc" id="L490">            card.setBackground(roundedBackground(Color.rgb(235, 240, 235), 12));</span>
+
+<span class="fc" id="L492">            LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);</span>
+<span class="fc" id="L493">            cardParams.bottomMargin = dp(6);</span>
+
+<span class="fc" id="L495">            TextView titleText = new TextView(this);</span>
+<span class="fc" id="L496">            titleText.setText(announcement.optString(&quot;title&quot;));</span>
+<span class="fc" id="L497">            titleText.setTextSize(18);</span>
+<span class="fc" id="L498">            titleText.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="fc" id="L499">            titleText.setTextColor(green);</span>
+
+<span class="fc" id="L501">            TextView contentText = new TextView(this);</span>
+<span class="fc" id="L502">            contentText.setText(announcement.optString(&quot;content&quot;));</span>
+<span class="fc" id="L503">            contentText.setTextSize(14);</span>
+<span class="fc" id="L504">            contentText.setTextColor(Color.DKGRAY);</span>
+<span class="fc" id="L505">            contentText.setPadding(0, dp(3), 0, dp(3));</span>
+
+<span class="fc" id="L507">            card.addView(titleText);</span>
+<span class="fc" id="L508">            card.addView(contentText);</span>
+
+<span class="fc" id="L510">            announcementList.addView(card, cardParams);</span>
+
+        }
+
+        //dropdown button for older announcements
+<span class="pc bpc" id="L515" title="1 of 2 branches missed.">        if (announcements.length() &gt; 1) {</span>
+<span class="fc" id="L516">            TextView dropdownButton = new TextView(this);</span>
+
+<span class="pc bpc" id="L518" title="1 of 2 branches missed.">            if (showOlderAnnouncements) {</span>
+<span class="nc" id="L519">                dropdownButton.setText(&quot;Hide older announcements ▲&quot;);</span>
+            } else {
+<span class="fc" id="L521">                dropdownButton.setText(&quot;View older announcements ▼&quot;);</span>
+            }
+
+<span class="fc" id="L524">            dropdownButton.setTextSize(14);</span>
+<span class="fc" id="L525">            dropdownButton.setTextColor(green);</span>
+<span class="fc" id="L526">            dropdownButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="fc" id="L527">            dropdownButton.setGravity(Gravity.CENTER);</span>
+<span class="fc" id="L528">            dropdownButton.setPadding(dp(5), dp(6), dp(5), dp(2));</span>
+<span class="fc" id="L529">            dropdownButton.setClickable(true);</span>
+
+<span class="fc" id="L531">            dropdownButton.setOnClickListener(v -&gt; {</span>
+<span class="nc bnc" id="L532" title="All 2 branches missed.">                showOlderAnnouncements = !showOlderAnnouncements;</span>
+<span class="nc" id="L533">                displayAnnouncements();</span>
+<span class="nc" id="L534">            });</span>
+<span class="fc" id="L535">            announcementList.addView(dropdownButton);</span>
+        }
+<span class="fc" id="L537">    }</span>
+
+    private void checkUserRole(String token) {
+
+<span class="nc" id="L541">        String url = &quot;http://coms-3090-044.class.las.iastate.edu:8080/account/my-role&quot;;</span>
+
+<span class="nc" id="L543">        StringRequest request = new StringRequest(</span>
+                Request.Method.GET,
+                url,
+                response -&gt; {
+                    try {
+<span class="nc" id="L548">                        JSONObject json = new JSONObject(response);</span>
+
+                        // Temporary: inspect the backend's actual response
+<span class="nc" id="L551">                        Log.d(&quot;USER ROLE&quot;, response);</span>
+
+<span class="nc" id="L553">                        Object data = json.get(&quot;data&quot;);</span>
+
+                        String role;
+
+<span class="nc bnc" id="L557" title="All 2 branches missed.">                        if (data instanceof String) {</span>
+<span class="nc" id="L558">                            role = (String) data;</span>
+<span class="nc bnc" id="L559" title="All 2 branches missed.">                        } else if (data instanceof JSONObject) {</span>
+<span class="nc" id="L560">                            role = ((JSONObject) data).optString(&quot;role&quot;, &quot;&quot;);</span>
+                        } else {
+<span class="nc" id="L562">                            role = &quot;&quot;;</span>
+                        }
+
+                        Intent intent;
+
+<span class="nc bnc" id="L567" title="All 4 branches missed.">                        if (role.equalsIgnoreCase(&quot;GUIDE&quot;) || role.equalsIgnoreCase(&quot;ROLE_GUIDE&quot;)) {</span>
+<span class="nc" id="L568">                            intent = new Intent(HomeActivity.this, GuideSettings.class);</span>
+                        } else {
+<span class="nc" id="L570">                            intent = new Intent(HomeActivity.this, SettingsActivity.class);</span>
+                        }
+
+<span class="nc" id="L573">                        startActivity(intent);</span>
+<span class="nc" id="L574">                        finish();</span>
+
+<span class="nc" id="L576">                    } catch (JSONException e) {</span>
+<span class="nc" id="L577">                        Log.e(&quot;USER ROLE&quot;, &quot;Could not read role&quot;, e);</span>
+<span class="nc" id="L578">                    }</span>
+<span class="nc" id="L579">                },</span>
+
+                error -&gt; {
+<span class="nc" id="L582">                    Log.e(&quot;USER ROLE&quot;, &quot;Could not retrieve role: &quot; + error);</span>
+
+                    // Don't grant admin access if role lookup fails
+                    // Show an error instead of guessing the user's role
+<span class="nc" id="L586">                    Toast.makeText(this, &quot;Could not verify account role.&quot;, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L587">                }</span>
+<span class="nc" id="L588">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L591">                Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L592">                headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="nc" id="L593">                return headers;</span>
+            }
+        };
+
+<span class="nc" id="L597">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="nc" id="L598">    }</span>
+
+    //refresh featured trips whenever the user returns to the homepage
+    @Override
+    protected void onResume() {
+<span class="fc" id="L603">        super.onResume();</span>
+<span class="fc" id="L604">        loadFeaturedTrips();</span>
+<span class="fc" id="L605">        carouselRunning = true;</span>
+<span class="fc" id="L606">        pauseCarouselUntil = System.currentTimeMillis() + 1000;</span>
+<span class="fc" id="L607">        carouselHandler.removeCallbacks(carouselTask);</span>
+<span class="fc" id="L608">        carouselHandler.postDelayed(carouselTask, 60);</span>
+<span class="fc" id="L609">    }</span>
+
+    @Override
+    protected void onPause() {
+<span class="fc" id="L613">        carouselRunning = false;</span>
+<span class="fc" id="L614">        carouselHandler.removeCallbacks(carouselTask);</span>
+<span class="fc" id="L615">        super.onPause();</span>
+<span class="fc" id="L616">    }</span>
+
+    //get the trips selected by admins
+    private void loadFeaturedTrips() {
+<span class="fc" id="L620">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                featuredUrl,
+                null,
+
+                response -&gt; {
+<span class="fc" id="L626">                    Log.d(&quot;FEATURED_RESPONSE&quot;, response.toString());</span>
+<span class="fc" id="L627">                    JSONArray trips = response.optJSONArray(&quot;data&quot;);</span>
+
+<span class="pc bpc" id="L629" title="1 of 2 branches missed.">                    if (trips == null) {</span>
+<span class="nc" id="L630">                        featuredStatus.setVisibility(android.view.View.VISIBLE);</span>
+<span class="nc" id="L631">                        featuredStatus.setText(&quot;Could not read featured trips.&quot;);</span>
+<span class="nc" id="L632">                        Log.e(&quot;FEATURED_TRIPS&quot;, &quot;Unexpected response: &quot; + response);</span>
+<span class="nc" id="L633">                        return;</span>
+                    }
+
+<span class="fc" id="L636">                    featuredTripsList.removeAllViews();</span>
+<span class="fc" id="L637">                    featuredScroll.scrollTo(0, 0);</span>
+
+<span class="fc bfc" id="L639" title="All 2 branches covered.">                    for (int i = 0; i &lt; trips.length(); i++) {</span>
+<span class="fc" id="L640">                        JSONObject trip = trips.optJSONObject(i);</span>
+
+<span class="pc bpc" id="L642" title="1 of 2 branches missed.">                        if (trip != null) {</span>
+<span class="fc" id="L643">                            addFeaturedTripCard(trip);</span>
+                        }
+                    }
+
+<span class="pc bpc" id="L647" title="1 of 2 branches missed.">                    boolean empty = featuredTripsList.getChildCount() == 0;</span>
+
+<span class="pc bpc" id="L649" title="1 of 2 branches missed.">                    featuredStatus.setVisibility(empty ? android.view.View.VISIBLE : android.view.View.GONE);</span>
+
+<span class="fc" id="L651">                    featuredStatus.setText(&quot;No featured trips yet. Check back soon!&quot;);</span>
+<span class="fc" id="L652">                },</span>
+
+                error -&gt; {
+<span class="nc bnc" id="L655" title="All 2 branches missed.">                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L657">                    featuredStatus.setVisibility(android.view.View.VISIBLE);</span>
+<span class="nc bnc" id="L658" title="All 2 branches missed.">                    featuredStatus.setText(code == -1 ? &quot;Could not connect to load featured trips.&quot; : &quot;Could not load featured trips: &quot; + code);</span>
+<span class="nc" id="L659">                    Log.e(&quot;FEATURED_TRIPS&quot;, &quot;GET failed: &quot; + code, error);</span>
+<span class="nc" id="L660">                }</span>
+<span class="fc" id="L661">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="fc" id="L664">                return getAuthHeaders();</span>
+            }
+        };
+
+        //refresh from the server rather than showing an old cached selection
+<span class="fc" id="L669">        request.setShouldCache(false);</span>
+
+<span class="fc" id="L671">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="fc" id="L672">                .addToRequestQueue(request);</span>
+<span class="fc" id="L673">    }</span>
+
+    //create one rounded trip card using its existing information
+    private void addFeaturedTripCard(JSONObject trip) {
+<span class="fc" id="L677">        LinearLayout card = new LinearLayout(this);</span>
+<span class="fc" id="L678">        card.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="fc" id="L679">        card.setPadding(dp(18), dp(18), dp(18), dp(18));</span>
+<span class="fc" id="L680">        card.setBackground(roundedBackground(cream, 20));</span>
+
+        //show most of one card and a little of the next on a phone
+<span class="fc" id="L683">        int screenWidth = getResources().getDisplayMetrics().widthPixels;</span>
+<span class="fc" id="L684">        int cardWidth = Math.min(dp(300), Math.max(dp(180), screenWidth - dp(76)));</span>
+
+<span class="fc" id="L686">        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(cardWidth, LinearLayout.LayoutParams.WRAP_CONTENT);</span>
+<span class="fc" id="L687">        params.setMarginEnd(dp(12));</span>
+
+<span class="fc" id="L689">        TextView badge = new TextView(this);</span>
+<span class="fc" id="L690">        badge.setText(&quot;★ ADMIN PICK&quot;);</span>
+<span class="fc" id="L691">        badge.setTextSize(12);</span>
+<span class="fc" id="L692">        badge.setTextColor(green);</span>
+<span class="fc" id="L693">        badge.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="fc" id="L694">        badge.setPadding(0, 0, 0, dp(12));</span>
+
+<span class="fc" id="L696">        TextView name = new TextView(this);</span>
+<span class="fc" id="L697">        name.setText(tripText(trip, &quot;tripName&quot;, &quot;Unnamed trip&quot;));</span>
+<span class="fc" id="L698">        name.setTextSize(23);</span>
+<span class="fc" id="L699">        name.setTextColor(green);</span>
+<span class="fc" id="L700">        name.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="fc" id="L701">        name.setMaxLines(2);</span>
+<span class="fc" id="L702">        name.setEllipsize(android.text.TextUtils.TruncateAt.END);</span>
+
+<span class="fc" id="L704">        TextView location = new TextView(this);</span>
+<span class="fc" id="L705">        location.setText(tripText(trip, &quot;location&quot;, &quot;Location not provided&quot;));</span>
+<span class="fc" id="L706">        location.setTextSize(16);</span>
+<span class="fc" id="L707">        location.setTextColor(Color.DKGRAY);</span>
+<span class="fc" id="L708">        location.setPadding(0, dp(8), 0, dp(8));</span>
+
+<span class="fc" id="L710">        TextView dates = new TextView(this);</span>
+<span class="fc" id="L711">        String dateText = joinTripValues(trip.optJSONArray(&quot;dates&quot;), &quot; – &quot;);</span>
+<span class="pc bpc" id="L712" title="1 of 2 branches missed.">        dates.setText(dateText.isEmpty() ? &quot;Dates to be announced&quot; : dateText);</span>
+<span class="fc" id="L713">        dates.setTextSize(14);</span>
+<span class="fc" id="L714">        dates.setTextColor(green);</span>
+
+<span class="fc" id="L716">        TextView description = new TextView(this);</span>
+<span class="fc" id="L717">        description.setText(tripText(trip, &quot;description&quot;, &quot;Explore this featured adventure.&quot;));</span>
+<span class="fc" id="L718">        description.setTextSize(15);</span>
+<span class="fc" id="L719">        description.setTextColor(Color.DKGRAY);</span>
+<span class="fc" id="L720">        description.setPadding(0, dp(12), 0, dp(12));</span>
+<span class="fc" id="L721">        description.setMaxLines(3);</span>
+<span class="fc" id="L722">        description.setEllipsize(android.text.TextUtils.TruncateAt.END);</span>
+
+<span class="fc" id="L724">        card.addView(badge);</span>
+<span class="fc" id="L725">        card.addView(name);</span>
+<span class="fc" id="L726">        card.addView(location);</span>
+<span class="fc" id="L727">        card.addView(dates);</span>
+<span class="fc" id="L728">        card.addView(description);</span>
+
+<span class="fc" id="L730">        String activities = joinTripValues(trip.optJSONArray(&quot;activities&quot;), &quot; • &quot;);</span>
+
+<span class="pc bpc" id="L732" title="1 of 2 branches missed.">        if (!activities.isEmpty()) {</span>
+<span class="fc" id="L733">            TextView activityText = new TextView(this);</span>
+<span class="fc" id="L734">            activityText.setText(activities);</span>
+<span class="fc" id="L735">            activityText.setTextSize(13);</span>
+<span class="fc" id="L736">            activityText.setTextColor(green);</span>
+<span class="fc" id="L737">            activityText.setMaxLines(2);</span>
+<span class="fc" id="L738">            activityText.setEllipsize(android.text.TextUtils.TruncateAt.END);</span>
+<span class="fc" id="L739">            card.addView(activityText);</span>
+        }
+
+
+//show full trip details when card is tapped
+
+<span class="fc" id="L745">        card.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L746">            String details =</span>
+<span class="nc" id="L747">                    &quot;Location: &quot; + tripText(trip, &quot;location&quot;, &quot;Not provided&quot;)</span>
+                            + &quot;\n\nDates: &quot;
+<span class="nc bnc" id="L749" title="All 2 branches missed.">                            + (dateText.isEmpty() ? &quot;Not provided&quot; : dateText)</span>
+                            + &quot;\n\n&quot;
+<span class="nc" id="L751">                            + tripText(trip, &quot;description&quot;, &quot;No description provided.&quot;)</span>
+<span class="nc bnc" id="L752" title="All 2 branches missed.">                            + (activities.isEmpty() ? &quot;&quot; : &quot;\n\nActivities: &quot; + activities);</span>
+
+            // Get invite code
+<span class="nc" id="L755">            String inviteCode = tripText(trip, &quot;inviteCode&quot;, &quot;&quot;);</span>
+
+<span class="nc bnc" id="L757" title="All 2 branches missed.">            if (!inviteCode.isEmpty()) {</span>
+<span class="nc" id="L758">                details += &quot;\n\nGroup Invite Code: &quot; + inviteCode;</span>
+            } else {
+<span class="nc" id="L760">                details += &quot;\n\nGroup Invite Code: Not available&quot;;</span>
+            }
+
+<span class="nc" id="L763">            new androidx.appcompat.app.AlertDialog.Builder(this)</span>
+<span class="nc" id="L764">                    .setTitle(tripText(trip, &quot;tripName&quot;, &quot;Trip details&quot;))</span>
+<span class="nc" id="L765">                    .setMessage(details)</span>
+<span class="nc" id="L766">                    .setPositiveButton(&quot;CLOSE&quot;, null)</span>
+<span class="nc" id="L767">                    .show();</span>
+<span class="nc" id="L768">        });</span>
+
+
+
+<span class="fc" id="L772">        card.setFocusable(true);</span>
+<span class="fc" id="L773">        featuredTripsList.addView(card, params);</span>
+<span class="fc" id="L774">    }</span>
+
+    //avoid displaying the word &quot;null&quot; for missing fields
+    private String tripText(JSONObject trip, String key, String fallback) {
+<span class="pc bpc" id="L778" title="1 of 2 branches missed.">        if (trip.isNull(key)) {</span>
+<span class="nc" id="L779">            return fallback;</span>
+        }
+
+<span class="fc" id="L782">        String value = trip.optString(key, &quot;&quot;).trim();</span>
+
+<span class="pc bpc" id="L784" title="2 of 4 branches missed.">        return value.isEmpty() || value.equalsIgnoreCase(&quot;null&quot;) ? fallback : value;</span>
+    }
+
+    //format existing date and activity arrays
+    private String joinTripValues(JSONArray values, String separator) {
+<span class="pc bpc" id="L789" title="1 of 2 branches missed.">        if (values == null) {</span>
+<span class="nc" id="L790">            return &quot;&quot;;</span>
+        }
+
+<span class="fc" id="L793">        StringBuilder result = new StringBuilder();</span>
+
+<span class="fc bfc" id="L795" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length(); i++) {</span>
+<span class="pc bpc" id="L796" title="1 of 2 branches missed.">            if (values.isNull(i)) {</span>
+<span class="nc" id="L797">                continue;</span>
+            }
+
+<span class="fc" id="L800">            String value = values.optString(i, &quot;&quot;).trim();</span>
+
+<span class="pc bpc" id="L802" title="1 of 2 branches missed.">            if (value.isEmpty()) {</span>
+<span class="nc" id="L803">                continue;</span>
+            }
+
+<span class="fc bfc" id="L806" title="All 2 branches covered.">            if (result.length() &gt; 0) {</span>
+<span class="fc" id="L807">                result.append(separator);</span>
+            }
+
+<span class="fc" id="L810">            result.append(value);</span>
+        }
+
+<span class="fc" id="L813">        return result.toString();</span>
+    }
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

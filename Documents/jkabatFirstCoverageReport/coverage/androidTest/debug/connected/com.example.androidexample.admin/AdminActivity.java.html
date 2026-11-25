@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AdminActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.admin</a> &gt; <span class="el_source">AdminActivity.java</span></div><h1>AdminActivity.java</h1><pre class="source lang-java linenums">
+package com.example.androidexample.admin;
+
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.GridLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.android.volley.AuthFailureError;
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
+import com.example.androidexample.settings.SettingsActivity;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
+
+<span class="nc" id="L32">public class AdminActivity extends AppCompatActivity {</span>
+
+    private static final String BASE_URL =
+            &quot;http://coms-3090-044.class.las.iastate.edu:8080&quot;;
+
+    //app colors
+<span class="nc" id="L38">    private final int green = Color.rgb(55, 95, 79);</span>
+<span class="nc" id="L39">    private final int cream = Color.rgb(255, 247, 235);</span>
+<span class="nc" id="L40">    private final int sage = Color.rgb(150, 170, 160);</span>
+<span class="nc" id="L41">    private final int lightSage = Color.rgb(230, 238, 232);</span>
+
+    //statistics text views
+    private TextView usersCount;
+    private TextView tripsCount;
+    private TextView groupsCount;
+
+    //convert dp to pixels
+    private int dp(int value) {
+<span class="nc" id="L50">        return (int) (value * getResources().getDisplayMetrics().density);</span>
+    }
+
+    //rounded background
+    private GradientDrawable roundedBackground(int color, int radius) {
+<span class="nc" id="L55">        GradientDrawable background = new GradientDrawable();</span>
+<span class="nc" id="L56">        background.setColor(color);</span>
+<span class="nc" id="L57">        background.setCornerRadius(dp(radius));</span>
+<span class="nc" id="L58">        return background;</span>
+    }
+
+    //create styled text
+    private TextView createText(String text, int size, int color, boolean bold) {
+<span class="nc" id="L63">        TextView textView = new TextView(this);</span>
+<span class="nc" id="L64">        textView.setText(text);</span>
+<span class="nc" id="L65">        textView.setTextSize(size);</span>
+<span class="nc" id="L66">        textView.setTextColor(color);</span>
+
+<span class="nc bnc" id="L68" title="All 2 branches missed.">        if (bold) {</span>
+<span class="nc" id="L69">            textView.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+        }
+
+<span class="nc" id="L72">        return textView;</span>
+    }
+
+    //styled button
+    private Button createButton(String text) {
+<span class="nc" id="L77">        Button button = new Button(this);</span>
+<span class="nc" id="L78">        button.setText(text);</span>
+<span class="nc" id="L79">        button.setTextSize(14);</span>
+<span class="nc" id="L80">        button.setTextColor(cream);</span>
+<span class="nc" id="L81">        button.setBackground(roundedBackground(green, 12));</span>
+<span class="nc" id="L82">        button.setBackgroundTintList(null);</span>
+<span class="nc" id="L83">        return button;</span>
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L88">        super.onCreate(savedInstanceState);</span>
+
+        //main layout
+<span class="nc" id="L91">        LinearLayout mainLayout = new LinearLayout(this);</span>
+<span class="nc" id="L92">        mainLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L93">        mainLayout.setBackgroundColor(sage);</span>
+
+<span class="nc" id="L95">        ScrollView scrollView = new ScrollView(this);</span>
+<span class="nc" id="L96">        scrollView.setFillViewport(true);</span>
+
+<span class="nc" id="L98">        LinearLayout contentLayout = new LinearLayout(this);</span>
+<span class="nc" id="L99">        contentLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L100">        contentLayout.setPadding(dp(14), dp(20), dp(14), dp(20));</span>
+
+        //dashboard heading
+<span class="nc" id="L103">        TextView title = createText(&quot;Admin Dashboard&quot;, 28, Color.WHITE, true);</span>
+
+<span class="nc" id="L105">        TextView subtitle = createText(&quot;TripMate Management&quot;, 15, cream, false);</span>
+<span class="nc" id="L106">        subtitle.setPadding(0, dp(3), 0, dp(18));</span>
+
+<span class="nc" id="L108">        contentLayout.addView(title);</span>
+<span class="nc" id="L109">        contentLayout.addView(subtitle);</span>
+
+        //statistics row
+<span class="nc" id="L112">        LinearLayout statsRow = new LinearLayout(this);</span>
+<span class="nc" id="L113">        statsRow.setOrientation(LinearLayout.HORIZONTAL);</span>
+
+<span class="nc" id="L115">        usersCount = addStatCard(statsRow, &quot;Total Users&quot;);</span>
+<span class="nc" id="L116">        tripsCount = addStatCard(statsRow, &quot;Total Trips&quot;);</span>
+<span class="nc" id="L117">        groupsCount = addStatCard(statsRow, &quot;Total Groups&quot;);</span>
+
+<span class="nc" id="L119">        contentLayout.addView(statsRow);</span>
+
+        //manage trips section
+<span class="nc" id="L122">        LinearLayout tripsSection = new LinearLayout(this);</span>
+<span class="nc" id="L123">        tripsSection.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L124">        tripsSection.setPadding(dp(15), dp(15), dp(15), dp(15));</span>
+<span class="nc" id="L125">        tripsSection.setBackground(roundedBackground(cream, 18));</span>
+
+<span class="nc" id="L127">        LinearLayout.LayoutParams tripsParams = new LinearLayout.LayoutParams(-1, -2);</span>
+<span class="nc" id="L128">        tripsParams.setMargins(0, dp(15), 0, dp(15));</span>
+
+<span class="nc" id="L130">        TextView tripsTitle = createText(&quot;Manage Trips&quot;, 21, green, true);</span>
+<span class="nc" id="L131">        tripsTitle.setPadding(0, 0, 0, dp(12));</span>
+<span class="nc" id="L132">        tripsSection.addView(tripsTitle);</span>
+
+<span class="nc" id="L134">        LinearLayout tripCard = new LinearLayout(this);</span>
+<span class="nc" id="L135">        tripCard.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L136">        tripCard.setPadding(dp(14), dp(18), dp(14), dp(18));</span>
+<span class="nc" id="L137">        tripCard.setBackground(roundedBackground(lightSage, 14));</span>
+
+<span class="nc" id="L139">        TextView tripCardTitle = createText(&quot;Trip Management&quot;, 18, green, true);</span>
+
+<span class="nc" id="L141">        TextView tripDescription = createText(&quot;View all trips, filter by status, and manage trip records.&quot;, 14, Color.DKGRAY, false);</span>
+<span class="nc" id="L142">        tripDescription.setPadding(0, dp(8), 0, dp(12));</span>
+
+<span class="nc" id="L144">        Button viewTripsButton = createButton(&quot;VIEW ALL TRIPS&quot;);</span>
+
+<span class="nc" id="L146">        viewTripsButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L147">            Intent intent = new Intent(AdminActivity.this, ManageTripsActivity.class);</span>
+<span class="nc" id="L148">            startActivity(intent);</span>
+<span class="nc" id="L149">        });</span>
+
+<span class="nc" id="L151">        tripCard.addView(tripCardTitle);</span>
+<span class="nc" id="L152">        tripCard.addView(tripDescription);</span>
+<span class="nc" id="L153">        tripCard.addView(viewTripsButton);</span>
+
+<span class="nc" id="L155">        tripsSection.addView(tripCard);</span>
+<span class="nc" id="L156">        contentLayout.addView(tripsSection, tripsParams);</span>
+
+        //admin tools heading
+<span class="nc" id="L159">        TextView toolsTitle = createText(&quot;Admin Tools&quot;, 21, Color.WHITE, true);</span>
+<span class="nc" id="L160">        toolsTitle.setPadding(0, 0, 0, dp(10));</span>
+<span class="nc" id="L161">        contentLayout.addView(toolsTitle);</span>
+
+        //two-column admin tools grid
+<span class="nc" id="L164">        GridLayout toolsGrid = new GridLayout(this);</span>
+<span class="nc" id="L165">        toolsGrid.setColumnCount(2);</span>
+<span class="nc" id="L166">        toolsGrid.setRowCount(3);</span>
+
+<span class="nc" id="L168">        addToolCard(toolsGrid, &quot;✉&quot;, &quot;Announcements&quot;, true);</span>
+<span class="nc" id="L169">        addToolCard(toolsGrid, &quot;♙&quot;, &quot;Manage Users&quot;, true);</span>
+<span class="nc" id="L170">        addToolCard(toolsGrid, &quot;♧&quot;, &quot;Manage Groups&quot;, true);</span>
+<span class="nc" id="L171">        addToolCard(toolsGrid, &quot;✉&quot;, &quot;Reports&quot;, true);</span>
+<span class="nc" id="L172">        addToolCard(toolsGrid, &quot;⚲&quot;, &quot;Inspect Pins&quot;, true); //change to false if not working, will shut it down</span>
+<span class="nc" id="L173">        addToolCard(toolsGrid, &quot;⚙&quot;, &quot;Settings &amp; Logout&quot;, true);</span>
+
+<span class="nc" id="L175">        contentLayout.addView(toolsGrid);</span>
+
+<span class="nc" id="L177">        scrollView.addView(contentLayout);</span>
+
+<span class="nc" id="L179">        mainLayout.addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1));</span>
+
+<span class="nc" id="L181">        setContentView(mainLayout);</span>
+<span class="nc" id="L182">    }</span>
+
+    //create a statistic card and return its number text view
+    private TextView addStatCard(LinearLayout parent, String label) {
+
+<span class="nc" id="L187">        LinearLayout card = new LinearLayout(this);</span>
+<span class="nc" id="L188">        card.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L189">        card.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L190">        card.setPadding(dp(4), dp(15), dp(4), dp(15));</span>
+<span class="nc" id="L191">        card.setBackground(roundedBackground(cream, 14));</span>
+
+<span class="nc" id="L193">        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(85), 1);</span>
+<span class="nc" id="L194">        params.setMargins(dp(3), 0, dp(3), 0);</span>
+
+<span class="nc" id="L196">        TextView numberText = createText(&quot;—&quot;, 24, green, true);</span>
+<span class="nc" id="L197">        numberText.setGravity(Gravity.CENTER);</span>
+
+<span class="nc" id="L199">        TextView labelText = createText(label, 12, green, false);</span>
+<span class="nc" id="L200">        labelText.setGravity(Gravity.CENTER);</span>
+
+<span class="nc" id="L202">        card.addView(numberText);</span>
+<span class="nc" id="L203">        card.addView(labelText);</span>
+
+<span class="nc" id="L205">        parent.addView(card, params);</span>
+
+<span class="nc" id="L207">        return numberText;</span>
+    }
+
+    //create an admin tool card
+    private void addToolCard(GridLayout grid, String symbol, String label, boolean available) {
+
+<span class="nc" id="L213">        LinearLayout card = new LinearLayout(this);</span>
+<span class="nc" id="L214">        card.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L215">        card.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L216">        card.setPadding(dp(8), dp(15), dp(8), dp(15));</span>
+
+<span class="nc bnc" id="L218" title="All 2 branches missed.">        card.setBackground(roundedBackground(available ? cream : lightSage, 14));</span>
+
+<span class="nc" id="L220">        TextView iconText = createText(symbol, 25, green, true);</span>
+<span class="nc" id="L221">        iconText.setGravity(Gravity.CENTER);</span>
+
+<span class="nc" id="L223">        TextView labelText = createText(label, 14, green, true);</span>
+<span class="nc" id="L224">        labelText.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L225">        labelText.setPadding(0, dp(6), 0, 0);</span>
+
+<span class="nc" id="L227">        card.addView(iconText);</span>
+<span class="nc" id="L228">        card.addView(labelText);</span>
+
+<span class="nc" id="L230">        GridLayout.LayoutParams params = new GridLayout.LayoutParams();</span>
+<span class="nc" id="L231">        params.width = 0;</span>
+<span class="nc" id="L232">        params.height = dp(105);</span>
+<span class="nc" id="L233">        params.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);</span>
+<span class="nc" id="L234">        params.setMargins(dp(3), dp(3), dp(3), dp(3));</span>
+
+<span class="nc" id="L236">        grid.addView(card, params);</span>
+
+<span class="nc" id="L238">        card.setClickable(true);</span>
+
+<span class="nc" id="L240">        card.setOnClickListener(v -&gt; {</span>
+
+<span class="nc bnc" id="L242" title="All 2 branches missed.">            if (label.equals(&quot;Announcements&quot;)) {</span>
+<span class="nc" id="L243">                startActivity(new Intent(AdminActivity.this, ManageAnnouncementsActivity.class));</span>
+            }
+<span class="nc bnc" id="L245" title="All 2 branches missed.">            else if (label.equals(&quot;Manage Users&quot;)) {</span>
+<span class="nc" id="L246">                startActivity(new Intent(AdminActivity.this, ManageUsersActivity.class));</span>
+            }
+<span class="nc bnc" id="L248" title="All 2 branches missed.">            else if (label.equals(&quot;Manage Groups&quot;)) {</span>
+<span class="nc" id="L249">                startActivity(new Intent(AdminActivity.this, ManageGroupsActivity.class));</span>
+            }
+<span class="nc bnc" id="L251" title="All 2 branches missed.">            else if (label.equals(&quot;Reports&quot;)) {</span>
+<span class="nc" id="L252">                startActivity(new Intent(AdminActivity.this, ManageReportsActivity.class));</span>
+            }
+<span class="nc bnc" id="L254" title="All 2 branches missed.">            else if (label.equals(&quot;Settings &amp; Logout&quot;)) {</span>
+<span class="nc" id="L255">                startActivity(new Intent(AdminActivity.this, SettingsActivity.class));</span>
+            }
+<span class="nc bnc" id="L257" title="All 2 branches missed.">            else if (label.equals(&quot;Inspect Pins&quot;)) {</span>
+<span class="nc" id="L258">                startActivity(new Intent(AdminActivity.this, ManageMapPinsActivity.class));</span>
+            }
+            else {
+<span class="nc" id="L261">                showComingSoon(label);</span>
+            }
+<span class="nc" id="L263">        });</span>
+<span class="nc" id="L264">    }</span>
+
+    //get JWT authorization headers
+    private Map&lt;String, String&gt; getAuthHeaders() {
+<span class="nc" id="L268">        SharedPreferences preferences = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE);</span>
+
+<span class="nc" id="L270">        String token = preferences.getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L272">        Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L273">        headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+
+<span class="nc" id="L275">        return headers;</span>
+    }
+
+    //get the list from the backend response
+    private JSONArray extractArray(JSONObject response) {
+<span class="nc" id="L280">        String[] keys = {&quot;data&quot;, &quot;result&quot;, &quot;content&quot;};</span>
+
+<span class="nc bnc" id="L282" title="All 2 branches missed.">        for (String key : keys) {</span>
+<span class="nc" id="L283">            JSONArray array = response.optJSONArray(key);</span>
+
+<span class="nc bnc" id="L285" title="All 2 branches missed.">            if (array != null) {</span>
+<span class="nc" id="L286">                return array;</span>
+            }
+
+<span class="nc" id="L289">            JSONObject nested = response.optJSONObject(key);</span>
+
+<span class="nc bnc" id="L291" title="All 2 branches missed.">            if (nested != null) {</span>
+<span class="nc bnc" id="L292" title="All 2 branches missed.">                for (String nestedKey : keys) {</span>
+<span class="nc" id="L293">                    array = nested.optJSONArray(nestedKey);</span>
+
+<span class="nc bnc" id="L295" title="All 2 branches missed.">                    if (array != null) {</span>
+<span class="nc" id="L296">                        return array;</span>
+                    }
+                }
+            }
+        }
+
+<span class="nc" id="L302">        return null;</span>
+    }
+
+    //load a statistic from an admin endpoint
+    private void loadStat(String endpoint, TextView countView) {
+
+<span class="nc" id="L308">        countView.setText(&quot;—&quot;);</span>
+
+<span class="nc" id="L310">        String url = BASE_URL + endpoint;</span>
+
+<span class="nc" id="L312">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                url,
+                null,
+                response -&gt; {
+<span class="nc" id="L317">                    JSONArray items = extractArray(response);</span>
+
+<span class="nc bnc" id="L319" title="All 2 branches missed.">                    if (items != null) {</span>
+<span class="nc" id="L320">                        countView.setText(String.valueOf(items.length()));</span>
+                    } else {
+<span class="nc" id="L322">                        countView.setText(&quot;—&quot;);</span>
+                    }
+<span class="nc" id="L324">                },</span>
+                error -&gt; {
+<span class="nc" id="L326">                    countView.setText(&quot;—&quot;);</span>
+
+<span class="nc bnc" id="L328" title="All 2 branches missed.">                    int code = error.networkResponse == null ? -1 : error.networkResponse.statusCode;</span>
+
+<span class="nc" id="L330">                    android.util.Log.w(&quot;AdminActivity&quot;, &quot;Could not load &quot; + endpoint + &quot; (HTTP &quot; + code + &quot;)&quot;);</span>
+<span class="nc" id="L331">                }</span>
+<span class="nc" id="L332">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() throws AuthFailureError {
+<span class="nc" id="L335">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L339">        Volley.newRequestQueue(this).add(request);</span>
+<span class="nc" id="L340">    }</span>
+
+    //refresh dashboard statistics
+    private void loadStatistics() {
+<span class="nc" id="L344">        loadStat(&quot;/admin/users&quot;, usersCount);</span>
+<span class="nc" id="L345">        loadStat(&quot;/admin/trips&quot;, tripsCount);</span>
+<span class="nc" id="L346">        loadStat(&quot;/admin/groups&quot;, groupsCount);</span>
+<span class="nc" id="L347">    }</span>
+
+    @Override
+    protected void onResume() {
+<span class="nc" id="L351">        super.onResume();</span>
+<span class="nc" id="L352">        loadStatistics();</span>
+<span class="nc" id="L353">    }</span>
+
+    //placeholder message for unfinished tools
+    private void showComingSoon(String feature) {
+<span class="nc" id="L357">        Toast.makeText(this, feature + &quot; coming soon&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L358">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

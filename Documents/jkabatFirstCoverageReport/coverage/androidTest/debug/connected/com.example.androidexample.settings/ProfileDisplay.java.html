@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProfileDisplay.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.settings</a> &gt; <span class="el_source">ProfileDisplay.java</span></div><h1>ProfileDisplay.java</h1><pre class="source lang-java linenums">package com.example.androidexample.settings;
+
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.util.Base64;
+import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.HomeActivity;
+import com.example.androidexample.MainActivity;
+import com.example.androidexample.R;
+import com.example.androidexample.VolleySingleton;
+import com.example.androidexample.trips.MyTrips;
+import com.example.androidexample.admin.AdminActivity;
+import android.graphics.drawable.GradientDrawable;
+import android.widget.Toast;
+
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+<span class="nc" id="L35">public class ProfileDisplay extends AppCompatActivity {</span>
+
+    private Button back_button;
+
+    private Button clear_button;
+
+    private Button my_trips_button;
+
+    private Button home_button;
+
+    private TextView display_countries;
+
+    private TextView display_states;
+
+    private TextView display_activities;
+
+    private TextView display_time;
+
+    private TextView display_gender;
+
+    private TextView display_age;
+
+    private TextView display_season;
+
+    private TextView display_dogs;
+
+    private TextView display_budget;
+    private TextView display_group;
+
+    private TextView display_username;
+
+    private TextView display_bio;
+
+    private ImageView profile_photo;
+
+
+<span class="nc" id="L71">    private String userURL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/account/&quot;;</span>
+
+    //private String prefsURL = &quot; http://coms-3090-044.class.las.iastate.edu:8080/preferences/&quot; + MainActivity.global_username;
+    private String prefsURL; //jwt
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L78">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L79">        String username = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;username&quot;, &quot;&quot;); //jwt</span>
+<span class="nc" id="L80">        prefsURL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/preferences/&quot; + username; //jwt</span>
+
+<span class="nc" id="L82">        setContentView(R.layout.display_profile);</span>
+
+<span class="nc" id="L84">        back_button = findViewById(R.id.profile_back_button);</span>
+<span class="nc" id="L85">        clear_button = findViewById(R.id.clear_button);</span>
+<span class="nc" id="L86">        my_trips_button = findViewById(R.id.profile_mytrips);</span>
+<span class="nc" id="L87">        home_button = findViewById(R.id.profile_home);</span>
+<span class="nc" id="L88">        profile_photo = findViewById(R.id.profile_image);</span>
+<span class="nc" id="L89">        GradientDrawable circle = new GradientDrawable();</span>
+<span class="nc" id="L90">        circle.setShape(GradientDrawable.OVAL);</span>
+<span class="nc" id="L91">        circle.setColor(Color.rgb(255, 247, 235));</span>
+<span class="nc" id="L92">        profile_photo.setBackground(circle);</span>
+<span class="nc" id="L93">        profile_photo.setClipToOutline(true);</span>
+<span class="nc" id="L94">        display_username = findViewById(R.id.profile_user);</span>
+<span class="nc" id="L95">        display_bio = findViewById(R.id.profile_bio);</span>
+<span class="nc" id="L96">        display_group = findViewById(R.id.pref_group);</span>
+<span class="nc" id="L97">        display_age = findViewById(R.id.pref_age);</span>
+<span class="nc" id="L98">        display_budget = findViewById(R.id.pref_budget);</span>
+<span class="nc" id="L99">        display_activities = findViewById(R.id.pref_activities);</span>
+<span class="nc" id="L100">        display_countries = findViewById(R.id.pref_countries);</span>
+<span class="nc" id="L101">        display_states = findViewById(R.id.pref_states);</span>
+<span class="nc" id="L102">        display_time = findViewById(R.id.pref_time);</span>
+<span class="nc" id="L103">        display_gender = findViewById(R.id.pref_gender);</span>
+<span class="nc" id="L104">        display_dogs = findViewById(R.id.pref_dogs);</span>
+<span class="nc" id="L105">        display_season = findViewById(R.id.pref_season);</span>
+
+<span class="nc" id="L107">        ConstraintLayout background = findViewById(R.id.profile_background);</span>
+<span class="nc" id="L108">        background.setBackgroundColor(Color.rgb(150, 170, 160));</span>
+
+<span class="nc" id="L110">        back_button.setText(&quot;Back&quot;);</span>
+<span class="nc" id="L111">        int green = Color.rgb(55, 95, 79);</span>
+
+<span class="nc" id="L113">        android.content.res.ColorStateList greenTint = android.content.res.ColorStateList.valueOf(green);</span>
+
+<span class="nc" id="L115">        back_button.setBackgroundTintList(greenTint);</span>
+<span class="nc" id="L116">        clear_button.setBackgroundTintList(greenTint);</span>
+<span class="nc" id="L117">        home_button.setBackgroundTintList(greenTint);</span>
+<span class="nc" id="L118">        my_trips_button.setBackgroundTintList(greenTint);</span>
+
+<span class="nc" id="L120">        makeUserGetReq();</span>
+<span class="nc" id="L121">        makeGetReq();</span>
+
+        //go back to the settings page
+<span class="nc" id="L124">        back_button.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L125">            finish();</span>
+<span class="nc" id="L126">        });</span>
+
+
+        //go back to the correct home page
+<span class="nc" id="L130">        home_button.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L131">            String username2 = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;username&quot;, &quot;&quot;);</span>
+            Intent intent;
+<span class="nc bnc" id="L133" title="All 2 branches missed.">            if (username2.equalsIgnoreCase(&quot;admin&quot;)) {</span>
+<span class="nc" id="L134">                intent = new Intent(ProfileDisplay.this, AdminActivity.class);</span>
+            } else {
+<span class="nc" id="L136">                intent = new Intent(ProfileDisplay.this, HomeActivity.class);</span>
+            }
+
+<span class="nc" id="L139">            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);</span>
+<span class="nc" id="L140">            startActivity(intent);</span>
+<span class="nc" id="L141">            finish();</span>
+<span class="nc" id="L142">        });</span>
+
+        //go to the MyTrips page
+<span class="nc" id="L145">        my_trips_button.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="nc" id="L148">                startActivity(new Intent(ProfileDisplay.this, MyTrips.class));</span>
+<span class="nc" id="L149">            }</span>
+        });
+
+        //clear prefs
+<span class="nc" id="L153">        clear_button.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="nc" id="L156">                deletePrefs();</span>
+<span class="nc" id="L157">            }</span>
+        });
+<span class="nc" id="L159">    }</span>
+
+    private void makeUserGetReq() {
+<span class="nc" id="L162">        String username = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;username&quot;, &quot;&quot;); //jwt</span>
+<span class="nc" id="L163">        String req_URL = userURL + username; //jwt</span>
+
+<span class="nc" id="L165">        StringRequest getRequest = new StringRequest(</span>
+                Request.Method.GET,
+                req_URL,
+<span class="nc" id="L168">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String response) {
+
+<span class="nc" id="L172">                        Log.d(&quot;GET Response&quot;, response);</span>
+
+                        try {
+<span class="nc" id="L175">                            JSONObject jsonObject = new JSONObject(response);</span>
+
+<span class="nc" id="L177">                            JSONObject data = jsonObject.getJSONObject(&quot;data&quot;);</span>
+
+<span class="nc" id="L179">                            String username = data.getString(&quot;username&quot;);</span>
+<span class="nc" id="L180">                            String bio = data.getString(&quot;bioDescription&quot;);</span>
+<span class="nc" id="L181">                            String base64Image = jsonObject.getString(&quot;profilePic&quot;);</span>
+
+<span class="nc" id="L183">                            byte[] imageBytes = Base64.decode(base64Image, Base64.DEFAULT);</span>
+
+<span class="nc" id="L185">                            Bitmap bitmap = BitmapFactory.decodeByteArray(</span>
+                                    imageBytes, 0, imageBytes.length
+                            );
+
+                            //display username and email
+<span class="nc" id="L190">                            display_username.setText(username);</span>
+<span class="nc" id="L191">                            display_bio.setText(bio);</span>
+<span class="nc" id="L192">                            profile_photo.setImageBitmap(bitmap);</span>
+
+
+<span class="nc" id="L195">                        } catch (JSONException e) {</span>
+<span class="nc" id="L196">                            Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="nc" id="L197">                        }</span>
+<span class="nc" id="L198">                    }</span>
+                },
+<span class="nc" id="L200">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L203">                        Log.e(&quot;GET Error&quot;, error.toString());</span>
+<span class="nc" id="L204">                    }</span>
+                }
+        );
+
+<span class="nc" id="L208">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L209">                .addToRequestQueue(getRequest);</span>
+<span class="nc" id="L210">    }</span>
+
+    private void makeGetReq() {
+<span class="nc" id="L213">        String req_URL = prefsURL;</span>
+<span class="nc" id="L214">        StringRequest getRequest = new StringRequest(</span>
+                Request.Method.GET,
+                req_URL,
+<span class="nc" id="L217">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String response) {
+<span class="nc" id="L220">                        Log.d(&quot;PROFILE_PREFS&quot;, &quot;GET response: &quot; + response);</span>
+
+<span class="nc" id="L222">                        Log.d(&quot;GET Response&quot;, response);</span>
+<span class="nc" id="L223">                        Log.d(&quot;PROFILE_PREFS&quot;, &quot;Received preferences: &quot; + response);</span>
+
+                        try {
+<span class="nc" id="L226">                            JSONObject jsonObject = new JSONObject(response);</span>
+
+<span class="nc" id="L228">                            JSONObject data = jsonObject.getJSONObject(&quot;data&quot;);</span>
+
+<span class="nc" id="L230">                            String countries = data.getString(&quot;countries&quot;);</span>
+<span class="nc" id="L231">                            String states = data.getString(&quot;usStates&quot;);</span>
+<span class="nc" id="L232">                            String activities = data.getString(&quot;activities&quot;);</span>
+<span class="nc" id="L233">                            String time = data.getString(&quot;time&quot;);</span>
+<span class="nc" id="L234">                            String group_size = data.getString(&quot;groupSize&quot;);</span>
+<span class="nc" id="L235">                            String gender = data.getString(&quot;gender&quot;);</span>
+<span class="nc" id="L236">                            String budget = data.getString(&quot;budget&quot;);</span>
+<span class="nc" id="L237">                            String season = data.getString(&quot;season&quot;);</span>
+<span class="nc" id="L238">                            String dogs = data.getString(&quot;dogs&quot;);</span>
+<span class="nc" id="L239">                            String age = data.getString(&quot;age&quot;);</span>
+
+                            //display prefs
+<span class="nc" id="L242">                            display_countries.setText(&quot;Countries: &quot; + countries);</span>
+<span class="nc" id="L243">                            display_states.setText(&quot;US States: &quot; + states);</span>
+<span class="nc" id="L244">                            display_activities.setText(&quot;Activities: &quot; + activities);</span>
+<span class="nc" id="L245">                            display_time.setText(&quot;Time of Day: &quot; + time);</span>
+<span class="nc" id="L246">                            display_group.setText(&quot;Group Size: &quot; + group_size);</span>
+<span class="nc" id="L247">                            display_gender.setText(&quot;Same Gender or Coed?: &quot; + gender);</span>
+<span class="nc" id="L248">                            display_budget.setText(&quot;Budget: &quot; + budget);</span>
+<span class="nc" id="L249">                            display_season.setText(&quot;Season: &quot; + season);</span>
+<span class="nc" id="L250">                            display_dogs.setText(&quot;Do you travel with dogs?: &quot; + dogs);</span>
+<span class="nc" id="L251">                            display_age.setText(&quot;Group Age Range: &quot; + age);</span>
+
+
+<span class="nc" id="L254">                        } catch (JSONException e) {</span>
+<span class="nc" id="L255">                            Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="nc" id="L256">                        }</span>
+<span class="nc" id="L257">                    }</span>
+                },
+<span class="nc" id="L259">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L262">                        Log.e(&quot;GET Error&quot;, error.toString());</span>
+<span class="nc bnc" id="L263" title="All 2 branches missed.">                        int status = error.networkResponse != null ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L265">                        Log.e(&quot;PROFILE_PREFS&quot;, &quot;GET failed with HTTP &quot; + status, error);</span>
+
+<span class="nc" id="L267">                        Toast.makeText(ProfileDisplay.this, &quot;Could not load preferences (&quot; + status + &quot;)&quot;, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L268">                    }</span>
+                }
+<span class="nc" id="L270">        ) {</span>
+            @Override
+            public java.util.Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L273">                java.util.Map&lt;String, String&gt; headers = new java.util.HashMap&lt;&gt;();</span>
+
+<span class="nc" id="L275">                String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="nc bnc" id="L277" title="All 2 branches missed.">                if (!token.isEmpty()) {</span>
+<span class="nc" id="L278">                    headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+                }
+
+<span class="nc" id="L281">                return headers;</span>
+            }
+        };
+
+<span class="nc" id="L285">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L286">                .addToRequestQueue(getRequest);</span>
+<span class="nc" id="L287">    }</span>
+
+    //delete prefs
+    private void deletePrefs() {
+<span class="nc" id="L291">        String delete_url = prefsURL;</span>
+
+<span class="nc" id="L293">        StringRequest deleteRequest = new StringRequest(</span>
+                Request.Method.DELETE,
+                delete_url,
+<span class="nc" id="L296">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String response) {
+<span class="nc" id="L299">                        Log.d(&quot;Delete Response&quot;, response);</span>
+<span class="nc" id="L300">                    }</span>
+                },
+<span class="nc" id="L302">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L305">                        Log.e(&quot;Delete Error&quot;, error.toString());</span>
+<span class="nc" id="L306">                    }</span>
+                }
+        );
+
+<span class="nc" id="L310">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(deleteRequest);</span>
+<span class="nc" id="L311">   }</span>
+
+    @Override
+    protected void onResume() {
+<span class="nc" id="L315">        super.onResume();</span>
+<span class="nc" id="L316">        makeGetReq();</span>
+<span class="nc" id="L317">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>
