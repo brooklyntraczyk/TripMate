@@ -23,6 +23,7 @@ import com.android.volley.toolbox.StringRequest;
 import com.example.androidexample.R;
 import com.example.androidexample.VolleySingleton;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -41,6 +42,7 @@ public class TravellerLocationActivity extends AppCompatActivity {
     private ConstraintLayout background;
     private String token;
     private TextView errmsg;
+    private int guideId;
 
     private String guideURL = "http://coms-3090-044.class.las.iastate.edu:8080/guides";
 
@@ -52,6 +54,7 @@ public class TravellerLocationActivity extends AppCompatActivity {
         //jwt stuff
         android.content.SharedPreferences prefs = getSharedPreferences("TripMate", MODE_PRIVATE);
         token = prefs.getString("jwt", null);
+        guideId = getIntent().getIntExtra("guideId", -1);
 
         //initailize UI variables
         image = findViewById(R.id.trav_loc_image);
@@ -94,56 +97,93 @@ public class TravellerLocationActivity extends AppCompatActivity {
     }
 
     private void makeGetReq() {
-        String req_URL = guideURL + "/" + token;
+        String req_URL = guideURL;
+
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
                 req_URL,
-                new Response.Listener<String>() {
-                    @Override
-                    public void onResponse(String response) {
+                response -> {
+                    Log.d("GET Response", response);
 
-                        Log.d("GET Response", response);
+                    try {
+                        JSONObject jsonObject = new JSONObject(response);
 
-                        try {
-                            JSONObject jsonObject = new JSONObject(response);
+                        Object guideData = jsonObject.get("data");
 
-                            JSONObject data = jsonObject.getJSONObject("data");
+                        JSONArray guideArray = new JSONArray();
 
-                            String setTitle = data.getString("title");
-                            String setAddress = data.getString("location");
-                            String setDescript = data.getString("description");
-                            String setGuides = data.getString("guideUsers");
-                            String setLink = data.getString("link");
-                            String setActivities = data.getString("activities");
-                            String base64Image = jsonObject.getString("pictures");
-
-                            byte[] imageBytes = Base64.decode(base64Image, Base64.DEFAULT);
-
-                            Bitmap bitmap = BitmapFactory.decodeByteArray(
-                                    imageBytes, 0, imageBytes.length
-                            );
-
-
-                            //display prefs
-                            title.setText(setTitle);
-                            address.setText("Address: " + setAddress);
-                            descript.setText(setDescript);
-                            guides.setText("Current Guides: " + setGuides);
-                            link.setText("Location Link: " + setLink);
-                            activities.setText("Activities: " + setActivities);
-                            image.setImageBitmap(bitmap);
-
-
-                        } catch (JSONException e) {
-                            Log.e("JSON Error", e.toString());
+                        if (guideData instanceof JSONArray) {
+                            guideArray = (JSONArray) guideData;
                         }
+                        else if (guideData instanceof JSONObject) {
+                            guideArray.put((JSONObject) guideData);
+                        }
+                        else {
+                            Log.e("JSON Error", "The data field is not an array or object.");
+                            title.setText("Location Page Unavailable");
+                            descript.setText("Could not load location information.");
+                            return;
+                        }
+
+                        boolean found = false;
+
+                        for (int i = 0; i < guideArray.length(); i++) {
+                            JSONObject data = guideArray.getJSONObject(i);
+
+                            if (data.getInt("id") == guideId) {
+                                String setTitle = data.getString("title");
+                                String setAddress = data.getString("location");
+                                String setDescript = data.getString("description");
+                                String setGuides = data.getJSONArray("guideUsers").toString();
+                                String setLink = data.getString("link");
+                                String setActivities = data.getString("activities");
+
+                                JSONArray pictures = data.getJSONArray("pictures");
+
+                                if (pictures.length() > 0) {
+                                    String base64Image = pictures.getString(0);
+
+                                    byte[] imageBytes = Base64.decode(
+                                            base64Image,
+                                            Base64.DEFAULT
+                                    );
+
+                                    Bitmap bitmap = BitmapFactory.decodeByteArray(
+                                            imageBytes,
+                                            0,
+                                            imageBytes.length
+                                    );
+
+                                    if (bitmap != null) {
+                                        image.setImageBitmap(bitmap);
+                                    }
+                                }
+
+                                title.setText(setTitle);
+                                address.setText("Address: " + setAddress);
+                                descript.setText(setDescript);
+                                guides.setText("Current Guides: " + setGuides);
+                                link.setText("Location Link: " + setLink);
+                                activities.setText("Activities: " + setActivities);
+
+                                found = true;
+                                break;
+                            }
+                        }
+
+                        if (!found) {
+                            title.setText("Location Page Unavailable");
+                            descript.setText("This guide does not have an available location page.");
+                        }
+
+                    } catch (JSONException e) {
+                        Log.e("JSON Error", "Could not parse guide response: " + e.toString());
+                        descript.setText("Could not load location information.");
                     }
                 },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-                        Log.e("GET Error", error.toString());
-                    }
+                error -> {
+                    Log.e("GET Error", error.toString());
+                    descript.setText("Could not retrieve location information.");
                 }
         ) {
             @Override
@@ -152,10 +192,8 @@ public class TravellerLocationActivity extends AppCompatActivity {
             }
         };
 
-        VolleySingleton.getInstance(getApplicationContext())
-                .addToRequestQueue(getRequest);
+        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(getRequest);
     }
-
     private Map<String, String> getAuthHeaders() {
         Map<String, String> headers = new HashMap<>();
         headers.put("Authorization", "Bearer " + token);

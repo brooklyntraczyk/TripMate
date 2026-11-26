@@ -76,6 +76,8 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
 
     private String mapURL = "http://coms-3090-044.class.las.iastate.edu:8080/map-pin/";
 
+    private String guideURL = "http://coms-3090-044.class.las.iastate.edu:8080/guides";
+
     /**
      * creates screen and initializes UI elements
      * @param savedInstanceState
@@ -279,27 +281,7 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
         viewLocation.setOnClickListener(view -> {
 
             if (selectedLocation != null) {
-
-                Intent intent = new Intent(
-                        this,TravellerLocationActivity.class);
-
-                try {
-                    intent.putExtra(
-                            "id", selectedLocation.getInt("id"));
-
-                    intent.putExtra(
-                            "title", selectedLocation.getString("title"));
-
-                    intent.putExtra(
-                            "description",
-                            selectedLocation.getString("description"));
-
-                    startActivity(intent);
-
-                } catch (JSONException e) {
-                    e.printStackTrace();
-                }
-
+                findGuidePage();
             }
         });
     }
@@ -586,6 +568,86 @@ public class MapActivity extends AppCompatActivity  implements OnMapReadyCallbac
                 getPhoneLocation();
             }
         }
+    }
+
+    private void findGuidePage() {
+
+        String selectedTitle = "";
+
+        try {
+            selectedTitle = selectedLocation.getString("title").trim();
+        } catch (JSONException e) {
+            e.printStackTrace();
+            return;
+        }
+
+        final String pinTitle = selectedTitle;
+
+        StringRequest getRequest = new StringRequest(
+                Request.Method.GET,
+                guideURL,
+
+                response -> {
+
+                    Log.d("GUIDE SEARCH", response);
+
+                    try {
+                        JSONObject jsonObject = new JSONObject(response);
+                        JSONArray guides = jsonObject.getJSONArray("data");
+
+                        boolean found = false;
+
+                        for (int i = 0; i < guides.length(); i++) {
+
+                            JSONObject guide = guides.getJSONObject(i);
+
+                            String guideTitle = guide.getString("title").trim();
+
+                            if (pinTitle.equalsIgnoreCase(guideTitle)) {
+
+                                int guideId = guide.getInt("id");
+
+                                Intent intent = new Intent(
+                                        this, TravellerLocationActivity.class);
+
+                                intent.putExtra("guideId", guideId);
+
+                                startActivity(intent);
+
+                                found = true;
+                                break;
+                            }
+                        }
+
+                        if (!found) {
+                            location_info.setText(
+                                    "No location page has been created for this map pin yet.");
+                        }
+
+                    } catch (JSONException e) {
+                        Log.e("GUIDE SEARCH", "JSON parsing error", e);
+                        location_info.setText(
+                                "Could not retrieve location information.");
+                    }
+                },
+
+                error -> {
+
+                    Log.e("GUIDE SEARCH", error.toString());
+
+                    location_info.setText(
+                            "Could not retrieve guide location pages.");
+                }
+
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(getRequest);
     }
 
     /**
