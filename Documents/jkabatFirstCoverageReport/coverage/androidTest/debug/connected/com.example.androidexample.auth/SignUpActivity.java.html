@@ -1,0 +1,398 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SignUpActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.auth</a> &gt; <span class="el_source">SignUpActivity.java</span></div><h1>SignUpActivity.java</h1><pre class="source lang-java linenums">package com.example.androidexample.auth;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.HomeActivity;
+import com.example.androidexample.MainActivity;
+import com.example.androidexample.R;
+import com.example.androidexample.VolleySingleton;
+import com.google.android.material.textfield.TextInputEditText;
+import com.android.volley.toolbox.JsonObjectRequest;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Objects;
+
+<span class="fc" id="L36">public class SignUpActivity extends AppCompatActivity {</span>
+    private Button submit_button;
+
+    private Button cancel_button;
+
+    private TextInputEditText email;
+
+    private TextInputEditText username;
+
+    private TextInputEditText password;
+
+    //private TextInputEditText guide_location;
+
+    //private TextInputEditText guide_title;
+    //private TextInputEditText guide_company;
+    private TextInputEditText birthday;
+    private TextInputEditText age;
+    private TextInputEditText phone_number;
+    private TextInputEditText bio;
+    private TextInputEditText favorite_activities;
+
+    private RadioGroup gender;
+
+    private RadioGroup role;
+
+<span class="fc" id="L61">    private String URL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/auth/register&quot;;</span>
+
+    private int gender_choice;
+
+    private int role_choice;
+
+    private String user_id;
+
+    private TextView submit_warning;
+
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L74">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L75">        setContentView(R.layout.activity_sign_up);</span>
+
+        //initialize UI elements
+<span class="fc" id="L78">        submit_button = findViewById(R.id.submit_button);</span>
+<span class="fc" id="L79">        cancel_button = findViewById(R.id.cancel_pref_button);</span>
+<span class="fc" id="L80">        email = findViewById(R.id.email_input);</span>
+<span class="fc" id="L81">        username = findViewById(R.id.username_input);</span>
+<span class="fc" id="L82">        password = findViewById(R.id.password_input);</span>
+<span class="fc" id="L83">        role = findViewById(R.id.role_group);</span>
+        //guide_location = findViewById(R.id.guide_location_input);
+        //guide_title = findViewById(R.id.guide_job_input);
+        //guide_company = findViewById(R.id.guide_place_input);
+<span class="fc" id="L87">        gender = findViewById(R.id.gender_group);</span>
+<span class="fc" id="L88">        birthday = findViewById(R.id.birthday_input);</span>
+<span class="fc" id="L89">        age = findViewById(R.id.age_input);</span>
+<span class="fc" id="L90">        bio = findViewById(R.id.bio_input);</span>
+<span class="fc" id="L91">        phone_number = findViewById(R.id.phone_input);</span>
+<span class="fc" id="L92">        favorite_activities = findViewById(R.id.activities_input);</span>
+<span class="fc" id="L93">        submit_warning = findViewById(R.id.submit_warning);</span>
+<span class="fc" id="L94">        ConstraintLayout background = findViewById(R.id.signup_background);</span>
+<span class="fc" id="L95">        background.setBackgroundColor(Color.rgb(245, 248, 246)); //bt fixing the UI :3</span>
+
+<span class="fc" id="L97">        cancel_button.setBackgroundTintList(</span>
+<span class="fc" id="L98">                android.content.res.ColorStateList.valueOf(Color.rgb(55, 95, 79)));</span>
+
+<span class="fc" id="L100">        submit_button.setBackgroundTintList(</span>
+<span class="fc" id="L101">                android.content.res.ColorStateList.valueOf(Color.rgb(55, 95, 79)));</span>
+
+<span class="fc" id="L103">        cancel_button.setTextColor(Color.WHITE);</span>
+<span class="fc" id="L104">        submit_button.setTextColor(Color.WHITE);</span>
+
+<span class="fc" id="L106">        int forest = Color.rgb(55, 95, 79);</span>
+<span class="fc" id="L107">        int sage = Color.rgb(150, 170, 160);</span>
+
+<span class="fc" id="L109">        email.setTextColor(forest);</span>
+<span class="fc" id="L110">        username.setTextColor(forest);</span>
+<span class="fc" id="L111">        password.setTextColor(forest);</span>
+<span class="fc" id="L112">        birthday.setTextColor(forest);</span>
+<span class="fc" id="L113">        age.setTextColor(forest);</span>
+<span class="fc" id="L114">        phone_number.setTextColor(forest);</span>
+<span class="fc" id="L115">        bio.setTextColor(forest);</span>
+<span class="fc" id="L116">        favorite_activities.setTextColor(forest);</span>
+
+<span class="fc" id="L118">        gender.setBackgroundTintList(</span>
+<span class="fc" id="L119">                android.content.res.ColorStateList.valueOf(sage));</span>
+<span class="fc" id="L120">        role.setBackgroundTintList(</span>
+<span class="fc" id="L121">                android.content.res.ColorStateList.valueOf(sage));</span>
+
+<span class="fc" id="L123">        submit_warning.setTextColor(forest);     //until here :3</span>
+
+        // Setting click listener on the button to the string request
+<span class="fc" id="L126">        submit_button.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+                //get responses to check if form is filled out
+                //get Text Input
+<span class="fc" id="L131">                String stored_email = Objects.requireNonNull(email.getText()).toString();</span>
+<span class="fc" id="L132">                String stored_username = Objects.requireNonNull(username.getText()).toString();</span>
+<span class="fc" id="L133">                String stored_password = Objects.requireNonNull(password.getText()).toString();</span>
+<span class="fc" id="L134">                String stored_birthday = Objects.requireNonNull(birthday.getText()).toString();</span>
+<span class="fc" id="L135">                String stored_age = Objects.requireNonNull(age.getText()).toString();</span>
+<span class="fc" id="L136">                String stored_bio = Objects.requireNonNull(bio.getText()).toString();</span>
+<span class="fc" id="L137">                String stored_phone_number = Objects.requireNonNull(phone_number.getText()).toString();</span>
+<span class="fc" id="L138">                String stored_activity = Objects.requireNonNull(favorite_activities.getText()).toString();</span>
+                //MainActivity.global_username = stored_username;
+
+                //Get button responses
+<span class="fc" id="L142">                gender_choice = gender.getCheckedRadioButtonId();</span>
+<span class="fc" id="L143">                role_choice = role.getCheckedRadioButtonId();</span>
+                String stored_gender;
+                String stored_role;
+<span class="fc" id="L146">                RadioButton selected_gender = findViewById(gender_choice);</span>
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">                if (gender_choice != -1) {</span>
+<span class="nc" id="L148">                    stored_gender = selected_gender.getText().toString();</span>
+                } else {
+<span class="fc" id="L150">                    stored_gender = null;</span>
+                }
+<span class="fc" id="L152">                RadioButton selected_role = findViewById(role_choice);</span>
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">                if (role_choice != -1) {</span>
+<span class="nc" id="L154">                    stored_role = selected_role.getText().toString();</span>
+                } else {
+<span class="fc" id="L156">                    stored_role = null;</span>
+                }
+                //check responses
+<span class="pc bpc" id="L159" title="7 of 8 branches missed.">                if (stored_email.isEmpty() || stored_username.isEmpty() || stored_password.isEmpty() || stored_birthday.isEmpty() ||</span>
+<span class="nc bnc" id="L160" title="All 6 branches missed.">                        stored_age.isEmpty() || stored_bio.isEmpty() || stored_phone_number.isEmpty() ||</span>
+<span class="nc bnc" id="L161" title="All 6 branches missed.">                        stored_activity.isEmpty() || (stored_gender == null) || (stored_role == null)) {</span>
+<span class="fc" id="L162">                    submit_warning.setText(&quot;Please Complete Entire Form&quot;);</span>
+<span class="fc" id="L163">                    submit_warning.setTextColor(Color.RED);</span>
+<span class="nc bnc" id="L164" title="All 2 branches missed.">                } else if (!checkPasswordStrength(stored_password)) {</span>
+<span class="nc" id="L165">                    submit_warning.setText(&quot;Create a Stronger Password&quot;);</span>
+<span class="nc" id="L166">                    submit_warning.setTextColor(Color.RED);</span>
+                } else {
+<span class="nc" id="L168">                    makePostReq();</span>
+                    //startActivity(new Intent(SignUpActivity.this, HomeActivity.class)); //conflicts with jwt rn so temp ignoring it
+                }
+<span class="fc" id="L171">            }</span>
+        });
+
+        //cancel button set to delete user
+<span class="fc" id="L175">        cancel_button.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+                // deleteUser();
+<span class="nc" id="L179">                startActivity(new Intent(SignUpActivity.this, LoginActivity.class));</span>
+<span class="nc" id="L180">            }</span>
+        });
+<span class="fc" id="L182">    }</span>
+
+    private boolean checkPasswordStrength(String password) {
+<span class="nc bnc" id="L185" title="All 2 branches missed.">        if (password.length() &lt; 7) {</span>
+<span class="nc" id="L186">            return false;</span>
+<span class="nc bnc" id="L187" title="All 4 branches missed.">        } else if (password.contains(&quot;*&quot;) || password.contains(&quot;$&quot;) ||</span>
+<span class="nc bnc" id="L188" title="All 6 branches missed.">                password.contains(&quot;!&quot;) || password.contains(&quot;@&quot;) || password.contains(&quot;#&quot;) ||</span>
+<span class="nc bnc" id="L189" title="All 4 branches missed.">                password.contains(&quot;%&quot;) || password.contains(&quot;^&quot;)) {</span>
+<span class="nc" id="L190">            return true;</span>
+        } else {
+<span class="nc" id="L192">            return false;</span>
+        }
+    }
+
+    private void makePostReq() {
+
+        //get Text Input
+<span class="nc" id="L199">        String stored_email = Objects.requireNonNull(email.getText()).toString();</span>
+<span class="nc" id="L200">        String stored_username = Objects.requireNonNull(username.getText()).toString();</span>
+<span class="nc" id="L201">        String stored_password = Objects.requireNonNull(password.getText()).toString();</span>
+<span class="nc" id="L202">        String stored_birthday = Objects.requireNonNull(birthday.getText()).toString();</span>
+<span class="nc" id="L203">        String stored_age = Objects.requireNonNull(age.getText()).toString();</span>
+<span class="nc" id="L204">        String stored_bio = Objects.requireNonNull(bio.getText()).toString();</span>
+<span class="nc" id="L205">        String stored_phone_number = Objects.requireNonNull(phone_number.getText()).toString();</span>
+<span class="nc" id="L206">        JSONArray activity_list = new JSONArray();</span>
+<span class="nc" id="L207">        activity_list.put(Objects.requireNonNull(favorite_activities.getText()).toString());</span>
+
+        //Get button responses
+<span class="nc" id="L210">        gender_choice = gender.getCheckedRadioButtonId();</span>
+<span class="nc" id="L211">        role_choice = role.getCheckedRadioButtonId();</span>
+        String stored_gender;
+        String stored_role;
+<span class="nc" id="L214">        RadioButton selected_gender = findViewById(gender_choice);</span>
+<span class="nc bnc" id="L215" title="All 2 branches missed.">        if (gender_choice != -1) {</span>
+<span class="nc" id="L216">            stored_gender = selected_gender.getText().toString();</span>
+        } else {
+<span class="nc" id="L218">            stored_gender = null;</span>
+        }
+<span class="nc" id="L220">        RadioButton selected_role = findViewById(role_choice);</span>
+<span class="nc bnc" id="L221" title="All 2 branches missed.">        if (role_choice != -1) {</span>
+<span class="nc" id="L222">            stored_role = selected_role.getText().toString();</span>
+        } else {
+<span class="nc" id="L224">            stored_role = null;</span>
+        }
+<span class="nc bnc" id="L226" title="All 2 branches missed.">        assert stored_role != null;</span>
+<span class="nc bnc" id="L227" title="All 2 branches missed.">        if (stored_role.equals(&quot;Admin&quot;)) {</span>
+<span class="nc" id="L228">            stored_role = &quot;ADMIN&quot;;</span>
+<span class="nc bnc" id="L229" title="All 2 branches missed.">        } else if (stored_role.equals(&quot;Traveler&quot;)) {</span>
+<span class="nc" id="L230">            stored_role = &quot;TRAVELER&quot;;</span>
+        } else {
+<span class="nc" id="L232">            stored_role = &quot;GUIDE&quot;;</span>
+        }
+
+<span class="nc bnc" id="L235" title="All 2 branches missed.">        assert stored_gender != null;</span>
+<span class="nc bnc" id="L236" title="All 2 branches missed.">        if (stored_gender.equals(&quot;Female&quot;)) {</span>
+<span class="nc" id="L237">            stored_gender = &quot;FEMALE&quot;;</span>
+<span class="nc bnc" id="L238" title="All 2 branches missed.">        } else if (stored_gender.equals(&quot;Male&quot;)) {</span>
+<span class="nc" id="L239">            stored_gender = &quot;MALE&quot;;</span>
+        } else {
+<span class="nc" id="L241">            stored_gender = &quot;OTHER&quot;;</span>
+        }
+
+<span class="nc" id="L244">        String finalStored_role = stored_role;</span>
+<span class="nc" id="L245">        String finalStored_gender = stored_gender;</span>
+        // Creating a new post request
+<span class="nc" id="L247">        StringRequest postRequest = new StringRequest(</span>
+                Request.Method.POST,
+                URL,
+<span class="nc" id="L250">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String response) {
+<span class="nc" id="L253">                        Log.d(&quot;Volley Response&quot;, response);</span>
+
+                        try {
+<span class="nc" id="L256">                            JSONObject jsonObject = new JSONObject(response);</span>
+
+<span class="nc" id="L258">                            JSONObject data = jsonObject.getJSONObject(&quot;data&quot;);</span>
+<span class="nc" id="L259">                            String token = data.getString(&quot;token&quot;);</span>
+
+<span class="nc" id="L261">                            getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).edit()</span>
+<span class="nc" id="L262">                                    .putString(&quot;jwt&quot;, token)</span>
+<span class="nc" id="L263">                                    .putString(&quot;username&quot;, stored_username)</span>
+<span class="nc" id="L264">                                    .remove(&quot;userId&quot;)</span>
+<span class="nc" id="L265">                                    .apply();</span>
+
+<span class="nc" id="L267">                            Log.d(&quot;SIGNUP&quot;, &quot;Account created successfully: &quot; + stored_username);</span>
+
+<span class="nc" id="L269">                            fetchNewAccountId(token);</span>
+
+<span class="nc" id="L271">                        } catch (JSONException e) {</span>
+<span class="nc" id="L272">                            Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="nc" id="L273">                        }</span>
+<span class="nc" id="L274">                    }</span>
+                },
+<span class="nc" id="L276">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L279">                        Log.e(&quot;Volley Error&quot;, error.toString());</span>
+<span class="nc" id="L280">                    }</span>
+                }
+<span class="nc" id="L282">        ) {</span>
+            @Override
+            public byte[] getBody() {
+<span class="nc" id="L285">                JSONObject jsonObject = new JSONObject();</span>
+
+                try {
+<span class="nc" id="L288">                    jsonObject.put(&quot;email&quot;, stored_email);</span>
+<span class="nc" id="L289">                    jsonObject.put(&quot;username&quot;, stored_username);</span>
+<span class="nc" id="L290">                    jsonObject.put(&quot;password&quot;, stored_password);</span>
+<span class="nc" id="L291">                    jsonObject.put(&quot;role&quot;, finalStored_role);</span>
+<span class="nc" id="L292">                    jsonObject.put(&quot;gender&quot;, finalStored_gender);</span>
+<span class="nc" id="L293">                    jsonObject.put(&quot;dob&quot;, stored_birthday);</span>
+<span class="nc" id="L294">                    jsonObject.put(&quot;age&quot;, stored_age);</span>
+<span class="nc" id="L295">                    jsonObject.put(&quot;bioDescription&quot;, stored_bio);</span>
+<span class="nc" id="L296">                    jsonObject.put(&quot;phoneNumber&quot;, stored_phone_number);</span>
+<span class="nc" id="L297">                    jsonObject.put(&quot;activities&quot;, activity_list);</span>
+
+<span class="nc" id="L299">                } catch (JSONException e) {</span>
+<span class="nc" id="L300">                    Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="nc" id="L301">                }</span>
+
+<span class="nc" id="L303">                return jsonObject.toString().getBytes(StandardCharsets.UTF_8);</span>
+            }
+
+            @Override
+            public String getBodyContentType() {
+<span class="nc" id="L308">                return &quot;application/json; charset=UTF-8&quot;;</span>
+            }
+        };
+
+        // Adding request to the Volley request queue
+<span class="nc" id="L313">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(postRequest);</span>
+<span class="nc" id="L314">    }</span>
+    private void fetchNewAccountId(String token) {
+
+<span class="nc" id="L317">        String url = &quot;http://coms-3090-044.class.las.iastate.edu:8080/account&quot;;</span>
+
+<span class="nc" id="L319">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                url,
+                null,
+
+                response -&gt; {
+<span class="nc" id="L325">                    JSONObject data = response.optJSONObject(&quot;data&quot;);</span>
+
+<span class="nc bnc" id="L327" title="All 4 branches missed.">                    if (data == null || !data.has(&quot;id&quot;)) {</span>
+<span class="nc" id="L328">                        Log.e(&quot;SIGNUP&quot;, &quot;Account ID missing: &quot; + response);</span>
+<span class="nc" id="L329">                        submit_warning.setText(&quot;Account created, but could not load account ID.&quot;);</span>
+<span class="nc" id="L330">                        return;</span>
+                    }
+
+<span class="nc" id="L333">                    long userId = data.optLong(&quot;id&quot;, -1);</span>
+
+<span class="nc bnc" id="L335" title="All 2 branches missed.">                    if (userId &lt; 1) {</span>
+<span class="nc" id="L336">                        submit_warning.setText(&quot;Could not find new account ID.&quot;);</span>
+<span class="nc" id="L337">                        return;</span>
+                    }
+
+<span class="nc" id="L340">                    getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE)</span>
+<span class="nc" id="L341">                            .edit()</span>
+<span class="nc" id="L342">                            .putLong(&quot;userId&quot;, userId)</span>
+<span class="nc" id="L343">                            .apply();</span>
+
+<span class="nc" id="L345">                    Log.d(&quot;SIGNUP&quot;, &quot;Saved new user ID: &quot; + userId);</span>
+
+<span class="nc" id="L347">                    startActivity(new Intent(SignUpActivity.this, HomeActivity.class));</span>
+<span class="nc" id="L348">                    finish();</span>
+<span class="nc" id="L349">                },</span>
+
+                error -&gt; {
+<span class="nc bnc" id="L352" title="All 2 branches missed.">                    int code = error.networkResponse != null</span>
+<span class="nc" id="L353">                            ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L355">                    Log.e(&quot;SIGNUP&quot;, &quot;Account lookup failed: &quot; + code, error);</span>
+<span class="nc" id="L356">                    submit_warning.setText(&quot;Account created, but account lookup failed: &quot; + code);</span>
+<span class="nc" id="L357">                }</span>
+<span class="nc" id="L358">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L361">                Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L362">                headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="nc" id="L363">                return headers;</span>
+            }
+        };
+
+<span class="nc" id="L367">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L368">                .addToRequestQueue(request);</span>
+<span class="nc" id="L369">    }</span>
+
+
+
+
+    //delete user request
+//    private void deleteUser() {
+//        String delete_url = URL + &quot;/&quot; + user_id;
+//
+//        StringRequest deleteRequest = new StringRequest(
+//                Request.Method.DELETE,
+//                delete_url,
+//                new Response.Listener&lt;String&gt;() {
+//                    @Override
+//                    public void onResponse(String response) {
+//                        Log.d(&quot;Delete Response&quot;, response);
+//                    }
+//                },
+//                new Response.ErrorListener() {
+//                    @Override
+//                    public void onErrorResponse(VolleyError error) {
+//                        Log.e(&quot;Delete Error&quot;, error.toString());
+//                    }
+//                }
+//        );
+//
+//        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(deleteRequest);
+//   }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

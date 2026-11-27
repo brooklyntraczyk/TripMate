@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChatActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample</a> &gt; <span class="el_source">ChatActivity.java</span></div><h1>ChatActivity.java</h1><pre class="source lang-java linenums">package com.example.androidexample;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
+
+import org.java_websocket.handshake.ServerHandshake;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Screen for 1 on 1 user chats
+ * @author Jessica Kabat
+ */
+<span class="fc" id="L33">public class ChatActivity extends AppCompatActivity implements WebSocketListener {</span>
+    private Button sendBtn, backMainBtn;
+    private EditText msgEtx;
+    private LinearLayout messages;
+<span class="fc" id="L37">    private int conversationId = -1;</span>
+<span class="fc" id="L38">    private int myUserId = -1;</span>
+    private String token;
+<span class="fc" id="L40">    private String baseURL = &quot;http://coms-3090-044.class.las.iastate.edu:8080&quot;;</span>
+    private String username;
+
+    /**
+     * creates screen and initializes UI elements
+     * @param savedInstanceState
+     */
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L49">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L50">        setContentView(R.layout.chat_activity);</span>
+
+        //jwt stuff
+<span class="fc" id="L53">        conversationId = getIntent().getIntExtra(&quot;conversationId&quot;, -1);</span>
+
+<span class="fc" id="L55">        myUserId = getIntent().getIntExtra(&quot;myUserId&quot;, -1);</span>
+
+<span class="fc" id="L57">        token = getIntent().getStringExtra(&quot;token&quot;);</span>
+
+<span class="fc" id="L59">        username = getIntent().getStringExtra(&quot;username&quot;);</span>
+
+<span class="pc bpc" id="L61" title="4 of 8 branches missed.">        if (token == null || token.isEmpty()</span>
+                || conversationId == -1 || myUserId == -1) {
+<span class="nc" id="L63">            Log.e(&quot;ChatActivity&quot;,</span>
+                    &quot;Missing token, chat ID, or user ID&quot;);
+<span class="nc" id="L65">            return;</span>
+        }
+
+        /* initialize UI elements */
+<span class="fc" id="L69">        sendBtn = (Button) findViewById(R.id.send_chat_button);</span>
+<span class="fc" id="L70">        sendBtn.setEnabled(false);</span>
+<span class="fc" id="L71">        backMainBtn = (Button) findViewById(R.id.chat_back_button);</span>
+<span class="fc" id="L72">        msgEtx = (EditText) findViewById(R.id.chat_input);</span>
+<span class="fc" id="L73">        messages = (LinearLayout) findViewById(R.id.messages);</span>
+
+        //Brook styling - TripMate new colors
+<span class="fc" id="L76">        int green = Color.rgb(55, 95, 79);</span>
+<span class="fc" id="L77">        int sage = Color.rgb(150, 170, 160);</span>
+        //message input styling
+<span class="fc" id="L79">        msgEtx.setTextColor(green);</span>
+<span class="fc" id="L80">        msgEtx.setHintTextColor(Color.GRAY);</span>
+<span class="fc" id="L81">        msgEtx.setBackground(roundedBackground(Color.WHITE, 15));</span>
+<span class="fc" id="L82">        msgEtx.setPadding(dp(14), dp(10), dp(14), dp(10));</span>
+        //send button styling
+<span class="fc" id="L84">        sendBtn.setBackgroundTintList(android.content.res.ColorStateList.valueOf(green));</span>
+<span class="fc" id="L85">        sendBtn.setTextColor(Color.WHITE);</span>
+        //back button styling
+<span class="fc" id="L87">        backMainBtn.setBackgroundTintList(android.content.res.ColorStateList.valueOf(green));</span>
+<span class="fc" id="L88">        backMainBtn.setTextColor(Color.WHITE);</span>
+
+
+        /* connect this activity to the websocket instance */
+<span class="fc" id="L92">        WebSocketManagerChat.getInstance().setWebSocketListener(ChatActivity.this);</span>
+
+        // Connect to this specific conversation.
+<span class="fc" id="L95">        WebSocketManagerChat.getInstance()</span>
+<span class="fc" id="L96">                .connectWebSocket(conversationId, myUserId, token);</span>
+
+        // Load previous messages.
+<span class="fc" id="L99">        getMessages(conversationId);</span>
+
+
+        /* send button listener */
+<span class="fc" id="L103">        sendBtn.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L104">            String message = msgEtx.getText().toString().trim();</span>
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">            if (message.isEmpty()) {</span>
+<span class="nc" id="L106">                msgEtx.setError(&quot;Enter a message&quot;);</span>
+<span class="nc" id="L107">                return;</span>
+            }
+
+            // Sends raw text. Confirm the backend's expected format.
+<span class="fc" id="L111">            WebSocketManagerChat.getInstance().sendMessage(message);</span>
+
+            // Clear the input after attempting to send.
+<span class="fc" id="L114">            msgEtx.setText(&quot;&quot;);</span>
+<span class="fc" id="L115">        });</span>
+
+        /* back button listener */
+<span class="fc" id="L118">        backMainBtn.setOnClickListener(view -&gt; {</span>
+            // got to chat activity
+//            Intent intent = new Intent(this, ChatMainActivity.class);
+//            startActivity(intent);
+<span class="nc" id="L122">            finish(); //hehehe, brook and her admin struggles were here</span>
+<span class="nc" id="L123">        });</span>
+<span class="fc" id="L124">    }</span>
+
+    /**
+     * adds JWT to authenticated REST requests
+     * @return headers
+     */
+    private Map&lt;String, String&gt; getAuthHeaders() {
+<span class="fc" id="L131">        Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L132">        headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="fc" id="L133">        return headers;</span>
+    }
+
+    /**
+     * attempts of send user message
+     * @param message The received WebSocket message.
+     */
+    @Override
+    public void onWebSocketMessage(String message) {
+<span class="fc" id="L142">        runOnUiThread(() -&gt; {</span>
+            try {
+<span class="fc" id="L144">                JSONObject json = new JSONObject(message);</span>
+
+<span class="fc" id="L146">                String content = json.getString(&quot;content&quot;);</span>
+<span class="fc" id="L147">                int senderId = json.optInt(&quot;senderId&quot;, -1);</span>
+
+<span class="fc" id="L149">                addMessageToLayout(content, senderId);</span>
+
+<span class="nc" id="L151">            } catch (JSONException e) {</span>
+<span class="nc" id="L152">                Log.e(&quot;CHAT_WS&quot;, &quot;Could not parse message: &quot; + message, e);</span>
+<span class="fc" id="L153">            }</span>
+<span class="fc" id="L154">        });</span>
+<span class="fc" id="L155">    }</span>
+
+
+    @Override
+    public void onWebSocketClose(int code, String reason, boolean remote) {
+<span class="nc" id="L160">        Log.d(&quot;ChatWebSocket&quot;, &quot;Connection closed: &quot; + reason);</span>
+<span class="nc" id="L161">    }</span>
+
+    @Override
+    public void onWebSocketOpen(ServerHandshake handshakedata) {
+<span class="fc" id="L165">        Log.d(&quot;ChatWebSocket&quot;, &quot;Connected to chat &quot; + conversationId);</span>
+
+<span class="fc" id="L167">        runOnUiThread(() -&gt; {</span>
+<span class="fc" id="L168">            sendBtn.setEnabled(true);</span>
+<span class="fc" id="L169">        });</span>
+<span class="fc" id="L170">    }</span>
+
+    @Override
+    public void onWebSocketError(Exception ex) {
+<span class="nc" id="L174">        Log.e(&quot;ChatWebSocket&quot;, &quot;WebSocket error&quot;, ex);</span>
+<span class="nc" id="L175">    }</span>
+
+    @Override
+    protected void onDestroy() {
+<span class="fc" id="L179">        WebSocketManagerChat.getInstance().removeWebSocketListener();</span>
+<span class="fc" id="L180">        super.onDestroy();</span>
+<span class="fc" id="L181">    }</span>
+
+    //load conversation
+    private void getMessages(int conversationId) {
+<span class="fc" id="L185">        String url = baseURL + &quot;/chats/&quot;</span>
+                + conversationId + &quot;/messages&quot;;
+
+<span class="fc" id="L188">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                url,
+                null,
+                response -&gt; {
+                    try {
+<span class="fc" id="L194">                        Log.d(&quot;ChatMessages&quot;, response.toString());</span>
+
+<span class="fc" id="L196">                        JSONArray messageArray =</span>
+<span class="fc" id="L197">                                response.optJSONArray(&quot;messages&quot;);</span>
+
+<span class="pc bpc" id="L199" title="1 of 2 branches missed.">                        if (messageArray == null) {</span>
+<span class="fc" id="L200">                            JSONObject data =</span>
+<span class="fc" id="L201">                                    response.optJSONObject(&quot;data&quot;);</span>
+
+<span class="pc bpc" id="L203" title="1 of 2 branches missed.">                            if (data != null) {</span>
+<span class="nc" id="L204">                                messageArray =</span>
+<span class="nc" id="L205">                                        data.optJSONArray(&quot;messages&quot;);</span>
+                            } else {
+<span class="fc" id="L207">                                messageArray =</span>
+<span class="fc" id="L208">                                        response.optJSONArray(&quot;data&quot;);</span>
+                            }
+                        }
+
+<span class="pc bpc" id="L212" title="1 of 2 branches missed.">                        if (messageArray == null) {</span>
+<span class="nc" id="L213">                            Log.e(&quot;ChatMessages&quot;,</span>
+                                    &quot;Messages array not found&quot;);
+<span class="nc" id="L215">                            return;</span>
+                        }
+
+<span class="fc" id="L218">                        messages.removeAllViews();</span>
+
+<span class="fc bfc" id="L220" title="All 2 branches covered.">                        for (int i = 0; i &lt; messageArray.length(); i++) {</span>
+<span class="fc" id="L221">                            JSONObject message =</span>
+<span class="fc" id="L222">                                    messageArray.getJSONObject(i);</span>
+
+<span class="fc" id="L224">                            String content =</span>
+<span class="fc" id="L225">                                    message.optString(</span>
+                                            &quot;content&quot;,
+<span class="fc" id="L227">                                            message.optString(&quot;message&quot;, &quot;&quot;));</span>
+
+<span class="fc" id="L229">                            int senderId =</span>
+<span class="fc" id="L230">                                    message.optInt(</span>
+                                            &quot;senderId&quot;,
+<span class="fc" id="L232">                                            message.optInt(&quot;sender_id&quot;, -1));</span>
+
+<span class="fc" id="L234">                            addMessageToLayout(content, senderId);</span>
+                        }
+
+<span class="nc" id="L237">                    } catch (JSONException e) {</span>
+<span class="nc" id="L238">                        Log.e(&quot;ChatMessages&quot;,</span>
+                                &quot;Could not parse messages&quot;, e);
+<span class="fc" id="L240">                    }</span>
+<span class="fc" id="L241">                },</span>
+<span class="nc" id="L242">                error -&gt; Log.e(&quot;ChatMessages&quot;,</span>
+                        &quot;GET messages failed&quot;, error)
+<span class="fc" id="L244">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="fc" id="L247">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="fc" id="L251">        Volley.newRequestQueue(this).add(request);</span>
+<span class="fc" id="L252">    }</span>
+
+    //helper method to add messages to linear layout chat - brook tweaked it
+
+    private void addMessageToLayout(String text, int senderId) {
+
+<span class="pc bpc" id="L258" title="1 of 2 branches missed.">        boolean isMine = senderId == myUserId;</span>
+
+        //outer row controls message alignment
+<span class="fc" id="L261">        LinearLayout row = new LinearLayout(this);</span>
+<span class="fc" id="L262">        row.setOrientation(LinearLayout.HORIZONTAL);</span>
+<span class="pc bpc" id="L263" title="1 of 2 branches missed.">        row.setGravity(isMine ? Gravity.END : Gravity.START);</span>
+<span class="fc" id="L264">        row.setPadding(dp(10), dp(4), dp(10), dp(4));</span>
+
+        //message bubble
+<span class="fc" id="L267">        TextView messageView = new TextView(this);</span>
+<span class="fc" id="L268">        messageView.setText(text);</span>
+<span class="fc" id="L269">        messageView.setTextSize(16);</span>
+<span class="fc" id="L270">        messageView.setPadding(dp(14), dp(10), dp(14), dp(10));</span>
+
+<span class="pc bpc" id="L272" title="1 of 2 branches missed.">        if (isMine) {</span>
+<span class="fc" id="L273">            messageView.setTextColor(Color.WHITE);</span>
+<span class="fc" id="L274">            messageView.setBackground(roundedBackground(Color.rgb(55, 95, 79), 18));</span>
+        } else {
+<span class="nc" id="L276">            messageView.setTextColor(Color.rgb(55, 95, 79));</span>
+<span class="nc" id="L277">            messageView.setBackground(roundedBackground(Color.rgb(255, 247, 235), 18));</span>
+        }
+
+        //limit bubble width
+<span class="fc" id="L281">        int maxWidth = getResources().getDisplayMetrics().widthPixels - dp(90);</span>
+<span class="fc" id="L282">        messageView.setMaxWidth(maxWidth);</span>
+<span class="fc" id="L283">        row.addView(messageView);</span>
+<span class="fc" id="L284">        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);</span>
+<span class="fc" id="L285">        messages.addView(row, params);</span>
+<span class="fc" id="L286">    }</span>
+
+
+    //added by brook for UI help :3
+    private int dp(int value) {
+<span class="fc" id="L291">        return (int) (value * getResources().getDisplayMetrics().density);</span>
+    }
+    private GradientDrawable roundedBackground(int color, int radius) {
+<span class="fc" id="L294">        GradientDrawable drawable = new GradientDrawable();</span>
+<span class="fc" id="L295">        drawable.setColor(color);</span>
+<span class="fc" id="L296">        drawable.setCornerRadius(dp(radius));</span>
+<span class="fc" id="L297">        return drawable;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ManageTripsActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.admin</a> &gt; <span class="el_source">ManageTripsActivity.java</span></div><h1>ManageTripsActivity.java</h1><pre class="source lang-java linenums">package com.example.androidexample.admin;
+
+import android.app.AlertDialog;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.Spinner;
+import android.widget.EditText;
+import android.text.TextWatcher;
+import android.text.Editable;
+import com.android.volley.toolbox.StringRequest;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Locale;
+import android.widget.ArrayAdapter;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.android.volley.AuthFailureError;
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/** Admin screen for listing, filtering, and deleting trips. */
+<span class="nc" id="L40">public class ManageTripsActivity extends AppCompatActivity {</span>
+    private static final String BASE_URL = &quot;http://coms-3090-044.class.las.iastate.edu:8080&quot;;
+<span class="nc" id="L42">    private final int green = Color.rgb(55, 95, 79);</span>
+<span class="nc" id="L43">    private final int cream = Color.rgb(255, 247, 235);</span>
+<span class="nc" id="L44">    private final int sage = Color.rgb(150, 170, 160);</span>
+<span class="nc" id="L45">    private final int lightSage = Color.rgb(230, 238, 232);</span>
+    private LinearLayout tripsContainer;
+    private Spinner statusSpinner;
+    private EditText searchInput;
+<span class="nc" id="L49">    private final ArrayList&lt;JSONObject&gt; allTrips = new ArrayList&lt;&gt;();</span>
+
+    private int dp(int value) {
+<span class="nc" id="L52">        return (int) (value * getResources().getDisplayMetrics().density);</span>
+    }
+
+    private GradientDrawable roundedBackground(int color, int radius) {
+<span class="nc" id="L56">        GradientDrawable drawable = new GradientDrawable();</span>
+<span class="nc" id="L57">        drawable.setColor(color);</span>
+<span class="nc" id="L58">        drawable.setCornerRadius(dp(radius));</span>
+<span class="nc" id="L59">        return drawable;</span>
+    }
+
+    private TextView text(String value, int size, int color, boolean bold) {
+<span class="nc" id="L63">        TextView view = new TextView(this);</span>
+<span class="nc" id="L64">        view.setText(value);</span>
+<span class="nc" id="L65">        view.setTextSize(size);</span>
+<span class="nc" id="L66">        view.setTextColor(color);</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        if (bold) view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L68">        return view;</span>
+    }
+
+    private Button button(String label) {
+<span class="nc" id="L72">        Button view = new Button(this);</span>
+<span class="nc" id="L73">        view.setText(label);</span>
+<span class="nc" id="L74">        view.setTextColor(cream);</span>
+<span class="nc" id="L75">        view.setTextSize(13);</span>
+<span class="nc" id="L76">        view.setBackground(roundedBackground(green, 12));</span>
+<span class="nc" id="L77">        view.setBackgroundTintList(null);</span>
+<span class="nc" id="L78">        return view;</span>
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L83">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L84">        LinearLayout root = new LinearLayout(this);</span>
+<span class="nc" id="L85">        root.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L86">        root.setBackgroundColor(sage);</span>
+<span class="nc" id="L87">        root.setPadding(dp(14), dp(20), dp(14), dp(14));</span>
+
+<span class="nc" id="L89">        TextView heading = text(&quot;Manage Trips&quot;, 28, Color.WHITE, true);</span>
+<span class="nc" id="L90">        root.addView(heading);</span>
+<span class="nc" id="L91">        TextView subtitle = text(&quot;View and manage all TripMate trips&quot;, 14, cream, false);</span>
+<span class="nc" id="L92">        subtitle.setPadding(0, dp(3), 0, dp(15));</span>
+<span class="nc" id="L93">        root.addView(subtitle);</span>
+
+        // Search and filter all trips, including their homepage featured status.
+<span class="nc" id="L96">        searchInput = new EditText(this);</span>
+<span class="nc" id="L97">        searchInput.setSingleLine(true);</span>
+<span class="nc" id="L98">        searchInput.setHint(&quot;Search trips by name or location...&quot;);</span>
+<span class="nc" id="L99">        searchInput.setTextSize(15);</span>
+<span class="nc" id="L100">        searchInput.setPadding(dp(12), dp(8), dp(12), dp(8));</span>
+<span class="nc" id="L101">        searchInput.setBackground(roundedBackground(cream, 12));</span>
+<span class="nc" id="L102">        root.addView(searchInput, new LinearLayout.LayoutParams(-1, dp(50)));</span>
+
+<span class="nc" id="L104">        String[] filters = {&quot;All Trips&quot;, &quot;Featured Only&quot;, &quot;Not Featured&quot;, &quot;Public Only&quot;, &quot;Private Only&quot;, &quot;Name A-Z&quot;, &quot;Name Z-A&quot;};</span>
+<span class="nc" id="L105">        statusSpinner = new Spinner(this);</span>
+<span class="nc" id="L106">        ArrayAdapter&lt;String&gt; adapter = new ArrayAdapter&lt;&gt;(this, android.R.layout.simple_spinner_dropdown_item, filters);</span>
+<span class="nc" id="L107">        statusSpinner.setAdapter(adapter);</span>
+<span class="nc" id="L108">        statusSpinner.setBackground(roundedBackground(cream, 12));</span>
+<span class="nc" id="L109">        LinearLayout.LayoutParams spinnerParams = new LinearLayout.LayoutParams(-1, dp(50));</span>
+<span class="nc" id="L110">        spinnerParams.setMargins(0, dp(8), 0, dp(8));</span>
+<span class="nc" id="L111">        root.addView(statusSpinner, spinnerParams);</span>
+
+<span class="nc" id="L113">        Button refreshButton = button(&quot;REFRESH TRIPS&quot;);</span>
+<span class="nc" id="L114">        root.addView(refreshButton, new LinearLayout.LayoutParams(-1, dp(50)));</span>
+<span class="nc" id="L115">        refreshButton.setOnClickListener(v -&gt; loadTrips());</span>
+<span class="nc" id="L116">        statusSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {</span>
+            @Override public void onItemSelected(android.widget.AdapterView&lt;?&gt; parent,
+<span class="nc" id="L118">                                                 android.view.View view, int position, long id) { displayTrips(); }</span>
+<span class="nc" id="L119">            @Override public void onNothingSelected(android.widget.AdapterView&lt;?&gt; parent) { }</span>
+        });
+<span class="nc" id="L121">        searchInput.addTextChangedListener(new TextWatcher() {</span>
+<span class="nc" id="L122">            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }</span>
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+<span class="nc" id="L124">                displayTrips();</span>
+<span class="nc" id="L125">            }</span>
+<span class="nc" id="L126">            @Override public void afterTextChanged(Editable s) { }</span>
+        });
+
+<span class="nc" id="L129">        ScrollView scroll = new ScrollView(this);</span>
+<span class="nc" id="L130">        tripsContainer = new LinearLayout(this);</span>
+<span class="nc" id="L131">        tripsContainer.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L132">        scroll.addView(tripsContainer);</span>
+<span class="nc" id="L133">        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));</span>
+
+<span class="nc" id="L135">        Button backButton = button(&quot;BACK TO DASHBOARD&quot;);</span>
+<span class="nc" id="L136">        root.addView(backButton, new LinearLayout.LayoutParams(-1, dp(50)));</span>
+<span class="nc" id="L137">        backButton.setOnClickListener(v -&gt; finish());</span>
+
+<span class="nc" id="L139">        setContentView(root);</span>
+<span class="nc" id="L140">        loadTrips();</span>
+<span class="nc" id="L141">    }</span>
+
+    private Map&lt;String, String&gt; authHeaders() {
+<span class="nc" id="L144">        SharedPreferences preferences = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE);</span>
+<span class="nc" id="L145">        String token = preferences.getString(&quot;jwt&quot;, &quot;&quot;);</span>
+<span class="nc" id="L146">        Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L147">        headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="nc" id="L148">        return headers;</span>
+    }
+
+    private void loadTrips() {
+<span class="nc" id="L152">        tripsContainer.removeAllViews();</span>
+<span class="nc" id="L153">        tripsContainer.addView(text(&quot;Loading trips...&quot;, 16, Color.WHITE, false));</span>
+
+        // Admin endpoint includes trips that are not public; those cannot be featured.
+<span class="nc" id="L156">        String url = BASE_URL + &quot;/admin/trips&quot;;</span>
+<span class="nc" id="L157">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET, url, null,
+                response -&gt; {
+<span class="nc" id="L160">                    JSONArray trips = extractArray(response);</span>
+<span class="nc bnc" id="L161" title="All 2 branches missed.">                    if (trips == null) {</span>
+<span class="nc" id="L162">                        showMessage(&quot;Could not read trips response. Check ApiResponse JSON format.&quot;);</span>
+<span class="nc" id="L163">                        return;</span>
+                    }
+<span class="nc" id="L165">                    allTrips.clear();</span>
+<span class="nc bnc" id="L166" title="All 2 branches missed.">                    for (int i = 0; i &lt; trips.length(); i++) {</span>
+<span class="nc" id="L167">                        JSONObject trip = trips.optJSONObject(i);</span>
+<span class="nc bnc" id="L168" title="All 2 branches missed.">                        if (trip != null) allTrips.add(trip);</span>
+                    }
+<span class="nc" id="L170">                    displayTrips();</span>
+<span class="nc" id="L171">                },</span>
+                error -&gt; {
+<span class="nc bnc" id="L173" title="All 2 branches missed.">                    int code = error.networkResponse == null ? -1 : error.networkResponse.statusCode;</span>
+<span class="nc bnc" id="L174" title="All 2 branches missed.">                    showMessage(&quot;Could not load trips&quot; + (code == -1 ? &quot; (network error)&quot; : &quot; (HTTP &quot; + code + &quot;)&quot;));</span>
+<span class="nc" id="L175">                }) {</span>
+            @Override public Map&lt;String, String&gt; getHeaders() throws AuthFailureError {
+<span class="nc" id="L177">                return authHeaders();</span>
+            }
+        };
+<span class="nc" id="L180">        request.setShouldCache(false);</span>
+<span class="nc" id="L181">        Volley.newRequestQueue(this).add(request);</span>
+<span class="nc" id="L182">    }</span>
+
+    // ApiResponse field name needs confirmation from the deployed backend.
+    private JSONArray extractArray(JSONObject response) {
+<span class="nc bnc" id="L186" title="All 2 branches missed.">        for (String key : new String[]{&quot;data&quot;, &quot;result&quot;, &quot;content&quot;, &quot;trips&quot;}) {</span>
+<span class="nc" id="L187">            JSONArray array = response.optJSONArray(key);</span>
+<span class="nc bnc" id="L188" title="All 2 branches missed.">            if (array != null) return array;</span>
+
+<span class="nc" id="L190">            JSONObject nested = response.optJSONObject(key);</span>
+<span class="nc bnc" id="L191" title="All 2 branches missed.">            if (nested != null) {</span>
+<span class="nc bnc" id="L192" title="All 2 branches missed.">                for (String nestedKey : new String[]{&quot;content&quot;, &quot;data&quot;, &quot;trips&quot;}) {</span>
+<span class="nc" id="L193">                    array = nested.optJSONArray(nestedKey);</span>
+<span class="nc bnc" id="L194" title="All 2 branches missed.">                    if (array != null) return array;</span>
+                }
+            }
+        }
+<span class="nc" id="L198">        return null;</span>
+    }
+
+    private void displayTrips() {
+<span class="nc bnc" id="L202" title="All 6 branches missed.">        if (tripsContainer == null || searchInput == null || statusSpinner == null) return;</span>
+<span class="nc" id="L203">        tripsContainer.removeAllViews();</span>
+<span class="nc" id="L204">        String search = searchInput.getText().toString().trim().toLowerCase(Locale.ROOT);</span>
+<span class="nc" id="L205">        int filter = statusSpinner.getSelectedItemPosition();</span>
+<span class="nc" id="L206">        ArrayList&lt;JSONObject&gt; visible = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L207" title="All 2 branches missed.">        for (JSONObject trip : allTrips) {</span>
+<span class="nc" id="L208">            String title = firstNonEmpty(trip, &quot;name&quot;, &quot;title&quot;, &quot;tripName&quot;);</span>
+<span class="nc" id="L209">            String location = firstNonEmpty(trip, &quot;location&quot;, &quot;destination&quot;);</span>
+
+            // Search by trip name or location
+<span class="nc bnc" id="L212" title="All 4 branches missed.">            if (!title.toLowerCase(Locale.ROOT).contains(search) &amp;&amp; !location.toLowerCase(Locale.ROOT).contains(search)) {</span>
+<span class="nc" id="L213">                continue;</span>
+            }
+            // Check featured and privacy status
+<span class="nc" id="L216">            boolean featured = trip.optBoolean(&quot;featured&quot;, false);</span>
+<span class="nc" id="L217">            boolean isPrivate = Boolean.parseBoolean(trip.optString(&quot;isPrivate&quot;, &quot;false&quot;));</span>
+            // Apply filters
+<span class="nc bnc" id="L219" title="All 4 branches missed.">            if (filter == 1 &amp;&amp; !featured) continue;  // Featured Only</span>
+<span class="nc bnc" id="L220" title="All 4 branches missed.">            if (filter == 2 &amp;&amp; featured) continue;   // Not Featured</span>
+<span class="nc bnc" id="L221" title="All 4 branches missed.">            if (filter == 3 &amp;&amp; isPrivate) continue;  // Public Only</span>
+<span class="nc bnc" id="L222" title="All 4 branches missed.">            if (filter == 4 &amp;&amp; !isPrivate) continue; // Private Only</span>
+
+<span class="nc" id="L224">            visible.add(trip);</span>
+<span class="nc" id="L225">        }</span>
+        // Sort alphabetically
+<span class="nc bnc" id="L227" title="All 4 branches missed.">        if (filter == 5 || filter == 6) {</span>
+<span class="nc" id="L228">            Collections.sort(visible, Comparator.comparing(t -&gt; firstNonEmpty(t, &quot;name&quot;, &quot;title&quot;, &quot;tripName&quot;), String.CASE_INSENSITIVE_ORDER));</span>
+<span class="nc bnc" id="L229" title="All 2 branches missed.">            if (filter == 6) {</span>
+<span class="nc" id="L230">                Collections.reverse(visible);</span>
+            }
+        }
+        // No matching trips
+<span class="nc bnc" id="L234" title="All 2 branches missed.">        if (visible.isEmpty()) {</span>
+<span class="nc" id="L235">            tripsContainer.addView(text(&quot;No matching trips found.&quot;, 16, Color.WHITE, false));</span>
+<span class="nc" id="L236">            return;</span>
+        }
+        // Display matching trips
+<span class="nc bnc" id="L239" title="All 2 branches missed.">        for (JSONObject trip : visible) {</span>
+<span class="nc" id="L240">            addTripCard(trip);</span>
+<span class="nc" id="L241">        }</span>
+<span class="nc" id="L242">    }</span>
+
+    private void addTripCard(JSONObject trip) {
+<span class="nc" id="L245">        long id = trip.optLong(&quot;id&quot;, -1);</span>
+<span class="nc" id="L246">        String title = firstNonEmpty(trip, &quot;name&quot;, &quot;title&quot;, &quot;tripName&quot;);</span>
+<span class="nc bnc" id="L247" title="All 2 branches missed.">        if (title.isEmpty()) title = &quot;Trip #&quot; + id;</span>
+<span class="nc" id="L248">        final String tripTitle = title;</span>
+<span class="nc" id="L249">        boolean featured = trip.optBoolean(&quot;featured&quot;, false);</span>
+        // Check whether the trip is private
+        // Handles both string and boolean JSON values
+<span class="nc" id="L252">        boolean isPrivate = Boolean.parseBoolean(</span>
+<span class="nc" id="L253">                trip.optString(&quot;isPrivate&quot;, &quot;false&quot;)</span>
+        );
+
+        // Create trip card
+<span class="nc" id="L257">        LinearLayout card = new LinearLayout(this);</span>
+<span class="nc" id="L258">        card.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L259">        card.setPadding(dp(15), dp(14), dp(15), dp(14));</span>
+<span class="nc" id="L260">        card.setBackground(roundedBackground(cream, 16));</span>
+
+<span class="nc" id="L262">        LinearLayout.LayoutParams params =</span>
+                new LinearLayout.LayoutParams(-1, -2);
+<span class="nc" id="L264">        params.setMargins(0, 0, 0, dp(12));</span>
+
+        // Trip name
+<span class="nc" id="L267">        card.addView(text(title, 19, green, true));</span>
+
+        // Trip ID
+<span class="nc bnc" id="L270" title="All 2 branches missed.">        if (id != -1) {</span>
+<span class="nc" id="L271">            card.addView(text(&quot;Trip ID: &quot; + id, 13, Color.DKGRAY, false));</span>
+        }
+
+        // Location
+<span class="nc" id="L275">        String location = firstNonEmpty(trip, &quot;location&quot;, &quot;destination&quot;);</span>
+<span class="nc bnc" id="L276" title="All 2 branches missed.">        if (!location.isEmpty()) {</span>
+<span class="nc" id="L277">            card.addView(text(&quot;Location: &quot; + location, 14, green, false));</span>
+        }
+
+        // Trip status
+<span class="nc" id="L281">        String status = firstNonEmpty(trip, &quot;status&quot;, &quot;tripStatus&quot;);</span>
+<span class="nc bnc" id="L282" title="All 2 branches missed.">        if (!status.isEmpty()) {</span>
+<span class="nc" id="L283">            card.addView(text(&quot;Status: &quot; + status, 14, green, false));</span>
+        }
+
+        // Description
+<span class="nc" id="L287">        String description = firstNonEmpty(trip, &quot;description&quot;);</span>
+<span class="nc bnc" id="L288" title="All 2 branches missed.">        if (!description.isEmpty()) {</span>
+<span class="nc" id="L289">            card.addView(text(description, 14, Color.DKGRAY, false));</span>
+        }
+
+        // Featured status
+<span class="nc bnc" id="L293" title="All 2 branches missed.">        card.addView(text(featured ? &quot;★ Featured on homepage&quot; : &quot;Not featured&quot;, 14, green, true</span>
+        ));
+
+        // Public or private status
+<span class="nc bnc" id="L297" title="All 2 branches missed.">        if (isPrivate) {</span>
+<span class="nc" id="L298">            card.addView(text(&quot;Private Trip - Cannot Feature&quot;, 13, Color.DKGRAY, false</span>
+            ));
+        } else {
+<span class="nc" id="L301">            card.addView(text(&quot;Public Trip&quot;, 13, green, false));</span>
+        }
+
+        // View details button
+<span class="nc" id="L305">        Button detailsButton = button(&quot;VIEW DETAILS&quot;);</span>
+<span class="nc" id="L306">        card.addView(detailsButton);</span>
+
+<span class="nc" id="L308">        detailsButton.setOnClickListener(v -&gt;</span>
+<span class="nc" id="L309">                new AlertDialog.Builder(this)</span>
+<span class="nc" id="L310">                        .setTitle(&quot;Trip details&quot;)</span>
+<span class="nc" id="L311">                        .setMessage(trip.toString())</span>
+<span class="nc" id="L312">                        .setPositiveButton(&quot;CLOSE&quot;, null)</span>
+<span class="nc" id="L313">                        .show()</span>
+        );
+
+<span class="nc bnc" id="L316" title="All 2 branches missed.">        if (id != -1) {</span>
+
+            // Only public trips can be featured
+<span class="nc bnc" id="L319" title="All 2 branches missed.">            if (!isPrivate) {</span>
+<span class="nc bnc" id="L320" title="All 2 branches missed.">                Button featureButton = button(featured ? &quot;REMOVE FROM HOMEPAGE&quot; : &quot;ADD TO HOMEPAGE&quot;);</span>
+
+<span class="nc" id="L322">                card.addView(featureButton);</span>
+
+<span class="nc" id="L324">                featureButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L325">                    featureButton.setEnabled(false);</span>
+<span class="nc bnc" id="L326" title="All 2 branches missed.">                    setFeatured(id, !featured, featureButton);</span>
+<span class="nc" id="L327">                });</span>
+            }
+
+            // Delete trip button (available for both public and private)
+<span class="nc" id="L331">            Button deleteButton = button(&quot;DELETE TRIP&quot;);</span>
+<span class="nc" id="L332">            card.addView(deleteButton);</span>
+
+<span class="nc" id="L334">            deleteButton.setOnClickListener(v -&gt;</span>
+<span class="nc" id="L335">                    confirmDelete(id, tripTitle));</span>
+        }
+
+<span class="nc" id="L338">        tripsContainer.addView(card, params);</span>
+<span class="nc" id="L339">    }</span>
+
+
+    private void setFeatured(long id, boolean featured, Button featureButton) {
+<span class="nc" id="L343">        String url = BASE_URL + &quot;/trip/&quot; + id</span>
+                + &quot;/set-is-featured?isFeatured=&quot; + featured;
+<span class="nc" id="L345">        StringRequest request = new StringRequest(Request.Method.PATCH, url,</span>
+                response -&gt; {
+<span class="nc bnc" id="L347" title="All 2 branches missed.">                    Toast.makeText(this, featured ? &quot;Added to homepage&quot; : &quot;Removed from homepage&quot;,</span>
+<span class="nc" id="L348">                            Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L349">                    loadTrips();</span>
+<span class="nc" id="L350">                },</span>
+                error -&gt; {
+<span class="nc" id="L352">                    featureButton.setEnabled(true);</span>
+<span class="nc bnc" id="L353" title="All 2 branches missed.">                    int code = error.networkResponse == null ? -1 : error.networkResponse.statusCode;</span>
+<span class="nc bnc" id="L354" title="All 2 branches missed.">                    Toast.makeText(this, &quot;Could not update featured status&quot; + (code == -1 ? &quot; (network error)&quot; : &quot; (HTTP &quot; + code + &quot;)&quot;),</span>
+<span class="nc" id="L355">                            Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L356">                }) {</span>
+            @Override public Map&lt;String, String&gt; getHeaders() throws AuthFailureError {
+<span class="nc" id="L358">                return authHeaders();</span>
+            }
+        };
+<span class="nc" id="L361">        Volley.newRequestQueue(this).add(request);</span>
+<span class="nc" id="L362">    }</span>
+
+    private String firstNonEmpty(JSONObject object, String... keys) {
+<span class="nc bnc" id="L365" title="All 2 branches missed.">        for (String key : keys) {</span>
+<span class="nc" id="L366">            String value = object.optString(key, &quot;&quot;);</span>
+<span class="nc bnc" id="L367" title="All 4 branches missed.">            if (!value.isEmpty() &amp;&amp; !&quot;null&quot;.equalsIgnoreCase(value)) {</span>
+<span class="nc" id="L368">                return value;</span>
+            }
+        }
+<span class="nc" id="L371">        return &quot;&quot;;</span>
+    }
+
+    private void confirmDelete(long id, String title) {
+<span class="nc" id="L375">        new AlertDialog.Builder(this)</span>
+<span class="nc" id="L376">                .setTitle(&quot;Delete trip?&quot;)</span>
+<span class="nc" id="L377">                .setMessage(&quot;Permanently delete &quot; + title + &quot;? This cannot be undone.&quot;)</span>
+<span class="nc" id="L378">                .setNegativeButton(&quot;CANCEL&quot;, null)</span>
+<span class="nc" id="L379">                .setPositiveButton(&quot;DELETE&quot;, (dialog, which) -&gt; deleteTrip(id))</span>
+<span class="nc" id="L380">                .show();</span>
+<span class="nc" id="L381">    }</span>
+
+    private void deleteTrip(long id) {
+<span class="nc" id="L384">        String url = BASE_URL + &quot;/admin/trips/&quot; + id;</span>
+
+<span class="nc" id="L386">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.DELETE, url, null,
+                response -&gt; {
+<span class="nc" id="L389">                    Toast.makeText(this, &quot;Trip deleted&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L390">                    loadTrips();</span>
+<span class="nc" id="L391">                },</span>
+                error -&gt; {
+<span class="nc bnc" id="L393" title="All 2 branches missed.">                    int code = error.networkResponse == null ? -1 : error.networkResponse.statusCode;</span>
+<span class="nc bnc" id="L394" title="All 2 branches missed.">                    Toast.makeText(this, &quot;Delete failed&quot; + (code == -1 ? &quot;&quot; : &quot; (HTTP &quot; + code + &quot;)&quot;), Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L395">                }) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() throws AuthFailureError {
+<span class="nc" id="L398">                return authHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L402">        Volley.newRequestQueue(this).add(request);</span>
+<span class="nc" id="L403">    }</span>
+
+    private void showMessage(String message) {
+<span class="nc" id="L406">        tripsContainer.removeAllViews();</span>
+<span class="nc" id="L407">        TextView label = text(message, 15, Color.WHITE, false);</span>
+<span class="nc" id="L408">        label.setPadding(dp(8), dp(15), dp(8), dp(15));</span>
+<span class="nc" id="L409">        tripsContainer.addView(label);</span>
+<span class="nc" id="L410">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

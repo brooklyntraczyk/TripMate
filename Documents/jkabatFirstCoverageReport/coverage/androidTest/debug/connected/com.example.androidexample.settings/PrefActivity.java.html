@@ -1,0 +1,609 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PrefActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.settings</a> &gt; <span class="el_source">PrefActivity.java</span></div><h1>PrefActivity.java</h1><pre class="source lang-java linenums">package com.example.androidexample.settings;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.MainActivity;
+import com.example.androidexample.R;
+import com.example.androidexample.VolleySingleton;
+import com.google.android.material.textfield.TextInputEditText;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Objects;
+
+<span class="fc" id="L32">public class PrefActivity extends AppCompatActivity{</span>
+
+    private Button submit_button;
+
+    private Button cancel_button;
+
+    private TextInputEditText countries_list;
+
+    private TextInputEditText state_list;
+
+    private TextInputEditText activity_list;
+
+    private RadioGroup gender;
+
+    private int gender_choice;
+
+    private RadioGroup age_range;
+
+    private int age_choice;
+
+    private RadioGroup group_size;
+
+    private int group_choice;
+
+    private RadioGroup budget_range;
+
+    private int budget_choice;
+
+    private RadioGroup time;
+
+    private int time_choice;
+
+    private RadioGroup season;
+
+    private int season_choice;
+
+    private RadioGroup dogs;
+
+    private int dog_choice;
+
+    private TextView submit_warning;
+
+<span class="fc" id="L74">    private Boolean profileExists = false;</span>
+<span class="fc" id="L75">    private boolean validationErrorShown = false;</span>
+
+    //private String prefsURL = &quot; http://coms-3090-044.class.las.iastate.edu:8080/preferences/&quot; + MainActivity.global_username;
+    private String prefsURL; //jwt stuff
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L82">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L83">        String username = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;username&quot;, &quot;&quot;); //jwt</span>
+<span class="fc" id="L84">        prefsURL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/preferences/&quot; + username; //jwt</span>
+
+<span class="fc" id="L86">        setContentView(R.layout.activity_pref);</span>
+
+<span class="fc" id="L88">        submit_button = findViewById(R.id.submit_button);</span>
+<span class="fc" id="L89">        cancel_button = findViewById(R.id.cancel_pref_button);</span>
+<span class="fc" id="L90">        countries_list = findViewById(R.id.countries_list);</span>
+<span class="fc" id="L91">        state_list = findViewById(R.id.states_list);</span>
+<span class="fc" id="L92">        activity_list = findViewById(R.id.activities_pref);</span>
+<span class="fc" id="L93">        gender = findViewById(R.id.gender_group);</span>
+<span class="fc" id="L94">        age_range = findViewById(R.id.age_range);</span>
+<span class="fc" id="L95">        group_size = findViewById(R.id.group_size);</span>
+<span class="fc" id="L96">        budget_range = findViewById(R.id.budget_range);</span>
+<span class="fc" id="L97">        time = findViewById(R.id.time_group);</span>
+<span class="fc" id="L98">        season = findViewById(R.id.season_choice);</span>
+<span class="fc" id="L99">        dogs = findViewById(R.id.dog_choice);</span>
+<span class="fc" id="L100">        submit_warning = findViewById(R.id.submit_warning);</span>
+
+<span class="fc" id="L102">        android.content.res.ColorStateList greenTint = android.content.res.ColorStateList.valueOf(Color.rgb(55, 95, 79));</span>
+<span class="fc" id="L103">        cancel_button.setBackgroundTintList(greenTint);</span>
+<span class="fc" id="L104">        submit_button.setBackgroundTintList(greenTint);</span>
+<span class="fc" id="L105">        cancel_button.setTextColor(Color.WHITE);</span>
+<span class="fc" id="L106">        submit_button.setTextColor(Color.WHITE);</span>
+
+<span class="fc" id="L108">        ConstraintLayout background = findViewById(R.id.signup_background);</span>
+<span class="fc" id="L109">        background.setBackgroundColor(Color.rgb(150, 170, 160));</span>
+
+<span class="fc" id="L111">        checkProfileExists();</span>
+
+        // Setting click listener on the button to the string request
+<span class="fc" id="L114">        submit_button.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="fc" id="L117">                String stored_countries = Objects.requireNonNull(countries_list.getText()).toString();</span>
+<span class="fc" id="L118">                String stored_states = Objects.requireNonNull(state_list.getText()).toString();</span>
+<span class="fc" id="L119">                String stored_activities = Objects.requireNonNull(activity_list.getText()).toString();</span>
+
+                //radio buttons
+<span class="fc" id="L122">                gender_choice = gender.getCheckedRadioButtonId();</span>
+<span class="fc" id="L123">                RadioButton selected_gender = findViewById(gender_choice);</span>
+                String stored_gender;
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">                if (gender_choice != -1) {</span>
+<span class="nc" id="L126">                    stored_gender = selected_gender.getText().toString();</span>
+                } else {
+<span class="fc" id="L128">                    stored_gender = null;</span>
+                }
+<span class="fc" id="L130">                age_choice = age_range.getCheckedRadioButtonId();</span>
+<span class="fc" id="L131">                RadioButton selected_age = findViewById(age_choice);</span>
+                String stored_age;
+<span class="pc bpc" id="L133" title="1 of 2 branches missed.">                if (age_choice != -1) {</span>
+<span class="nc" id="L134">                    stored_age = selected_age.getText().toString();</span>
+                } else {
+<span class="fc" id="L136">                    stored_age = null;</span>
+                }
+<span class="fc" id="L138">                group_choice = group_size.getCheckedRadioButtonId();</span>
+<span class="fc" id="L139">                RadioButton selected_group = findViewById(group_choice);</span>
+                String stored_group;
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">                if (group_choice != -1) {</span>
+<span class="nc" id="L142">                    stored_group = selected_group.getText().toString();</span>
+                } else {
+<span class="fc" id="L144">                    stored_group = null;</span>
+                }
+<span class="fc" id="L146">                budget_choice = budget_range.getCheckedRadioButtonId();</span>
+<span class="fc" id="L147">                RadioButton selected_budget = findViewById(budget_choice);</span>
+                String stored_budget;
+<span class="pc bpc" id="L149" title="1 of 2 branches missed.">                if (budget_choice != -1) {</span>
+<span class="nc" id="L150">                    stored_budget = selected_budget.getText().toString();</span>
+                } else {
+<span class="fc" id="L152">                    stored_budget = null;</span>
+                }
+<span class="fc" id="L154">                time_choice = time.getCheckedRadioButtonId();</span>
+<span class="fc" id="L155">                RadioButton selected_time = findViewById(time_choice);</span>
+                String stored_time;
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">                if (time_choice != -1) {</span>
+<span class="nc" id="L158">                    stored_time = selected_time.getText().toString();</span>
+                } else {
+<span class="fc" id="L160">                    stored_time = null;</span>
+                }
+<span class="fc" id="L162">                season_choice = season.getCheckedRadioButtonId();</span>
+<span class="fc" id="L163">                RadioButton selected_season = findViewById(season_choice);</span>
+                String stored_season;
+<span class="pc bpc" id="L165" title="1 of 2 branches missed.">                if (season_choice != -1) {</span>
+<span class="nc" id="L166">                    stored_season = selected_season.getText().toString();</span>
+                } else {
+<span class="fc" id="L168">                    stored_season = null;</span>
+                }
+<span class="fc" id="L170">                dog_choice = dogs.getCheckedRadioButtonId();</span>
+<span class="fc" id="L171">                RadioButton selected_dog = findViewById(dog_choice);</span>
+                String stored_dog;
+<span class="pc bpc" id="L173" title="1 of 2 branches missed.">                if (dog_choice != -1) {</span>
+<span class="nc" id="L174">                    stored_dog = selected_dog.getText().toString();</span>
+                } else {
+<span class="fc" id="L176">                    stored_dog = null;</span>
+                }
+
+                //check if responded
+
+<span class="fc" id="L181">                String errorMessage = null;</span>
+
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">                if (stored_countries.trim().isEmpty()) {</span>
+<span class="fc" id="L184">                    errorMessage = &quot;Please enter preferred countries&quot;;</span>
+<span class="nc bnc" id="L185" title="All 2 branches missed.">                } else if (stored_states.trim().isEmpty()) {</span>
+<span class="nc" id="L186">                    errorMessage = &quot;Please enter preferred states&quot;;</span>
+<span class="nc bnc" id="L187" title="All 2 branches missed.">                } else if (stored_activities.trim().isEmpty()) {</span>
+<span class="nc" id="L188">                    errorMessage = &quot;Please enter preferred activities&quot;;</span>
+<span class="nc bnc" id="L189" title="All 2 branches missed.">                } else if (stored_group == null) {</span>
+<span class="nc" id="L190">                    errorMessage = &quot;Please select a group size&quot;;</span>
+<span class="nc bnc" id="L191" title="All 2 branches missed.">                } else if (stored_age == null) {</span>
+<span class="nc" id="L192">                    errorMessage = &quot;Please select an age range&quot;;</span>
+<span class="nc bnc" id="L193" title="All 2 branches missed.">                } else if (stored_budget == null) {</span>
+<span class="nc" id="L194">                    errorMessage = &quot;Please select a budget&quot;;</span>
+<span class="nc bnc" id="L195" title="All 2 branches missed.">                } else if (stored_time == null) {</span>
+<span class="nc" id="L196">                    errorMessage = &quot;Please select a time of day&quot;;</span>
+<span class="nc bnc" id="L197" title="All 2 branches missed.">                } else if (stored_gender == null) {</span>
+<span class="nc" id="L198">                    errorMessage = &quot;Please select a gender preference&quot;;</span>
+<span class="nc bnc" id="L199" title="All 2 branches missed.">                } else if (stored_season == null) {</span>
+<span class="nc" id="L200">                    errorMessage = &quot;Please select a season&quot;;</span>
+<span class="nc bnc" id="L201" title="All 2 branches missed.">                } else if (stored_dog == null) {</span>
+<span class="nc" id="L202">                    errorMessage = &quot;Please select a dog preference&quot;;</span>
+                }
+
+<span class="pc bpc" id="L205" title="1 of 2 branches missed.">                if (errorMessage != null) {</span>
+<span class="fc" id="L206">                    validationErrorShown = true;</span>
+
+<span class="fc" id="L208">                    submit_warning.setText(errorMessage);</span>
+<span class="fc" id="L209">                    submit_warning.setVisibility(View.VISIBLE);</span>
+
+<span class="fc" id="L211">                    Toast.makeText(PrefActivity.this, errorMessage, Toast.LENGTH_LONG).show();</span>
+<span class="fc" id="L212">                    return;</span>
+                }
+
+<span class="nc bnc" id="L215" title="All 2 branches missed.">                if (profileExists) {</span>
+<span class="nc" id="L216">                    makePutReq();</span>
+                } else {
+<span class="nc" id="L218">                    makePostReq();</span>
+                }
+<span class="nc" id="L220">            }</span>
+
+        });
+
+<span class="fc" id="L224">        cancel_button.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L225">            finish();</span>
+<span class="nc" id="L226">        });</span>
+
+<span class="fc" id="L228">    }</span>
+
+    private void makePostReq() {
+
+        //get Text Input
+<span class="nc" id="L233">        String stored_countries = Objects.requireNonNull(countries_list.getText()).toString();</span>
+<span class="nc" id="L234">        String stored_states = Objects.requireNonNull(state_list.getText()).toString();</span>
+<span class="nc" id="L235">        String stored_activities = Objects.requireNonNull(activity_list.getText()).toString();</span>
+
+
+        //Get button responses
+<span class="nc" id="L239">        gender_choice = gender.getCheckedRadioButtonId();</span>
+<span class="nc" id="L240">        age_choice = age_range.getCheckedRadioButtonId();</span>
+<span class="nc" id="L241">        time_choice = time.getCheckedRadioButtonId();</span>
+<span class="nc" id="L242">        budget_choice = budget_range.getCheckedRadioButtonId();</span>
+<span class="nc" id="L243">        group_choice = group_size.getCheckedRadioButtonId();</span>
+<span class="nc" id="L244">        dog_choice = dogs.getCheckedRadioButtonId();</span>
+<span class="nc" id="L245">        season_choice = season.getCheckedRadioButtonId();</span>
+        String stored_gender;
+        String stored_age;
+        String stored_time;
+        String stored_budget;
+        String stored_group;
+        String stored_dog;
+        String stored_season;
+<span class="nc" id="L253">        RadioButton selected_gender =  findViewById(gender_choice);</span>
+<span class="nc bnc" id="L254" title="All 2 branches missed.">        if(gender_choice != -1){</span>
+<span class="nc" id="L255">            stored_gender = selected_gender.getText().toString();</span>
+        } else {
+<span class="nc" id="L257">            stored_gender = null;</span>
+        }
+<span class="nc" id="L259">        RadioButton selected_age =  findViewById(age_choice);</span>
+<span class="nc bnc" id="L260" title="All 2 branches missed.">        if(age_choice != -1){</span>
+<span class="nc" id="L261">            stored_age = selected_age.getText().toString();</span>
+        } else {
+<span class="nc" id="L263">            stored_age = null;</span>
+        }
+<span class="nc" id="L265">        RadioButton selected_group =  findViewById(group_choice);</span>
+<span class="nc bnc" id="L266" title="All 2 branches missed.">        if(group_choice != -1){</span>
+<span class="nc" id="L267">            stored_group = selected_group.getText().toString();</span>
+        } else {
+<span class="nc" id="L269">            stored_group = null;</span>
+        }
+<span class="nc" id="L271">        RadioButton selected_budget =  findViewById(budget_choice);</span>
+<span class="nc bnc" id="L272" title="All 2 branches missed.">        if(budget_choice != -1){</span>
+<span class="nc" id="L273">            stored_budget = selected_budget.getText().toString();</span>
+        } else {
+<span class="nc" id="L275">            stored_budget = null;</span>
+        }
+<span class="nc" id="L277">        RadioButton selected_time =  findViewById(time_choice);</span>
+<span class="nc bnc" id="L278" title="All 2 branches missed.">        if(time_choice != -1){</span>
+<span class="nc" id="L279">            stored_time = selected_time.getText().toString();</span>
+        } else {
+<span class="nc" id="L281">            stored_time = null;</span>
+        }
+<span class="nc" id="L283">        RadioButton selected_season =  findViewById(season_choice);</span>
+<span class="nc bnc" id="L284" title="All 2 branches missed.">        if(season_choice != -1){</span>
+<span class="nc" id="L285">            stored_season = selected_season.getText().toString();</span>
+        } else {
+<span class="nc" id="L287">            stored_season = null;</span>
+        }
+<span class="nc" id="L289">        RadioButton selected_dog =  findViewById(dog_choice);</span>
+<span class="nc bnc" id="L290" title="All 2 branches missed.">        if(dog_choice != -1){</span>
+<span class="nc" id="L291">            stored_dog = selected_dog.getText().toString();</span>
+        } else {
+<span class="nc" id="L293">            stored_dog = null;</span>
+        }
+
+        // Creating a new post request
+<span class="nc" id="L297">        StringRequest postRequest = new StringRequest(</span>
+                Request.Method.POST,
+                prefsURL,
+
+<span class="nc" id="L301">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String response) {
+<span class="nc" id="L304">                        Log.d(&quot;PREF_SAVE&quot;, &quot;POST success: &quot; + response);</span>
+
+<span class="nc" id="L306">                        Toast.makeText(</span>
+                                PrefActivity.this,
+                                &quot;Preferences saved!&quot;,
+                                Toast.LENGTH_SHORT
+<span class="nc" id="L310">                        ).show();</span>
+
+<span class="nc" id="L312">                        setResult(RESULT_OK);</span>
+<span class="nc" id="L313">                        finish();</span>
+<span class="nc" id="L314">                    }</span>
+
+
+    },
+
+<span class="nc" id="L319">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc bnc" id="L322" title="All 2 branches missed.">                        int status = error.networkResponse != null</span>
+<span class="nc" id="L323">                                ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L325">                        Log.e(&quot;PREF_SAVE&quot;, &quot;POST failed: &quot; + status, error);</span>
+
+<span class="nc" id="L327">                        Toast.makeText(</span>
+                                PrefActivity.this,
+                                &quot;Save failed (HTTP &quot; + status + &quot;)&quot;,
+<span class="nc" id="L330">                                Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L331">                    }</span>
+                }
+
+<span class="nc" id="L334">        ) {</span>
+            @Override
+            public byte[] getBody() {
+<span class="nc" id="L337">                JSONObject jsonObject = new JSONObject();</span>
+
+                try {
+<span class="nc" id="L340">                    jsonObject.put(&quot;countries&quot;, stored_countries);</span>
+<span class="nc" id="L341">                    jsonObject.put(&quot;usStates&quot;, stored_states);</span>
+<span class="nc" id="L342">                    jsonObject.put(&quot;groupSize&quot;, stored_group);</span>
+<span class="nc" id="L343">                    jsonObject.put(&quot;budget&quot;, stored_budget);</span>
+<span class="nc" id="L344">                    jsonObject.put(&quot;gender&quot;, stored_gender);</span>
+<span class="nc" id="L345">                    jsonObject.put(&quot;season&quot;, stored_season);</span>
+<span class="nc" id="L346">                    jsonObject.put(&quot;time&quot;, stored_time);</span>
+<span class="nc" id="L347">                    jsonObject.put(&quot;dogs&quot;, stored_dog);</span>
+<span class="nc" id="L348">                    jsonObject.put(&quot;age&quot;, stored_age);</span>
+<span class="nc" id="L349">                    jsonObject.put(&quot;activities&quot;, stored_activities);</span>
+
+<span class="nc" id="L351">                } catch (JSONException e) {</span>
+<span class="nc" id="L352">                    Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="nc" id="L353">                }</span>
+
+<span class="nc" id="L355">                return jsonObject.toString().getBytes(StandardCharsets.UTF_8);</span>
+            }
+
+            @Override
+            public String getBodyContentType() {
+<span class="nc" id="L360">                return &quot;application/json; charset=UTF-8&quot;;</span>
+            }
+            @Override
+            public java.util.Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L364">                java.util.Map&lt;String, String&gt; headers = new java.util.HashMap&lt;&gt;();</span>
+
+<span class="nc" id="L366">                String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="nc bnc" id="L368" title="All 2 branches missed.">                if (!token.isEmpty()) {</span>
+<span class="nc" id="L369">                    headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+                }
+
+<span class="nc" id="L372">                return headers;</span>
+            }
+        };
+
+        // Adding request to the Volley request queue
+<span class="nc" id="L377">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(postRequest);</span>
+<span class="nc" id="L378">    }</span>
+
+    private void makePutReq() {
+
+        //get Text Input
+<span class="nc" id="L383">        String stored_countries = Objects.requireNonNull(countries_list.getText()).toString();</span>
+<span class="nc" id="L384">        String stored_states = Objects.requireNonNull(state_list.getText()).toString();</span>
+<span class="nc" id="L385">        String stored_activities = Objects.requireNonNull(activity_list.getText()).toString();</span>
+
+
+        //Get button responses
+<span class="nc" id="L389">        gender_choice = gender.getCheckedRadioButtonId();</span>
+<span class="nc" id="L390">        age_choice = age_range.getCheckedRadioButtonId();</span>
+<span class="nc" id="L391">        time_choice = time.getCheckedRadioButtonId();</span>
+<span class="nc" id="L392">        budget_choice = budget_range.getCheckedRadioButtonId();</span>
+<span class="nc" id="L393">        group_choice = group_size.getCheckedRadioButtonId();</span>
+<span class="nc" id="L394">        dog_choice = dogs.getCheckedRadioButtonId();</span>
+<span class="nc" id="L395">        season_choice = season.getCheckedRadioButtonId();</span>
+
+        String stored_gender;
+        String stored_age;
+        String stored_time;
+        String stored_budget;
+        String stored_group;
+        String stored_dog;
+        String stored_season;
+
+<span class="nc" id="L405">        RadioButton selected_gender = findViewById(gender_choice);</span>
+<span class="nc bnc" id="L406" title="All 2 branches missed.">        if(gender_choice != -1){</span>
+<span class="nc" id="L407">            stored_gender = selected_gender.getText().toString();</span>
+        } else {
+<span class="nc" id="L409">            stored_gender = null;</span>
+        }
+
+<span class="nc" id="L412">        RadioButton selected_age = findViewById(age_choice);</span>
+<span class="nc bnc" id="L413" title="All 2 branches missed.">        if(age_choice != -1){</span>
+<span class="nc" id="L414">            stored_age = selected_age.getText().toString();</span>
+        } else {
+<span class="nc" id="L416">            stored_age = null;</span>
+        }
+
+<span class="nc" id="L419">        RadioButton selected_group = findViewById(group_choice);</span>
+<span class="nc bnc" id="L420" title="All 2 branches missed.">        if(group_choice != -1){</span>
+<span class="nc" id="L421">            stored_group = selected_group.getText().toString();</span>
+        } else {
+<span class="nc" id="L423">            stored_group = null;</span>
+        }
+
+<span class="nc" id="L426">        RadioButton selected_budget = findViewById(budget_choice);</span>
+<span class="nc bnc" id="L427" title="All 2 branches missed.">        if(budget_choice != -1){</span>
+<span class="nc" id="L428">            stored_budget = selected_budget.getText().toString();</span>
+        } else {
+<span class="nc" id="L430">            stored_budget = null;</span>
+        }
+
+<span class="nc" id="L433">        RadioButton selected_time = findViewById(time_choice);</span>
+<span class="nc bnc" id="L434" title="All 2 branches missed.">        if(time_choice != -1){</span>
+<span class="nc" id="L435">            stored_time = selected_time.getText().toString();</span>
+        } else {
+<span class="nc" id="L437">            stored_time = null;</span>
+        }
+
+<span class="nc" id="L440">        RadioButton selected_season = findViewById(season_choice);</span>
+<span class="nc bnc" id="L441" title="All 2 branches missed.">        if(season_choice != -1){</span>
+<span class="nc" id="L442">            stored_season = selected_season.getText().toString();</span>
+        } else {
+<span class="nc" id="L444">            stored_season = null;</span>
+        }
+
+<span class="nc" id="L447">        RadioButton selected_dog = findViewById(dog_choice);</span>
+<span class="nc bnc" id="L448" title="All 2 branches missed.">        if(dog_choice != -1){</span>
+<span class="nc" id="L449">            stored_dog = selected_dog.getText().toString();</span>
+        } else {
+<span class="nc" id="L451">            stored_dog = null;</span>
+        }
+
+
+        // Creating a new PUT request
+<span class="nc" id="L456">        StringRequest putRequest = new StringRequest(</span>
+                Request.Method.PUT,
+                prefsURL,
+<span class="nc" id="L459">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String response) {
+<span class="nc" id="L462">                        Log.d(&quot;Volley Response&quot;, response);</span>
+<span class="nc" id="L463">                        Toast.makeText(PrefActivity.this, &quot;Preferences saved!&quot;, Toast.LENGTH_SHORT).show();</span>
+
+<span class="nc" id="L465">                        setResult(RESULT_OK);</span>
+<span class="nc" id="L466">                        finish();</span>
+
+
+                        try {
+<span class="nc" id="L470">                            JSONObject jsonObject = new JSONObject(response);</span>
+
+                            //String user_id = jsonObject.getString(MainActivity.global_username); //jwt
+<span class="nc" id="L473">                            String user_id = jsonObject.optString(&quot;username&quot;, &quot;&quot;); //jwt</span>
+
+<span class="nc" id="L475">                            Log.d(&quot;Username&quot;, user_id);</span>
+
+<span class="nc" id="L477">                        } catch (JSONException e) {</span>
+<span class="nc" id="L478">                            Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="nc" id="L479">                        }</span>
+<span class="nc" id="L480">                    }</span>
+                },
+<span class="nc" id="L482">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L485">                        Log.e(&quot;Volley Error&quot;, error.toString());</span>
+<span class="nc bnc" id="L486" title="All 2 branches missed.">                        int status = error.networkResponse != null ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L488">                        Log.e(&quot;PREF_SAVE&quot;, &quot;Save failed. HTTP status: &quot; + status, error);</span>
+
+<span class="nc" id="L490">                        Toast.makeText(PrefActivity.this, &quot;Could not save preferences (&quot; + status + &quot;)&quot;, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L491">                    }</span>
+                }
+<span class="nc" id="L493">        ) {</span>
+            @Override
+            public byte[] getBody() {
+<span class="nc" id="L496">                JSONObject jsonObject = new JSONObject();</span>
+
+                try {
+<span class="nc" id="L499">                    jsonObject.put(&quot;countries&quot;, stored_countries);</span>
+<span class="nc" id="L500">                    jsonObject.put(&quot;usStates&quot;, stored_states);</span>
+<span class="nc" id="L501">                    jsonObject.put(&quot;groupSize&quot;, stored_group);</span>
+<span class="nc" id="L502">                    jsonObject.put(&quot;budget&quot;, stored_budget);</span>
+<span class="nc" id="L503">                    jsonObject.put(&quot;gender&quot;, stored_gender);</span>
+<span class="nc" id="L504">                    jsonObject.put(&quot;season&quot;, stored_season);</span>
+<span class="nc" id="L505">                    jsonObject.put(&quot;time&quot;, stored_time);</span>
+<span class="nc" id="L506">                    jsonObject.put(&quot;dogs&quot;, stored_dog);</span>
+<span class="nc" id="L507">                    jsonObject.put(&quot;age&quot;, stored_age);</span>
+<span class="nc" id="L508">                    jsonObject.put(&quot;activities&quot;, stored_activities);</span>
+
+<span class="nc" id="L510">                } catch (JSONException e) {</span>
+<span class="nc" id="L511">                    Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="nc" id="L512">                }</span>
+
+<span class="nc" id="L514">                return jsonObject.toString().getBytes(StandardCharsets.UTF_8);</span>
+            }
+
+            @Override
+            public String getBodyContentType() {
+<span class="nc" id="L519">                return &quot;application/json; charset=UTF-8&quot;;</span>
+            }
+            @Override
+            public java.util.Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L523">                java.util.Map&lt;String, String&gt; headers =</span>
+                        new java.util.HashMap&lt;&gt;();
+
+<span class="nc" id="L526">                String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE)</span>
+<span class="nc" id="L527">                        .getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="nc bnc" id="L529" title="All 2 branches missed.">                if (!token.isEmpty()) {</span>
+<span class="nc" id="L530">                    headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+                }
+
+<span class="nc" id="L533">                return headers;</span>
+            }
+        };
+
+        // Adding request to the Volley request queue
+<span class="nc" id="L538">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(putRequest);</span>
+<span class="nc" id="L539">    }</span>
+
+
+
+    private void checkProfileExists() {
+<span class="fc" id="L544">        submit_warning.setText(&quot;Checking saved preferences...&quot;);</span>
+<span class="fc" id="L545">        submit_warning.setVisibility(View.VISIBLE);</span>
+
+<span class="fc" id="L547">        StringRequest getRequest = new StringRequest(</span>
+                Request.Method.GET,
+                prefsURL,
+                response -&gt; {
+<span class="nc" id="L551">                    profileExists = true;</span>
+<span class="nc" id="L552">                    submit_button.setEnabled(true);</span>
+
+<span class="nc bnc" id="L554" title="All 2 branches missed.">                    if (!validationErrorShown) {</span>
+<span class="nc" id="L555">                        submit_warning.setText(&quot;&quot;);</span>
+<span class="nc" id="L556">                        submit_warning.setVisibility(View.GONE);</span>
+                    }
+
+<span class="nc" id="L559">                    Log.d(&quot;Profile&quot;, &quot;Preferences already exist&quot;);</span>
+<span class="nc" id="L560">                },</span>
+                error -&gt; {
+<span class="pc bpc" id="L562" title="1 of 2 branches missed.">                    int status = error.networkResponse != null</span>
+<span class="pc" id="L563">                            ? error.networkResponse.statusCode : -1;</span>
+
+<span class="pc bpc" id="L565" title="1 of 2 branches missed.">                    if (status == 404) {</span>
+<span class="fc" id="L566">                        profileExists = false;</span>
+
+<span class="pc bpc" id="L568" title="1 of 2 branches missed.">                        if (!validationErrorShown) {</span>
+<span class="fc" id="L569">                            submit_warning.setText(&quot;&quot;);</span>
+<span class="fc" id="L570">                            submit_warning.setVisibility(View.GONE);</span>
+                        }
+
+<span class="fc" id="L573">                        Log.d(&quot;Profile&quot;, &quot;No preferences saved yet&quot;);</span>
+                    } else {
+<span class="nc bnc" id="L575" title="All 2 branches missed.">                        if (!validationErrorShown) {</span>
+<span class="nc" id="L576">                            submit_warning.setText(</span>
+                                    &quot;Could not check preferences (HTTP &quot; + status + &quot;)&quot;);
+<span class="nc" id="L578">                            submit_warning.setVisibility(View.VISIBLE);</span>
+                        }
+
+<span class="nc" id="L581">                        Log.e(&quot;Profile&quot;, &quot;Preference check failed&quot;, error);</span>
+                    }
+
+<span class="fc" id="L584">                    submit_button.setEnabled(true);</span>
+<span class="fc" id="L585">                }</span>
+<span class="fc" id="L586">        ) {</span>
+            @Override
+            public java.util.Map&lt;String, String&gt; getHeaders() {
+<span class="fc" id="L589">                java.util.Map&lt;String, String&gt; headers =</span>
+                        new java.util.HashMap&lt;&gt;();
+
+<span class="fc" id="L592">                String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE)</span>
+<span class="fc" id="L593">                        .getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="pc bpc" id="L595" title="1 of 2 branches missed.">                if (!token.isEmpty()) {</span>
+<span class="fc" id="L596">                    headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+                }
+
+<span class="fc" id="L599">                return headers;</span>
+            }
+        };
+
+<span class="fc" id="L603">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="fc" id="L604">                .addToRequestQueue(getRequest);</span>
+<span class="fc" id="L605">    }</span>
+}
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

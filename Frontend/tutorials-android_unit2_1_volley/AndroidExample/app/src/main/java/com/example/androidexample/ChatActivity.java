@@ -67,6 +67,7 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
 
         /* initialize UI elements */
         sendBtn = (Button) findViewById(R.id.send_chat_button);
+        sendBtn.setEnabled(false);
         backMainBtn = (Button) findViewById(R.id.chat_back_button);
         msgEtx = (EditText) findViewById(R.id.chat_input);
         messages = (LinearLayout) findViewById(R.id.messages);
@@ -162,6 +163,10 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
     @Override
     public void onWebSocketOpen(ServerHandshake handshakedata) {
         Log.d("ChatWebSocket", "Connected to chat " + conversationId);
+
+        runOnUiThread(() -> {
+            sendBtn.setEnabled(true);
+        });
     }
 
     @Override

@@ -1,0 +1,477 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChatMainActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample</a> &gt; <span class="el_source">ChatMainActivity.java</span></div><h1>ChatMainActivity.java</h1><pre class="source lang-java linenums">package com.example.androidexample;
+
+import static android.view.View.TEXT_ALIGNMENT_CENTER;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.Gravity;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Button;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.StringRequest;
+import com.android.volley.toolbox.Volley;
+import com.google.android.material.textfield.TextInputEditText;
+import com.example.androidexample.admin.AdminActivity;
+import android.graphics.drawable.GradientDrawable;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Allows users to search for past chats, create new chats, and
+ * search for users to create new chats with
+ * @author Jessica Kabat
+ */
+<span class="nc" id="L41">public class ChatMainActivity extends AppCompatActivity {</span>
+
+    private Button home_button;
+
+    private Button search_button;
+
+    private LinearLayout user_list;
+
+    private ConstraintLayout background;
+
+    private TextView title;
+
+    private TextInputEditText new_user;
+
+    private String token;
+<span class="nc" id="L56">    private int myUserId = -1;</span>
+
+    private String myUsername;
+<span class="nc" id="L59">    private String baseURL = &quot;http://coms-3090-044.class.las.iastate.edu:8080&quot;;</span>
+
+    /**
+     * Creates screen and initializes UI elements
+     * @param savedInstanceState
+     */
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L67">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L68">        setContentView(R.layout.main_chat_activity);</span>
+
+        //jwt stuff
+<span class="nc" id="L71">        android.content.SharedPreferences prefs =</span>
+<span class="nc" id="L72">                getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE);</span>
+
+<span class="nc" id="L74">        token = prefs.getString(&quot;jwt&quot;, null);</span>
+<span class="nc" id="L75">        myUsername = prefs.getString(&quot;username&quot;, null);</span>
+
+        /* initialize UI elements */
+<span class="nc" id="L78">        home_button = findViewById(R.id.main_chat_home);</span>
+<span class="nc" id="L79">        search_button = findViewById(R.id.search_user);</span>
+<span class="nc" id="L80">        user_list = findViewById(R.id.chat_user_list);</span>
+<span class="nc" id="L81">        background = findViewById(R.id.main_chat_background);</span>
+<span class="nc" id="L82">        title = findViewById(R.id.chat_title);</span>
+<span class="nc" id="L83">        new_user = findViewById(R.id.find_user_input);</span>
+
+<span class="nc" id="L85">        background.setBackgroundColor(Color.rgb(150, 170, 160));</span>
+
+<span class="nc" id="L87">        title.setTextSize(30);</span>
+<span class="nc" id="L88">        title.setTextColor(Color.rgb(255, 247, 235));</span>
+<span class="nc" id="L89">        title.setTypeface(null, android.graphics.Typeface.BOLD);</span>
+<span class="nc" id="L90">        title.setGravity(Gravity.CENTER);</span>
+
+<span class="nc" id="L92">        home_button.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L93">        home_button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(55, 95, 79)));</span>
+        /* home button listener */
+<span class="nc" id="L95">        home_button.setOnClickListener(view -&gt; {</span>
+<span class="nc" id="L96">            boolean fromAdmin = getIntent().getBooleanExtra(&quot;fromAdmin&quot;, false);</span>
+
+            Intent intent;
+
+<span class="nc bnc" id="L100" title="All 2 branches missed.">            if (fromAdmin) {</span>
+<span class="nc" id="L101">                intent = new Intent(this, AdminActivity.class);</span>
+            } else {
+<span class="nc" id="L103">                intent = new Intent(this, HomeActivity.class);</span>
+            }
+
+<span class="nc" id="L106">            startActivity(intent);</span>
+<span class="nc" id="L107">            finish();</span>
+<span class="nc" id="L108">        });</span>
+
+        /* search button listener */
+<span class="nc" id="L111">        search_button.setOnClickListener(view -&gt; {</span>
+<span class="nc" id="L112">            String username = new_user.getText().toString().trim();</span>
+
+<span class="nc bnc" id="L114" title="All 2 branches missed.">            if (username.isEmpty()) {</span>
+<span class="nc" id="L115">                new_user.setError(&quot;Enter a username&quot;);</span>
+<span class="nc" id="L116">                return;</span>
+            }
+
+<span class="nc bnc" id="L119" title="All 4 branches missed.">            if (token == null || token.isEmpty()) {</span>
+<span class="nc" id="L120">                new_user.setError(&quot;Please log in again&quot;);</span>
+<span class="nc" id="L121">                return;</span>
+            }
+
+<span class="nc bnc" id="L124" title="All 2 branches missed.">            if (myUserId == -1) {</span>
+<span class="nc" id="L125">                new_user.setError(&quot;Account is still loading&quot;);</span>
+<span class="nc" id="L126">                return;</span>
+            }
+
+<span class="nc bnc" id="L129" title="All 2 branches missed.">            if (username.equalsIgnoreCase(myUsername)) {</span>
+<span class="nc" id="L130">                new_user.setError(&quot;You cannot chat with yourself&quot;);</span>
+<span class="nc" id="L131">                return;</span>
+            }
+<span class="nc" id="L133">            Log.d(&quot;CHAT_SEARCH&quot;, &quot;Opening conversation with: &quot; + username);</span>
+<span class="nc" id="L134">            openConversation(username);</span>
+<span class="nc" id="L135">        });</span>
+
+<span class="nc bnc" id="L137" title="All 4 branches missed.">        if (token == null || token.isEmpty()) {</span>
+<span class="nc" id="L138">            Log.e(&quot;ChatMain&quot;, &quot;No saved JWT. Please log in.&quot;);</span>
+<span class="nc" id="L139">            return;</span>
+        }
+
+<span class="nc" id="L142">        getMyAccount();</span>
+<span class="nc" id="L143">    }</span>
+
+    /**
+     * Adds JWT to authenticated REST requests
+     * @return headers
+     */
+    // Adds the JWT to authenticated REST requests.
+    private Map&lt;String, String&gt; getAuthHeaders() {
+<span class="nc" id="L151">        Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L152">        headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="nc" id="L153">        return headers;</span>
+    }
+
+    /**
+     * finds the user's account using jwt
+     */
+    private void getMyAccount() {
+<span class="nc" id="L160">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                baseURL + &quot;/account&quot;,
+                null,
+                response -&gt; {
+                    try {
+<span class="nc" id="L166">                        Log.d(&quot;MyAccount&quot;, response.toString());</span>
+
+<span class="nc" id="L168">                        JSONObject account = response;</span>
+
+<span class="nc bnc" id="L170" title="All 2 branches missed.">                        if (response.has(&quot;data&quot;)</span>
+<span class="nc bnc" id="L171" title="All 2 branches missed.">                                &amp;&amp; response.optJSONObject(&quot;data&quot;) != null) {</span>
+<span class="nc" id="L172">                            account = response.getJSONObject(&quot;data&quot;);</span>
+                        }
+
+<span class="nc" id="L175">                        myUserId = account.optInt(&quot;id&quot;, -1);</span>
+
+<span class="nc bnc" id="L177" title="All 2 branches missed.">                        if (myUserId == -1) {</span>
+<span class="nc" id="L178">                            Log.e(&quot;MyAccount&quot;,</span>
+                                    &quot;Account ID not found in response&quot;);
+<span class="nc" id="L180">                            return;</span>
+                        }
+
+                        // Load past chats after the account ID is known.
+<span class="nc" id="L184">                        getConversations();</span>
+
+                        //check if admin selected a user to chat with - This if statement was added by Brook
+<span class="nc" id="L187">                        String selectedUsername = getIntent().getStringExtra(&quot;chatUsername&quot;);</span>
+<span class="nc bnc" id="L188" title="All 4 branches missed.">                        if (selectedUsername != null &amp;&amp; !selectedUsername.isEmpty()) {</span>
+                            //prevent opening the same chat again
+<span class="nc" id="L190">                            getIntent().removeExtra(&quot;chatUsername&quot;);</span>
+                            //start or open conversation with selected user
+<span class="nc" id="L192">                            openConversation(selectedUsername);</span>
+                        }
+
+<span class="nc" id="L195">                    } catch (JSONException e) {</span>
+<span class="nc" id="L196">                        Log.e(&quot;MyAccount&quot;, &quot;Could not parse account&quot;, e);</span>
+<span class="nc" id="L197">                    }</span>
+<span class="nc" id="L198">                },</span>
+<span class="nc" id="L199">                error -&gt; Log.e(&quot;MyAccount&quot;,</span>
+                        &quot;Account request failed&quot;, error)
+<span class="nc" id="L201">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L204">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L208">        Volley.newRequestQueue(this).add(request);</span>
+<span class="nc" id="L209">    }</span>
+
+    /**
+     * gets all of user's historic conversations
+     */
+    private void getConversations() {
+<span class="nc" id="L215">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                baseURL + &quot;/chats&quot;,
+                null,
+                response -&gt; {
+                    try {
+<span class="nc" id="L221">                        Log.d(&quot;Chats&quot;, response.toString());</span>
+
+<span class="nc" id="L223">                        JSONArray chats = response.optJSONArray(&quot;chats&quot;);</span>
+
+<span class="nc bnc" id="L225" title="All 2 branches missed.">                        if (chats == null) {</span>
+<span class="nc" id="L226">                            chats = response.optJSONArray(&quot;conversations&quot;);</span>
+                        }
+
+<span class="nc bnc" id="L229" title="All 2 branches missed.">                        if (chats == null) {</span>
+<span class="nc" id="L230">                            JSONObject data =</span>
+<span class="nc" id="L231">                                    response.optJSONObject(&quot;data&quot;);</span>
+
+<span class="nc bnc" id="L233" title="All 2 branches missed.">                            if (data != null) {</span>
+<span class="nc" id="L234">                                chats = data.optJSONArray(&quot;chats&quot;);</span>
+                            } else {
+<span class="nc" id="L236">                                chats = response.optJSONArray(&quot;data&quot;);</span>
+                            }
+                        }
+
+<span class="nc bnc" id="L240" title="All 2 branches missed.">                        if (chats == null) {</span>
+<span class="nc" id="L241">                            Log.e(&quot;Chats&quot;,</span>
+                                    &quot;Could not find chat array in response&quot;);
+<span class="nc" id="L243">                            return;</span>
+                        }
+
+<span class="nc" id="L246">                        user_list.removeAllViews();</span>
+
+<span class="nc bnc" id="L248" title="All 2 branches missed.">                        for (int i = 0; i &lt; chats.length(); i++) {</span>
+<span class="nc" id="L249">                            JSONObject chat = chats.getJSONObject(i);</span>
+
+<span class="nc" id="L251">                            int chatId = chat.optInt(</span>
+<span class="nc" id="L252">                                    &quot;id&quot;, chat.optInt(&quot;chatId&quot;, -1));</span>
+
+<span class="nc" id="L254">                            String username =</span>
+<span class="nc" id="L255">                                    chat.optString(&quot;otherUsername&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L257">                            int otherUserId =</span>
+<span class="nc" id="L258">                                    chat.optInt(&quot;otherUserId&quot;, -1);</span>
+
+<span class="nc" id="L260">                            String lastMessage =</span>
+<span class="nc" id="L261">                                    chat.optString(&quot;lastMessage&quot;, &quot;&quot;);</span>
+
+<span class="nc bnc" id="L263" title="All 4 branches missed.">                            if (chatId == -1 || username.isEmpty()) {</span>
+                                // The response may use a different schema.
+<span class="nc" id="L265">                                Log.w(&quot;Chats&quot;,</span>
+                                        &quot;Skipping chat with missing fields: &quot;
+                                                + chat);
+<span class="nc" id="L268">                                continue;</span>
+                            }
+
+<span class="nc" id="L271">                            addPastChat(</span>
+                                    username, lastMessage,
+                                    chatId, otherUserId);
+                        }
+
+<span class="nc" id="L276">                    } catch (JSONException e) {</span>
+<span class="nc" id="L277">                        Log.e(&quot;Chats&quot;, &quot;Could not parse chats&quot;, e);</span>
+<span class="nc" id="L278">                    }</span>
+<span class="nc" id="L279">                },</span>
+<span class="nc" id="L280">                error -&gt; Log.e(&quot;Chats&quot;, &quot;GET /chats failed&quot;, error)</span>
+<span class="nc" id="L281">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L284">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L288">        Volley.newRequestQueue(this).add(request);</span>
+<span class="nc" id="L289">    }</span>
+
+    /**
+     * starts a chat with an already existing conversation
+     * @param username - of another user
+     */
+    private void openConversation(String username) {
+<span class="nc" id="L296">        Log.d(&quot;CHAT_SEARCH&quot;, &quot;openConversation called&quot;);</span>
+
+<span class="nc" id="L298">        String url = baseURL + &quot;/chats/direct&quot;;</span>
+
+<span class="nc" id="L300">        JSONObject body = new JSONObject();</span>
+
+        try {
+<span class="nc" id="L303">            body.put(&quot;username&quot;, username);</span>
+<span class="nc" id="L304">        } catch (JSONException e) {</span>
+<span class="nc" id="L305">            Log.e(&quot;Conversation&quot;, &quot;Could not create request&quot;, e);</span>
+<span class="nc" id="L306">            return;</span>
+<span class="nc" id="L307">        }</span>
+
+<span class="nc" id="L309">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.POST,
+                url,
+                body,
+                response -&gt; {
+<span class="nc" id="L314">                    Log.d(&quot;Conversation&quot;, response.toString());</span>
+
+                    // The chat information is inside &quot;data&quot;.
+<span class="nc" id="L317">                    JSONObject data = response.optJSONObject(&quot;data&quot;);</span>
+
+<span class="nc bnc" id="L319" title="All 2 branches missed.">                    if (data == null) {</span>
+<span class="nc" id="L320">                        Log.e(&quot;Conversation&quot;, &quot;Chat data missing from response&quot;);</span>
+<span class="nc" id="L321">                        return;</span>
+                    }
+
+<span class="nc" id="L324">                    int chatId = data.optInt(&quot;id&quot;, -1);</span>
+
+<span class="nc bnc" id="L326" title="All 2 branches missed.">                    if (chatId == -1) {</span>
+<span class="nc" id="L327">                        Log.e(&quot;Conversation&quot;, &quot;Chat ID missing from response&quot;);</span>
+<span class="nc" id="L328">                        return;</span>
+                    }
+
+                    // The response gives usernames, not numeric user IDs.
+<span class="nc" id="L332">                    int otherUserId = -1;</span>
+<span class="nc" id="L333">                    String returnedUsername = username;</span>
+
+                    // Add the conversation to the list after success.
+<span class="nc" id="L336">                    addPastChat(returnedUsername, &quot;&quot;, chatId, otherUserId);</span>
+
+                    // Open the chat screen.
+<span class="nc" id="L339">                    Intent intent = new Intent(</span>
+                            ChatMainActivity.this, ChatActivity.class);
+
+<span class="nc" id="L342">                    intent.putExtra(&quot;conversationId&quot;, chatId);</span>
+<span class="nc" id="L343">                    intent.putExtra(&quot;myUserId&quot;, myUserId);</span>
+<span class="nc" id="L344">                    intent.putExtra(&quot;otherUserId&quot;, otherUserId);</span>
+<span class="nc" id="L345">                    intent.putExtra(&quot;username&quot;, returnedUsername);</span>
+<span class="nc" id="L346">                    intent.putExtra(&quot;token&quot;, token);</span>
+<span class="nc" id="L347">                    intent.putExtra(&quot;fromAdmin&quot;, getIntent().getBooleanExtra(&quot;fromAdmin&quot;, false));</span>
+
+<span class="nc" id="L349">                    startActivity(intent);</span>
+<span class="nc" id="L350">                },</span>
+                error -&gt; {
+<span class="nc bnc" id="L352" title="All 2 branches missed.">                    if (error.networkResponse != null) {</span>
+<span class="nc" id="L353">                        int statusCode = error.networkResponse.statusCode;</span>
+<span class="nc" id="L354">                        String responseBody = &quot;&quot;;</span>
+
+<span class="nc bnc" id="L356" title="All 2 branches missed.">                        if (error.networkResponse.data != null) {</span>
+<span class="nc" id="L357">                            responseBody = new String(</span>
+                                    error.networkResponse.data,
+                                    java.nio.charset.StandardCharsets.UTF_8
+                            );
+                        }
+
+<span class="nc" id="L363">                        Log.e(&quot;Conversation&quot;, &quot;Status: &quot; + statusCode);</span>
+<span class="nc" id="L364">                        Log.e(&quot;Conversation&quot;, &quot;Response: &quot; + responseBody);</span>
+<span class="nc" id="L365">                    } else {</span>
+<span class="nc" id="L366">                        Log.e(&quot;Conversation&quot;, &quot;Network error&quot;, error);</span>
+                    }
+<span class="nc" id="L368">                }</span>
+<span class="nc" id="L369">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L372">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L376">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L377">                .addToRequestQueue(request);</span>
+<span class="nc" id="L378">    }</span>
+
+
+    /**
+     * displays existing chats
+     * @param username
+     * @param lastMessage
+     * @param chatId
+     * @param otherUserId
+     */
+    private void addPastChat(
+            String username,
+            String lastMessage,
+            int chatId,
+            int otherUserId) {
+
+        // Prevent duplicate rows for the same chat.
+<span class="nc bnc" id="L395" title="All 2 branches missed.">        for (int i = 0; i &lt; user_list.getChildCount(); i++) {</span>
+<span class="nc" id="L396">            android.view.View child = user_list.getChildAt(i);</span>
+<span class="nc" id="L397">            Object existingId = child.getTag();</span>
+
+<span class="nc bnc" id="L399" title="All 2 branches missed.">            if (existingId != null</span>
+<span class="nc bnc" id="L400" title="All 2 branches missed.">                    &amp;&amp; existingId.toString().equals(String.valueOf(chatId))) {</span>
+<span class="nc" id="L401">                return;</span>
+            }
+        }
+
+        //replaced by brook to improve UI
+<span class="nc" id="L406">        LinearLayout row = new LinearLayout(this);</span>
+<span class="nc" id="L407">        row.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L408">        row.setPadding(dp(18), dp(14), dp(18), dp(14));</span>
+<span class="nc" id="L409">        row.setTag(chatId);</span>
+        //rounded cream card
+<span class="nc" id="L411">        row.setBackground(roundedBackground(Color.rgb(255, 247, 235), 18));</span>
+
+<span class="nc" id="L413">        TextView nameView = new TextView(this);</span>
+<span class="nc" id="L414">        nameView.setText(username);</span>
+<span class="nc" id="L415">        nameView.setTextSize(18);</span>
+<span class="nc" id="L416">        nameView.setTypeface(null, android.graphics.Typeface.BOLD);</span>
+<span class="nc" id="L417">        nameView.setTextColor(Color.rgb(55, 95, 79));</span>
+
+<span class="nc" id="L419">        TextView lastMessageView = new TextView(this);</span>
+<span class="nc" id="L420">        lastMessageView.setText(lastMessage);</span>
+<span class="nc" id="L421">        lastMessageView.setTextSize(14);</span>
+<span class="nc" id="L422">        lastMessageView.setTextColor(Color.DKGRAY); //brook</span>
+<span class="nc" id="L423">        lastMessageView.setPadding(0, dp(5), 0, 0); //brook</span>
+
+<span class="nc" id="L425">        row.addView(nameView);</span>
+<span class="nc" id="L426">        row.addView(lastMessageView);</span>
+
+<span class="nc" id="L428">        LinearLayout.LayoutParams params =</span>
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+
+<span class="nc" id="L433">        params.setMargins(0, 4, 0, 4);</span>
+<span class="nc" id="L434">        row.setLayoutParams(params);</span>
+
+<span class="nc" id="L436">        row.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L437">            Intent intent = new Intent(</span>
+                    ChatMainActivity.this, ChatActivity.class);
+
+<span class="nc" id="L440">            intent.putExtra(&quot;conversationId&quot;, chatId);</span>
+<span class="nc" id="L441">            intent.putExtra(&quot;myUserId&quot;, myUserId);</span>
+<span class="nc" id="L442">            intent.putExtra(&quot;otherUserId&quot;, otherUserId);</span>
+<span class="nc" id="L443">            intent.putExtra(&quot;username&quot;, username);</span>
+<span class="nc" id="L444">            intent.putExtra(&quot;token&quot;, token);</span>
+<span class="nc" id="L445">            intent.putExtra(&quot;fromAdmin&quot;, getIntent().getBooleanExtra(&quot;fromAdmin&quot;, false));</span>
+
+<span class="nc" id="L447">            startActivity(intent);</span>
+<span class="nc" id="L448">        });</span>
+
+<span class="nc" id="L450">        user_list.addView(row);</span>
+<span class="nc" id="L451">    }</span>
+
+    /**
+     * refreshes past chats when returning from a conversation
+     */
+    @Override
+    protected void onResume() {
+<span class="nc" id="L458">        super.onResume();</span>
+
+        // Refresh past chats when returning from a conversation.
+<span class="nc bnc" id="L461" title="All 4 branches missed.">        if (token != null &amp;&amp; myUserId != -1) {</span>
+<span class="nc" id="L462">            getConversations();</span>
+        }
+<span class="nc" id="L464">    }</span>
+
+    //added by brook to help the UI
+    private int dp(int value) {
+<span class="nc" id="L468">        return (int) (value * getResources().getDisplayMetrics().density);</span>
+    }
+    private GradientDrawable roundedBackground(int color, int radius) {
+<span class="nc" id="L471">        GradientDrawable drawable = new GradientDrawable();</span>
+<span class="nc" id="L472">        drawable.setColor(color);</span>
+<span class="nc" id="L473">        drawable.setCornerRadius(dp(radius));</span>
+<span class="nc" id="L474">        return drawable;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

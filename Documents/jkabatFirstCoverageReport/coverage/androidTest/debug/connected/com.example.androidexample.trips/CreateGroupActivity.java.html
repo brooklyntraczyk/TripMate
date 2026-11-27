@@ -1,0 +1,426 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CreateGroupActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.trips</a> &gt; <span class="el_source">CreateGroupActivity.java</span></div><h1>CreateGroupActivity.java</h1><pre class="source lang-java linenums">
+package com.example.androidexample.trips;
+
+import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.text.InputType;
+import android.util.Log;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import java.security.SecureRandom;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.example.androidexample.VolleySingleton;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Activity that allows users to create a new TripMate group.
+ * Users can enter a group name, set the maximum number of members,
+ * and choose whether the group is private.
+ * Sends group information to the backend using a POST request.
+ *
+ * @author Brooklyn Traczyk
+ */
+<span class="nc" id="L41">public class CreateGroupActivity extends AppCompatActivity {</span>
+
+    private EditText groupNameInput;
+    private EditText maxMembersInput;
+    private CheckBox privateCheckBox;
+    private EditText inviteCodeInput;
+    private TextView statusText;
+    private Button createButton;
+
+    //app colors
+<span class="nc" id="L51">    private final int green = Color.rgb(55, 95, 79);</span>
+<span class="nc" id="L52">    private final int background = Color.rgb(150, 170, 160);</span>
+<span class="nc" id="L53">    private final int cream = Color.rgb(255, 247, 235);</span>
+<span class="nc" id="L54">    private final int orange = Color.rgb(255, 157, 27);</span>
+
+    private static final String CODE_CHARACTERS = &quot;ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&quot;;
+<span class="nc" id="L57">    private final SecureRandom random = new SecureRandom();</span>
+
+    private static final String GROUP_URL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/group&quot;;
+
+    /**
+     * Creates a rounded background for UI elements.
+     *
+     * @param color the background color
+     * @param radius the corner radius
+     * @return a GradientDrawable with the specified color and radius
+     */
+    private GradientDrawable roundedBackground(int color, int radius) {
+<span class="nc" id="L69">        GradientDrawable drawable = new GradientDrawable();</span>
+<span class="nc" id="L70">        drawable.setColor(color);</span>
+<span class="nc" id="L71">        drawable.setCornerRadius(radius);</span>
+<span class="nc" id="L72">        return drawable;</span>
+    }
+
+    /**
+     * Applies consistent styling to an input field.
+     * Sets the text color, background, padding, and margins.
+     *
+     * @param input the EditText field to style
+     */
+    private void styleInput(EditText input) {
+<span class="nc" id="L82">        input.setTextColor(green);</span>
+<span class="nc" id="L83">        input.setHintTextColor(Color.rgb(105, 115, 105));</span>
+<span class="nc" id="L84">        input.setBackground(roundedBackground(cream, 20));</span>
+<span class="nc" id="L85">        input.setPadding(25, 20, 25, 20);</span>
+
+<span class="nc" id="L87">        LinearLayout.LayoutParams params =</span>
+                new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+
+<span class="nc" id="L90">        params.setMargins(0, 0, 0, 20);</span>
+<span class="nc" id="L91">        input.setLayoutParams(params);</span>
+<span class="nc" id="L92">    }</span>
+
+    /**
+     * Initializes the Create Group screen and its UI components.
+     * Creates input fields for group name, maximum members, and privacy.
+     * Sets up buttons for creating a group or canceling the operation.
+     * Validates user input before sending a group creation request.
+     *
+     * @param savedInstanceState the previously saved activity state, or null if the activity is newly created
+     */
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L104">        super.onCreate(savedInstanceState);</span>
+
+        //scroll view
+<span class="nc" id="L107">        ScrollView scrollView = new ScrollView(this);</span>
+<span class="nc" id="L108">        scrollView.setBackgroundColor(background);</span>
+
+        //main layout
+<span class="nc" id="L111">        LinearLayout mainLayout = new LinearLayout(this);</span>
+<span class="nc" id="L112">        mainLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L113">        mainLayout.setPadding(40, 50, 40, 50);</span>
+
+        //title
+<span class="nc" id="L116">        TextView title = new TextView(this);</span>
+<span class="nc" id="L117">        title.setText(&quot;Create Group&quot;);</span>
+<span class="nc" id="L118">        title.setTextSize(32);</span>
+<span class="nc" id="L119">        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L120">        title.setTextColor(green);</span>
+<span class="nc" id="L121">        title.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L122">        title.setPadding(0, 0, 0, 40);</span>
+
+        //group name
+<span class="nc" id="L125">        groupNameInput = new EditText(this);</span>
+<span class="nc" id="L126">        groupNameInput.setHint(&quot;Group Name&quot;);</span>
+<span class="nc" id="L127">        groupNameInput.setTextSize(18);</span>
+<span class="nc" id="L128">        groupNameInput.setSingleLine(true);</span>
+<span class="nc" id="L129">        styleInput(groupNameInput);</span>
+
+        //maximum members
+<span class="nc" id="L132">        maxMembersInput = new EditText(this);</span>
+<span class="nc" id="L133">        maxMembersInput.setHint(&quot;Maximum Members&quot;);</span>
+<span class="nc" id="L134">        maxMembersInput.setTextSize(18);</span>
+<span class="nc" id="L135">        maxMembersInput.setSingleLine(true);</span>
+<span class="nc" id="L136">        maxMembersInput.setInputType(InputType.TYPE_CLASS_NUMBER);</span>
+<span class="nc" id="L137">        styleInput(maxMembersInput);</span>
+
+        //invite code
+<span class="nc" id="L140">        inviteCodeInput = new EditText(this);</span>
+<span class="nc" id="L141">        inviteCodeInput.setHint(&quot;Invite Code&quot;);</span>
+<span class="nc" id="L142">        inviteCodeInput.setTextSize(18);</span>
+<span class="nc" id="L143">        inviteCodeInput.setSingleLine(true);</span>
+<span class="nc" id="L144">        styleInput(inviteCodeInput);</span>
+        //generate invite code button
+<span class="nc" id="L146">        Button generateCodeButton = new Button(this);</span>
+<span class="nc" id="L147">        generateCodeButton.setText(&quot;GENERATE CODE&quot;);</span>
+<span class="nc" id="L148">        generateCodeButton.setTextSize(15);</span>
+<span class="nc" id="L149">        generateCodeButton.setTextColor(cream);</span>
+<span class="nc" id="L150">        generateCodeButton.setBackground(roundedBackground(green, 20));</span>
+<span class="nc" id="L151">        generateCodeButton.setBackgroundTintList(null);</span>
+<span class="nc" id="L152">        generateCodeButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L153">            String code = generateInviteCode();</span>
+<span class="nc" id="L154">            inviteCodeInput.setText(code);</span>
+<span class="nc" id="L155">        });</span>
+
+        //private group checkbox
+<span class="nc" id="L158">        privateCheckBox = new CheckBox(this);</span>
+<span class="nc" id="L159">        privateCheckBox.setText(&quot;Private Group&quot;);</span>
+<span class="nc" id="L160">        privateCheckBox.setTextSize(18);</span>
+<span class="nc" id="L161">        privateCheckBox.setTextColor(green);</span>
+<span class="nc" id="L162">        privateCheckBox.setButtonTintList(ColorStateList.valueOf(green));</span>
+<span class="nc" id="L163">        privateCheckBox.setPadding(0, 5, 0, 20);</span>
+
+        //invite code information
+<span class="nc" id="L166">        TextView inviteCodeInfo = new TextView(this);</span>
+<span class="nc" id="L167">        inviteCodeInfo.setText(&quot;A group invite code will be generated when the group is created.&quot;);</span>
+<span class="nc" id="L168">        inviteCodeInfo.setTextSize(14);</span>
+<span class="nc" id="L169">        inviteCodeInfo.setTextColor(green);</span>
+<span class="nc" id="L170">        inviteCodeInfo.setPadding(0, 0, 0, 25);</span>
+
+        //create group button
+<span class="nc" id="L173">        createButton = new Button(this);</span>
+<span class="nc" id="L174">        createButton.setText(&quot;CREATE GROUP&quot;);</span>
+<span class="nc" id="L175">        createButton.setTextSize(18);</span>
+<span class="nc" id="L176">        createButton.setTextColor(green);</span>
+<span class="nc" id="L177">        createButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L178">        createButton.setBackground(roundedBackground(orange, 50));</span>
+<span class="nc" id="L179">        createButton.setBackgroundTintList(null);</span>
+
+        //cancel button
+<span class="nc" id="L182">        Button cancelButton = new Button(this);</span>
+<span class="nc" id="L183">        cancelButton.setText(&quot;CANCEL&quot;);</span>
+<span class="nc" id="L184">        cancelButton.setTextSize(18);</span>
+<span class="nc" id="L185">        cancelButton.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L186">        cancelButton.setBackground(roundedBackground(green, 50));</span>
+<span class="nc" id="L187">        cancelButton.setBackgroundTintList(null);</span>
+
+<span class="nc" id="L189">        LinearLayout.LayoutParams cancelParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);</span>
+<span class="nc" id="L190">        cancelParams.setMargins(0, 40, 0, 0);</span>
+
+        //status text
+<span class="nc" id="L193">        statusText = new TextView(this);</span>
+<span class="nc" id="L194">        statusText.setText(&quot;&quot;);</span>
+<span class="nc" id="L195">        statusText.setTextSize(16);</span>
+<span class="nc" id="L196">        statusText.setTextColor(green);</span>
+<span class="nc" id="L197">        statusText.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L198">        statusText.setPadding(0, 25, 0, 0);</span>
+
+        //add everything
+<span class="nc" id="L201">        mainLayout.addView(title);</span>
+<span class="nc" id="L202">        mainLayout.addView(groupNameInput);</span>
+<span class="nc" id="L203">        mainLayout.addView(maxMembersInput);</span>
+<span class="nc" id="L204">        mainLayout.addView(inviteCodeInput);</span>
+<span class="nc" id="L205">        mainLayout.addView(generateCodeButton);</span>
+<span class="nc" id="L206">        mainLayout.addView(privateCheckBox);</span>
+<span class="nc" id="L207">        mainLayout.addView(createButton);</span>
+<span class="nc" id="L208">        mainLayout.addView(cancelButton, cancelParams);</span>
+<span class="nc" id="L209">        mainLayout.addView(statusText);</span>
+
+<span class="nc" id="L211">        scrollView.addView(mainLayout);</span>
+<span class="nc" id="L212">        setContentView(scrollView);</span>
+
+        //create group
+<span class="nc" id="L215">        createButton.setOnClickListener(v -&gt; {</span>
+
+<span class="nc" id="L217">            String groupName = groupNameInput.getText().toString().trim();</span>
+<span class="nc" id="L218">            String maxText = maxMembersInput.getText().toString().trim();</span>
+
+<span class="nc bnc" id="L220" title="All 2 branches missed.">            if (groupName.isEmpty()) {</span>
+<span class="nc" id="L221">                statusText.setText(&quot;Enter a group name.&quot;);</span>
+<span class="nc" id="L222">                return;</span>
+            }
+
+<span class="nc bnc" id="L225" title="All 2 branches missed.">            if (maxText.isEmpty()) {</span>
+<span class="nc" id="L226">                statusText.setText(&quot;Enter the maximum number of members.&quot;);</span>
+<span class="nc" id="L227">                return;</span>
+            }
+            int maxMembers;
+
+<span class="nc" id="L231">            String inviteCode = inviteCodeInput.getText().toString().trim();</span>
+<span class="nc bnc" id="L232" title="All 2 branches missed.">            if (inviteCode.isEmpty()) {</span>
+<span class="nc" id="L233">                statusText.setText(&quot;Enter an invite code.&quot;);</span>
+<span class="nc" id="L234">                return;</span>
+            }
+
+            try {
+<span class="nc" id="L238">                maxMembers = Integer.parseInt(maxText);</span>
+<span class="nc" id="L239">            } catch (NumberFormatException e) {</span>
+<span class="nc" id="L240">                statusText.setText(&quot;Enter a valid number.&quot;);</span>
+<span class="nc" id="L241">                return;</span>
+<span class="nc" id="L242">            }</span>
+
+<span class="nc bnc" id="L244" title="All 2 branches missed.">            if (maxMembers &lt; 1) {</span>
+<span class="nc" id="L245">                statusText.setText(&quot;Maximum members must be at least 1.&quot;);</span>
+<span class="nc" id="L246">                return;</span>
+            }
+
+<span class="nc" id="L249">            makeCreateGroupReq(groupName, maxMembers);</span>
+<span class="nc" id="L250">        });</span>
+
+        //cancel
+<span class="nc" id="L253">        cancelButton.setOnClickListener(v -&gt; finish());</span>
+<span class="nc" id="L254">    }</span>
+
+    /**
+     * Sends a POST request to the backend to create a new group.
+     * Includes the group name, maximum members, privacy setting,
+     * and the user's JWT token for authentication.
+     * Handles successful creation and displays error messages if needed.
+     *
+     * @param groupName the name of the group being created
+     * @param maxMembers the maximum number of members allowed in the group
+     */
+    private void makeCreateGroupReq(String groupName, int maxMembers) {
+
+<span class="nc" id="L267">        String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE)</span>
+<span class="nc" id="L268">                .getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="nc bnc" id="L270" title="All 2 branches missed.">        if (token.isEmpty()) {</span>
+<span class="nc" id="L271">            statusText.setText(&quot;Please log in again.&quot;);</span>
+<span class="nc" id="L272">            return;</span>
+        }
+
+        try {
+<span class="nc" id="L276">            JSONObject body = new JSONObject();</span>
+
+<span class="nc" id="L278">            body.put(&quot;groupName&quot;, groupName);</span>
+<span class="nc" id="L279">            body.put(&quot;numOfMembers&quot;, 1);</span>
+<span class="nc" id="L280">            body.put(&quot;maxMembers&quot;, maxMembers);</span>
+<span class="nc" id="L281">            body.put(&quot;status&quot;, &quot;PLANNING&quot;);</span>
+<span class="nc" id="L282">            body.put(&quot;private&quot;, privateCheckBox.isChecked());</span>
+<span class="nc" id="L283">            body.put(&quot;inviteCode&quot;, inviteCodeInput.getText().toString().trim());</span>
+
+<span class="nc" id="L285">            Log.d(&quot;CREATE_GROUP&quot;, &quot;Request body: &quot; + body.toString());</span>
+
+<span class="nc" id="L287">            createButton.setEnabled(false);</span>
+<span class="nc" id="L288">            statusText.setText(&quot;Creating group...&quot;);</span>
+
+<span class="nc" id="L290">            JsonObjectRequest request = new JsonObjectRequest(</span>
+                    Request.Method.POST,
+                    GROUP_URL,
+                    body,
+//response body changed to create chat
+                    response -&gt; {
+<span class="nc" id="L296">                        Log.d(&quot;CREATE_GROUP&quot;, &quot;POST response: &quot; + response);</span>
+
+<span class="nc" id="L298">                        long groupId = response.optLong(&quot;data&quot;, -1);</span>
+
+<span class="nc bnc" id="L300" title="All 2 branches missed.">                        if (groupId == -1) {</span>
+<span class="nc" id="L301">                            statusText.setText(&quot;Group created, but could not find its ID.&quot;);</span>
+<span class="nc" id="L302">                            Log.e(&quot;CREATE_GROUP&quot;, &quot;Could not find group ID: &quot; + response);</span>
+<span class="nc" id="L303">                            return;</span>
+                        }
+
+<span class="nc" id="L306">                        statusText.setText(&quot;Group created! Setting up chat...&quot;);</span>
+
+<span class="nc" id="L308">                        createGroupChat(groupId, token);</span>
+<span class="nc" id="L309">                    },</span>
+
+                    error -&gt; {
+<span class="nc" id="L312">                        createButton.setEnabled(true);</span>
+
+<span class="nc bnc" id="L314" title="All 2 branches missed.">                        if (error.networkResponse != null) {</span>
+<span class="nc" id="L315">                            int code = error.networkResponse.statusCode;</span>
+<span class="nc" id="L316">                            statusText.setText(&quot;Create group failed: &quot; + code);</span>
+<span class="nc" id="L317">                            Log.e(&quot;CREATE_GROUP&quot;, &quot;POST failed: &quot; + code);</span>
+<span class="nc" id="L318">                        }</span>
+                        else {
+<span class="nc" id="L320">                            statusText.setText(&quot;Could not connect to server.&quot;);</span>
+<span class="nc" id="L321">                            Log.e(&quot;CREATE_GROUP&quot;, &quot;Network error&quot;, error);</span>
+                        }
+<span class="nc" id="L323">                    }</span>
+<span class="nc" id="L324">            ) {</span>
+                /**
+                 * Creates the HTTP headers for the group creation request.
+                 * Includes the JWT token to authenticate the current user.
+                 * @return a map containing the Authorization header
+                 */
+                @Override
+                public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L332">                    Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L333">                    headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="nc" id="L334">                    return headers;</span>
+                }
+            };
+
+<span class="nc" id="L338">            VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L339">                    .addToRequestQueue(request);</span>
+
+<span class="nc" id="L341">        } catch (JSONException e) {</span>
+<span class="nc" id="L342">            createButton.setEnabled(true);</span>
+<span class="nc" id="L343">            statusText.setText(&quot;Could not create group request.&quot;);</span>
+<span class="nc" id="L344">        }</span>
+<span class="nc" id="L345">    }</span>
+
+    //Jess: adding group groupchats
+    private void createGroupChat(long groupId, String token) {
+
+<span class="nc" id="L350">        String chatURL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/chats/group/&quot;</span>
+                + groupId;
+
+<span class="nc" id="L353">        JsonObjectRequest chatRequest = new JsonObjectRequest(</span>
+                Request.Method.POST,
+                chatURL,
+                null,
+
+                response -&gt; {
+<span class="nc" id="L359">                    Log.d(&quot;CREATE_GROUP_CHAT&quot;, &quot;Chat created: &quot; + response);</span>
+
+<span class="nc" id="L361">                    JSONObject chatData = response.optJSONObject(&quot;data&quot;);</span>
+
+<span class="nc bnc" id="L363" title="All 2 branches missed.">                    if (chatData == null) {</span>
+<span class="nc" id="L364">                        statusText.setText(&quot;Could not retrieve chat information.&quot;);</span>
+<span class="nc" id="L365">                        Log.e(&quot;GROUP_CHAT&quot;, &quot;Missing data object: &quot; + response);</span>
+<span class="nc" id="L366">                        return;</span>
+                    }
+
+<span class="nc" id="L369">                    int conversationId = chatData.optInt(&quot;id&quot;, -1);</span>
+
+<span class="nc bnc" id="L371" title="All 2 branches missed.">                    if (conversationId == -1) {</span>
+<span class="nc" id="L372">                        statusText.setText(&quot;Could not retrieve chat ID.&quot;);</span>
+<span class="nc" id="L373">                        Log.e(&quot;GROUP_CHAT&quot;, &quot;Missing chat ID: &quot; + response);</span>
+<span class="nc" id="L374">                        return;</span>
+                    }
+
+<span class="nc bnc" id="L377" title="All 2 branches missed.">                    if (conversationId == -1) {</span>
+<span class="nc" id="L378">                        statusText.setText(&quot;Chat created, but could not retrieve chat ID.&quot;);</span>
+<span class="nc" id="L379">                        return;</span>
+                    }
+
+<span class="nc" id="L382">                    Log.d(&quot;CREATE_GROUP_CHAT&quot;, &quot;Conversation ID: &quot; + conversationId);</span>
+
+<span class="nc" id="L384">                    statusText.setText(&quot;Group and chat created!&quot;);</span>
+
+<span class="nc" id="L386">                    finish();</span>
+<span class="nc" id="L387">                },</span>
+
+                error -&gt; {
+<span class="nc" id="L390">                    statusText.setText(&quot;Group created, but chat setup failed.&quot;);</span>
+
+<span class="nc bnc" id="L392" title="All 2 branches missed.">                    if (error.networkResponse != null) {</span>
+<span class="nc" id="L393">                        Log.e(&quot;CREATE_GROUP_CHAT&quot;,</span>
+                                &quot;Chat creation failed: &quot;
+                                        + error.networkResponse.statusCode);
+                    } else {
+<span class="nc" id="L397">                        Log.e(&quot;CREATE_GROUP_CHAT&quot;, &quot;Network error&quot;, error);</span>
+                    }
+<span class="nc" id="L399">                }</span>
+<span class="nc" id="L400">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L403">                Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L404">                headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="nc" id="L405">                return headers;</span>
+            }
+        };
+
+<span class="nc" id="L409">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L410">                .addToRequestQueue(chatRequest);</span>
+<span class="nc" id="L411">    }</span>
+
+    //generate a random 8-character invite code
+    private String generateInviteCode() {
+
+<span class="nc" id="L416">        StringBuilder code = new StringBuilder();</span>
+
+<span class="nc bnc" id="L418" title="All 2 branches missed.">        for (int i = 0; i &lt; 8; i++) {</span>
+<span class="nc" id="L419">            int index = random.nextInt(CODE_CHARACTERS.length());</span>
+<span class="nc" id="L420">            code.append(CODE_CHARACTERS.charAt(index));</span>
+        }
+
+<span class="nc" id="L423">        return code.toString();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

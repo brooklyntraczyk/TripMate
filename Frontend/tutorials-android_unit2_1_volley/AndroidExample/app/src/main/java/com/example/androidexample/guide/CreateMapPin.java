@@ -173,6 +173,9 @@ public class CreateMapPin extends AppCompatActivity {
 
                             Log.d("Username", user_id);
 
+                            title.append("\nMap pin saved!");
+
+
                         } catch (JSONException e) {
                             Log.e("JSON Error", e.toString());
                         }
@@ -249,6 +252,9 @@ public class CreateMapPin extends AppCompatActivity {
                             String user_id = jsonObject.optString("username", ""); //jwt
 
                             Log.d("Username", user_id);
+
+                            title.append("\nMap pin saved!");
+
 
                         } catch (JSONException e) {
                             Log.e("JSON Error", e.toString());
@@ -376,6 +382,10 @@ public class CreateMapPin extends AppCompatActivity {
     private void Getid() {
         String req_URL = mapURL + "/my-pins";
 
+        // DEBUG LOGS - ADD THESE HERE
+        Log.d("MAP PIN DEBUG", "GET URL: " + req_URL);
+        Log.d("MAP PIN DEBUG", "JWT exists: " + (token != null && !token.isEmpty()));
+
         // Prevent submission until we know whether a pin exists
         create.setEnabled(false);
 
@@ -416,15 +426,15 @@ public class CreateMapPin extends AppCompatActivity {
                 },
 
                 error -> {
-                    Log.e("GET Error", error.toString());
+                    Log.e("MAP PIN DEBUG", "GET request failed: " + error.toString());
 
                     if (error.networkResponse != null) {
-                        Log.e("GET Status",
-                                String.valueOf(error.networkResponse.statusCode));
+                        Log.e("MAP PIN DEBUG", "GET Status: "
+                                + error.networkResponse.statusCode);
 
-                        Log.e("GET Response",
-                                new String(error.networkResponse.data,
-                                        StandardCharsets.UTF_8));
+                        Log.e("MAP PIN DEBUG", "GET Response: "
+                                + new String(error.networkResponse.data,
+                                StandardCharsets.UTF_8));
                     }
 
                     title.append("\nCould not check existing map pin.");

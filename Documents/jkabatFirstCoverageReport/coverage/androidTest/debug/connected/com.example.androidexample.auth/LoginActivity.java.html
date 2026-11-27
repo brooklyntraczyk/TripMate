@@ -1,0 +1,395 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LoginActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.auth</a> &gt; <span class="el_source">LoginActivity.java</span></div><h1>LoginActivity.java</h1><pre class="source lang-java linenums">package com.example.androidexample.auth;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.InputType;
+import android.util.Log;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.graphics.Typeface;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.example.androidexample.HomeActivity;
+import com.example.androidexample.MainActivity;
+import com.example.androidexample.admin.AdminActivity;
+import com.example.androidexample.NotificationService;
+import com.example.androidexample.R;
+import com.example.androidexample.VolleySingleton;
+import com.android.volley.Request;
+import com.android.volley.toolbox.StringRequest;
+import org.json.JSONObject;
+import org.json.JSONException;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+<span class="fc" id="L40">public class LoginActivity extends AppCompatActivity {</span>
+
+    private EditText usernameInput;
+    private EditText passwordInput;
+    private TextView statusText;
+
+    private static final String LOGIN_URL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/auth/login&quot;;
+
+    //convert dp to pixels
+    private int dp(int value) {
+<span class="fc" id="L50">        return (int) (value * getResources().getDisplayMetrics().density);</span>
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L55">        super.onCreate(savedInstanceState);</span>
+
+        //main background
+<span class="fc" id="L58">        LinearLayout mainLayout = new LinearLayout(this);</span>
+<span class="fc" id="L59">        mainLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="fc" id="L60">        mainLayout.setBackgroundColor(Color.rgb(55, 95, 79));</span>
+
+        //top green header
+<span class="fc" id="L63">        LinearLayout header = new LinearLayout(this);</span>
+<span class="fc" id="L64">        header.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="fc" id="L65">        header.setGravity(Gravity.CENTER);</span>
+<span class="fc" id="L66">        header.setPadding(dp(20), dp(20), dp(20), dp(15));</span>
+
+        //compass logo placeholder
+<span class="fc" id="L69">        TextView logo = new TextView(this);</span>
+<span class="fc" id="L70">        logo.setText(&quot;✧✦&quot;);</span>
+<span class="fc" id="L71">        logo.setTextSize(40);</span>
+<span class="fc" id="L72">        logo.setTextColor(Color.WHITE);</span>
+<span class="fc" id="L73">        logo.setGravity(Gravity.CENTER);</span>
+
+        //app title
+<span class="fc" id="L76">        TextView title = new TextView(this);</span>
+<span class="fc" id="L77">        title.setText(&quot;TripMate&quot;);</span>
+<span class="fc" id="L78">        title.setTextSize(34);</span>
+<span class="fc" id="L79">        title.setTextColor(Color.WHITE);</span>
+<span class="fc" id="L80">        title.setGravity(Gravity.CENTER);</span>
+<span class="fc" id="L81">        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="fc" id="L82">        title.setPadding(0, dp(8), 0, 0);</span>
+
+        //subtitle
+<span class="fc" id="L85">        TextView subtitle = new TextView(this);</span>
+<span class="fc" id="L86">        subtitle.setText(&quot;Adventure starts here&quot;);</span>
+<span class="fc" id="L87">        subtitle.setTextSize(16);</span>
+<span class="fc" id="L88">        subtitle.setTextColor(Color.rgb(255, 247, 235));</span>
+<span class="fc" id="L89">        subtitle.setGravity(Gravity.CENTER);</span>
+<span class="fc" id="L90">        subtitle.setPadding(0, dp(4), 0, 0);</span>
+
+<span class="fc" id="L92">        header.addView(logo);</span>
+<span class="fc" id="L93">        header.addView(title);</span>
+<span class="fc" id="L94">        header.addView(subtitle);</span>
+
+<span class="fc" id="L96">        mainLayout.addView(header, new LinearLayout.LayoutParams(</span>
+<span class="fc" id="L97">                LinearLayout.LayoutParams.MATCH_PARENT, dp(230)));</span>
+
+        //cream card
+<span class="fc" id="L100">        ScrollView scrollView = new ScrollView(this);</span>
+<span class="fc" id="L101">        scrollView.setFillViewport(true);</span>
+<span class="fc" id="L102">        scrollView.setBackgroundResource(R.drawable.bg_card);</span>
+<span class="fc" id="L103">        scrollView.setClipToOutline(true);</span>
+
+<span class="fc" id="L105">        LinearLayout cardLayout = new LinearLayout(this);</span>
+<span class="fc" id="L106">        cardLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="fc" id="L107">        cardLayout.setPadding(dp(26), dp(28), dp(26), dp(25));</span>
+
+        //welcome title
+<span class="fc" id="L110">        TextView welcome = new TextView(this);</span>
+<span class="fc" id="L111">        welcome.setText(&quot;Welcome back&quot;);</span>
+<span class="fc" id="L112">        welcome.setTextSize(24);</span>
+<span class="fc" id="L113">        welcome.setTextColor(Color.rgb(20, 44, 36));</span>
+<span class="fc" id="L114">        welcome.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+
+        //welcome subtitle
+<span class="fc" id="L117">        TextView welcomeSubtitle = new TextView(this);</span>
+<span class="fc" id="L118">        welcomeSubtitle.setText(&quot;Log in to pick up your trip plans&quot;);</span>
+<span class="fc" id="L119">        welcomeSubtitle.setTextSize(14);</span>
+<span class="fc" id="L120">        welcomeSubtitle.setTextColor(Color.rgb(105, 125, 115));</span>
+<span class="fc" id="L121">        welcomeSubtitle.setPadding(0, dp(4), 0, dp(24));</span>
+
+        //username input
+<span class="fc" id="L124">        usernameInput = new EditText(this);</span>
+<span class="fc" id="L125">        usernameInput.setHint(&quot;Username&quot;);</span>
+<span class="fc" id="L126">        usernameInput.setTextSize(16);</span>
+<span class="fc" id="L127">        usernameInput.setSingleLine(true);</span>
+<span class="fc" id="L128">        usernameInput.setInputType(InputType.TYPE_CLASS_TEXT);</span>
+<span class="fc" id="L129">        usernameInput.setPadding(dp(18), 0, dp(18), 0);</span>
+<span class="fc" id="L130">        usernameInput.setBackgroundResource(R.drawable.bg_input);</span>
+
+<span class="fc" id="L132">        LinearLayout.LayoutParams inputParams = new LinearLayout.LayoutParams(</span>
+<span class="fc" id="L133">                LinearLayout.LayoutParams.MATCH_PARENT, dp(56));</span>
+<span class="fc" id="L134">        inputParams.setMargins(0, 0, 0, dp(15));</span>
+
+        //password input
+<span class="fc" id="L137">        passwordInput = new EditText(this);</span>
+<span class="fc" id="L138">        passwordInput.setHint(&quot;Password&quot;);</span>
+<span class="fc" id="L139">        passwordInput.setTextSize(16);</span>
+<span class="fc" id="L140">        passwordInput.setSingleLine(true);</span>
+<span class="fc" id="L141">        passwordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);</span>
+<span class="fc" id="L142">        passwordInput.setPadding(dp(18), 0, dp(18), 0);</span>
+<span class="fc" id="L143">        passwordInput.setBackgroundResource(R.drawable.bg_input);</span>
+
+        //login button
+<span class="fc" id="L146">        Button loginButton = new Button(this);</span>
+<span class="fc" id="L147">        loginButton.setText(&quot;Log in&quot;);</span>
+<span class="fc" id="L148">        loginButton.setTextSize(17);</span>
+<span class="fc" id="L149">        loginButton.setTextColor(Color.rgb(23, 63, 50));</span>
+<span class="fc" id="L150">        loginButton.setAllCaps(false);</span>
+<span class="fc" id="L151">        loginButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="fc" id="L152">        loginButton.setBackgroundResource(R.drawable.bg_orange_button);</span>
+<span class="fc" id="L153">        loginButton.setBackgroundTintList(null);</span>
+
+<span class="fc" id="L155">        LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(</span>
+<span class="fc" id="L156">                LinearLayout.LayoutParams.MATCH_PARENT, dp(58));</span>
+<span class="fc" id="L157">        buttonParams.setMargins(0, dp(12), 0, 0);</span>
+
+        //status message
+<span class="fc" id="L160">        statusText = new TextView(this);</span>
+<span class="fc" id="L161">        statusText.setText(&quot;&quot;);</span>
+<span class="fc" id="L162">        statusText.setTextSize(14);</span>
+<span class="fc" id="L163">        statusText.setTextColor(Color.rgb(160, 45, 45));</span>
+<span class="fc" id="L164">        statusText.setGravity(Gravity.CENTER);</span>
+<span class="fc" id="L165">        statusText.setPadding(0, dp(12), 0, 0);</span>
+
+        //signup link
+<span class="fc" id="L168">        TextView signupLink = new TextView(this);</span>
+<span class="fc" id="L169">        signupLink.setText(&quot;New here? Create an account&quot;);</span>
+<span class="fc" id="L170">        signupLink.setTextSize(15);</span>
+<span class="fc" id="L171">        signupLink.setTextColor(Color.rgb(23, 98, 77));</span>
+<span class="fc" id="L172">        signupLink.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="fc" id="L173">        signupLink.setGravity(Gravity.CENTER);</span>
+<span class="fc" id="L174">        signupLink.setPadding(0, dp(22), 0, dp(12));</span>
+<span class="fc" id="L175">        signupLink.setClickable(true);</span>
+
+        //add views to cream card
+<span class="fc" id="L178">        cardLayout.addView(welcome);</span>
+<span class="fc" id="L179">        cardLayout.addView(welcomeSubtitle);</span>
+<span class="fc" id="L180">        cardLayout.addView(usernameInput, inputParams);</span>
+
+<span class="fc" id="L182">        LinearLayout.LayoutParams passwordParams = new LinearLayout.LayoutParams(</span>
+<span class="fc" id="L183">                LinearLayout.LayoutParams.MATCH_PARENT, dp(56));</span>
+<span class="fc" id="L184">        passwordParams.setMargins(0, 0, 0, dp(15));</span>
+
+<span class="fc" id="L186">        cardLayout.addView(passwordInput, passwordParams);</span>
+<span class="fc" id="L187">        cardLayout.addView(loginButton, buttonParams);</span>
+<span class="fc" id="L188">        cardLayout.addView(statusText);</span>
+<span class="fc" id="L189">        cardLayout.addView(signupLink);</span>
+
+<span class="fc" id="L191">        scrollView.addView(cardLayout);</span>
+
+<span class="fc" id="L193">        mainLayout.addView(scrollView, new LinearLayout.LayoutParams(</span>
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+
+<span class="fc" id="L196">        setContentView(mainLayout);</span>
+
+        //login button
+<span class="fc" id="L199">        loginButton.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L200">            String username = usernameInput.getText().toString().trim();</span>
+<span class="fc" id="L201">            String password = passwordInput.getText().toString();</span>
+
+<span class="pc bpc" id="L203" title="1 of 4 branches missed.">            if (username.isEmpty() || password.isEmpty()) {</span>
+<span class="fc" id="L204">                statusText.setText(&quot;Please enter your username and password.&quot;);</span>
+            } else {
+<span class="fc" id="L206">                loginUser(username, password);</span>
+            }
+<span class="fc" id="L208">        });</span>
+
+        //open signup page
+<span class="fc" id="L211">        signupLink.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L212">            Intent intent = new Intent(LoginActivity.this, SignUpActivity.class);</span>
+<span class="nc" id="L213">            startActivity(intent);</span>
+<span class="nc" id="L214">        });</span>
+<span class="fc" id="L215">    }</span>
+
+    private void checkUserRole(String token) {
+
+<span class="fc" id="L219">        String url = &quot;http://coms-3090-044.class.las.iastate.edu:8080/account/my-role&quot;;</span>
+
+<span class="fc" id="L221">        StringRequest request = new StringRequest(</span>
+                Request.Method.GET,
+                url,
+                response -&gt; {
+                    try {
+<span class="fc" id="L226">                        JSONObject json = new JSONObject(response);</span>
+
+                        // Temporary: inspect the backend's actual response
+<span class="fc" id="L229">                        Log.d(&quot;USER ROLE&quot;, response);</span>
+
+<span class="fc" id="L231">                        Object data = json.get(&quot;data&quot;);</span>
+
+                        String role;
+
+<span class="pc bpc" id="L235" title="1 of 2 branches missed.">                        if (data instanceof String) {</span>
+<span class="fc" id="L236">                            role = (String) data;</span>
+<span class="nc bnc" id="L237" title="All 2 branches missed.">                        } else if (data instanceof JSONObject) {</span>
+<span class="nc" id="L238">                            role = ((JSONObject) data).optString(&quot;role&quot;, &quot;&quot;);</span>
+                        } else {
+<span class="nc" id="L240">                            role = &quot;&quot;;</span>
+                        }
+
+                        Intent intent;
+
+<span class="pc bpc" id="L245" title="2 of 4 branches missed.">                        if (role.equalsIgnoreCase(&quot;ADMIN&quot;) || role.equalsIgnoreCase(&quot;ROLE_ADMIN&quot;)) {</span>
+<span class="nc" id="L246">                            intent = new Intent(LoginActivity.this, AdminActivity.class);</span>
+                        } else {
+<span class="fc" id="L248">                            intent = new Intent(LoginActivity.this, HomeActivity.class);</span>
+                        }
+
+<span class="fc" id="L251">                        startActivity(intent);</span>
+<span class="fc" id="L252">                        finish();</span>
+
+<span class="nc" id="L254">                    } catch (JSONException e) {</span>
+<span class="nc" id="L255">                        Log.e(&quot;USER ROLE&quot;, &quot;Could not read role&quot;, e);</span>
+<span class="fc" id="L256">                    }</span>
+<span class="fc" id="L257">                },</span>
+
+                error -&gt; {
+<span class="nc" id="L260">                    Log.e(&quot;USER ROLE&quot;, &quot;Could not retrieve role: &quot; + error);</span>
+
+                    // Don't grant admin access if role lookup fails
+                    // Show an error instead of guessing the user's role
+<span class="nc" id="L264">                    Toast.makeText(this, &quot;Could not verify account role.&quot;, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L265">                }</span>
+<span class="fc" id="L266">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="fc" id="L269">                Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L270">                headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="fc" id="L271">                return headers;</span>
+            }
+        };
+
+<span class="fc" id="L275">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="fc" id="L276">    }</span>
+
+    private void getAccountId(String token) {
+
+<span class="fc" id="L280">        String url = &quot;http://coms-3090-044.class.las.iastate.edu:8080/account&quot;;</span>
+
+<span class="fc" id="L282">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                url,
+                null,
+
+                response -&gt; {
+<span class="fc" id="L288">                    JSONObject data = response.optJSONObject(&quot;data&quot;);</span>
+
+<span class="pc bpc" id="L290" title="1 of 2 branches missed.">                    if (data != null) {</span>
+<span class="fc" id="L291">                        Log.d(&quot;ACCOUNT DATA&quot;, &quot;Fields: &quot; + data.names());</span>
+
+<span class="pc bpc" id="L293" title="1 of 2 branches missed.">                        if (data.has(&quot;id&quot;)) {</span>
+<span class="fc" id="L294">                            long userId = data.optLong(&quot;id&quot;, -1);</span>
+
+<span class="fc" id="L296">                            getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE)</span>
+<span class="fc" id="L297">                                    .edit()</span>
+<span class="fc" id="L298">                                    .putLong(&quot;userId&quot;, userId)</span>
+<span class="fc" id="L299">                                    .apply();</span>
+
+<span class="fc" id="L301">                            Log.d(&quot;ACCOUNT DATA&quot;, &quot;Saved user ID: &quot; + userId);</span>
+<span class="fc" id="L302">                        }</span>
+                    } else {
+<span class="nc" id="L304">                        Log.d(&quot;ACCOUNT DATA&quot;, &quot;Response: &quot; + response);</span>
+                    }
+<span class="fc" id="L306">                },</span>
+
+<span class="nc" id="L308">                error -&gt; Log.e(&quot;ACCOUNT DATA&quot;, &quot;Failed to get account&quot;, error)</span>
+<span class="fc" id="L309">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="fc" id="L312">                Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L313">                headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="fc" id="L314">                return headers;</span>
+            }
+        };
+
+<span class="fc" id="L318">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="fc" id="L319">                .addToRequestQueue(request);</span>
+<span class="fc" id="L320">    }</span>
+
+
+    //send login request to backend
+    private void loginUser(String username, String password) {
+
+<span class="fc" id="L326">        JSONObject loginData = new JSONObject();</span>
+
+        try {
+<span class="fc" id="L329">            loginData.put(&quot;username&quot;, username);</span>
+<span class="fc" id="L330">            loginData.put(&quot;password&quot;, password);</span>
+<span class="nc" id="L331">        } catch (JSONException e) {</span>
+<span class="nc" id="L332">            statusText.setText(&quot;Error creating login request.&quot;);</span>
+<span class="nc" id="L333">            return;</span>
+<span class="fc" id="L334">        }</span>
+
+<span class="fc" id="L336">        JsonObjectRequest loginRequest = new JsonObjectRequest(</span>
+                Request.Method.POST,
+                LOGIN_URL,
+                loginData,
+
+                //successful login - added jwt stuff here
+                response -&gt; {
+                    try {
+<span class="fc" id="L344">                        String message = response.getString(&quot;message&quot;);</span>
+<span class="fc" id="L345">                        Log.d(&quot;LOGIN&quot;, &quot;Login response received&quot;);</span>
+<span class="fc" id="L346">                        Log.d(&quot;LOGIN&quot;, &quot;Response contains data: &quot; + response.has(&quot;data&quot;));</span>
+<span class="fc" id="L347">                        statusText.setText(message);</span>
+
+                        //save JWT token for authenticated requests
+<span class="fc" id="L350">                        JSONObject data = response.getJSONObject(&quot;data&quot;);</span>
+<span class="fc" id="L351">                        String token = data.getString(&quot;token&quot;);</span>
+<span class="fc" id="L352">                        Log.d(&quot;LOGIN DATA&quot;, &quot;Response fields: &quot; + data.names());</span>
+<span class="fc" id="L353">                        Log.d(&quot;LOGIN DATA&quot;, &quot;Has id: &quot; + data.has(&quot;id&quot;));</span>
+<span class="fc" id="L354">                        Log.d(&quot;LOGIN DATA&quot;, &quot;Has accountId: &quot; + data.has(&quot;accountId&quot;));</span>
+<span class="fc" id="L355">                        Log.d(&quot;LOGIN DATA&quot;, &quot;Has userId: &quot; + data.has(&quot;userId&quot;));</span>
+<span class="fc" id="L356">                        getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE)</span>
+<span class="fc" id="L357">                                .edit()</span>
+<span class="fc" id="L358">                                .putString(&quot;jwt&quot;, token)</span>
+<span class="fc" id="L359">                                .putString(&quot;username&quot;, username)</span>
+<span class="fc" id="L360">                                .apply();</span>
+
+                        //MainActivity.global_username = username;
+<span class="fc" id="L363">                        Log.d(&quot;LOGIN&quot;, &quot;Logged in username: &quot; + username);</span>
+<span class="fc" id="L364">                        getAccountId(token);</span>
+
+<span class="fc" id="L366">                        Intent notificationIntent = new Intent(this, NotificationService.class);</span>
+<span class="fc" id="L367">                        startService(notificationIntent);</span>
+<span class="fc" id="L368">                        new Handler(Looper.getMainLooper()).postDelayed(() -&gt; { //temp solution</span>
+
+<span class="fc" id="L370">                            checkUserRole(token);</span>
+
+<span class="fc" id="L372">                            finish();</span>
+<span class="fc" id="L373">                        }, 150); //temp ends</span>
+
+<span class="nc" id="L375">                    } catch (JSONException e) {</span>
+<span class="nc" id="L376">                        statusText.setText(&quot;Could not read server response.&quot;);</span>
+<span class="fc" id="L377">                    }</span>
+<span class="fc" id="L378">                },</span>
+
+                //login error
+                error -&gt; {
+<span class="nc bnc" id="L382" title="All 4 branches missed.">                    if (error.networkResponse != null &amp;&amp; error.networkResponse.statusCode == 401) {</span>
+<span class="nc" id="L383">                        statusText.setText(&quot;Invalid username or password.&quot;);</span>
+<span class="nc bnc" id="L384" title="All 2 branches missed.">                    } else if (error.networkResponse != null) {</span>
+<span class="nc" id="L385">                        statusText.setText(&quot;Server error: &quot; + error.networkResponse.statusCode);</span>
+                    } else {
+<span class="nc" id="L387">                        statusText.setText(&quot;Could not connect to server: &quot; + error.getClass().getSimpleName());</span>
+                    }
+<span class="nc" id="L389">                }</span>
+        );
+
+<span class="fc" id="L392">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(loginRequest);</span>
+<span class="fc" id="L393">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>
