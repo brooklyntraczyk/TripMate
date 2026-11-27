@@ -1,31 +1,27 @@
+
 package com.example.androidexample.guide;
 
-import static android.graphics.Typeface.DEFAULT_BOLD;
-
 import android.content.Intent;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
+import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
-import android.util.Base64;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
-import org.json.JSONArray;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.android.volley.Request;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
-import com.example.androidexample.HomeActivity;
-import com.example.androidexample.R;
 import com.example.androidexample.VolleySingleton;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -34,174 +30,373 @@ import java.util.Map;
 
 public class GuideLocationActivity extends AppCompatActivity {
 
-    private ImageView image;
     private TextView title;
     private TextView descript;
     private TextView address;
     private TextView link;
     private TextView activities;
     private TextView guides;
+
     private Button back;
     private Button del_loc;
     private Button del_pin;
-    private TextView errmsg;
-    private ConstraintLayout background;
     private Button createPin;
+
+    private TextView errmsg;
+
     private String token;
     private int guideid = -1;
-    private int mapid;
+    private int mapid = -1;
 
-    private String guideURL = "http://coms-3090-044.class.las.iastate.edu:8080/guides";
+    private String guideURL =
+            "http://coms-3090-044.class.las.iastate.edu:8080/guides";
 
-    private String mapURL = "http://coms-3090-044.class.las.iastate.edu:8080/map-pin";
+    private String mapURL =
+            "http://coms-3090-044.class.las.iastate.edu:8080/map-pin";
+
+    private final int darkGreen = Color.rgb(55, 95, 79);
+    private final int sage = Color.rgb(150, 170, 160);
+    private final int cream = Color.rgb(255, 247, 235);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.guide_locationpg);
 
-        //jwt stuff
-        android.content.SharedPreferences prefs = getSharedPreferences("TripMate", MODE_PRIVATE);
+        // JWT stuff
+        SharedPreferences prefs =
+                getSharedPreferences("TripMate", MODE_PRIVATE);
+
         token = prefs.getString("jwt", null);
 
-        //initailize UI variables
-        image = findViewById(R.id.guide_loc_image);
-        title = findViewById(R.id.guide_loc_title);
-        descript = findViewById(R.id.guide_loc_descript);
-        address = findViewById(R.id.guide_loc_address);
-        link = findViewById(R.id.guide_loc_link);
-        guides = findViewById(R.id.guide_loc_guides);
-        activities = findViewById(R.id.guide_loc_activities);
-        back = findViewById(R.id.guide_loc_back);
-        del_loc = findViewById(R.id.guide_loc_del);
-        del_pin = findViewById(R.id.guide_loc_del_pin);
-        background = findViewById(R.id.guide_loc_background);
-        errmsg = findViewById(R.id.guide_loc_err);
-        createPin = findViewById(R.id.guide_loc_create_pin);
+        // Build the UI using Java
+        buildGuideUI();
 
-        //initialize UI elements
-        background.setBackgroundColor(Color.rgb(150, 170, 160));
-        title.setGravity(Gravity.CENTER);
-        title.setTextSize(25);
-        title.setTypeface(DEFAULT_BOLD);
-        title.setTextColor(Color.rgb(55, 95, 79));
-        guides.setTextSize(20);
-        guides.setTextColor(Color.BLACK);
-        link.setTextSize(20);
-        link.setTextColor(Color.BLUE);
-        activities.setTextSize(20);
-        activities.setTextColor(Color.BLACK);
-        address.setTextSize(20);
-        address.setTextColor(Color.BLACK);
-        descript.setTextSize(20);
-        descript.setTextColor(Color.BLACK);
-        errmsg.setTextSize(20);
-        errmsg.setTextColor(Color.BLACK);
-
-        //get Guide id
+        // Get map pin ID and guide information
         Getid();
-
-        //GET INFO
         makeGetReq();
 
-        //back button
+        // Back button
         back.setOnClickListener(v -> {
             finish();
         });
 
-        //delete location button listener
+        // Delete location button
         del_loc.setOnClickListener(view -> {
             deleteLoc();
         });
 
-        //delete pin button listener
+        // Delete pin button
         del_pin.setOnClickListener(view -> {
             deletePin();
         });
 
-        //map pin button listener
+        // Create map pin button
         createPin.setOnClickListener(view -> {
             Intent intent = new Intent(this, CreateMapPin.class);
             startActivity(intent);
         });
-
-
     }
 
+    private void buildGuideUI() {
+
+        ScrollView scrollView = new ScrollView(this);
+        scrollView.setFillViewport(true);
+        scrollView.setBackgroundColor(cream);
+
+        LinearLayout mainLayout = new LinearLayout(this);
+        mainLayout.setOrientation(LinearLayout.VERTICAL);
+        mainLayout.setPadding(dp(20), dp(24), dp(20), dp(24));
+        mainLayout.setBackgroundColor(Color.rgb(150, 170, 160));
+
+        scrollView.addView(mainLayout);
+
+        // TripMate heading
+        TextView heading = new TextView(this);
+        heading.setText("TRIPMATE");
+        heading.setTextSize(14);
+        heading.setLetterSpacing(0.15f);
+        heading.setTypeface(null, Typeface.BOLD);
+        heading.setTextColor(darkGreen);
+        heading.setGravity(Gravity.CENTER);
+
+        mainLayout.addView(heading);
+
+        // Page subtitle
+        TextView subtitle = new TextView(this);
+        subtitle.setText("YOUR GUIDE LOCATION");
+        subtitle.setTextSize(25);
+        subtitle.setTypeface(null, Typeface.BOLD);
+        subtitle.setTextColor(darkGreen);
+        subtitle.setGravity(Gravity.CENTER);
+        subtitle.setPadding(0, dp(8), 0, dp(20));
+
+        mainLayout.addView(subtitle);
+
+        // Location title card
+        LinearLayout titleCard = new LinearLayout(this);
+        titleCard.setOrientation(LinearLayout.VERTICAL);
+        titleCard.setGravity(Gravity.CENTER);
+        titleCard.setPadding(dp(18), dp(24), dp(18), dp(24));
+
+        titleCard.setBackground(
+                makeRoundedBackground(Color.WHITE, sage, 20)
+        );
+
+        title = createContentText();
+        title.setText("Loading your location...");
+        title.setTextSize(24);
+        title.setTypeface(null, Typeface.BOLD);
+        title.setTextColor(darkGreen);
+        title.setGravity(Gravity.CENTER);
+
+        titleCard.addView(title);
+
+        LinearLayout.LayoutParams titleParams =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+
+        titleParams.setMargins(0, 0, 0, dp(18));
+
+        mainLayout.addView(titleCard, titleParams);
+
+        // Information text fields
+        descript = createContentText();
+        address = createContentText();
+        activities = createContentText();
+        guides = createContentText();
+        link = createContentText();
+
+        // Information cards
+        mainLayout.addView(
+                createInfoCard("ABOUT THIS LOCATION", descript)
+        );
+
+        mainLayout.addView(
+                createInfoCard("ADDRESS", address)
+        );
+
+        mainLayout.addView(
+                createInfoCard("ACTIVITIES", activities)
+        );
+
+        mainLayout.addView(
+                createInfoCard("CURRENT GUIDES", guides)
+        );
+
+        mainLayout.addView(
+                createInfoCard("WEBSITE / LINK", link)
+        );
+
+        // Status and error message
+        errmsg = createContentText();
+        errmsg.setTextColor(darkGreen);
+        errmsg.setGravity(Gravity.CENTER);
+
+        mainLayout.addView(errmsg);
+
+        // Create Pin button
+        createPin = createButton(
+                "CREATE MAP PIN",
+                darkGreen
+        );
+
+        // Delete Pin button
+        del_pin = createButton(
+                "DELETE MAP PIN",
+                Color.rgb(170, 65, 65)
+        );
+
+        // Delete Location button
+        del_loc = createButton(
+                "DELETE LOCATION",
+                Color.rgb(170, 65, 65)
+        );
+
+        // Back button
+        back = createButton(
+                "BACK",
+                darkGreen
+        );
+
+        // Add buttons to layout
+        addGuideButton(mainLayout, createPin);
+        addGuideButton(mainLayout, del_pin);
+        addGuideButton(mainLayout, del_loc);
+        addGuideButton(mainLayout, back);
+
+        setContentView(scrollView);
+    }
+
+    private LinearLayout createInfoCard(
+            String heading, TextView content) {
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(18), dp(16), dp(18), dp(16));
+
+        card.setBackground(
+                makeRoundedBackground(Color.WHITE, sage, 16)
+        );
+
+        TextView label = new TextView(this);
+        label.setText(heading);
+        label.setTextSize(13);
+        label.setTypeface(null, Typeface.BOLD);
+        label.setTextColor(darkGreen);
+        label.setLetterSpacing(0.08f);
+
+        card.addView(label);
+
+        content.setPadding(0, dp(8), 0, 0);
+
+        card.addView(content);
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+
+        params.setMargins(0, 0, 0, dp(12));
+
+        card.setLayoutParams(params);
+
+        return card;
+    }
+
+    private TextView createContentText() {
+
+        TextView text = new TextView(this);
+
+        text.setTextSize(16);
+        text.setTextColor(Color.rgb(55, 55, 55));
+        text.setGravity(Gravity.START);
+        text.setLineSpacing(dp(4), 1.0f);
+
+        return text;
+    }
+
+    private Button createButton(String buttonText, int color) {
+
+        Button button = new Button(this);
+
+        button.setText(buttonText);
+        button.setTextSize(15);
+        button.setTypeface(null, Typeface.BOLD);
+        button.setTextColor(Color.WHITE);
+        button.setAllCaps(true);
+
+        button.setBackground(
+                makeRoundedBackground(color, color, 14)
+        );
+
+        return button;
+    }
+
+    private void addGuideButton(
+            LinearLayout layout, Button button) {
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        dp(52)
+                );
+
+        params.setMargins(0, dp(6), 0, dp(6));
+
+        layout.addView(button, params);
+    }
+
+    private GradientDrawable makeRoundedBackground(
+            int color, int strokeColor, int radius) {
+
+        GradientDrawable shape = new GradientDrawable();
+
+        shape.setColor(color);
+        shape.setCornerRadius(dp(radius));
+        shape.setStroke(dp(1), strokeColor);
+
+        return shape;
+    }
+
+    private int dp(int value) {
+
+        return (int) (value *
+                getResources().getDisplayMetrics().density + 0.5f);
+    }
 
     private void makeGetReq() {
+
         String req_URL = guideURL + "/me";
 
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
                 req_URL,
-                new Response.Listener<String>() {
-                    @Override
-                    public void onResponse(String response) {
 
-                        Log.d("GET Response", response);
+                response -> {
 
-                        try {
-                            // Get the main JSON object
-                            JSONObject jsonObject = new JSONObject(response);
+                    Log.d("GET Response", response);
 
-                            // DATA IS A SINGLE OBJECT, NOT AN ARRAY
-                            JSONObject guide = jsonObject.getJSONObject("data");
+                    try {
 
-                            // Get guide information
-                            String setTitle = guide.getString("title");
-                            String setAddress = guide.getString("location");
-                            String setDescript = guide.getString("description");
-                            String setLink = guide.getString("link");
-                            String setActivities = guide.getString("activities");
-                            guideid = guide.getInt("id");
+                        JSONObject jsonObject =
+                                new JSONObject(response);
 
-                            // guideUsers is an array
-                            JSONArray guideUsers = guide.getJSONArray("guideUsers");
+                        // Get guide information
+                        JSONObject guide =
+                                jsonObject.getJSONObject("data");
 
-                            String setGuides = guideUsers.toString();
+                        String setTitle =
+                                guide.getString("title");
 
-                            // Pictures is an array of Base64 strings
-                            JSONArray pictures = guide.getJSONArray("pictures");
+                        String setAddress =
+                                guide.getString("location");
 
-                            if (pictures.length() > 0) {
+                        String setDescript =
+                                guide.getString("description");
 
-                                String base64Image = pictures.getString(0);
+                        String setLink =
+                                guide.getString("link");
 
-                                byte[] imageBytes = Base64.decode(
-                                        base64Image,
-                                        Base64.DEFAULT
-                                );
+                        String setActivities =
+                                guide.getString("activities");
 
-                                Bitmap bitmap = BitmapFactory.decodeByteArray(
-                                        imageBytes,
-                                        0,
-                                        imageBytes.length
-                                );
+                        guideid = guide.getInt("id");
 
-                                if (bitmap != null) {
-                                    image.setImageBitmap(bitmap);
-                                }
-                            }
+                        // Get guide users
+                        JSONArray guideUsers =
+                                guide.getJSONArray("guideUsers");
 
-                            // Display guide information
-                            title.setText(setTitle);
-                            address.setText("Address: " + setAddress);
-                            descript.setText(setDescript);
-                            guides.setText("Current Guides: " + setGuides);
-                            link.setText("Location Link: " + setLink);
-                            activities.setText("Activities: " + setActivities);
+                        String setGuides = guideUsers.toString();
 
-                        } catch (JSONException e) {
-                            Log.e("JSON Error", e.toString());
-                        }
+                        // Display guide information
+                        title.setText(setTitle);
+                        address.setText(setAddress);
+                        descript.setText(setDescript);
+                        guides.setText(setGuides);
+                        link.setText(setLink);
+                        activities.setText(setActivities);
+
+                    } catch (JSONException e) {
+
+                        Log.e("JSON Error", e.toString());
+
+                        title.setText("Location Unavailable");
+                        descript.setText(
+                                "Could not load your location information."
+                        );
                     }
                 },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-                        Log.e("GET Error", error.toString());
-                    }
+
+                error -> {
+
+                    Log.e("GET Error", error.toString());
+
+                    descript.setText(
+                            "Could not retrieve location information."
+                    );
                 }
         ) {
             @Override
@@ -215,50 +410,53 @@ public class GuideLocationActivity extends AppCompatActivity {
     }
 
     private void Getid() {
+
         String req_URL = mapURL + "/my-pins";
 
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
                 req_URL,
-                new Response.Listener<String>() {
-                    @Override
-                    public void onResponse(String response) {
 
-                        Log.d("GET Response", response);
+                response -> {
 
-                        try {
-                            // Get the main JSON object
-                            JSONObject jsonObject = new JSONObject(response);
+                    Log.d("GET Response", response);
 
-                            // Get the data array
-                            JSONArray mapArray = jsonObject.getJSONArray("data");
+                    try {
 
-                            // Check if the array has at least one instance
-                            if (mapArray.length() > 0) {
+                        JSONObject jsonObject =
+                                new JSONObject(response);
 
-                                // Get the FIRST map pin
-                                JSONObject map = mapArray.getJSONObject(0);
+                        // Get the data array
+                        JSONArray mapArray =
+                                jsonObject.getJSONArray("data");
 
-                                // Save its ID
-                                mapid = map.getInt("id");
+                        // Check if the array has at least one instance
+                        if (mapArray.length() > 0) {
 
-                                Log.d("MAP ID", "First map ID: " + mapid);
+                            // Get the first map pin
+                            JSONObject map =
+                                    mapArray.getJSONObject(0);
 
+                            // Save its ID
+                            mapid = map.getInt("id");
 
-                            } else {
-                                Log.d("MAP ID", "No map pins found");
-                            }
+                            Log.d("MAP ID",
+                                    "First map ID: " + mapid);
 
-                        } catch (JSONException e) {
-                            Log.e("JSON Error", e.toString());
+                        } else {
+
+                            Log.d("MAP ID", "No map pins found");
                         }
+
+                    } catch (JSONException e) {
+
+                        Log.e("JSON Error", e.toString());
                     }
                 },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-                        Log.e("GET Error", error.toString());
-                    }
+
+                error -> {
+
+                    Log.e("GET Error", error.toString());
                 }
         ) {
             @Override
@@ -272,31 +470,48 @@ public class GuideLocationActivity extends AppCompatActivity {
     }
 
     private Map<String, String> getAuthHeaders() {
+
         Map<String, String> headers = new HashMap<>();
+
         headers.put("Authorization", "Bearer " + token);
+
         return headers;
     }
 
-    private void deletePin(){
-        //create DELETE request
+    private void deletePin() {
+
+        // Make sure the map pin ID has been retrieved
+        if (mapid == -1) {
+            errmsg.setText("No map pin was found to delete.");
+            return;
+        }
+
+        // Create DELETE request
         String URL = mapURL + "/" + mapid;
+
         StringRequest deleteRequest = new StringRequest(
                 Request.Method.DELETE,
                 URL,
 
                 response -> {
                     errmsg.setText("Pin deleted!");
+                    mapid = -1;
                 },
 
                 error -> {
 
                     if (error.networkResponse != null) {
 
-                        errmsg.setText("Delete failed: " + error.networkResponse.statusCode);
-
+                        errmsg.setText(
+                                "Delete failed: " +
+                                        error.networkResponse.statusCode
+                        );
                     }
                     else {
-                        errmsg.setText("Could not connect to server.");
+
+                        errmsg.setText(
+                                "Could not connect to server."
+                        );
                     }
                 }
         ) {
@@ -306,47 +521,50 @@ public class GuideLocationActivity extends AppCompatActivity {
             }
         };
 
-        //send request
-        VolleySingleton
-                .getInstance(getApplicationContext())
+        // Send request
+        VolleySingleton.getInstance(getApplicationContext())
                 .addToRequestQueue(deleteRequest);
     }
 
+    private void deleteLoc() {
 
-
-    private void deleteLoc(){
-        //create DELETE request
+        // Create DELETE request
         String URL = guideURL + "/me";
+
         StringRequest deleteRequest = new StringRequest(
                 Request.Method.DELETE,
                 URL,
 
                 response -> {
                     errmsg.setText("Location deleted!");
+                    title.setText("Location Deleted");
                 },
 
                 error -> {
 
                     if (error.networkResponse != null) {
 
-                        errmsg.setText("Delete failed: " + error.networkResponse.statusCode);
-
+                        errmsg.setText(
+                                "Delete failed: " +
+                                        error.networkResponse.statusCode
+                        );
                     }
                     else {
-                        errmsg.setText("Could not connect to server.");
+
+                        errmsg.setText(
+                                "Could not connect to server."
+                        );
                     }
                 }
-        ){
+        ) {
             @Override
             public Map<String, String> getHeaders() {
                 return getAuthHeaders();
             }
         };
 
-        //send request
-        VolleySingleton
-                .getInstance(getApplicationContext())
+        // Send request
+        VolleySingleton.getInstance(getApplicationContext())
                 .addToRequestQueue(deleteRequest);
     }
-
 }
