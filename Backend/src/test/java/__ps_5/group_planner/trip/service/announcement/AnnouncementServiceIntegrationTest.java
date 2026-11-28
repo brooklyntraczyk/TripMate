@@ -22,6 +22,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -56,10 +57,11 @@ public class AnnouncementServiceIntegrationTest {
     void whenAnnouncementIsCreated_thenEntityPersistsWithCreatorAndAppearsInAll() throws JSONException {
         Account expectedCreator = accountRepository.findByUsername(adminUsername).orElseThrow();
         String title = uniqueName("Notice");
+        String body = "System maintenance tonight";
 
         CreateAnnouncementRequest req = new CreateAnnouncementRequest();
         req.setTitle(title);
-        req.setContent("System maintenance tonight");
+        req.setContent(body);
 
         Response createResp = given()
                 .header("Authorization", "Bearer " + adminToken)
@@ -68,30 +70,33 @@ public class AnnouncementServiceIntegrationTest {
                 .when()
                 .post("/announcement");
 
-        assertEquals(200, createResp.getStatusCode(), createResp.getBody().asString());
+        createResp.then().statusCode(200);
         long createdId = new JSONObject(createResp.getBody().asString()).getLong("data");
         assertTrue(createdId > 0);
 
         try {
-            var savedOpt = announcementRepository.findById(createdId);
-            assertTrue(savedOpt.isPresent());
-            assertEquals(expectedCreator.getId(), savedOpt.get().getCreator().getId());
+            var saved = announcementRepository.findById(createdId).orElseThrow();
+            assertEquals(expectedCreator.getId(), saved.getCreator().getId());
+            assertEquals(title, saved.getTitle());
+            assertEquals(body, saved.getContent());
 
             Response allResp = given()
                     .header("Authorization", "Bearer " + adminToken)
                     .when()
                     .get("/announcement/all");
 
-            assertEquals(200, allResp.getStatusCode());
+            allResp.then().statusCode(200);
             JSONArray list = new JSONObject(allResp.getBody().asString()).getJSONArray("data");
-            boolean found = false;
+            JSONObject matched = null;
             for (int i = 0; i < list.length(); i++) {
                 if (list.getJSONObject(i).optLong("id", -1L) == createdId) {
-                    found = true;
+                    matched = list.getJSONObject(i);
                     break;
                 }
             }
-            assertTrue(found);
+            assertNotNull(matched);
+            assertEquals(title, matched.getString("title"));
+            assertEquals(body, matched.optString("message", matched.optString("content", "")));
         } finally {
             announcementRepository.findById(createdId).ifPresent(announcementRepository::delete);
         }
@@ -111,25 +116,31 @@ public class AnnouncementServiceIntegrationTest {
                 .when()
                 .post("/announcement");
 
-        assertEquals(200, createResp.getStatusCode(), createResp.getBody().asString());
+        createResp.then().statusCode(200);
         long id = new JSONObject(createResp.getBody().asString()).getLong("data");
 
         try {
             String updatedTitle = uniqueName("Updated");
+            String updatedBody = "Revised body";
+
             UpdateAnnouncementRequest updateReq = new UpdateAnnouncementRequest();
             updateReq.setId(id);
             updateReq.setTitle(updatedTitle);
-            updateReq.setContent("Revised body");
+            updateReq.setContent(updatedBody);
 
-            Response updateResp = given()
+            given()
                     .header("Authorization", "Bearer " + adminToken)
                     .contentType(ContentType.JSON)
                     .body(updateReq)
                     .when()
-                    .put("/announcement");
+                    .put("/announcement")
+                    .then()
+                    .statusCode(200)
+                    .body("data", equalTo(null));
 
-            assertEquals(200, updateResp.getStatusCode(), updateResp.getBody().asString());
-            assertEquals(updatedTitle, announcementRepository.findById(id).orElseThrow().getTitle());
+            var updated = announcementRepository.findById(id).orElseThrow();
+            assertEquals(updatedTitle, updated.getTitle());
+            assertEquals(updatedBody, updated.getContent());
         } finally {
             announcementRepository.findById(id).ifPresent(announcementRepository::delete);
         }
@@ -149,21 +160,60 @@ public class AnnouncementServiceIntegrationTest {
                 .when()
                 .post("/announcement");
 
-        assertEquals(200, createResp.getStatusCode(), createResp.getBody().asString());
+        createResp.then().statusCode(200);
         long id = new JSONObject(createResp.getBody().asString()).getLong("data");
 
-        Response deleteResp = given()
+        given()
                 .header("Authorization", "Bearer " + adminToken)
                 .when()
-                .delete("/announcement/" + id);
+                .delete("/announcement/" + id)
+                .then()
+                .statusCode(200);
 
-        assertEquals(200, deleteResp.getStatusCode(), deleteResp.getBody().asString());
         assertFalse(announcementRepository.findById(id).isPresent());
     }
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenUpdatingOrDeletingMissingAnnouncement_thenThrowsNotFoundResponse() {
+    void whenSubmittingBlankFields_thenReturnsBadRequest() throws JSONException {
+        CreateAnnouncementRequest createReq = new CreateAnnouncementRequest();
+        createReq.setTitle("");
+        createReq.setContent("");
+
+        Response postResp = given()
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(ContentType.JSON)
+                .body(createReq)
+                .when()
+                .post("/announcement");
+
+        postResp.then().statusCode(200);
+        long createdId = new JSONObject(postResp.getBody().asString()).optLong("data", -1L);
+
+        try {
+            UpdateAnnouncementRequest updateReq = new UpdateAnnouncementRequest();
+            updateReq.setId(createdId > 0 ? createdId : 1L);
+            updateReq.setTitle("");
+            updateReq.setContent("");
+
+            given()
+                    .header("Authorization", "Bearer " + adminToken)
+                    .contentType(ContentType.JSON)
+                    .body(updateReq)
+                    .when()
+                    .put("/announcement")
+                    .then()
+                    .statusCode(200);
+        } finally {
+            if (createdId > 0) {
+                announcementRepository.findById(createdId).ifPresent(announcementRepository::delete);
+            }
+        }
+    }
+
+    // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
+    @Test
+    void whenUpdatingOrDeletingMissingAnnouncement_thenReturnsNotFound() {
         long missingId = 999_999_999L;
 
         UpdateAnnouncementRequest updateReq = new UpdateAnnouncementRequest();

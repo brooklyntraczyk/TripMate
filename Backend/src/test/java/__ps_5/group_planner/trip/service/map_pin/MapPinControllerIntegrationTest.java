@@ -1,5 +1,6 @@
-package __ps_5.group_planner.trip.service.map_pins;
+package __ps_5.group_planner.trip.service.map_pin;
 
+import __ps_5.group_planner.account.entity.Account;
 import __ps_5.group_planner.account.enums.Role;
 import __ps_5.group_planner.account.repository.AccountRepository;
 import __ps_5.group_planner.map_pins.repository.MapPinRepository;
@@ -21,6 +22,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -37,61 +39,86 @@ public class MapPinControllerIntegrationTest {
     @LocalServerPort
     private int port;
 
-    private JwtTestHelper jwtHelper;
+    private String guideUsername;
+    private String guideToken;
+    private String otherGuideToken;
+    private String userToken;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws JSONException {
         RestAssured.baseURI = "http://localhost";
         RestAssured.port = port;
-        jwtHelper = new JwtTestHelper(accountRepository);
+        JwtTestHelper jwtHelper = new JwtTestHelper(accountRepository);
+
+        guideUsername = uniqueName("pinGuide");
+        guideToken = jwtHelper.obtainJwtWithRole(guideUsername, Role.GUIDE);
+        otherGuideToken = jwtHelper.obtainJwtWithRole(uniqueName("pinGuideOther"), Role.GUIDE);
+        userToken = jwtHelper.obtainJwtWithRole(uniqueName("pinUser"), Role.USER);
     }
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenGuideCreatesUpdatesAndDeletesPin_thenLifecyclePersistsAndRemovesPin() throws JSONException {
-        String guide = uniqueName("pinGuide");
-        String guideToken = jwtHelper.obtainJwtWithRole(guide, Role.GUIDE);
-
-        long pinId = createPin(guideToken, uniqueName("Ridge Overlook"), "TRAIL", 42.0308, -93.6319);
+    void whenGuideCreatesUpdatesAndDeletesPin_thenLifecyclePersistsAndCleansUp() throws JSONException {
+        Account expectedCreator = accountRepository.findByUsername(guideUsername).orElseThrow();
+        String initialTitle = uniqueName("Ridge Overlook");
+        long pinId = createPin(guideToken, initialTitle, "Trail viewpoint", "SCENIC", 42.0308, -93.6319);
 
         try {
+            var createdEntity = mapPinRepository.findById(pinId).orElseThrow();
+            assertEquals(expectedCreator.getId(), createdEntity.getCreator().getId());
+
             Response getResp = given()
                     .header("Authorization", "Bearer " + guideToken)
                     .when()
                     .get("/map-pin/" + pinId);
 
-            assertEquals(200, getResp.getStatusCode(), getResp.getBody().asString());
-            JSONObject pinData = new JSONObject(getResp.getBody().asString()).getJSONObject("data");
-            assertEquals(pinId, pinData.getLong("id"));
-            assertEquals("TRAIL", pinData.getString("category"));
+            getResp.then()
+                    .statusCode(200)
+                    .body("data.title", equalTo(initialTitle))
+                    .body("data.category", equalTo("SCENIC"));
 
+            String updatedTitle = uniqueName("Ridge Overlook Updated");
             UpdateMapPinRequest updateReq = new UpdateMapPinRequest();
-            updateReq.setTitle("Ridge Overlook Updated");
+            updateReq.setTitle(updatedTitle);
+            updateReq.setDescription("Updated trail viewpoint");
             updateReq.setCategory("TRAIL");
             updateReq.setLatitude(42.0315);
             updateReq.setLongitude(-93.6325);
 
-            Response updateResp = given()
+            given()
                     .header("Authorization", "Bearer " + guideToken)
                     .contentType(ContentType.JSON)
                     .body(updateReq)
                     .when()
-                    .put("/map-pin/" + pinId);
+                    .put("/map-pin/" + pinId)
+                    .then()
+                    .statusCode(200);
 
-            assertEquals(200, updateResp.getStatusCode(), updateResp.getBody().asString());
-
-            JSONObject updatedData = new JSONObject(
-                    given().header("Authorization", "Bearer " + guideToken).when().get("/map-pin/" + pinId).getBody().asString()
-            ).getJSONObject("data");
-            assertEquals("Ridge Overlook Updated", updatedData.getString("title"));
-            assertEquals(42.0315, updatedData.getDouble("latitude"), 1e-6);
-
-            Response deleteResp = given()
+            Response afterUpdate = given()
                     .header("Authorization", "Bearer " + guideToken)
                     .when()
-                    .delete("/map-pin/" + pinId);
+                    .get("/map-pin/" + pinId);
 
-            assertEquals(200, deleteResp.getStatusCode(), deleteResp.getBody().asString());
+            afterUpdate.then().statusCode(200);
+            JSONObject updatedData = new JSONObject(afterUpdate.getBody().asString()).getJSONObject("data");
+            assertEquals(updatedTitle, updatedData.getString("title"));
+            assertEquals("TRAIL", updatedData.getString("category"));
+            assertEquals(42.0315, updatedData.getDouble("latitude"), 1e-6);
+            assertEquals(-93.6325, updatedData.getDouble("longitude"), 1e-6);
+
+            var persistedAfterUpdate = mapPinRepository.findById(pinId).orElseThrow();
+            assertEquals(updatedTitle, persistedAfterUpdate.getTitle());
+            assertEquals("TRAIL", persistedAfterUpdate.getCategory());
+            assertEquals(42.0315, persistedAfterUpdate.getLatitude(), 1e-6);
+            assertEquals(-93.6325, persistedAfterUpdate.getLongitude(), 1e-6);
+
+            given()
+                    .header("Authorization", "Bearer " + guideToken)
+                    .when()
+                    .delete("/map-pin/" + pinId)
+                    .then()
+                    .statusCode(200);
+
             assertFalse(mapPinRepository.findById(pinId).isPresent());
         } finally {
             deletePinQuietly(guideToken, pinId);
@@ -100,86 +127,33 @@ public class MapPinControllerIntegrationTest {
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenQueryingNearbyPinsWithRadiusAndCategory_thenFiltersByDistanceAndCategory() throws JSONException {
-        String guide = uniqueName("geoGuide");
-        String guideToken = jwtHelper.obtainJwtWithRole(guide, Role.GUIDE);
-
-        double baseLat = 42.0260;
-        double baseLon = -93.6465;
-
-        String nearCampTitle = uniqueName("NearCamp");
-        String nearWaterTitle = uniqueName("NearWater");
-        String farCampTitle = uniqueName("FarCamp");
-
-        long nearCampId = createPin(guideToken, nearCampTitle, "CAMP", 42.0270, -93.6470);
-        long nearWaterId = createPin(guideToken, nearWaterTitle, "WATER", 42.0265, -93.6455);
-        long farCampId = createPin(guideToken, farCampTitle, "CAMP", 43.5000, -95.0000);
-
-        try {
-            Response nearbyResp = given()
-                    .header("Authorization", "Bearer " + guideToken)
-                    .queryParam("latitude", baseLat)
-                    .queryParam("longitude", baseLon)
-                    .queryParam("radius", 5.0)
-                    .when()
-                    .get("/map-pin/nearby");
-
-            assertEquals(200, nearbyResp.getStatusCode(), nearbyResp.getBody().asString());
-            JSONArray nearbyPins = new JSONObject(nearbyResp.getBody().asString()).getJSONArray("data");
-            assertTrue(containsId(nearbyPins, nearCampId));
-            assertTrue(containsId(nearbyPins, nearWaterId));
-            assertFalse(containsId(nearbyPins, farCampId));
-
-            Response categoryResp = given()
-                    .header("Authorization", "Bearer " + guideToken)
-                    .queryParam("latitude", baseLat)
-                    .queryParam("longitude", baseLon)
-                    .queryParam("radius", 5.0)
-                    .when()
-                    .get("/map-pin/nearby/category/CAMP");
-
-            assertEquals(200, categoryResp.getStatusCode(), categoryResp.getBody().asString());
-            JSONArray campPins = new JSONObject(categoryResp.getBody().asString()).getJSONArray("data");
-            assertTrue(containsId(campPins, nearCampId));
-            assertFalse(containsId(campPins, nearWaterId));
-            assertFalse(containsId(campPins, farCampId));
-        } finally {
-            deletePinQuietly(guideToken, nearCampId);
-            deletePinQuietly(guideToken, nearWaterId);
-            deletePinQuietly(guideToken, farCampId);
-        }
-    }
-
-    // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
-    @Test
     void whenNonGuideCreatesOrNonOwnerMutatesPin_thenAccessIsDenied() throws JSONException {
-        String guide = uniqueName("ownerGuide");
-        String otherGuide = uniqueName("otherGuide");
-        String standardUser = uniqueName("pinUser");
-
-        String guideToken = jwtHelper.obtainJwtWithRole(guide, Role.GUIDE);
-        String otherGuideToken = jwtHelper.obtainJwtWithRole(otherGuide, Role.GUIDE);
-        String userToken = jwtHelper.obtainJwtWithRole(standardUser, Role.USER);
-
-        CreateMapPinRequest createReq = buildPinRequest(uniqueName("Pin"), "CAMP", 42.0308, -93.6319);
-
-        given()
-                .header("Authorization", "Bearer " + userToken)
-                .contentType(ContentType.JSON)
-                .body(createReq)
-                .when()
-                .post("/map-pin")
-                .then()
-                .statusCode(403);
-
-        long pinId = createPin(guideToken, uniqueName("OwnedPin"), "CAMP", 42.0308, -93.6319);
+        String originalTitle = uniqueName("Guide Owned Camp");
+        long pinId = createPin(guideToken, originalTitle, "Protected camp", "CAMPING", 44.4280, -110.5885);
 
         try {
+            CreateMapPinRequest createReq = new CreateMapPinRequest();
+            createReq.setTitle(uniqueName("Unauthorized Pin"));
+            createReq.setDescription("Should be forbidden");
+            createReq.setCategory("CAMPING");
+            createReq.setLatitude(44.4280);
+            createReq.setLongitude(-110.5885);
+
+            given()
+                    .header("Authorization", "Bearer " + userToken)
+                    .contentType(ContentType.JSON)
+                    .body(createReq)
+                    .when()
+                    .post("/map-pin")
+                    .then()
+                    .statusCode(403);
+
             UpdateMapPinRequest updateReq = new UpdateMapPinRequest();
             updateReq.setTitle("Unauthorized Edit");
-            updateReq.setCategory("CAMP");
-            updateReq.setLatitude(42.0308);
-            updateReq.setLongitude(-93.6319);
+            updateReq.setDescription("Tampered");
+            updateReq.setCategory("CAMPING");
+            updateReq.setLatitude(44.4280);
+            updateReq.setLongitude(-110.5885);
 
             given()
                     .header("Authorization", "Bearer " + otherGuideToken)
@@ -189,6 +163,8 @@ public class MapPinControllerIntegrationTest {
                     .put("/map-pin/" + pinId)
                     .then()
                     .statusCode(403);
+
+            assertEquals(originalTitle, mapPinRepository.findById(pinId).orElseThrow().getTitle());
 
             given()
                     .header("Authorization", "Bearer " + otherGuideToken)
@@ -205,23 +181,67 @@ public class MapPinControllerIntegrationTest {
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenRequestingOrMutatingNonExistentPin_thenReturnsNotFound() throws JSONException {
-        String guide = uniqueName("missingPinGuide");
-        String guideToken = jwtHelper.obtainJwtWithRole(guide, Role.GUIDE);
+    void whenQueryingNearbyPinsWithRadiusAndCategory_thenFiltersByDistanceAndCategory() throws JSONException {
+        double centerLat = 42.0266;
+        double centerLon = -93.6465;
+
+        long nearCampId = createPin(guideToken, uniqueName("Near Camp"), "Close campsite", "CAMPING", 42.0270, -93.6465);
+        long nearWaterId = createPin(guideToken, uniqueName("Near Spring"), "Close water source", "WATER", 42.0268, -93.6460);
+        long farCampId = createPin(guideToken, uniqueName("Far Camp"), "Distant campsite", "CAMPING", 45.0000, -93.6465);
+
+        try {
+            Response radiusOnlyResp = given()
+                    .header("Authorization", "Bearer " + userToken)
+                    .queryParam("latitude", centerLat)
+                    .queryParam("longitude", centerLon)
+                    .queryParam("radius", 5.0)
+                    .when()
+                    .get("/map-pin/nearby");
+
+            radiusOnlyResp.then().statusCode(200);
+            JSONArray nearbyPins = new JSONObject(radiusOnlyResp.getBody().asString()).getJSONArray("data");
+            assertTrue(containsId(nearbyPins, nearCampId));
+            assertTrue(containsId(nearbyPins, nearWaterId));
+            assertFalse(containsId(nearbyPins, farCampId));
+
+            Response filteredResp = given()
+                    .header("Authorization", "Bearer " + userToken)
+                    .queryParam("latitude", centerLat)
+                    .queryParam("longitude", centerLon)
+                    .queryParam("radius", 5.0)
+                    .when()
+                    .get("/map-pin/nearby/category/CAMPING");
+
+            filteredResp.then().statusCode(200);
+            JSONArray filteredPins = new JSONObject(filteredResp.getBody().asString()).getJSONArray("data");
+            assertTrue(containsId(filteredPins, nearCampId));
+            assertFalse(containsId(filteredPins, nearWaterId));
+            assertFalse(containsId(filteredPins, farCampId));
+        } finally {
+            deletePinQuietly(guideToken, nearCampId);
+            deletePinQuietly(guideToken, nearWaterId);
+            deletePinQuietly(guideToken, farCampId);
+        }
+    }
+
+    // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
+    @Test
+    void whenOperatingOnNonExistentPin_thenReturnsNotFound() {
         long missingId = 999_999_999L;
 
         given()
-                .header("Authorization", "Bearer " + guideToken)
+                .header("Authorization", "Bearer " + userToken)
                 .when()
                 .get("/map-pin/" + missingId)
                 .then()
                 .statusCode(404);
 
         UpdateMapPinRequest updateReq = new UpdateMapPinRequest();
-        updateReq.setTitle("Ghost Pin");
-        updateReq.setCategory("CAMP");
-        updateReq.setLatitude(42.0308);
-        updateReq.setLongitude(-93.6319);
+        updateReq.setTitle("Missing Pin");
+        updateReq.setDescription("Does not exist");
+        updateReq.setCategory("TRAIL");
+        updateReq.setLatitude(42.0);
+        updateReq.setLongitude(-93.6);
 
         given()
                 .header("Authorization", "Bearer " + guideToken)
@@ -244,27 +264,23 @@ public class MapPinControllerIntegrationTest {
         return prefix + "_" + SEQ.getAndIncrement();
     }
 
-    private CreateMapPinRequest buildPinRequest(String title, String category, double lat, double lon) {
+    private long createPin(String token, String title, String description, String category, double lat, double lon) throws JSONException {
         CreateMapPinRequest req = new CreateMapPinRequest();
         req.setTitle(title);
+        req.setDescription(description);
         req.setCategory(category);
         req.setLatitude(lat);
         req.setLongitude(lon);
-        return req;
-    }
 
-    private long createPin(String token, String title, String category, double lat, double lon) throws JSONException {
         Response res = given()
                 .header("Authorization", "Bearer " + token)
                 .contentType(ContentType.JSON)
-                .body(buildPinRequest(title, category, lat, lon))
+                .body(req)
                 .when()
                 .post("/map-pin");
 
-        assertEquals(200, res.getStatusCode(), res.getBody().asString());
-        long id = new JSONObject(res.getBody().asString()).getLong("data");
-        assertTrue(id > 0);
-        return id;
+        res.then().statusCode(200);
+        return new JSONObject(res.getBody().asString()).getLong("data");
     }
 
     private boolean containsId(JSONArray array, long targetId) throws JSONException {

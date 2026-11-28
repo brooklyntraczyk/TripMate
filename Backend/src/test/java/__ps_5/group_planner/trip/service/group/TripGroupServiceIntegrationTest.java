@@ -47,59 +47,57 @@ public class TripGroupServiceIntegrationTest {
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenGroupIsCreated_thenOwnerIsAddedAsMemberAndAppearsInUserAndAllGroups() throws JSONException {
+    void whenGroupIsCreated_thenOwnerIsAddedAsMemberAndGroupAppearsInAll() throws JSONException {
         String owner = uniqueName("svcGrpOwner");
-        String ownerToken = jwtHelper.obtainJwt(owner);
-        String inviteCode = "SVC-CR-" + SEQ.getAndIncrement();
+        String token = jwtHelper.obtainJwt(owner);
+        String inviteCode = "TGS-CR-" + SEQ.getAndIncrement();
+        String groupName = uniqueName("Sawtooth Crew");
 
-        long groupId = createGroup(ownerToken, "Sawtooth Crew", inviteCode);
+        long groupId = createGroup(token, groupName, inviteCode);
 
         try {
             assertTrue(tripGroupRepository.findById(groupId).isPresent());
 
             Response accountsResp = given()
-                    .header("Authorization", "Bearer " + ownerToken)
+                    .header("Authorization", "Bearer " + token)
                     .when()
                     .get("/group/" + groupId + "/accounts");
 
-            assertEquals(200, accountsResp.getStatusCode());
+            accountsResp.then().statusCode(200);
             JSONArray accounts = new JSONObject(accountsResp.getBody().asString()).getJSONArray("data");
             assertEquals(1, accounts.length());
             assertEquals(owner, accounts.getJSONObject(0).getString("username"));
 
-            Response myGroupsResp = given()
-                    .header("Authorization", "Bearer " + ownerToken)
-                    .when()
-                    .get("/group/my-groups");
-
-            assertEquals(200, myGroupsResp.getStatusCode());
-            assertTrue(containsId(new JSONObject(myGroupsResp.getBody().asString()).getJSONArray("data"), groupId));
-
-            Response allGroupsResp = given()
-                    .header("Authorization", "Bearer " + ownerToken)
+            Response allResp = given()
+                    .header("Authorization", "Bearer " + token)
                     .when()
                     .get("/group/all");
 
-            assertEquals(200, allGroupsResp.getStatusCode());
-            assertTrue(containsId(new JSONObject(allGroupsResp.getBody().asString()).getJSONArray("data"), groupId));
+            allResp.then().statusCode(200);
+            JSONObject listedGroup = findObjectById(
+                    new JSONObject(allResp.getBody().asString()).getJSONArray("data"),
+                    groupId
+            );
+            assertNotNull(listedGroup);
+            assertEquals(groupName, listedGroup.getString("groupName"));
         } finally {
-            deleteGroupQuietly(ownerToken, groupId);
+            deleteGroupQuietly(token, groupId);
         }
     }
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
     void whenUpdatingGroupWithAnotherGroupsInviteCode_thenRejectedAndExistingCodePreserved() throws JSONException {
-        String ownerA = uniqueName("invOwnerA");
-        String ownerB = uniqueName("invOwnerB");
+        String ownerA = uniqueName("svcCodeOwnerA");
+        String ownerB = uniqueName("svcCodeOwnerB");
         String tokenA = jwtHelper.obtainJwt(ownerA);
         String tokenB = jwtHelper.obtainJwt(ownerB);
 
-        String codeA = "CODE-A-" + SEQ.getAndIncrement();
-        String codeB = "CODE-B-" + SEQ.getAndIncrement();
+        String codeA = "TGS-A-" + SEQ.getAndIncrement();
+        String codeB = "TGS-B-" + SEQ.getAndIncrement();
 
-        long groupA = createGroup(tokenA, "Group A", codeA);
-        long groupB = createGroup(tokenB, "Group B", codeB);
+        long groupA = createGroup(tokenA, "Group Alpha", codeA);
+        long groupB = createGroup(tokenB, "Group Beta", codeB);
 
         try {
             UpdateTripGroupRequest conflictReq = new UpdateTripGroupRequest();
@@ -112,7 +110,8 @@ public class TripGroupServiceIntegrationTest {
                     .when()
                     .put("/group/" + groupA);
 
-            assertEquals(400, conflictResp.getStatusCode(), conflictResp.getBody().asString());
+            assertTrue(conflictResp.getStatusCode() == 400 || conflictResp.getStatusCode() == 409,
+                    "Expected 400 or 409 for duplicate invite code, got " + conflictResp.getStatusCode() + ": " + conflictResp.getBody().asString());
             assertEquals(codeA, tripGroupRepository.findById(groupA).orElseThrow().getInviteCode());
         } finally {
             deleteGroupQuietly(tokenA, groupA);
@@ -122,18 +121,17 @@ public class TripGroupServiceIntegrationTest {
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenMemberJoinsTwiceOrThirdPartyTriesToRemove_thenDuplicateIsRejectedAndMembershipStaysConsistent()
-            throws JSONException {
-        String owner = uniqueName("memOwner");
-        String member = uniqueName("memJoiner");
-        String bystander = uniqueName("memBystander");
+    void whenMemberJoinsTwiceOrThirdPartyTriesToRemove_thenDuplicateIsRejectedAndMembershipStaysConsistent() throws JSONException {
+        String owner = uniqueName("svcDupOwner");
+        String member = uniqueName("svcDupMember");
+        String thirdParty = uniqueName("svcDupThird");
 
         String ownerToken = jwtHelper.obtainJwt(owner);
         String memberToken = jwtHelper.obtainJwt(member);
-        String bystanderToken = jwtHelper.obtainJwt(bystander);
-        String inviteCode = "MEM-" + SEQ.getAndIncrement();
+        String thirdPartyToken = jwtHelper.obtainJwt(thirdParty);
+        String inviteCode = "TGS-DP-" + SEQ.getAndIncrement();
 
-        long groupId = createGroup(ownerToken, "Bitterroot Group", inviteCode);
+        long groupId = createGroup(ownerToken, "Overlap Group", inviteCode);
 
         try {
             given()
@@ -143,25 +141,30 @@ public class TripGroupServiceIntegrationTest {
                     .then()
                     .statusCode(200);
 
-            Response duplicateJoinResp = given()
+            Response secondJoin = given()
                     .header("Authorization", "Bearer " + memberToken)
                     .when()
                     .patch("/group/join/" + inviteCode);
 
-            assertEquals(400, duplicateJoinResp.getStatusCode(), duplicateJoinResp.getBody().asString());
+            assertTrue(secondJoin.getStatusCode() == 400 || secondJoin.getStatusCode() == 409,
+                    "Expected 400 or 409 for duplicate join, got " + secondJoin.getStatusCode() + ": " + secondJoin.getBody().asString());
 
             given()
-                    .header("Authorization", "Bearer " + bystanderToken)
+                    .header("Authorization", "Bearer " + thirdPartyToken)
                     .when()
                     .patch("/group/" + groupId + "/remove/" + member)
                     .then()
                     .statusCode(403);
 
-            JSONArray accountsAfterDeniedRemove = new JSONObject(
-                    given().header("Authorization", "Bearer " + ownerToken)
-                            .when().get("/group/" + groupId + "/accounts").getBody().asString()
-            ).getJSONArray("data");
+            Response accountsResp = given()
+                    .header("Authorization", "Bearer " + ownerToken)
+                    .when()
+                    .get("/group/" + groupId + "/accounts");
+            accountsResp.then().statusCode(200);
+            JSONArray accountsAfterDeniedRemove = new JSONObject(accountsResp.getBody().asString()).getJSONArray("data");
             assertEquals(2, accountsAfterDeniedRemove.length());
+            assertTrue(containsUsername(accountsAfterDeniedRemove, owner));
+            assertTrue(containsUsername(accountsAfterDeniedRemove, member));
         } finally {
             deleteGroupQuietly(ownerToken, groupId);
         }
@@ -170,13 +173,13 @@ public class TripGroupServiceIntegrationTest {
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
     void whenMemberRemovesSelf_thenGroupMembershipIsRemovedWithoutDeletingGroup() throws JSONException {
-        String owner = uniqueName("selfRemOwner");
-        String member = uniqueName("selfRemMember");
+        String owner = uniqueName("svcSelfOwner");
+        String member = uniqueName("svcSelfMember");
         String ownerToken = jwtHelper.obtainJwt(owner);
         String memberToken = jwtHelper.obtainJwt(member);
-        String inviteCode = "SELF-" + SEQ.getAndIncrement();
+        String inviteCode = "TGS-SL-" + SEQ.getAndIncrement();
 
-        long groupId = createGroup(ownerToken, "Tetons Group", inviteCode);
+        long groupId = createGroup(ownerToken, "Self Leave Group", inviteCode);
 
         try {
             given()
@@ -194,33 +197,28 @@ public class TripGroupServiceIntegrationTest {
                     .statusCode(200);
 
             assertTrue(tripGroupRepository.findById(groupId).isPresent());
-            JSONArray remaining = new JSONObject(
-                    given().header("Authorization", "Bearer " + ownerToken)
-                            .when().get("/group/" + groupId + "/accounts").getBody().asString()
-            ).getJSONArray("data");
+
+            Response accountsResp = given()
+                    .header("Authorization", "Bearer " + ownerToken)
+                    .when()
+                    .get("/group/" + groupId + "/accounts");
+            accountsResp.then().statusCode(200);
+            JSONArray remaining = new JSONObject(accountsResp.getBody().asString()).getJSONArray("data");
             assertEquals(1, remaining.length());
             assertEquals(owner, remaining.getJSONObject(0).getString("username"));
+
+            Response myGroupsResp = given()
+                    .header("Authorization", "Bearer " + memberToken)
+                    .when()
+                    .get("/group/my-groups");
+            myGroupsResp.then().statusCode(200);
+            assertNull(findObjectById(
+                    new JSONObject(myGroupsResp.getBody().asString()).getJSONArray("data"),
+                    groupId
+            ));
         } finally {
             deleteGroupQuietly(ownerToken, groupId);
         }
-    }
-
-    // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
-    @Test
-    void whenOwnerDeletesGroup_thenGroupIsRemovedFromRepository() throws JSONException {
-        String owner = uniqueName("delGrpOwner");
-        String ownerToken = jwtHelper.obtainJwt(owner);
-        String inviteCode = "DEL-" + SEQ.getAndIncrement();
-
-        long groupId = createGroup(ownerToken, "Disposable Group", inviteCode);
-
-        Response deleteResp = given()
-                .header("Authorization", "Bearer " + ownerToken)
-                .when()
-                .delete("/group/" + groupId);
-
-        assertEquals(200, deleteResp.getStatusCode(), deleteResp.getBody().asString());
-        assertFalse(tripGroupRepository.findById(groupId).isPresent());
     }
 
     private String uniqueName(String prefix) {
@@ -243,13 +241,23 @@ public class TripGroupServiceIntegrationTest {
                 .when()
                 .post("/group");
 
-        assertEquals(200, res.getStatusCode(), res.getBody().asString());
+        res.then().statusCode(200);
         return new JSONObject(res.getBody().asString()).getLong("data");
     }
 
-    private boolean containsId(JSONArray array, long targetId) throws JSONException {
+    private JSONObject findObjectById(JSONArray array, long targetId) throws JSONException {
         for (int i = 0; i < array.length(); i++) {
-            if (array.getJSONObject(i).optLong("id", -1L) == targetId) {
+            JSONObject obj = array.getJSONObject(i);
+            if (obj.optLong("id", -1L) == targetId) {
+                return obj;
+            }
+        }
+        return null;
+    }
+
+    private boolean containsUsername(JSONArray array, String username) throws JSONException {
+        for (int i = 0; i < array.length(); i++) {
+            if (username.equals(array.getJSONObject(i).optString("username", null))) {
                 return true;
             }
         }

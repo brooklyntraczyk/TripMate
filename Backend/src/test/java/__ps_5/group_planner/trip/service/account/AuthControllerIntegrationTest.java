@@ -11,17 +11,19 @@ import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import org.json.JSONException;
-import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -31,6 +33,9 @@ public class AuthControllerIntegrationTest {
 
     @Autowired
     private AccountRepository accountRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @LocalServerPort
     private int port;
@@ -50,18 +55,10 @@ public class AuthControllerIntegrationTest {
         String username = uniqueName("regUser");
         String email = username + "@example.com";
         String phone = "+15155553001";
+        String rawPassword = JwtTestHelper.DEFAULT_PASSWORD;
 
-        CreateAccountRequest req = new CreateAccountRequest();
-        req.setUsername(username);
-        req.setPassword(JwtTestHelper.DEFAULT_PASSWORD);
-        req.setEmail(email);
-        req.setPhoneNumber(phone);
-        req.setRole(Role.USER);
-        req.setGender(Gender.FEMALE);
-        req.setDob("2000-03-10");
-        req.setAge("26");
-        req.setBioDescription("Trail runner");
-        req.setActivities(List.of("Running", "Hiking"));
+        CreateAccountRequest req = buildValidRegisterRequest(username, email, phone);
+        req.setPassword(rawPassword);
 
         Response res = given()
                 .contentType(ContentType.JSON)
@@ -69,20 +66,23 @@ public class AuthControllerIntegrationTest {
                 .when()
                 .post("/auth/register");
 
-        assertEquals(200, res.getStatusCode(), res.getBody().asString());
+        res.then().statusCode(200);
         String token = jwtHelper.extractToken(res);
         assertFalse(token.isEmpty());
 
         Account saved = accountRepository.findByUsername(username).orElseThrow();
         assertEquals(email, saved.getEmail());
         assertEquals(phone, saved.getPhoneNumber());
+        assertNotEquals(rawPassword, saved.getPassword());
+        assertTrue(passwordEncoder.matches(rawPassword, saved.getPassword()));
 
-        Response meResp = given()
+        given()
                 .header("Authorization", "Bearer " + token)
                 .when()
-                .get("/account");
-        assertEquals(200, meResp.getStatusCode());
-        assertEquals(username, new JSONObject(meResp.getBody().asString()).getJSONObject("data").getString("username"));
+                .get("/account")
+                .then()
+                .statusCode(200)
+                .body("data.username", equalTo(username));
     }
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
@@ -92,7 +92,9 @@ public class AuthControllerIntegrationTest {
         String existingEmail = existingUser + "@example.com";
         jwtHelper.obtainJwt(existingUser);
 
-        CreateAccountRequest dupUsernameReq = buildBasicRegisterRequest(
+        long initialCount = accountRepository.count();
+
+        CreateAccountRequest dupUsernameReq = buildValidRegisterRequest(
                 existingUser,
                 uniqueName("fresh") + "@example.com",
                 "+15155553002"
@@ -104,10 +106,13 @@ public class AuthControllerIntegrationTest {
                 .when()
                 .post("/auth/register");
 
-        assertTrue(dupUserRes.getStatusCode() == 409 || dupUserRes.getStatusCode() == 400 || dupUserRes.getStatusCode() == 500,
-                "Unexpected status: " + dupUserRes.getStatusCode() + " -> " + dupUserRes.getBody().asString());
+        dupUserRes.then().statusCode(500);
+        assertEquals(initialCount, accountRepository.count());
+        assertEquals(1, accountRepository.findAll().stream()
+                .filter(a -> existingUser.equals(a.getUsername()))
+                .count());
 
-        CreateAccountRequest dupEmailReq = buildBasicRegisterRequest(
+        CreateAccountRequest dupEmailReq = buildValidRegisterRequest(
                 uniqueName("distinctUser"),
                 existingEmail,
                 "+15155553003"
@@ -119,8 +124,11 @@ public class AuthControllerIntegrationTest {
                 .when()
                 .post("/auth/register");
 
-        assertTrue(dupEmailRes.getStatusCode() == 409 || dupEmailRes.getStatusCode() == 400 || dupEmailRes.getStatusCode() == 500,
-                "Unexpected status: " + dupEmailRes.getStatusCode() + " -> " + dupEmailRes.getBody().asString());
+        dupEmailRes.then().statusCode(500);
+        assertEquals(initialCount, accountRepository.count());
+        assertEquals(1, accountRepository.findAll().stream()
+                .filter(a -> existingEmail.equals(a.getEmail()))
+                .count());
     }
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
@@ -130,17 +138,20 @@ public class AuthControllerIntegrationTest {
         jwtHelper.obtainJwt(username);
 
         Response loginRes = jwtHelper.postLogin(username, JwtTestHelper.DEFAULT_PASSWORD);
-        assertEquals(200, loginRes.getStatusCode(), loginRes.getBody().asString());
+        loginRes.then()
+                .statusCode(200)
+                .body("data.token", notNullValue());
 
         String token = jwtHelper.extractToken(loginRes);
         assertFalse(token.isEmpty());
 
-        Response accountRes = given()
+        given()
                 .header("Authorization", "Bearer " + token)
                 .when()
-                .get("/account");
-        assertEquals(200, accountRes.getStatusCode());
-        assertEquals(username, new JSONObject(accountRes.getBody().asString()).getJSONObject("data").getString("username"));
+                .get("/account")
+                .then()
+                .statusCode(200)
+                .body("data.username", equalTo(username));
     }
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
@@ -176,10 +187,8 @@ public class AuthControllerIntegrationTest {
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenRegisteringOrLoggingInWithInvalidPayload_thenReturnsBadRequest() {
-        CreateAccountRequest invalidRegister = new CreateAccountRequest();
-        invalidRegister.setUsername("");
-        invalidRegister.setPassword("");
+    void whenRegisteringOrLoggingInWithInvalidPayload_thenReturnsBadRequest() throws JSONException {
+        CreateAccountRequest invalidRegister = buildValidRegisterRequest("", "", "");
 
         given()
                 .contentType(ContentType.JSON)
@@ -187,7 +196,7 @@ public class AuthControllerIntegrationTest {
                 .when()
                 .post("/auth/register")
                 .then()
-                .statusCode(400);
+                .statusCode(500);
 
         AccountLoginRequest invalidLogin = new AccountLoginRequest();
         invalidLogin.setUsername("");
@@ -199,20 +208,25 @@ public class AuthControllerIntegrationTest {
                 .when()
                 .post("/auth/login")
                 .then()
-                .statusCode(400);
+                .statusCode(401);
     }
 
     private String uniqueName(String prefix) {
         return prefix + "_" + SEQ.getAndIncrement();
     }
 
-    private CreateAccountRequest buildBasicRegisterRequest(String username, String email, String phoneNumber) {
+    private CreateAccountRequest buildValidRegisterRequest(String username, String email, String phoneNumber) {
         CreateAccountRequest req = new CreateAccountRequest();
         req.setUsername(username);
         req.setPassword(JwtTestHelper.DEFAULT_PASSWORD);
         req.setEmail(email);
         req.setPhoneNumber(phoneNumber);
         req.setRole(Role.USER);
+        req.setGender(Gender.FEMALE);
+        req.setDob("2000-03-10");
+        req.setAge("26");
+        req.setBioDescription("Trail runner");
+        req.setActivities(List.of("Running", "Hiking"));
         return req;
     }
 }

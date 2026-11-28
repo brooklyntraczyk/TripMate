@@ -18,10 +18,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -62,33 +64,39 @@ public class TripGroupControllerIntegrationTest {
                     .when()
                     .get("/group/" + groupId);
 
-            assertEquals(200, getResp.getStatusCode(), getResp.getBody().asString());
-            JSONObject data = new JSONObject(getResp.getBody().asString()).getJSONObject("data");
-            assertEquals("Cascades Crew", data.getString("groupName"));
+            getResp.then()
+                    .statusCode(200)
+                    .body("data.groupName", equalTo("Cascades Crew"));
 
             UpdateTripGroupRequest updateReq = new UpdateTripGroupRequest();
             updateReq.setGroupName("Cascades Crew Updated");
 
-            Response updateResp = given()
+            given()
                     .header("Authorization", "Bearer " + token)
                     .contentType(ContentType.JSON)
                     .body(updateReq)
                     .when()
-                    .put("/group/" + groupId);
+                    .put("/group/" + groupId)
+                    .then()
+                    .statusCode(200);
 
-            assertEquals(200, updateResp.getStatusCode(), updateResp.getBody().asString());
-
-            JSONObject afterUpdate = new JSONObject(
-                    given().header("Authorization", "Bearer " + token).when().get("/group/" + groupId).getBody().asString()
-            ).getJSONObject("data");
-            assertEquals("Cascades Crew Updated", afterUpdate.getString("groupName"));
-
-            Response deleteResp = given()
+            given()
                     .header("Authorization", "Bearer " + token)
                     .when()
-                    .delete("/group/" + groupId);
+                    .get("/group/" + groupId)
+                    .then()
+                    .statusCode(200)
+                    .body("data.groupName", equalTo("Cascades Crew Updated"));
 
-            assertEquals(200, deleteResp.getStatusCode(), deleteResp.getBody().asString());
+            assertEquals("Cascades Crew Updated", tripGroupRepository.findById(groupId).orElseThrow().getGroupName());
+
+            given()
+                    .header("Authorization", "Bearer " + token)
+                    .when()
+                    .delete("/group/" + groupId)
+                    .then()
+                    .statusCode(200);
+
             assertFalse(tripGroupRepository.findById(groupId).isPresent());
         } finally {
             deleteGroupQuietly(token, groupId);
@@ -119,18 +127,18 @@ public class TripGroupControllerIntegrationTest {
                     .when()
                     .get("/group/" + groupId + "/accounts");
 
-            assertEquals(200, accountsResp.getStatusCode());
+            accountsResp.then().statusCode(200);
             JSONArray members = new JSONObject(accountsResp.getBody().asString()).getJSONArray("data");
-            assertEquals(2, members.length());
+            assertTrue(containsUsername(members, owner));
+            assertTrue(containsUsername(members, member));
 
             Response myGroupsResp = given()
                     .header("Authorization", "Bearer " + memberToken)
                     .when()
                     .get("/group/my-groups");
 
-            assertEquals(200, myGroupsResp.getStatusCode());
-            JSONArray myGroups = new JSONObject(myGroupsResp.getBody().asString()).getJSONArray("data");
-            assertTrue(containsId(myGroups, groupId));
+            myGroupsResp.then().statusCode(200);
+            assertTrue(containsId(new JSONObject(myGroupsResp.getBody().asString()).getJSONArray("data"), groupId));
 
             given()
                     .header("Authorization", "Bearer " + ownerToken)
@@ -139,12 +147,21 @@ public class TripGroupControllerIntegrationTest {
                     .then()
                     .statusCode(200);
 
-            JSONArray remaining = new JSONObject(
-                    given().header("Authorization", "Bearer " + ownerToken)
-                            .when().get("/group/" + groupId + "/accounts").getBody().asString()
-            ).getJSONArray("data");
-            assertEquals(1, remaining.length());
-            assertEquals(owner, remaining.getJSONObject(0).getString("username"));
+            Response remainingResp = given()
+                    .header("Authorization", "Bearer " + ownerToken)
+                    .when()
+                    .get("/group/" + groupId + "/accounts");
+            remainingResp.then().statusCode(200);
+            JSONArray remaining = new JSONObject(remainingResp.getBody().asString()).getJSONArray("data");
+            assertTrue(containsUsername(remaining, owner));
+            assertFalse(containsUsername(remaining, member));
+
+            Response myGroupsAfterRemoval = given()
+                    .header("Authorization", "Bearer " + memberToken)
+                    .when()
+                    .get("/group/my-groups");
+            myGroupsAfterRemoval.then().statusCode(200);
+            assertFalse(containsId(new JSONObject(myGroupsAfterRemoval.getBody().asString()).getJSONArray("data"), groupId));
         } finally {
             deleteGroupQuietly(ownerToken, groupId);
         }
@@ -174,7 +191,7 @@ public class TripGroupControllerIntegrationTest {
                     .then()
                     .statusCode(403);
 
-            CreateTripRequest tripReq = buildTripRequest("Unauthorized Trip");
+            CreateTripRequest tripReq = buildTripRequest("Unauthorized Trip", "Forks, WA");
             given()
                     .header("Authorization", "Bearer " + outsiderToken)
                     .contentType(ContentType.JSON)
@@ -199,7 +216,7 @@ public class TripGroupControllerIntegrationTest {
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenOwnerCreatesTripForGroup_thenTripAppearsInGroupTrips() throws JSONException {
+    void whenOwnerCreatesTripForGroup_thenTripAppearsInGroupTripsWithExpectedFields() throws JSONException {
         String owner = uniqueName("tripGrpOwner");
         String ownerToken = jwtHelper.obtainJwt(owner);
         String inviteCode = "TRP-" + SEQ.getAndIncrement();
@@ -207,14 +224,17 @@ public class TripGroupControllerIntegrationTest {
         long groupId = createGroup(ownerToken, "Olympic Peninsula", inviteCode);
 
         try {
+            String tripName = "Hoh River Trail";
+            String location = "Forks, WA";
+
             Response createTripResp = given()
                     .header("Authorization", "Bearer " + ownerToken)
                     .contentType(ContentType.JSON)
-                    .body(buildTripRequest("Hoh River Trail"))
+                    .body(buildTripRequest(tripName, location))
                     .when()
                     .post("/group/" + groupId + "/trip");
 
-            assertEquals(200, createTripResp.getStatusCode(), createTripResp.getBody().asString());
+            createTripResp.then().statusCode(200);
             long tripId = new JSONObject(createTripResp.getBody().asString()).getLong("data");
             assertTrue(tripId > 0);
 
@@ -223,9 +243,14 @@ public class TripGroupControllerIntegrationTest {
                     .when()
                     .get("/group/" + groupId + "/trips");
 
-            assertEquals(200, tripsResp.getStatusCode());
-            JSONArray trips = new JSONObject(tripsResp.getBody().asString()).getJSONArray("data");
-            assertTrue(containsId(trips, tripId));
+            tripsResp.then().statusCode(200);
+            JSONObject createdTrip = findObjectById(
+                    new JSONObject(tripsResp.getBody().asString()).getJSONArray("data"),
+                    tripId
+            );
+            assertNotNull(createdTrip);
+            assertEquals(tripName, createdTrip.getString("tripName"));
+            assertEquals(location, createdTrip.getString("location"));
         } finally {
             deleteGroupQuietly(ownerToken, groupId);
         }
@@ -243,6 +268,8 @@ public class TripGroupControllerIntegrationTest {
         long groupId = createGroup(ownerToken, "First Group", inviteCode);
 
         try {
+            long countBefore = tripGroupRepository.count();
+
             CreateTripGroupRequest duplicateReq = new CreateTripGroupRequest();
             duplicateReq.setGroupName("Second Group");
             duplicateReq.setNumOfMembers(1);
@@ -258,7 +285,8 @@ public class TripGroupControllerIntegrationTest {
                     .when()
                     .post("/group");
 
-            assertTrue(dupResp.getStatusCode() >= 400);
+            dupResp.then().statusCode(500);
+            assertEquals(countBefore, tripGroupRepository.count());
 
             given()
                     .header("Authorization", "Bearer " + userToken)
@@ -298,15 +326,18 @@ public class TripGroupControllerIntegrationTest {
                 .when()
                 .post("/group");
 
-        assertEquals(200, res.getStatusCode(), res.getBody().asString());
+        res.then().statusCode(200);
         return new JSONObject(res.getBody().asString()).getLong("data");
     }
 
-    private CreateTripRequest buildTripRequest(String tripName) {
+    private CreateTripRequest buildTripRequest(String tripName, String location) {
+        String startDate = LocalDate.now().plusMonths(6).toString();
+        String endDate = LocalDate.now().plusMonths(6).plusDays(3).toString();
+
         CreateTripRequest req = new CreateTripRequest();
         req.setTripName(tripName);
-        req.setLocation("Forks, WA");
-        req.setDates(List.of("2027-08-01", "2027-08-04"));
+        req.setLocation(location);
+        req.setDates(List.of(startDate, endDate));
         req.setMaxPeople("6");
         req.setDescription("Rainforest trek");
         req.setIsPrivate("false");
@@ -315,8 +346,22 @@ public class TripGroupControllerIntegrationTest {
     }
 
     private boolean containsId(JSONArray array, long targetId) throws JSONException {
+        return findObjectById(array, targetId) != null;
+    }
+
+    private JSONObject findObjectById(JSONArray array, long targetId) throws JSONException {
         for (int i = 0; i < array.length(); i++) {
-            if (array.getJSONObject(i).optLong("id", -1L) == targetId) {
+            JSONObject obj = array.getJSONObject(i);
+            if (obj.optLong("id", -1L) == targetId) {
+                return obj;
+            }
+        }
+        return null;
+    }
+
+    private boolean containsUsername(JSONArray array, String username) throws JSONException {
+        for (int i = 0; i < array.length(); i++) {
+            if (username.equals(array.getJSONObject(i).optString("username", null))) {
                 return true;
             }
         }

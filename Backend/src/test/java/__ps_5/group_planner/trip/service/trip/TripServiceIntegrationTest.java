@@ -18,10 +18,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -54,7 +56,8 @@ public class TripServiceIntegrationTest {
         String token = jwtHelper.obtainJwt(owner);
         long groupId = createGroup(token, uniqueName("Read Group"), "TS-RD-" + SEQ.getAndIncrement());
         String tripName = uniqueName("Sawtooth Traverse");
-        long tripId = createTrip(token, groupId, tripName, "Stanley, ID");
+        String location = "Stanley, ID";
+        long tripId = createTrip(token, groupId, tripName, location);
 
         try {
             Response byIdResp = given()
@@ -62,19 +65,22 @@ public class TripServiceIntegrationTest {
                     .when()
                     .get("/trip/" + tripId);
 
-            assertEquals(200, byIdResp.getStatusCode(), byIdResp.getBody().asString());
-            JSONObject data = new JSONObject(byIdResp.getBody().asString()).getJSONObject("data");
-            assertEquals(tripId, data.getLong("id"));
-            assertEquals(tripName, data.getString("tripName"));
-            assertEquals("Stanley, ID", data.getString("location"));
+            byIdResp.then()
+                    .statusCode(200)
+                    .body("data.id", equalTo((int) tripId))
+                    .body("data.tripName", equalTo(tripName))
+                    .body("data.location", equalTo(location));
 
             Response allResp = given()
                     .header("Authorization", "Bearer " + token)
                     .when()
                     .get("/trip/all");
 
-            assertEquals(200, allResp.getStatusCode());
-            assertTrue(containsId(new JSONObject(allResp.getBody().asString()).getJSONArray("data"), tripId));
+            allResp.then().statusCode(200);
+            JSONObject listedTrip = findById(new JSONObject(allResp.getBody().asString()).getJSONArray("data"), tripId);
+            assertNotNull(listedTrip);
+            assertEquals(tripName, listedTrip.getString("tripName"));
+            assertEquals(location, listedTrip.getString("location"));
         } finally {
             deleteTripQuietly(token, tripId);
             deleteGroupQuietly(token, groupId);
@@ -91,24 +97,37 @@ public class TripServiceIntegrationTest {
 
         try {
             String updatedName = uniqueName("Beartooth Summit");
+            String updatedLocation = "Cooke City, MT";
+            String updatedDescription = "High-alpine push";
+
             UpdateTripRequest updateReq = new UpdateTripRequest();
             updateReq.setTripName(updatedName);
-            updateReq.setLocation("Cooke City, MT");
-            updateReq.setDescription("High-alpine push");
+            updateReq.setLocation(updatedLocation);
+            updateReq.setDescription(updatedDescription);
 
-            Response updateResp = given()
+            given()
                     .header("Authorization", "Bearer " + token)
                     .contentType(ContentType.JSON)
                     .body(updateReq)
                     .when()
-                    .put("/trip/" + tripId);
-
-            assertEquals(200, updateResp.getStatusCode(), updateResp.getBody().asString());
+                    .put("/trip/" + tripId)
+                    .then()
+                    .statusCode(200);
 
             var persisted = tripRepository.findById(tripId).orElseThrow();
             assertEquals(updatedName, persisted.getTripName());
-            assertEquals("Cooke City, MT", persisted.getLocation());
-            assertEquals("High-alpine push", persisted.getDescription());
+            assertEquals(updatedLocation, persisted.getLocation());
+            assertEquals(updatedDescription, persisted.getDescription());
+
+            given()
+                    .header("Authorization", "Bearer " + token)
+                    .when()
+                    .get("/trip/" + tripId)
+                    .then()
+                    .statusCode(200)
+                    .body("data.tripName", equalTo(updatedName))
+                    .body("data.location", equalTo(updatedLocation))
+                    .body("data.description", equalTo(updatedDescription));
         } finally {
             deleteTripQuietly(token, tripId);
             deleteGroupQuietly(token, groupId);
@@ -126,7 +145,8 @@ public class TripServiceIntegrationTest {
 
         long groupId = createGroup(ownerToken, uniqueName("Shared Group"), inviteCode);
         String originalName = uniqueName("Protected Pass");
-        long tripId = createTrip(ownerToken, groupId, originalName, "Jackson, WY");
+        String originalLocation = "Jackson, WY";
+        long tripId = createTrip(ownerToken, groupId, originalName, originalLocation);
 
         try {
             given()
@@ -138,7 +158,7 @@ public class TripServiceIntegrationTest {
 
             UpdateTripRequest updateReq = new UpdateTripRequest();
             updateReq.setTripName("Member Overwrite");
-            updateReq.setLocation("Jackson, WY");
+            updateReq.setLocation("Victor, ID");
 
             given()
                     .header("Authorization", "Bearer " + memberToken)
@@ -158,6 +178,7 @@ public class TripServiceIntegrationTest {
 
             var persisted = tripRepository.findById(tripId).orElseThrow();
             assertEquals(originalName, persisted.getTripName());
+            assertEquals(originalLocation, persisted.getLocation());
         } finally {
             deleteTripQuietly(ownerToken, tripId);
             deleteGroupQuietly(ownerToken, groupId);
@@ -173,12 +194,13 @@ public class TripServiceIntegrationTest {
         long tripId = createTrip(token, groupId, uniqueName("Temporary Trip"), "Moab, UT");
 
         try {
-            Response deleteResp = given()
+            given()
                     .header("Authorization", "Bearer " + token)
                     .when()
-                    .delete("/trip/" + tripId);
+                    .delete("/trip/" + tripId)
+                    .then()
+                    .statusCode(200);
 
-            assertEquals(200, deleteResp.getStatusCode(), deleteResp.getBody().asString());
             assertFalse(tripRepository.findById(tripId).isPresent());
 
             given()
@@ -248,15 +270,18 @@ public class TripServiceIntegrationTest {
                 .when()
                 .post("/group");
 
-        assertEquals(200, res.getStatusCode(), res.getBody().asString());
+        res.then().statusCode(200);
         return new JSONObject(res.getBody().asString()).getLong("data");
     }
 
     private long createTrip(String token, long groupId, String tripName, String location) throws JSONException {
+        String startDate = LocalDate.now().plusMonths(6).toString();
+        String endDate = LocalDate.now().plusMonths(6).plusDays(4).toString();
+
         CreateTripRequest req = new CreateTripRequest();
         req.setTripName(tripName);
         req.setLocation(location);
-        req.setDates(List.of("2027-07-01", "2027-07-05"));
+        req.setDates(List.of(startDate, endDate));
         req.setMaxPeople("6");
         req.setDescription("Backcountry itinerary");
         req.setIsPrivate("false");
@@ -269,17 +294,18 @@ public class TripServiceIntegrationTest {
                 .when()
                 .post("/group/" + groupId + "/trip");
 
-        assertEquals(200, res.getStatusCode(), res.getBody().asString());
+        res.then().statusCode(200);
         return new JSONObject(res.getBody().asString()).getLong("data");
     }
 
-    private boolean containsId(JSONArray array, long targetId) throws JSONException {
+    private JSONObject findById(JSONArray array, long targetId) throws JSONException {
         for (int i = 0; i < array.length(); i++) {
-            if (array.getJSONObject(i).optLong("id", -1L) == targetId) {
-                return true;
+            JSONObject obj = array.getJSONObject(i);
+            if (obj.optLong("id", -1L) == targetId) {
+                return obj;
             }
         }
-        return false;
+        return null;
     }
 
     private void deleteTripQuietly(String token, long tripId) {

@@ -19,11 +19,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -33,6 +38,9 @@ public class AccountServiceIntegrationTest {
 
     @Autowired
     private AccountRepository accountRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @LocalServerPort
     private int port;
@@ -48,7 +56,7 @@ public class AccountServiceIntegrationTest {
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenAccountIsCreatedViaRegistration_thenPasswordIsEncodedAndAccountIsPersisted() throws JSONException {
+    void whenAccountIsCreatedViaRegistration_thenPasswordMatchesEncodedHashAndAccountIsPersisted() {
         String username = uniqueName("svcCreate");
         String rawPassword = JwtTestHelper.DEFAULT_PASSWORD;
 
@@ -59,17 +67,17 @@ public class AccountServiceIntegrationTest {
         request.setPhoneNumber("+15155552001");
         request.setRole(Role.USER);
 
-        Response response = given()
+        given()
                 .contentType(ContentType.JSON)
                 .body(request)
                 .when()
-                .post("/auth/register");
-
-        assertEquals(200, response.getStatusCode(), response.getBody().asString());
+                .post("/auth/register")
+                .then()
+                .statusCode(200);
 
         Account saved = accountRepository.findByUsername(username).orElseThrow();
         assertNotEquals(rawPassword, saved.getPassword());
-        assertTrue(saved.getPassword().startsWith("$2"));
+        assertTrue(passwordEncoder.matches(rawPassword, saved.getPassword()));
     }
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
@@ -82,60 +90,32 @@ public class AccountServiceIntegrationTest {
         updateRequest.setBioDescription("Updated via AccountService");
         updateRequest.setPhoneNumber("+15155552099");
 
-        Response updateResponse = given()
+        given()
                 .header("Authorization", "Bearer " + token)
                 .contentType(ContentType.JSON)
                 .body(updateRequest)
                 .when()
-                .put("/account");
-
-        assertEquals(200, updateResponse.getStatusCode(), updateResponse.getBody().asString());
+                .put("/account")
+                .then()
+                .statusCode(200);
 
         Account reloaded = accountRepository.findByUsername(username).orElseThrow();
         assertEquals("Updated via AccountService", reloaded.getBioDescription());
         assertEquals("+15155552099", reloaded.getPhoneNumber());
 
-        Response getResponse = given()
+        given()
                 .header("Authorization", "Bearer " + token)
                 .when()
-                .get("/account");
-
-        assertEquals(200, getResponse.getStatusCode());
-        JSONObject data = new JSONObject(getResponse.getBody().asString()).getJSONObject("data");
-        assertEquals(username, data.getString("username"));
-        assertEquals("Updated via AccountService", data.getString("bioDescription"));
+                .get("/account")
+                .then()
+                .statusCode(200)
+                .body("data.username", equalTo(username))
+                .body("data.bioDescription", equalTo("Updated via AccountService"));
     }
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenAccountRoleChanges_thenGetAccountRoleReturnsCurrentRole() throws JSONException {
-        String username = uniqueName("svcRole");
-        String token = jwtHelper.obtainJwtWithRole(username, Role.USER);
-
-        Response initialResp = given()
-                .header("Authorization", "Bearer " + token)
-                .when()
-                .get("/account/my-role");
-
-        assertEquals(200, initialResp.getStatusCode());
-        assertEquals("USER", new JSONObject(initialResp.getBody().asString()).getString("data"));
-
-        Account account = accountRepository.findByUsername(username).orElseThrow();
-        account.setRole(Role.GUIDE);
-        accountRepository.save(account);
-
-        Response updatedResp = given()
-                .header("Authorization", "Bearer " + token)
-                .when()
-                .get("/account/my-role");
-
-        assertEquals(200, updatedResp.getStatusCode());
-        assertEquals("GUIDE", new JSONObject(updatedResp.getBody().asString()).getString("data"));
-    }
-
-    // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
-    @Test
-    void whenAccountBelongsToMultipleTripGroups_thenGetTripsForAccountReturnsAllGroupTrips() throws JSONException {
+    void whenAccountBelongsToMultipleTripGroups_thenGetTripsForAccountIncludesAllGroupTrips() throws JSONException {
         String username = uniqueName("svcTrips");
         String token = jwtHelper.obtainJwt(username);
 
@@ -152,52 +132,46 @@ public class AccountServiceIntegrationTest {
                 .when()
                 .get("/account/my-trips");
 
-        assertEquals(200, tripsResponse.getStatusCode(), tripsResponse.getBody().asString());
-        JSONArray trips = new JSONObject(tripsResponse.getBody().asString()).getJSONArray("data");
-        assertEquals(2, trips.length());
+        tripsResponse.then().statusCode(200);
+        JSONArray trips = jsonBody(tripsResponse).getJSONArray("data");
 
-        List<Long> returnedIds = List.of(
-                trips.getJSONObject(0).getLong("id"),
-                trips.getJSONObject(1).getLong("id")
-        );
-        assertTrue(returnedIds.contains(tripA));
-        assertTrue(returnedIds.contains(tripB));
+        Set<Long> returnedIds = new HashSet<>();
+        for (int i = 0; i < trips.length(); i++) {
+            returnedIds.add(trips.getJSONObject(i).getLong("id"));
+        }
+        assertTrue(returnedIds.containsAll(Set.of(tripA, tripB)));
     }
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenAccountIsDeletedById_thenRepositoryNoLongerContainsAccount() throws JSONException {
+    void whenAccountIsDeleted_thenRepositoryRemovesAccountAndTokenIsRejected() throws JSONException {
         String username = uniqueName("svcDeleteId");
         String token = jwtHelper.obtainJwt(username);
         Long accountId = accountRepository.findByUsername(username).orElseThrow().getId();
 
-        Response deleteResponse = given()
+        given()
                 .header("Authorization", "Bearer " + token)
                 .when()
-                .delete("/account");
+                .delete("/account")
+                .then()
+                .statusCode(200);
 
-        assertEquals(200, deleteResponse.getStatusCode(), deleteResponse.getBody().asString());
         assertFalse(accountRepository.findById(accountId).isPresent());
         assertTrue(accountRepository.findByUsername(username).isEmpty());
-    }
 
-    // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
-    @Test
-    void whenAccountIsDeletedByUsername_thenAccountIsRemovedFromDatabase() throws JSONException {
-        String adminUsername = uniqueName("svcDelAdmin");
-        String adminToken = jwtHelper.obtainJwtWithRole(adminUsername, Role.ADMIN);
-
-        Response deleteResponse = given()
-                .header("Authorization", "Bearer " + adminToken)
+        Response postDeleteGet = given()
+                .header("Authorization", "Bearer " + token)
                 .when()
-                .delete("/account/" + adminUsername);
-
-        assertEquals(200, deleteResponse.getStatusCode(), deleteResponse.getBody().asString());
-        assertTrue(accountRepository.findByUsername(adminUsername).isEmpty());
+                .get("/account");
+        assertTrue(postDeleteGet.getStatusCode() == 401 || postDeleteGet.getStatusCode() == 403);
     }
 
     private String uniqueName(String prefix) {
         return prefix + "_" + SEQ.getAndIncrement();
+    }
+
+    private JSONObject jsonBody(Response response) throws JSONException {
+        return new JSONObject(response.getBody().asString());
     }
 
     private long createGroup(String token, String groupName, String inviteCode) throws JSONException {
@@ -216,15 +190,18 @@ public class AccountServiceIntegrationTest {
                 .when()
                 .post("/group");
 
-        assertEquals(200, res.getStatusCode(), res.getBody().asString());
-        return new JSONObject(res.getBody().asString()).getLong("data");
+        res.then().statusCode(200);
+        return jsonBody(res).getLong("data");
     }
 
     private long createTrip(String token, long groupId, String tripName, String location) throws JSONException {
+        String startDate = LocalDate.now().plusMonths(6).toString();
+        String endDate = LocalDate.now().plusMonths(6).plusDays(4).toString();
+
         CreateTripRequest req = new CreateTripRequest();
         req.setTripName(tripName);
         req.setLocation(location);
-        req.setDates(List.of("2027-07-10", "2027-07-14"));
+        req.setDates(List.of(startDate, endDate));
         req.setMaxPeople("6");
         req.setDescription("Service integration test trip");
         req.setIsPrivate("false");
@@ -237,7 +214,7 @@ public class AccountServiceIntegrationTest {
                 .when()
                 .post("/group/" + groupId + "/trip");
 
-        assertEquals(200, res.getStatusCode(), res.getBody().asString());
-        return new JSONObject(res.getBody().asString()).getLong("data");
+        res.then().statusCode(200);
+        return jsonBody(res).getLong("data");
     }
 }

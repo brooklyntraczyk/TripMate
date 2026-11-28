@@ -21,11 +21,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
-import java.util.ArrayList;
+import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -54,6 +58,7 @@ public class AccountControllerIntegrationTest {
         String username = uniqueName("profileUser");
         String email = username + "@example.com";
         String phone = "+15155551001";
+        List<String> initialActivities = List.of("Hiking", "Camping");
 
         CreateAccountRequest registerRequest = new CreateAccountRequest();
         registerRequest.setUsername(username);
@@ -65,7 +70,7 @@ public class AccountControllerIntegrationTest {
         registerRequest.setDob("1999-05-14");
         registerRequest.setAge("27");
         registerRequest.setBioDescription("Initial hiker bio");
-        registerRequest.setActivities(List.of("Hiking", "Camping"));
+        registerRequest.setActivities(initialActivities);
 
         Response registerResponse = given()
                 .contentType(ContentType.JSON)
@@ -73,7 +78,7 @@ public class AccountControllerIntegrationTest {
                 .when()
                 .post("/auth/register");
 
-        assertEquals(200, registerResponse.getStatusCode(), registerResponse.getBody().asString());
+        registerResponse.then().statusCode(200);
         String token = jwtHelper.extractToken(registerResponse);
         assertFalse(token.isEmpty());
 
@@ -82,13 +87,12 @@ public class AccountControllerIntegrationTest {
                 .when()
                 .get("/account");
 
-        assertEquals(200, currentResponse.getStatusCode());
-        JSONObject currentData = new JSONObject(currentResponse.getBody().asString()).getJSONObject("data");
-        assertEquals(username, currentData.getString("username"));
-        assertEquals(email, currentData.getString("email"));
-        assertEquals("MALE", currentData.getString("gender"));
-        assertEquals("27", currentData.getString("age"));
-        assertFalse(currentData.has("password"));
+        currentResponse.then()
+                .statusCode(200)
+                .body("data.username", equalTo(username))
+                .body("data.email", equalTo(email))
+                .body("data.gender", equalTo("MALE"))
+                .body("data.password", nullValue());
 
         UpdateAccountRequest partialUpdate = new UpdateAccountRequest();
         partialUpdate.setBioDescription("Updated alpine explorer bio");
@@ -100,16 +104,18 @@ public class AccountControllerIntegrationTest {
                 .when()
                 .put("/account");
 
-        assertEquals(200, updateResponse.getStatusCode(), updateResponse.getBody().asString());
-        JSONObject updatedData = new JSONObject(updateResponse.getBody().asString()).getJSONObject("data");
-        assertEquals("Updated alpine explorer bio", updatedData.getString("bioDescription"));
-        assertEquals("MALE", updatedData.getString("gender"));
-        assertEquals(email, updatedData.getString("email"));
-        assertEquals(phone, updatedData.getString("phoneNumber"));
+        updateResponse.then()
+                .statusCode(200)
+                .body("data.username", equalTo(username))
+                .body("data.email", equalTo(email))
+                .body("data.gender", equalTo("MALE"))
+                .body("data.bioDescription", equalTo("Updated alpine explorer bio"));
 
         Account persisted = accountRepository.findByUsername(username).orElseThrow();
         assertEquals("Updated alpine explorer bio", persisted.getBioDescription());
         assertEquals("1999-05-14", persisted.getDob());
+        assertEquals(phone, persisted.getPhoneNumber());
+        assertEquals(initialActivities, persisted.getActivities());
     }
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
@@ -141,21 +147,21 @@ public class AccountControllerIntegrationTest {
         jwtHelper.obtainJwt(userB);
         String adminToken = jwtHelper.obtainJwtWithRole(adminUsername, Role.ADMIN);
 
-        Response userReadsOther = given()
+        given()
                 .header("Authorization", "Bearer " + tokenA)
                 .when()
-                .get("/account/" + userB);
+                .get("/account/" + userB)
+                .then()
+                .statusCode(403)
+                .body("data", nullValue());
 
-        assertEquals(403, userReadsOther.getStatusCode());
-        assertTrue(new JSONObject(userReadsOther.getBody().asString()).isNull("data"));
-
-        Response adminReadsOther = given()
+        given()
                 .header("Authorization", "Bearer " + adminToken)
                 .when()
-                .get("/account/" + userA);
-
-        assertEquals(403, adminReadsOther.getStatusCode());
-        assertTrue(new JSONObject(adminReadsOther.getBody().asString()).isNull("data"));
+                .get("/account/" + userA)
+                .then()
+                .statusCode(403)
+                .body("data", nullValue());
     }
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
@@ -188,7 +194,7 @@ public class AccountControllerIntegrationTest {
                 .then()
                 .statusCode(200);
 
-        List<Long> joinedIds = extractTripIds(getMyTrips(memberToken));
+        Set<Long> joinedIds = new HashSet<>(extractTripIds(getMyTrips(memberToken)));
         assertTrue(joinedIds.contains(ownedTripId));
         assertTrue(joinedIds.contains(sharedTripId));
         assertFalse(joinedIds.contains(outsiderTripId));
@@ -200,7 +206,7 @@ public class AccountControllerIntegrationTest {
                 .then()
                 .statusCode(200);
 
-        assertEquals(List.of(ownedTripId), extractTripIds(getMyTrips(memberToken)));
+        assertEquals(Set.of(ownedTripId), new HashSet<>(extractTripIds(getMyTrips(memberToken))));
     }
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
@@ -209,30 +215,30 @@ public class AccountControllerIntegrationTest {
         String username = uniqueName("roleUser");
         String token = jwtHelper.obtainJwtWithRole(username, Role.USER);
 
-        Response initialRole = given()
+        given()
                 .header("Authorization", "Bearer " + token)
                 .when()
-                .get("/account/my-role");
-
-        assertEquals(200, initialRole.getStatusCode());
-        assertEquals("USER", new JSONObject(initialRole.getBody().asString()).getString("data"));
+                .get("/account/my-role")
+                .then()
+                .statusCode(200)
+                .body("data", equalTo("USER"));
 
         Account account = accountRepository.findByUsername(username).orElseThrow();
         account.setRole(Role.GUIDE);
         accountRepository.save(account);
 
-        Response updatedRole = given()
+        given()
                 .header("Authorization", "Bearer " + token)
                 .when()
-                .get("/account/my-role");
-
-        assertEquals(200, updatedRole.getStatusCode());
-        assertEquals("GUIDE", new JSONObject(updatedRole.getBody().asString()).getString("data"));
+                .get("/account/my-role")
+                .then()
+                .statusCode(200)
+                .body("data", equalTo("GUIDE"));
     }
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenInvalidPhoneOrEmailIsSubmitted_thenUpdateFailsAndAccountStaysIntact() throws JSONException {
+    void whenInvalidPhoneOrDuplicateEmailIsSubmitted_thenUpdateFailsAndAccountStaysIntact() throws JSONException {
         String user1 = uniqueName("valOne");
         String user2 = uniqueName("valTwo");
 
@@ -257,25 +263,29 @@ public class AccountControllerIntegrationTest {
             UpdateAccountRequest badReq = new UpdateAccountRequest();
             badReq.setPhoneNumber(badPhone);
 
-            Response badResp = given()
+            given()
                     .header("Authorization", "Bearer " + token1)
                     .contentType(ContentType.JSON)
                     .body(badReq)
                     .when()
-                    .put("/account");
-
-            assertEquals(400, badResp.getStatusCode());
+                    .put("/account")
+                    .then()
+                    .statusCode(400);
         }
+
+        Account afterBadPhone = accountRepository.findByUsername(user1).orElseThrow();
+        assertEquals("+123456789012345", afterBadPhone.getPhoneNumber());
 
         UpdateAccountRequest duplicateEmail = new UpdateAccountRequest();
         duplicateEmail.setEmail(user2Email);
-        assertTrue(given()
+        Response dupEmailResp = given()
                 .header("Authorization", "Bearer " + token1)
                 .contentType(ContentType.JSON)
                 .body(duplicateEmail)
                 .when()
-                .put("/account")
-                .getStatusCode() >= 400);
+                .put("/account");
+
+        dupEmailResp.then().statusCode(500);
 
         Account dbUser = accountRepository.findByUsername(user1).orElseThrow();
         assertEquals("+123456789012345", dbUser.getPhoneNumber());
@@ -308,7 +318,7 @@ public class AccountControllerIntegrationTest {
                 .statusCode(403);
 
         assertTrue(accountRepository.findByUsername(adminB).isPresent());
-        assertEquals(200, given().header("Authorization", "Bearer " + adminBToken).when().get("/account").getStatusCode());
+        given().header("Authorization", "Bearer " + adminBToken).when().get("/account").then().statusCode(200);
 
         given()
                 .header("Authorization", "Bearer " + adminAToken)
@@ -354,17 +364,23 @@ public class AccountControllerIntegrationTest {
                 .header("Authorization", "Bearer " + hostToken)
                 .when()
                 .get("/group/" + groupId + "/accounts");
-        assertEquals(200, membersAfterDelete.getStatusCode());
-        JSONArray remaining = new JSONObject(membersAfterDelete.getBody().asString()).getJSONArray("data");
-        assertEquals(1, remaining.length());
-        assertEquals(hostUsername, remaining.getJSONObject(0).getString("username"));
+        membersAfterDelete.then()
+                .statusCode(200)
+                .body("data.size()", equalTo(1))
+                .body("data[0].username", equalTo(hostUsername));
 
         String newToken = jwtHelper.obtainJwt(targetUsername);
-        JSONObject reRegistered = new JSONObject(
-                given().header("Authorization", "Bearer " + newToken).when().get("/account").getBody().asString()
-        ).getJSONObject("data");
-        assertNotEquals(oldId, reRegistered.getLong("id"));
-        assertEquals(targetUsername, reRegistered.getString("username"));
+        long newId = given()
+                .header("Authorization", "Bearer " + newToken)
+                .when()
+                .get("/account")
+                .then()
+                .statusCode(200)
+                .body("data.username", equalTo(targetUsername))
+                .extract()
+                .jsonPath()
+                .getLong("data.id");
+        assertNotEquals(oldId, newId);
     }
 
     private String uniqueName(String prefix) {
@@ -387,15 +403,18 @@ public class AccountControllerIntegrationTest {
                 .when()
                 .post("/group");
 
-        assertEquals(200, res.getStatusCode(), res.getBody().asString());
+        res.then().statusCode(200);
         return new JSONObject(res.getBody().asString()).getLong("data");
     }
 
     private long createTripForGroup(String token, long groupId, String tripName, String location) throws JSONException {
+        String startDate = LocalDate.now().plusMonths(6).toString();
+        String endDate = LocalDate.now().plusMonths(6).plusDays(4).toString();
+
         CreateTripRequest req = new CreateTripRequest();
         req.setTripName(tripName);
         req.setLocation(location);
-        req.setDates(List.of("2027-06-01", "2027-06-05"));
+        req.setDates(List.of(startDate, endDate));
         req.setMaxPeople("8");
         req.setDescription("Alpine itinerary");
         req.setIsPrivate("false");
@@ -408,7 +427,7 @@ public class AccountControllerIntegrationTest {
                 .when()
                 .post("/group/" + groupId + "/trip");
 
-        assertEquals(200, res.getStatusCode(), res.getBody().asString());
+        res.then().statusCode(200);
         return new JSONObject(res.getBody().asString()).getLong("data");
     }
 
@@ -417,13 +436,13 @@ public class AccountControllerIntegrationTest {
                 .header("Authorization", "Bearer " + token)
                 .when()
                 .get("/account/my-trips");
-        assertEquals(200, res.getStatusCode(), res.getBody().asString());
+        res.then().statusCode(200);
         return res;
     }
 
     private List<Long> extractTripIds(Response tripsResponse) throws JSONException {
         JSONArray array = new JSONObject(tripsResponse.getBody().asString()).getJSONArray("data");
-        List<Long> ids = new ArrayList<>();
+        List<Long> ids = new java.util.ArrayList<>();
         for (int i = 0; i < array.length(); i++) {
             ids.add(array.getJSONObject(i).getLong("id"));
         }
