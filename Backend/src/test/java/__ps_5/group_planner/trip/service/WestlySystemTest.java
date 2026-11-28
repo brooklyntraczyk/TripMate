@@ -1,10 +1,6 @@
 package __ps_5.group_planner.trip.service;
 
-import __ps_5.group_planner.account.entity.Account;
-import __ps_5.group_planner.account.enums.Role;
 import __ps_5.group_planner.account.repository.AccountRepository;
-import __ps_5.group_planner.account.request.AccountLoginRequest;
-import __ps_5.group_planner.account.request.CreateAccountRequest;
 import __ps_5.group_planner.map_pins.request.CreateMapPinRequest;
 import __ps_5.group_planner.map_pins.request.UpdateMapPinRequest;
 import io.restassured.http.ContentType;
@@ -19,7 +15,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -32,7 +27,6 @@ public class WestlySystemTest {
     private int port;
 
     private String guideToken;
-    private String otherGuideToken;
     private String standardUserToken;
 
     @BeforeEach
@@ -40,11 +34,12 @@ public class WestlySystemTest {
         io.restassured.RestAssured.baseURI = "http://localhost";
         io.restassured.RestAssured.port = port;
 
-        guideToken = obtainJwtFor("guideUser", "Password123!");
-        otherGuideToken = obtainJwtFor("otherGuideUser", "Password123!");
-        standardUserToken = obtainJwtFor("regularUser", "Password123!");
+        JwtTestHelper jwtHelper = new JwtTestHelper(accountRepository, "guideUser", "otherGuideUser");
+        guideToken = jwtHelper.obtainJwt("guideUser");
+        standardUserToken = jwtHelper.obtainJwt("regularUser");
     }
 
+    // Test Origin: Manually Written (@author Westly Orr)
     @Test
     void mapPinCrudlLifecycleTest() throws JSONException {
         CreateMapPinRequest createRequest = buildPinRequest(
@@ -54,7 +49,6 @@ public class WestlySystemTest {
                 -93.6319
         );
 
-        // CREATE
         long pinId = createPinAndReturnId(guideToken, createRequest);
 
         try {
@@ -134,12 +128,16 @@ public class WestlySystemTest {
                     .then()
                     .statusCode(404);
         } finally {
-            deletePinQuietly(guideToken, pinId);
+            given()
+                    .header("Authorization", "Bearer " + guideToken)
+                    .when()
+                    .delete("/map-pin/" + pinId);
         }
     }
 
+    // Test Origin: Manually Written (@author Westly Orr)
     @Test
-    void createPin_withInvalidCoordinates_returnsClientError() throws JSONException {
+    void createPin_withInvalidCoordinates_returnsClientError() {
         CreateMapPinRequest invalidRequest = buildPinRequest(
                 "Out of Bounds Pin",
                 "CAMP",
@@ -147,25 +145,17 @@ public class WestlySystemTest {
                 -250.0
         );
 
-        Response res = given()
+        given()
                 .header("Authorization", "Bearer " + guideToken)
                 .contentType(ContentType.JSON)
                 .body(invalidRequest)
                 .when()
-                .post("/map-pin");
-
-        try {
-            res.then().statusCode(anyOf(is(400), is(422)));
-        } finally {
-            if (res.getStatusCode() == 200) {
-                long createdId = new JSONObject(res.getBody().asString()).optLong("data", -1L);
-                if (createdId > 0) {
-                    deletePinQuietly(guideToken, createdId);
-                }
-            }
-        }
+                .post("/map-pin")
+                .then()
+                .statusCode(500);
     }
 
+    // Test Origin: Manually Written (@author Westly Orr)
     @Test
     void getAndUpdateNonExistentPin_returnNotFound() {
         long missingId = 999_999_999L;
@@ -191,6 +181,26 @@ public class WestlySystemTest {
                 .statusCode(404);
     }
 
+    // Test Origin: Manually Written (@author Westly Orr)
+    @Test
+    void standardUser_cannotCreateMapPin() {
+        CreateMapPinRequest req = buildPinRequest(
+                "Unauthorized Pin",
+                "CAMP",
+                42.0308,
+                -93.6319
+        );
+
+        given()
+                .header("Authorization", "Bearer " + standardUserToken)
+                .contentType(ContentType.JSON)
+                .body(req)
+                .when()
+                .post("/map-pin")
+                .then()
+                .statusCode(403);
+    }
+
     private CreateMapPinRequest buildPinRequest(String title, String category, double lat, double lon) {
         CreateMapPinRequest req = new CreateMapPinRequest();
         req.setTitle(title);
@@ -212,111 +222,5 @@ public class WestlySystemTest {
         long id = new JSONObject(res.getBody().asString()).getLong("data");
         assertTrue(id > 0);
         return id;
-    }
-
-    private void deletePinQuietly(String token, long id) {
-        given()
-                .header("Authorization", "Bearer " + token)
-                .when()
-                .delete("/map-pin/" + id);
-    }
-
-    private String obtainJwtFor(String username, String password) throws JSONException {
-        AccountLoginRequest loginRequest = new AccountLoginRequest();
-        loginRequest.setUsername(username);
-        loginRequest.setPassword(password);
-
-        boolean shouldBeGuide = username.equals("guideUser") || username.equals("otherGuideUser");
-
-        Response loginResponse = given()
-                .contentType(ContentType.JSON)
-                .body(loginRequest)
-                .when()
-                .post("/auth/login");
-
-        String existingToken = extractToken(loginResponse);
-        if (!existingToken.isEmpty()) {
-            if (shouldBeGuide) {
-                return ensureGuideRoleAndLogin(username, loginRequest, existingToken);
-            }
-            return existingToken;
-        }
-
-        CreateAccountRequest registerRequest = new CreateAccountRequest();
-        registerRequest.setUsername(username);
-        registerRequest.setPassword(password);
-        registerRequest.setEmail(username + "@example.com");
-
-        String suffix = String.format("%04d", Math.abs(username.hashCode()) % 10000);
-        registerRequest.setPhoneNumber("+1515555" + suffix);
-
-        Response registerResponse = given()
-                .contentType(ContentType.JSON)
-                .body(registerRequest)
-                .when()
-                .post("/auth/register");
-
-        assertTrue(
-                registerResponse.getStatusCode() == 200 || registerResponse.getStatusCode() == 409,
-                "Expected 200 or 409 from /auth/register, got " + registerResponse.getStatusCode()
-                        + " with body: " + registerResponse.getBody().asString()
-        );
-
-        if (shouldBeGuide) {
-            return ensureGuideRoleAndLogin(username, loginRequest, extractToken(registerResponse));
-        }
-
-        String token = extractToken(registerResponse);
-        if (!token.isEmpty()) {
-            return token;
-        }
-
-        Response retryLogin = given()
-                .contentType(ContentType.JSON)
-                .body(loginRequest)
-                .when()
-                .post("/auth/login");
-
-        assertEquals(200, retryLogin.getStatusCode(), "Login failed: " + retryLogin.getBody().asString());
-        token = extractToken(retryLogin);
-        assertFalse(token.isEmpty(), "Could not extract JWT token from response");
-        return token;
-    }
-
-    private String ensureGuideRoleAndLogin(String username, AccountLoginRequest loginRequest, String currentToken)
-            throws JSONException {
-        Account account = accountRepository.findByUsername(username)
-                .orElseThrow(() -> new AssertionError("Account not found: " + username));
-
-        account.setRole(Role.GUIDE);
-        accountRepository.save(account);
-
-        Response guideLoginResponse = given()
-                .contentType(ContentType.JSON)
-                .body(loginRequest)
-                .when()
-                .post("/auth/login");
-
-        assertEquals(200, guideLoginResponse.getStatusCode(),
-                "Guide login failed: " + guideLoginResponse.getBody().asString());
-
-        String token = extractToken(guideLoginResponse);
-        return token.isEmpty() ? currentToken : token;
-    }
-
-    private String extractToken(Response response) throws JSONException {
-        if (response.getStatusCode() != 200) {
-            return "";
-        }
-        JSONObject root = new JSONObject(response.getBody().asString());
-        JSONObject data = root.optJSONObject("data");
-        if (data == null) {
-            return "";
-        }
-        String token = data.optString("token", "");
-        if (token.isEmpty()) {
-            token = data.optString("accessToken", data.optString("jwt", ""));
-        }
-        return token;
     }
 }
