@@ -2,6 +2,7 @@ package __ps_5.group_planner.group.entity;
 
 import __ps_5.group_planner.account.entity.Account;
 import __ps_5.group_planner.many_to_many_entities.AccountTripGroup;
+import __ps_5.group_planner.polls.entity.Poll;
 import __ps_5.group_planner.trip.entity.Trip;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -51,6 +52,9 @@ public class TripGroup {
 
     @OneToMany(mappedBy = "tripGroup", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Trip> trips;
+
+    @OneToMany(mappedBy = "tripGroup", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Poll> polls = new ArrayList<>();
 
     public void addAccountTripGroup(AccountTripGroup accountTripGroup) {
         this.accounts.add(accountTripGroup);

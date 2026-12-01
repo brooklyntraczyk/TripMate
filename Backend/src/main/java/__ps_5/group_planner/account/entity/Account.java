@@ -6,6 +6,7 @@ import __ps_5.group_planner.account.enums.Role;
 import __ps_5.group_planner.ai.entity.AiChatMessage;
 import __ps_5.group_planner.many_to_many_entities.AccountTripGroup;
 import __ps_5.group_planner.map_pins.entity.MapPin;
+import __ps_5.group_planner.polls.entity.Poll;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -68,6 +69,9 @@ public class Account {
 
     @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<AiChatMessage> messages;
+
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Poll> polls = new ArrayList<>();
 
     public void addAccountGroup(AccountTripGroup accountTripGroup) {
         this.trips.add(accountTripGroup);
