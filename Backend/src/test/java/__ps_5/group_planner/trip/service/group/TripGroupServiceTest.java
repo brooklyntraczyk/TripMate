@@ -4,6 +4,7 @@ import __ps_5.group_planner.account.dto.AccountDto;
 import __ps_5.group_planner.account.entity.Account;
 import __ps_5.group_planner.account.mapper.AccountMapper;
 import __ps_5.group_planner.account.repository.AccountRepository;
+import __ps_5.group_planner.chat.service.ChatService;
 import __ps_5.group_planner.group.dto.TripGroupDto;
 import __ps_5.group_planner.group.entity.TripGroup;
 import __ps_5.group_planner.group.mapper.TripGroupMapper;
@@ -52,6 +53,8 @@ public class TripGroupServiceTest {
     private TripMapper tripMapper;
     @Mock
     private AccountMapper accountMapper;
+    @Mock
+    private ChatService chatService;
 
     @InjectMocks
     private TripGroupService tripGroupService;
@@ -73,6 +76,8 @@ public class TripGroupServiceTest {
         mockGroup.setId(1L);
         mockGroup.setOwner(mockAccount);
         mockGroup.setAccounts(new ArrayList<>());
+        mockGroup.setNumOfMembers(1);
+        mockGroup.setMaxMembers(5);
 
         mockGroupDto = new TripGroupDto();
 
@@ -313,6 +318,7 @@ public class TripGroupServiceTest {
         tripGroupService.deleteByIdIfOwner(groupId, username);
 
         verify(tripGroupRepository, times(1)).findById(groupId);
+        verify(chatService, times(1)).deleteChatForGroup(groupId);
         verify(tripGroupRepository, times(1)).delete(mockGroup);
     }
 
