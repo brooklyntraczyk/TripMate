@@ -1,0 +1,201 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > AnnouncementSocket</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.annoucements.socket</a>
+</div>
+
+<h1>Coverage Summary for Class: AnnouncementSocket (__ps_5.group_planner.annoucements.socket)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AnnouncementSocket</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    37.5%
+  </span>
+  <span class="absValue">
+    (3/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    27.6%
+  </span>
+  <span class="absValue">
+    (8/29)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.annoucements.socket;
+&nbsp;
+&nbsp;import __ps_5.group_planner.annoucements.entity.Announcement;
+&nbsp;import __ps_5.group_planner.annoucements.repository.AnnouncementRepository;
+&nbsp;import __ps_5.group_planner.config.WebSocketAuthConfigurator;
+&nbsp;import com.fasterxml.jackson.databind.ObjectMapper;
+&nbsp;import jakarta.websocket.*;
+&nbsp;import jakarta.websocket.server.ServerEndpoint;
+&nbsp;import org.slf4j.Logger;
+&nbsp;import org.slf4j.LoggerFactory;
+&nbsp;import org.springframework.stereotype.Controller;
+&nbsp;
+&nbsp;import java.io.IOException;
+&nbsp;import java.util.Hashtable;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Map;
+&nbsp;
+&nbsp;@Controller
+&nbsp;@ServerEndpoint(value = &quot;/announcements&quot;, configurator = WebSocketAuthConfigurator.class)
+<b class="fc">&nbsp;public class AnnouncementSocket {</b>
+&nbsp;
+<b class="fc">&nbsp;    private static Map&lt;Session, String&gt; sessionUsernameMap = new Hashtable&lt;&gt;();</b>
+<b class="fc">&nbsp;    private static Map&lt;String, Session&gt; usernameSessionMap = new Hashtable&lt;&gt;();</b>
+<b class="fc">&nbsp;    private final Logger logger = LoggerFactory.getLogger(AnnouncementSocket.class);</b>
+<b class="fc">&nbsp;    private static final ObjectMapper objectMapper = new ObjectMapper()</b>
+<b class="fc">&nbsp;            .registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule()); // solve converting object (and dates) to JSON</b>
+&nbsp;
+&nbsp;    @OnOpen
+&nbsp;    public void onOpen(Session session) throws IOException {
+<b class="nc">&nbsp;        String username = (String) session.getUserProperties().get(&quot;username&quot;);</b>
+<b class="nc">&nbsp;        AnnouncementRepository repo = (AnnouncementRepository) session.getUserProperties().get(&quot;announcementRepository&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        sessionUsernameMap.put(session, username);</b>
+<b class="nc">&nbsp;        usernameSessionMap.put(username, session);</b>
+<b class="nc">&nbsp;        logger.info(&quot;User connected to Announcements: &quot; + username);</b>
+&nbsp;
+<b class="nc">&nbsp;        String historyJson = getAnnouncementHistory(repo);</b>
+<b class="nc">&nbsp;        session.getBasicRemote().sendText(historyJson);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @OnMessage
+&nbsp;    public void onMessage(String message, Session session) {
+<b class="nc">&nbsp;        String username = sessionUsernameMap.get(session);</b>
+<b class="nc">&nbsp;        logger.info(&quot;Received message from &quot; + username);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @OnClose
+&nbsp;    public void onClose(Session session) {
+<b class="nc">&nbsp;        String username = sessionUsernameMap.get(session);</b>
+<b class="nc">&nbsp;        if (username != null) {</b>
+<b class="nc">&nbsp;            sessionUsernameMap.remove(session);</b>
+<b class="nc">&nbsp;            usernameSessionMap.remove(username);</b>
+<b class="nc">&nbsp;            logger.info(&quot;User disconnected: &quot; + username);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private String getAnnouncementHistory(AnnouncementRepository announcementRepository) {
+&nbsp;        try {
+<b class="nc">&nbsp;            List&lt;Announcement&gt; announcements = announcementRepository.findAll();</b>
+<b class="nc">&nbsp;            return objectMapper.writeValueAsString(Map.of(</b>
+&nbsp;                    &quot;action&quot;, &quot;HISTORY&quot;,
+&nbsp;                    &quot;data&quot;, announcements
+&nbsp;            ));
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            logger.error(&quot;Error fetching announcement history&quot;, e);</b>
+<b class="nc">&nbsp;            return &quot;{\&quot;action\&quot;:\&quot;HISTORY\&quot;,\&quot;data\&quot;:[]}&quot;;</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    public static void broadcastToAll(Object payload) {
+&nbsp;        try {
+<b class="fc">&nbsp;            String jsonMessage = objectMapper.writeValueAsString(payload);</b>
+&nbsp;
+<b class="fc">&nbsp;            sessionUsernameMap.forEach((session, username) -&gt; {</b>
+&nbsp;                try {
+<b class="nc">&nbsp;                    session.getBasicRemote().sendText(jsonMessage);</b>
+&nbsp;                } catch (IOException e) {
+<b class="nc">&nbsp;                    e.printStackTrace();</b>
+&nbsp;                }
+&nbsp;            });
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            e.printStackTrace();</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-30 21:33</div>
+</div>
+</body>
+</html>
