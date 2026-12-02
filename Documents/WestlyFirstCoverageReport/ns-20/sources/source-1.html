@@ -1,0 +1,162 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > AiToolConfiguration</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.config</a>
+</div>
+
+<h1>Coverage Summary for Class: AiToolConfiguration (__ps_5.group_planner.config)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AiToolConfiguration</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">AiToolConfiguration$$SpringCGLIB$$0</td>
+  </tr>
+  <tr>
+    <td class="name">AiToolConfiguration$$SpringCGLIB$$FastClass$$0</td>
+  </tr>
+  <tr>
+    <td class="name">AiToolConfiguration$$SpringCGLIB$$FastClass$$1</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.config;
+&nbsp;
+&nbsp;import __ps_5.group_planner.admin.service.AdminService;
+&nbsp;import __ps_5.group_planner.group.dto.TripGroupDto;
+&nbsp;import __ps_5.group_planner.group.service.TripGroupService;
+&nbsp;import __ps_5.group_planner.map_pins.dto.MapPinDto;
+&nbsp;import __ps_5.group_planner.map_pins.service.MapPinService;
+&nbsp;import __ps_5.group_planner.trip.dto.TripDto;
+&nbsp;import __ps_5.group_planner.trip.service.TripService;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import org.springframework.context.annotation.Bean;
+&nbsp;import org.springframework.context.annotation.Configuration;
+&nbsp;import org.springframework.context.annotation.Description;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.function.Function;
+&nbsp;
+&nbsp;@Configuration
+&nbsp;@RequiredArgsConstructor
+&nbsp;public class AiToolConfiguration {
+&nbsp;    private final TripService tripService;
+&nbsp;    private final MapPinService mapPinService;
+&nbsp;    private final TripGroupService tripGroupService;
+&nbsp;
+&nbsp;    @Bean
+&nbsp;    @Description(&quot;Get a list of all active trips and their details&quot;)
+&nbsp;    public Function&lt;Void, List&lt;TripDto&gt;&gt; getAllTrips() {
+<b class="fc">&nbsp;        return unused -&gt; tripService.getAllTrips();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Bean
+&nbsp;    @Description(&quot;Get all map pins and guide-placed spots for locations&quot;)
+&nbsp;    public Function&lt;Void, List&lt;MapPinDto&gt;&gt; getAllMapPins() {
+<b class="fc">&nbsp;        return unused -&gt; mapPinService.getAllPins();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Bean
+&nbsp;    @Description(&quot;Get all travel groups and user groups available in the application&quot;)
+&nbsp;    public Function&lt;Void, List&lt;TripGroupDto&gt;&gt; getAllGroups() {
+<b class="fc">&nbsp;        return unused -&gt; tripGroupService.getAllGroups();</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-30 21:33</div>
+</div>
+</body>
+</html>

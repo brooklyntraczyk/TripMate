@@ -1,0 +1,263 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > GuideController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.guide.controller</a>
+</div>
+
+<h1>Coverage Summary for Class: GuideController (__ps_5.group_planner.guide.controller)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">GuideController</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/18)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">GuideController$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/18)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.guide.controller;
+&nbsp;
+&nbsp;import __ps_5.group_planner.account.security.accounts.AccountDetails;
+&nbsp;import __ps_5.group_planner.guide.dto.GuideDto;
+&nbsp;import __ps_5.group_planner.guide.request.GuideRequest;
+&nbsp;import __ps_5.group_planner.guide.service.GuideService;
+&nbsp;import __ps_5.group_planner.response.ApiResponse;
+&nbsp;import io.swagger.v3.oas.annotations.Operation;
+&nbsp;import io.swagger.v3.oas.annotations.Parameter;
+&nbsp;import io.swagger.v3.oas.annotations.media.Content;
+&nbsp;import io.swagger.v3.oas.annotations.media.Schema;
+&nbsp;import io.swagger.v3.oas.annotations.responses.ApiResponses;
+&nbsp;import io.swagger.v3.oas.annotations.tags.Tag;
+&nbsp;import jakarta.persistence.EntityNotFoundException;
+&nbsp;import jakarta.validation.Valid;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.security.access.prepost.PreAuthorize;
+&nbsp;import org.springframework.security.core.annotation.AuthenticationPrincipal;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/guides&quot;)
+&nbsp;@RequiredArgsConstructor
+&nbsp;@Tag(name = &quot;Guide Controller&quot;, description = &quot;Endpoints for guide location pages. A location can have several guide users, and each user can belong to only one location&quot;)
+&nbsp;public class GuideController {
+&nbsp;    private final GuideService guideService;
+&nbsp;
+&nbsp;    @GetMapping
+&nbsp;    @Operation(summary = &quot;Get all guides&quot;, description = &quot;Returns every guide location page. Optionally search by title&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;Guides found&quot;,
+&nbsp;                    content = @Content(schema = @Schema(implementation = GuideDto.class, type = &quot;array&quot;)))
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getAllGuides(
+&nbsp;            @Parameter(description = &quot;Optional title to search for, e.g. Rome&quot;)
+&nbsp;            @RequestParam(required = false) String title) {
+<b class="nc">&nbsp;        return ResponseEntity.ok(new ApiResponse(&quot;All guides found&quot;, guideService.getAllGuides(title)));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/me&quot;)
+&nbsp;    @PreAuthorize(&quot;hasRole(&#39;GUIDE&#39;)&quot;)
+&nbsp;    @Operation(summary = &quot;Get my guide location&quot;, description = &quot;Returns the location the logged-in guide belongs to, found using their JWT. Requires the GUIDE role&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;Guide found&quot;,
+&nbsp;                    content = @Content(schema = @Schema(implementation = GuideDto.class))),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;GUIDE role required&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;You have not created a guide location yet&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getMyGuide(@AuthenticationPrincipal AccountDetails currentUser) {
+&nbsp;        try {
+<b class="nc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Your guide found&quot;, guideService.getMyGuide(currentUser.getUsername())));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/{id}&quot;)
+&nbsp;    @Operation(summary = &quot;Get guide by id&quot;, description = &quot;Given a guide ID, returns the guide location page. Open to any logged-in user&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;Guide found&quot;,
+&nbsp;                    content = @Content(schema = @Schema(implementation = GuideDto.class))),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Guide not found&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getGuideById(@PathVariable Long id) {
+&nbsp;        try {
+<b class="nc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Guide found&quot;, guideService.getGuideById(id)));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @PostMapping
+&nbsp;    @PreAuthorize(&quot;hasRole(&#39;GUIDE&#39;)&quot;)
+&nbsp;    @Operation(summary = &quot;Create my guide location&quot;,
+&nbsp;            description = &quot;Creates a location page with the logged-in guide as a guide user. A user can belong to only one location. Requires the GUIDE role. &quot;
+&nbsp;                    + &quot;Body: {title (required), pictures (array of base64 strings, max 10), description, &quot;
+&nbsp;                    + &quot;guideUsers (array of GUIDE usernames), activities, location, link}&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;Guide created&quot;,
+&nbsp;                    content = @Content(schema = @Schema(type = &quot;integer&quot;, format = &quot;int64&quot;, description = &quot;Created Guide ID&quot;))),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;400&quot;, description = &quot;A listed user is not a guide&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;GUIDE role required&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;A listed user was not found&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;409&quot;, description = &quot;You (or a listed user) already belong to a guide location&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; createGuide(@Valid @RequestBody GuideRequest request,
+&nbsp;                                                   @AuthenticationPrincipal AccountDetails currentUser) {
+&nbsp;        try {
+<b class="nc">&nbsp;            Long id = guideService.createGuide(request, currentUser.getUsername());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Guide was created successfully&quot;, id));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        } catch (IllegalArgumentException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        } catch (IllegalStateException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @PutMapping(&quot;/me&quot;)
+&nbsp;    @PreAuthorize(&quot;hasRole(&#39;GUIDE&#39;)&quot;)
+&nbsp;    @Operation(summary = &quot;Update my guide location&quot;,
+&nbsp;            description = &quot;Replaces the details of the location the logged-in guide belongs to, found using their JWT. Any guide user of it can edit it. Requires the GUIDE role. &quot;
+&nbsp;                    + &quot;Body: {title (required), pictures (array of base64 strings, max 10), description, &quot;
+&nbsp;                    + &quot;guideUsers (array of GUIDE usernames), activities, location, link}&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Guide updated&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;400&quot;, description = &quot;A listed user is not a guide&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;GUIDE role required&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;You have no guide location, or a listed user was not found&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;409&quot;, description = &quot;A listed user already belongs to another guide location&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; updateMyGuide(@Valid @RequestBody GuideRequest request,
+&nbsp;                                                     @AuthenticationPrincipal AccountDetails currentUser) {
+&nbsp;        try {
+<b class="nc">&nbsp;            guideService.updateMyGuide(request, currentUser.getUsername());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Guide successfully updated&quot;, null));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        } catch (IllegalArgumentException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        } catch (IllegalStateException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @DeleteMapping(&quot;/me&quot;)
+&nbsp;    @PreAuthorize(&quot;hasRole(&#39;GUIDE&#39;)&quot;)
+&nbsp;    @Operation(summary = &quot;Delete my guide location&quot;, description = &quot;Deletes the location the logged-in guide belongs to, found using their JWT. Any guide user of it can delete it. Requires the GUIDE role&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Guide deleted&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;GUIDE role required&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;You have not created a guide location yet&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; deleteMyGuide(@AuthenticationPrincipal AccountDetails currentUser) {
+&nbsp;        try {
+<b class="nc">&nbsp;            guideService.deleteMyGuide(currentUser.getUsername());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Guide successfully deleted&quot;, null));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-30 21:33</div>
+</div>
+</body>
+</html>
