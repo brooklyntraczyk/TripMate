@@ -19,6 +19,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.restassured.RestAssured.given;
@@ -30,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class AuthControllerSystemTest {
 
     private static final AtomicInteger SEQ = new AtomicInteger(1);
+    private static final String RUN_ID = UUID.randomUUID().toString().substring(0, 8);
 
     @Autowired
     private AccountRepository accountRepository;
@@ -173,7 +175,7 @@ public class AuthControllerSystemTest {
                 .statusCode(401);
 
         AccountLoginRequest unknownUser = new AccountLoginRequest();
-        unknownUser.setUsername("nonexistent_user_" + SEQ.getAndIncrement());
+        unknownUser.setUsername("nonexistent_user_" + RUN_ID + "_" + SEQ.getAndIncrement());
         unknownUser.setPassword(JwtTestHelper.DEFAULT_PASSWORD);
 
         given()
@@ -212,7 +214,7 @@ public class AuthControllerSystemTest {
     }
 
     private String uniqueName(String prefix) {
-        return prefix + "_" + SEQ.getAndIncrement();
+        return prefix + "_" + RUN_ID + "_" + SEQ.getAndIncrement();
     }
 
     private CreateAccountRequest buildValidRegisterRequest(String username, String email, String phoneNumber) {

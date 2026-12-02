@@ -20,6 +20,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.restassured.RestAssured.given;
@@ -30,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class TripControllerSystemTest {
 
     private static final AtomicInteger SEQ = new AtomicInteger(1);
+    private static final String RUN_ID = UUID.randomUUID().toString().substring(0, 8);
 
     @Autowired
     private AccountRepository accountRepository;
@@ -54,7 +56,7 @@ public class TripControllerSystemTest {
     void whenOwnerRetrievesUpdatesAndDeletesTrip_thenLifecyclePersistsAndRemovesTrip() throws JSONException {
         String owner = uniqueName("tripOwner");
         String ownerToken = jwtHelper.obtainJwt(owner);
-        long groupId = createGroup(ownerToken, uniqueName("Trip Group"), "TRP-CTL-" + SEQ.getAndIncrement());
+        long groupId = createGroup(ownerToken, uniqueName("Trip Group"), "TRP-CTL-" + RUN_ID + "-" + SEQ.getAndIncrement());
         String initialName = uniqueName("Glacier Basin");
         String initialLocation = "Many Glacier, MT";
         long tripId = createTrip(ownerToken, groupId, initialName, initialLocation);
@@ -133,7 +135,7 @@ public class TripControllerSystemTest {
         String ownerToken = jwtHelper.obtainJwt(owner);
         String intruderToken = jwtHelper.obtainJwt(intruder);
 
-        long groupId = createGroup(ownerToken, uniqueName("Private Trip Group"), "TRP-SEC-" + SEQ.getAndIncrement());
+        long groupId = createGroup(ownerToken, uniqueName("Private Trip Group"), "TRP-SEC-" + RUN_ID + "-" + SEQ.getAndIncrement());
         String originalTitle = uniqueName("North Cascades Traverse");
         String originalLocation = "Marblemount, WA";
         long tripId = createTrip(ownerToken, groupId, originalTitle, originalLocation);
@@ -214,7 +216,7 @@ public class TripControllerSystemTest {
     }
 
     private String uniqueName(String prefix) {
-        return prefix + "_" + SEQ.getAndIncrement();
+        return prefix + "_" + RUN_ID + "_" + SEQ.getAndIncrement();
     }
 
     private long createGroup(String token, String groupName, String inviteCode) throws JSONException {

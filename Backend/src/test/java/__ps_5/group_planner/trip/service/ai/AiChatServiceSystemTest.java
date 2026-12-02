@@ -30,6 +30,7 @@ import org.springframework.security.access.AccessDeniedException;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -38,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class AiChatServiceSystemTest {
 
     private static final AtomicInteger SEQ = new AtomicInteger(1);
+    private static final String RUN_ID = UUID.randomUUID().toString().substring(0, 8);
 
     @TestConfiguration
     static class StubAiConfig {
@@ -228,7 +230,7 @@ public class AiChatServiceSystemTest {
     @Test
     void whenEntityOrAccountDoesNotExist_thenThrowsEntityNotFoundException() {
         long missingId = 999_999_999L;
-        String missingUser = "missing_user_" + SEQ.getAndIncrement();
+        String missingUser = "missing_user_" + RUN_ID + "_" + SEQ.getAndIncrement();
 
         assertThrows(EntityNotFoundException.class, () -> aiChatService.getChatById(missingId));
         assertThrows(EntityNotFoundException.class, () -> aiChatService.getAllUserChats(missingUser));
@@ -246,7 +248,7 @@ public class AiChatServiceSystemTest {
     }
 
     private String uniqueName(String prefix) {
-        return prefix + "_" + SEQ.getAndIncrement();
+        return prefix + "_" + RUN_ID + "_" + SEQ.getAndIncrement();
     }
 
     private void deleteQuietly(Long chatId, String ownerUsername) {

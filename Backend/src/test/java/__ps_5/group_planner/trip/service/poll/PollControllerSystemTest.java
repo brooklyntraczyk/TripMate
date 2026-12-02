@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.restassured.RestAssured.given;
@@ -30,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class PollControllerSystemTest {
 
     private static final AtomicInteger SEQ = new AtomicInteger(1);
+    private static final String RUN_ID = UUID.randomUUID().toString().substring(0, 8);
 
     @Autowired
     private AccountRepository accountRepository;
@@ -60,7 +62,7 @@ public class PollControllerSystemTest {
     void whenCreatingUpdatingAndDeletingPoll_thenLifecyclePersistsAndCleansUp() throws JSONException {
         String owner = uniqueName("pollOwner");
         String token = jwtHelper.obtainJwt(owner);
-        long groupId = createGroup(token, uniqueName("Poll Group"), "PLL-LC-" + SEQ.getAndIncrement());
+        long groupId = createGroup(token, uniqueName("Poll Group"), "PLL-LC-" + RUN_ID + "-" + SEQ.getAndIncrement());
 
         long pollId = -1L;
         try {
@@ -145,7 +147,7 @@ public class PollControllerSystemTest {
     void whenManagingPollOptions_thenCreateListUpdateAndDeleteReflectChanges() throws JSONException {
         String owner = uniqueName("optOwner");
         String token = jwtHelper.obtainJwt(owner);
-        long groupId = createGroup(token, uniqueName("Option Group"), "PLL-OP-" + SEQ.getAndIncrement());
+        long groupId = createGroup(token, uniqueName("Option Group"), "PLL-OP-" + RUN_ID + "-" + SEQ.getAndIncrement());
         long pollId = createPoll(token, groupId, uniqueName("Pick a lodge"), "Lodging options");
 
         long optionId = -1L;
@@ -210,7 +212,7 @@ public class PollControllerSystemTest {
         String tokenA = jwtHelper.obtainJwt(voterA);
         String tokenB = jwtHelper.obtainJwt(voterB);
 
-        String inviteCode = "PLL-VT-" + SEQ.getAndIncrement();
+        String inviteCode = "PLL-VT-" + RUN_ID + "-" + SEQ.getAndIncrement();
         long groupId = createGroup(tokenA, uniqueName("Vote Group"), inviteCode);
         long pollId = createPoll(tokenA, groupId, uniqueName("Dinner spot"), "Evening meal");
         long option1 = createOption(tokenA, pollId, "Basecamp Grill");
@@ -395,7 +397,7 @@ public class PollControllerSystemTest {
     }
 
     private String uniqueName(String prefix) {
-        return prefix + "_" + SEQ.getAndIncrement();
+        return prefix + "_" + RUN_ID + "_" + SEQ.getAndIncrement();
     }
 
     private long createGroup(String token, String groupName, String inviteCode) throws JSONException {

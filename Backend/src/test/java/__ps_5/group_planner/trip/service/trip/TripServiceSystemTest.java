@@ -20,6 +20,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.restassured.RestAssured.given;
@@ -30,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class TripServiceSystemTest {
 
     private static final AtomicInteger SEQ = new AtomicInteger(1);
+    private static final String RUN_ID = UUID.randomUUID().toString().substring(0, 8);
 
     @Autowired
     private AccountRepository accountRepository;
@@ -54,7 +56,7 @@ public class TripServiceSystemTest {
     void whenTripExists_thenGetTripByIdAndGetAllTripsReturnMappedDto() throws JSONException {
         String owner = uniqueName("svcTripReader");
         String token = jwtHelper.obtainJwt(owner);
-        long groupId = createGroup(token, uniqueName("Read Group"), "TS-RD-" + SEQ.getAndIncrement());
+        long groupId = createGroup(token, uniqueName("Read Group"), "TS-RD-" + RUN_ID + "-" + SEQ.getAndIncrement());
         String tripName = uniqueName("Sawtooth Traverse");
         String location = "Stanley, ID";
         long tripId = createTrip(token, groupId, tripName, location);
@@ -92,7 +94,7 @@ public class TripServiceSystemTest {
     void whenGroupOwnerUpdatesTrip_thenChangesPersistInRepositoryAndDto() throws JSONException {
         String owner = uniqueName("svcTripUpdater");
         String token = jwtHelper.obtainJwt(owner);
-        long groupId = createGroup(token, uniqueName("Update Group"), "TS-UP-" + SEQ.getAndIncrement());
+        long groupId = createGroup(token, uniqueName("Update Group"), "TS-UP-" + RUN_ID + "-" + SEQ.getAndIncrement());
         long tripId = createTrip(token, groupId, uniqueName("Initial Ridge"), "Red Lodge, MT");
 
         try {
@@ -141,7 +143,7 @@ public class TripServiceSystemTest {
         String member = uniqueName("svcTripMember");
         String ownerToken = jwtHelper.obtainJwt(owner);
         String memberToken = jwtHelper.obtainJwt(member);
-        String inviteCode = "TS-OWN-" + SEQ.getAndIncrement();
+        String inviteCode = "TS-OWN-" + RUN_ID + "-" + SEQ.getAndIncrement();
 
         long groupId = createGroup(ownerToken, uniqueName("Shared Group"), inviteCode);
         String originalName = uniqueName("Protected Pass");
@@ -190,7 +192,7 @@ public class TripServiceSystemTest {
     void whenGroupOwnerDeletesTrip_thenRepositoryRemovesTripAndSubsequentLookupReturnsNotFound() throws JSONException {
         String owner = uniqueName("svcTripDeleter");
         String token = jwtHelper.obtainJwt(owner);
-        long groupId = createGroup(token, uniqueName("Delete Group"), "TS-DL-" + SEQ.getAndIncrement());
+        long groupId = createGroup(token, uniqueName("Delete Group"), "TS-DL-" + RUN_ID + "-" + SEQ.getAndIncrement());
         long tripId = createTrip(token, groupId, uniqueName("Temporary Trip"), "Moab, UT");
 
         try {
@@ -251,7 +253,7 @@ public class TripServiceSystemTest {
     }
 
     private String uniqueName(String prefix) {
-        return prefix + "_" + SEQ.getAndIncrement();
+        return prefix + "_" + RUN_ID + "_" + SEQ.getAndIncrement();
     }
 
     private long createGroup(String token, String groupName, String inviteCode) throws JSONException {
