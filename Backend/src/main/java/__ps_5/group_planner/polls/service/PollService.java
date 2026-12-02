@@ -32,17 +32,20 @@ public class PollService {
     private final TripGroupRepository tripGroupRepository;
     private final PollMapper pollMapper;
 
+    @Transactional
     public PollDto getPollById(Long id) throws EntityNotFoundException {
         Poll poll = pollRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Poll with id " + id + " was not found"));
         return convertToDto(poll);
     }
 
+    @Transactional
     public List<PollDto> getAllPolls() {
         List<Poll> polls = pollRepository.findAll();
         return polls.stream().map(this::convertToDto).toList();
     }
 
+    @Transactional
     public List<PollDto> getPollsByGroupId(Long groupId) throws EntityNotFoundException {
         if (!tripGroupRepository.existsById(groupId)) {
             throw new EntityNotFoundException("Trip group with id " + groupId + " was not found");
@@ -97,10 +100,11 @@ public class PollService {
         return option.getId();
     }
 
+    @Transactional
     public List<PollOption> getPollOptions(Long pollId) throws EntityNotFoundException {
         Poll poll = pollRepository.findById(pollId)
                 .orElseThrow(() -> new EntityNotFoundException("Poll with id " + pollId + " was not found"));
-        return poll.getOptions();
+        return new java.util.ArrayList<>(poll.getOptions());
     }
 
     @Transactional
@@ -153,6 +157,7 @@ public class PollService {
         pollVoteRepository.delete(vote);
     }
 
+    @Transactional
     public List<PollVoteDto> getVotesForOption(Long optionId) throws EntityNotFoundException {
         PollOption option = pollOptionRepository.findById(optionId)
                 .orElseThrow(() -> new EntityNotFoundException("Poll option with id " + optionId + " was not found"));

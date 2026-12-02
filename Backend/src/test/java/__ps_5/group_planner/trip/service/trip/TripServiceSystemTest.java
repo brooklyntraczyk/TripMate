@@ -27,7 +27,7 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-public class TripServiceIntegrationTest {
+public class TripServiceSystemTest {
 
     private static final AtomicInteger SEQ = new AtomicInteger(1);
 

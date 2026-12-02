@@ -33,7 +33,7 @@ import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-public class AccountControllerIntegrationTest {
+public class AccountControllerSystemTest {
 
     private static final AtomicInteger SEQ = new AtomicInteger(1);
 
