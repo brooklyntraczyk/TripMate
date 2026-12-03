@@ -25,6 +25,7 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.restassured.RestAssured.given;
@@ -35,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class AccountServiceSystemTest {
 
     private static final AtomicInteger SEQ = new AtomicInteger(1);
+    private static final String RUN_ID = UUID.randomUUID().toString().substring(0, 8);
 
     @Autowired
     private AccountRepository accountRepository;
@@ -119,11 +121,11 @@ public class AccountServiceSystemTest {
         String username = uniqueName("svcTrips");
         String token = jwtHelper.obtainJwt(username);
 
-        String codeA = "GRP-A-" + SEQ.getAndIncrement();
+        String codeA = "GRP-A-" + RUN_ID + "-" + SEQ.getAndIncrement();
         long groupA = createGroup(token, "Group Alpha", codeA);
         long tripA = createTrip(token, groupA, "Trip Alpha", "Denver, CO");
 
-        String codeB = "GRP-B-" + SEQ.getAndIncrement();
+        String codeB = "GRP-B-" + RUN_ID + "-" + SEQ.getAndIncrement();
         long groupB = createGroup(token, "Group Beta", codeB);
         long tripB = createTrip(token, groupB, "Trip Beta", "Moab, UT");
 
@@ -167,7 +169,7 @@ public class AccountServiceSystemTest {
     }
 
     private String uniqueName(String prefix) {
-        return prefix + "_" + SEQ.getAndIncrement();
+        return prefix + "_" + RUN_ID + "_" + SEQ.getAndIncrement();
     }
 
     private JSONObject jsonBody(Response response) throws JSONException {

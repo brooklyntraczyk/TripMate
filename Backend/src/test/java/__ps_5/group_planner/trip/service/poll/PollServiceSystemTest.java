@@ -27,6 +27,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.restassured.RestAssured.given;
@@ -36,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class PollServiceSystemTest {
 
     private static final AtomicInteger SEQ = new AtomicInteger(1);
+    private static final String RUN_ID = UUID.randomUUID().toString().substring(0, 8);
 
     @Autowired
     private PollService pollService;
@@ -70,7 +72,7 @@ public class PollServiceSystemTest {
         String username = uniqueName("svcPollOwner");
         String token = jwtHelper.obtainJwt(username);
         Account owner = accountRepository.findByUsername(username).orElseThrow();
-        long groupId = createGroup(token, uniqueName("Svc Poll Group"), "PLLS-LC-" + SEQ.getAndIncrement());
+        long groupId = createGroup(token, uniqueName("Svc Poll Group"), "PLLS-LC-" + RUN_ID + "-" + SEQ.getAndIncrement());
         TripGroup group = tripGroupRepository.findById(groupId).orElseThrow();
 
         Long pollId = null;
@@ -126,7 +128,7 @@ public class PollServiceSystemTest {
         String username = uniqueName("svcOptOwner");
         String token = jwtHelper.obtainJwt(username);
         Account owner = accountRepository.findByUsername(username).orElseThrow();
-        long groupId = createGroup(token, uniqueName("Svc Option Group"), "PLLS-OP-" + SEQ.getAndIncrement());
+        long groupId = createGroup(token, uniqueName("Svc Option Group"), "PLLS-OP-" + RUN_ID + "-" + SEQ.getAndIncrement());
 
         CreatePollRequest createReq = new CreatePollRequest();
         createReq.setQuestion(uniqueName("Choose rental car size"));
@@ -181,7 +183,7 @@ public class PollServiceSystemTest {
         Account voterA = accountRepository.findByUsername(userA).orElseThrow();
         Account voterB = accountRepository.findByUsername(userB).orElseThrow();
 
-        long groupId = createGroup(tokenA, uniqueName("Svc Vote Group"), "PLLS-VT-" + SEQ.getAndIncrement());
+        long groupId = createGroup(tokenA, uniqueName("Svc Vote Group"), "PLLS-VT-" + RUN_ID + "-" + SEQ.getAndIncrement());
 
         CreatePollRequest createReq = new CreatePollRequest();
         createReq.setQuestion(uniqueName("Day 2 activity"));
@@ -249,7 +251,7 @@ public class PollServiceSystemTest {
     }
 
     private String uniqueName(String prefix) {
-        return prefix + "_" + SEQ.getAndIncrement();
+        return prefix + "_" + RUN_ID + "_" + SEQ.getAndIncrement();
     }
 
     private long createGroup(String token, String groupName, String inviteCode) throws JSONException {

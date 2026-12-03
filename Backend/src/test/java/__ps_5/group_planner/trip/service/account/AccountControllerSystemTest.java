@@ -25,6 +25,7 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.restassured.RestAssured.given;
@@ -36,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class AccountControllerSystemTest {
 
     private static final AtomicInteger SEQ = new AtomicInteger(1);
+    private static final String RUN_ID = UUID.randomUUID().toString().substring(0, 8);
 
     @Autowired
     private AccountRepository accountRepository;
@@ -175,15 +177,15 @@ public class AccountControllerSystemTest {
         String ownerToken = jwtHelper.obtainJwt(ownerUsername);
         String outsiderToken = jwtHelper.obtainJwt(outsiderUsername);
 
-        String inviteOwned = "OWN-" + SEQ.getAndIncrement();
+        String inviteOwned = "OWN-" + RUN_ID + "-" + SEQ.getAndIncrement();
         long ownedGroupId = createGroup(memberToken, "Member Group", inviteOwned);
         long ownedTripId = createTripForGroup(memberToken, ownedGroupId, "Banff Ridge", "Banff, AB");
 
-        String inviteShared = "SHR-" + SEQ.getAndIncrement();
+        String inviteShared = "SHR-" + RUN_ID + "-" + SEQ.getAndIncrement();
         long sharedGroupId = createGroup(ownerToken, "Shared Group", inviteShared);
         long sharedTripId = createTripForGroup(ownerToken, sharedGroupId, "Zermatt Trek", "Zermatt, CH");
 
-        String inviteOutsider = "OUT-" + SEQ.getAndIncrement();
+        String inviteOutsider = "OUT-" + RUN_ID + "-" + SEQ.getAndIncrement();
         long outsiderGroupId = createGroup(outsiderToken, "Outsider Group", inviteOutsider);
         long outsiderTripId = createTripForGroup(outsiderToken, outsiderGroupId, "Secret Coast", "Big Sur, CA");
 
@@ -341,7 +343,7 @@ public class AccountControllerSystemTest {
         String targetToken = jwtHelper.obtainJwt(targetUsername);
         long oldId = accountRepository.findByUsername(targetUsername).orElseThrow().getId();
 
-        String inviteCode = "INV-" + SEQ.getAndIncrement();
+        String inviteCode = "INV-" + RUN_ID + "-" + SEQ.getAndIncrement();
         long groupId = createGroup(hostToken, "Cleanup Group", inviteCode);
 
         given()
@@ -384,7 +386,7 @@ public class AccountControllerSystemTest {
     }
 
     private String uniqueName(String prefix) {
-        return prefix + "_" + SEQ.getAndIncrement();
+        return prefix + "_" + RUN_ID + "_" + SEQ.getAndIncrement();
     }
 
     private long createGroup(String token, String groupName, String inviteCode) throws JSONException {

@@ -14,11 +14,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class WestlySystemTest {
+
+    private static final AtomicInteger SEQ = new AtomicInteger(1);
+    private static final String RUN_ID = UUID.randomUUID().toString().substring(0, 8);
 
     @Autowired
     private AccountRepository accountRepository;
@@ -34,16 +40,20 @@ public class WestlySystemTest {
         io.restassured.RestAssured.baseURI = "http://localhost";
         io.restassured.RestAssured.port = port;
 
-        JwtTestHelper jwtHelper = new JwtTestHelper(accountRepository, "guideUser", "otherGuideUser");
-        guideToken = jwtHelper.obtainJwt("guideUser");
-        standardUserToken = jwtHelper.obtainJwt("regularUser");
+        String guideUsername = uniqueName("guideUser");
+        String otherGuideUsername = uniqueName("otherGuideUser");
+        String regularUsername = uniqueName("regularUser");
+
+        JwtTestHelper jwtHelper = new JwtTestHelper(accountRepository, guideUsername, otherGuideUsername);
+        guideToken = jwtHelper.obtainJwt(guideUsername);
+        standardUserToken = jwtHelper.obtainJwt(regularUsername);
     }
 
     // Test Origin: Manually Written (@author Westly Orr)
     @Test
     void mapPinCrudlLifecycleTest() throws JSONException {
         CreateMapPinRequest createRequest = buildPinRequest(
-                "Campground",
+                uniqueName("Campground"),
                 "CAMP",
                 42.0308,
                 -93.6319
@@ -61,14 +71,15 @@ public class WestlySystemTest {
             assertEquals(200, readResponse.getStatusCode());
             JSONObject readData = new JSONObject(readResponse.getBody().asString()).getJSONObject("data");
             assertEquals(pinId, readData.getLong("id"));
-            assertEquals("Campground", readData.getString("title"));
+            assertEquals(createRequest.getTitle(), readData.getString("title"));
             assertEquals("CAMP", readData.getString("category"));
             assertEquals(42.0308, readData.getDouble("latitude"), 1e-6);
             assertEquals(-93.6319, readData.getDouble("longitude"), 1e-6);
 
             // UPDATE
+            String updatedTitle = uniqueName("Updated Campground");
             UpdateMapPinRequest updateRequest = new UpdateMapPinRequest();
-            updateRequest.setTitle("Updated Campground");
+            updateRequest.setTitle(updatedTitle);
             updateRequest.setCategory("CAMP");
             updateRequest.setLatitude(42.0308);
             updateRequest.setLongitude(-93.6319);
@@ -90,7 +101,7 @@ public class WestlySystemTest {
             assertEquals(200, afterUpdateResponse.getStatusCode());
             JSONObject afterUpdateData = new JSONObject(afterUpdateResponse.getBody().asString())
                     .getJSONObject("data");
-            assertEquals("Updated Campground", afterUpdateData.getString("title"));
+            assertEquals(updatedTitle, afterUpdateData.getString("title"));
             assertEquals(42.0308, afterUpdateData.getDouble("latitude"), 1e-6);
             assertEquals(-93.6319, afterUpdateData.getDouble("longitude"), 1e-6);
 
@@ -106,7 +117,7 @@ public class WestlySystemTest {
             for (int i = 0; i < allPins.length(); i++) {
                 JSONObject pin = allPins.getJSONObject(i);
                 if (pin.getLong("id") == pinId) {
-                    assertEquals("Updated Campground", pin.getString("title"));
+                    assertEquals(updatedTitle, pin.getString("title"));
                     foundCreatedPin = true;
                     break;
                 }
@@ -139,7 +150,7 @@ public class WestlySystemTest {
     @Test
     void createPin_withInvalidCoordinates_returnsClientError() {
         CreateMapPinRequest invalidRequest = buildPinRequest(
-                "Out of Bounds Pin",
+                uniqueName("Out of Bounds Pin"),
                 "CAMP",
                 145.0,
                 -250.0
@@ -168,7 +179,7 @@ public class WestlySystemTest {
                 .statusCode(404);
 
         UpdateMapPinRequest updateRequest = new UpdateMapPinRequest();
-        updateRequest.setTitle("Ghost Pin");
+        updateRequest.setTitle(uniqueName("Ghost Pin"));
         updateRequest.setCategory("CAMP");
 
         given()
@@ -185,7 +196,7 @@ public class WestlySystemTest {
     @Test
     void standardUser_cannotCreateMapPin() {
         CreateMapPinRequest req = buildPinRequest(
-                "Unauthorized Pin",
+                uniqueName("Unauthorized Pin"),
                 "CAMP",
                 42.0308,
                 -93.6319
@@ -199,6 +210,10 @@ public class WestlySystemTest {
                 .post("/map-pin")
                 .then()
                 .statusCode(403);
+    }
+
+    private String uniqueName(String prefix) {
+        return prefix + "_" + RUN_ID + "_" + SEQ.getAndIncrement();
     }
 
     private CreateMapPinRequest buildPinRequest(String title, String category, double lat, double lon) {

@@ -20,6 +20,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.restassured.RestAssured.given;
@@ -30,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class TripGroupControllerSystemTest {
 
     private static final AtomicInteger SEQ = new AtomicInteger(1);
+    private static final String RUN_ID = UUID.randomUUID().toString().substring(0, 8);
 
     @Autowired
     private AccountRepository accountRepository;
@@ -54,7 +56,7 @@ public class TripGroupControllerSystemTest {
     void whenOwnerCreatesUpdatesAndDeletesGroup_thenLifecyclePersistsAndCleansUp() throws JSONException {
         String owner = uniqueName("grpOwner");
         String token = jwtHelper.obtainJwt(owner);
-        String inviteCode = "GRP-" + SEQ.getAndIncrement();
+        String inviteCode = "GRP-" + RUN_ID + "-" + SEQ.getAndIncrement();
 
         long groupId = createGroup(token, "Cascades Crew", inviteCode);
 
@@ -110,7 +112,7 @@ public class TripGroupControllerSystemTest {
         String member = uniqueName("joinMember");
         String ownerToken = jwtHelper.obtainJwt(owner);
         String memberToken = jwtHelper.obtainJwt(member);
-        String inviteCode = "JOIN-" + SEQ.getAndIncrement();
+        String inviteCode = "JOIN-" + RUN_ID + "-" + SEQ.getAndIncrement();
 
         long groupId = createGroup(ownerToken, "Rocky Mountain Loop", inviteCode);
 
@@ -174,7 +176,7 @@ public class TripGroupControllerSystemTest {
         String outsider = uniqueName("secOutsider");
         String ownerToken = jwtHelper.obtainJwt(owner);
         String outsiderToken = jwtHelper.obtainJwt(outsider);
-        String inviteCode = "SEC-" + SEQ.getAndIncrement();
+        String inviteCode = "SEC-" + RUN_ID + "-" + SEQ.getAndIncrement();
 
         long groupId = createGroup(ownerToken, "Private Expedition", inviteCode);
 
@@ -219,7 +221,7 @@ public class TripGroupControllerSystemTest {
     void whenOwnerCreatesTripForGroup_thenTripAppearsInGroupTripsWithExpectedFields() throws JSONException {
         String owner = uniqueName("tripGrpOwner");
         String ownerToken = jwtHelper.obtainJwt(owner);
-        String inviteCode = "TRP-" + SEQ.getAndIncrement();
+        String inviteCode = "TRP-" + RUN_ID + "-" + SEQ.getAndIncrement();
 
         long groupId = createGroup(ownerToken, "Olympic Peninsula", inviteCode);
 
@@ -263,7 +265,7 @@ public class TripGroupControllerSystemTest {
         String user = uniqueName("errUser");
         String ownerToken = jwtHelper.obtainJwt(owner);
         String userToken = jwtHelper.obtainJwt(user);
-        String inviteCode = "DUP-" + SEQ.getAndIncrement();
+        String inviteCode = "DUP-" + RUN_ID + "-" + SEQ.getAndIncrement();
 
         long groupId = createGroup(ownerToken, "First Group", inviteCode);
 
@@ -307,7 +309,7 @@ public class TripGroupControllerSystemTest {
     }
 
     private String uniqueName(String prefix) {
-        return prefix + "_" + SEQ.getAndIncrement();
+        return prefix + "_" + RUN_ID + "_" + SEQ.getAndIncrement();
     }
 
     private long createGroup(String token, String groupName, String inviteCode) throws JSONException {

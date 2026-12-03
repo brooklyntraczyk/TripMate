@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.restassured.RestAssured.given;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class TripGroupServiceSystemTest {
 
     private static final AtomicInteger SEQ = new AtomicInteger(1);
+    private static final String RUN_ID = UUID.randomUUID().toString().substring(0, 8);
 
     @Autowired
     private AccountRepository accountRepository;
@@ -50,7 +52,7 @@ public class TripGroupServiceSystemTest {
     void whenGroupIsCreated_thenOwnerIsAddedAsMemberAndGroupAppearsInAll() throws JSONException {
         String owner = uniqueName("svcGrpOwner");
         String token = jwtHelper.obtainJwt(owner);
-        String inviteCode = "TGS-CR-" + SEQ.getAndIncrement();
+        String inviteCode = "TGS-CR-" + RUN_ID + "-" + SEQ.getAndIncrement();
         String groupName = uniqueName("Sawtooth Crew");
 
         long groupId = createGroup(token, groupName, inviteCode);
@@ -93,8 +95,8 @@ public class TripGroupServiceSystemTest {
         String tokenA = jwtHelper.obtainJwt(ownerA);
         String tokenB = jwtHelper.obtainJwt(ownerB);
 
-        String codeA = "TGS-A-" + SEQ.getAndIncrement();
-        String codeB = "TGS-B-" + SEQ.getAndIncrement();
+        String codeA = "TGS-A-" + RUN_ID + "-" + SEQ.getAndIncrement();
+        String codeB = "TGS-B-" + RUN_ID + "-" + SEQ.getAndIncrement();
 
         long groupA = createGroup(tokenA, "Group Alpha", codeA);
         long groupB = createGroup(tokenB, "Group Beta", codeB);
@@ -129,7 +131,7 @@ public class TripGroupServiceSystemTest {
         String ownerToken = jwtHelper.obtainJwt(owner);
         String memberToken = jwtHelper.obtainJwt(member);
         String thirdPartyToken = jwtHelper.obtainJwt(thirdParty);
-        String inviteCode = "TGS-DP-" + SEQ.getAndIncrement();
+        String inviteCode = "TGS-DP-" + RUN_ID + "-" + SEQ.getAndIncrement();
 
         long groupId = createGroup(ownerToken, "Overlap Group", inviteCode);
 
@@ -177,7 +179,7 @@ public class TripGroupServiceSystemTest {
         String member = uniqueName("svcSelfMember");
         String ownerToken = jwtHelper.obtainJwt(owner);
         String memberToken = jwtHelper.obtainJwt(member);
-        String inviteCode = "TGS-SL-" + SEQ.getAndIncrement();
+        String inviteCode = "TGS-SL-" + RUN_ID + "-" + SEQ.getAndIncrement();
 
         long groupId = createGroup(ownerToken, "Self Leave Group", inviteCode);
 
@@ -222,7 +224,7 @@ public class TripGroupServiceSystemTest {
     }
 
     private String uniqueName(String prefix) {
-        return prefix + "_" + SEQ.getAndIncrement();
+        return prefix + "_" + RUN_ID + "_" + SEQ.getAndIncrement();
     }
 
     private long createGroup(String token, String groupName, String inviteCode) throws JSONException {
