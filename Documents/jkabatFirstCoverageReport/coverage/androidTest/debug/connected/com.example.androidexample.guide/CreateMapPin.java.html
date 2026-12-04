@@ -1,0 +1,480 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CreateMapPin.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.guide</a> &gt; <span class="el_source">CreateMapPin.java</span></div><h1>CreateMapPin.java</h1><pre class="source lang-java linenums">package com.example.androidexample.guide;
+
+import static android.graphics.Typeface.DEFAULT_BOLD;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
+import org.json.JSONArray;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.R;
+import com.example.androidexample.VolleySingleton;
+import com.google.android.material.textfield.TextInputEditText;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Creates a Map Pin on the google map based on
+ * form filled out by user
+ * @author Jessica Kabat
+ */
+<span class="fc" id="L40">public class CreateMapPin extends AppCompatActivity {</span>
+
+    private Button back;
+
+    private Button create;
+
+    private TextView title;
+
+    private TextView category_prompt;
+
+    private TextInputEditText loc_title;
+    private TextInputEditText loc_description;
+    private TextInputEditText loc_lat;
+    private TextInputEditText loc_long;
+    private TextInputEditText loc_image;
+
+    private RadioGroup category;
+
+    private RadioButton nationalPark;
+
+    private RadioButton forestReserve;
+
+    private RadioButton other;
+    private ConstraintLayout background;
+
+    private int category_choice;
+
+<span class="fc" id="L67">    private Boolean pinExists = false;</span>
+
+<span class="fc" id="L69">    private String mapURL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/map-pin&quot;;</span>
+
+<span class="fc" id="L71">    private double stored_lat = -1;</span>
+<span class="fc" id="L72">    private double stored_long = -1;</span>
+
+    private String stored_title;
+    private String stored_description;
+    private byte[] stored_image;
+    private String stored_category;
+    private int mapid;
+
+    private String token;
+
+    /**
+     * creates and initializes screen
+     * @param savedInstanceState
+     */
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L88">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L89">        setContentView(R.layout.map_pin_form);</span>
+
+        //jwt stuff
+<span class="fc" id="L92">        android.content.SharedPreferences prefs = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE);</span>
+<span class="fc" id="L93">        token = prefs.getString(&quot;jwt&quot;, null);</span>
+
+        //set UI vars
+<span class="fc" id="L96">        back = findViewById(R.id.map_form_back);</span>
+<span class="fc" id="L97">        create = findViewById(R.id.map_form_create);</span>
+<span class="fc" id="L98">        title = findViewById(R.id.map_form_title);</span>
+<span class="fc" id="L99">        category_prompt = findViewById(R.id.category_title);</span>
+<span class="fc" id="L100">        loc_title = findViewById(R.id.location_title);</span>
+<span class="fc" id="L101">        loc_description = findViewById(R.id.location_description);</span>
+<span class="fc" id="L102">        loc_lat = findViewById(R.id.location_lat);</span>
+<span class="fc" id="L103">        loc_long = findViewById(R.id.location_long);</span>
+<span class="fc" id="L104">        loc_image = findViewById(R.id.location_image);</span>
+<span class="fc" id="L105">        category = findViewById(R.id.category_group);</span>
+<span class="fc" id="L106">        nationalPark = findViewById(R.id.cat_park);</span>
+<span class="fc" id="L107">        forestReserve = findViewById(R.id.cat_reserve);</span>
+<span class="fc" id="L108">        other = findViewById(R.id.cat_other);</span>
+<span class="fc" id="L109">        background = findViewById(R.id.map_form_background);</span>
+
+        //set UI
+<span class="fc" id="L112">        background.setBackgroundColor(Color.rgb(150, 170, 160));</span>
+<span class="fc" id="L113">        title.setGravity(Gravity.CENTER);</span>
+<span class="fc" id="L114">        title.setTextSize(25);</span>
+<span class="fc" id="L115">        title.setTypeface(DEFAULT_BOLD);</span>
+<span class="fc" id="L116">        title.setTextColor(Color.rgb(55, 95, 79));</span>
+<span class="fc" id="L117">        category_prompt.setTextSize(15);</span>
+<span class="fc" id="L118">        category_prompt.setTextColor(Color.BLACK);</span>
+
+        //get map id
+<span class="fc" id="L121">        Getid();</span>
+
+//        //check is this is create or edit
+//        create.setEnabled(false);
+//        checkMapPinExists();
+
+        //back button listener
+<span class="fc" id="L128">        back.setOnClickListener(view -&gt; {</span>
+<span class="nc" id="L129">            Intent intent = new Intent(this, MapActivity.class);</span>
+<span class="nc" id="L130">            startActivity(intent);</span>
+<span class="nc" id="L131">        });</span>
+
+        //create button listener
+<span class="fc" id="L134">        create.setOnClickListener(view -&gt; {</span>
+<span class="fc" id="L135">            getInputInformation();</span>
+
+<span class="pc bpc" id="L137" title="5 of 10 branches missed.">            if (stored_title.isEmpty() || stored_description.isEmpty()</span>
+                    || stored_category == null
+                    || stored_lat == -1 || stored_long == -1) {
+
+<span class="nc" id="L141">                title.append(&quot;\nPLEASE FILL OUT FULL FORM&quot;);</span>
+
+            } else {
+<span class="pc bpc" id="L144" title="1 of 2 branches missed.">                if (pinExists) {</span>
+<span class="fc" id="L145">                    Log.d(&quot;MAP PIN&quot;, &quot;Sending PUT for ID: &quot; + mapid);</span>
+<span class="fc" id="L146">                    makePutReq();</span>
+                } else {
+<span class="nc" id="L148">                    Log.d(&quot;MAP PIN&quot;, &quot;Sending POST&quot;);</span>
+<span class="nc" id="L149">                    makePostReq();</span>
+                }
+            }
+<span class="fc" id="L152">        });</span>
+
+<span class="fc" id="L154">        }</span>
+
+    /**
+     * creates map pin using POST request
+     */
+    private void makePostReq(){
+<span class="nc" id="L160">        getInputInformation();</span>
+<span class="nc" id="L161">        StringRequest postRequest = new StringRequest(</span>
+                Request.Method.POST,
+                mapURL,
+<span class="nc" id="L164">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String response) {
+<span class="nc" id="L167">                        Log.d(&quot;Volley Response&quot;, response);</span>
+
+                        try {
+<span class="nc" id="L170">                            JSONObject jsonObject = new JSONObject(response);</span>
+
+<span class="nc" id="L172">                            String user_id = jsonObject.optString(&quot;username&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L174">                            Log.d(&quot;Username&quot;, user_id);</span>
+
+<span class="nc" id="L176">                            title.append(&quot;\nMap pin saved!&quot;);</span>
+
+
+<span class="nc" id="L179">                        } catch (JSONException e) {</span>
+<span class="nc" id="L180">                            Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="nc" id="L181">                        }</span>
+<span class="nc" id="L182">                    }</span>
+                },
+<span class="nc" id="L184">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L187">                        Log.e(&quot;Volley Error&quot;, error.toString());</span>
+<span class="nc" id="L188">                    }</span>
+                }
+<span class="nc" id="L190">        ) {</span>
+            @Override
+            public byte[] getBody() {
+<span class="nc" id="L193">                JSONObject jsonObject = new JSONObject();</span>
+
+                try {
+<span class="nc" id="L196">                    jsonObject.put(&quot;latitude&quot;, stored_lat);</span>
+<span class="nc" id="L197">                    jsonObject.put(&quot;longitude&quot;, stored_long);</span>
+<span class="nc" id="L198">                    jsonObject.put(&quot;title&quot;, stored_title);</span>
+<span class="nc" id="L199">                    jsonObject.put(&quot;description&quot;, stored_description);</span>
+<span class="nc" id="L200">                    jsonObject.put(&quot;category&quot;, stored_category);</span>
+//                    // Convert image into Base64
+//                    String encodedImage = android.util.Base64.encodeToString(
+//                            stored_image,
+//                            android.util.Base64.NO_WRAP
+//                    );
+//
+//                    // Put image string into an array
+//                    JSONArray pictureArray = new JSONArray();
+//                    pictureArray.put(encodedImage);
+
+//                    jsonObject.put(&quot;locationPicture&quot;, pictureArray);
+
+<span class="nc" id="L213">                } catch (JSONException e) {</span>
+<span class="nc" id="L214">                    Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="nc" id="L215">                }</span>
+
+<span class="nc" id="L217">                return jsonObject.toString().getBytes(StandardCharsets.UTF_8);</span>
+            }
+
+            @Override
+            public String getBodyContentType() {
+<span class="nc" id="L222">                return &quot;application/json; charset=UTF-8&quot;;</span>
+            }
+
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L227">                return getAuthHeaders();</span>
+            }
+        };
+
+        // Adding request to the Volley request queue
+<span class="nc" id="L232">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(postRequest);</span>
+<span class="nc" id="L233">    }</span>
+
+    /**
+     * updates existing map pin using PUT request
+     */
+    private void makePutReq(){
+        // Creating a new PUT request
+<span class="fc" id="L240">        String url = mapURL + &quot;/&quot; + mapid;</span>
+<span class="fc" id="L241">        StringRequest putRequest = new StringRequest(</span>
+                Request.Method.PUT,
+                url,
+<span class="fc" id="L244">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String response) {
+<span class="fc" id="L247">                        Log.d(&quot;Volley Response&quot;, response);</span>
+
+                        try {
+<span class="fc" id="L250">                            JSONObject jsonObject = new JSONObject(response);</span>
+
+<span class="fc" id="L252">                            String user_id = jsonObject.optString(&quot;username&quot;, &quot;&quot;); //jwt</span>
+
+<span class="fc" id="L254">                            Log.d(&quot;Username&quot;, user_id);</span>
+
+<span class="fc" id="L256">                            title.append(&quot;\nMap pin saved!&quot;);</span>
+
+
+<span class="nc" id="L259">                        } catch (JSONException e) {</span>
+<span class="nc" id="L260">                            Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="fc" id="L261">                        }</span>
+<span class="fc" id="L262">                    }</span>
+                },
+<span class="fc" id="L264">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L267">                        Log.e(&quot;Volley Error&quot;, error.toString());</span>
+<span class="nc" id="L268">                    }</span>
+                }
+<span class="fc" id="L270">        ) {</span>
+            @Override
+            public byte[] getBody() {
+<span class="fc" id="L273">                JSONObject jsonObject = new JSONObject();</span>
+
+                try {
+<span class="fc" id="L276">                    jsonObject.put(&quot;latitude&quot;, stored_lat);</span>
+<span class="fc" id="L277">                    jsonObject.put(&quot;longitude&quot;, stored_long);</span>
+<span class="fc" id="L278">                    jsonObject.put(&quot;title&quot;, stored_title);</span>
+<span class="fc" id="L279">                    jsonObject.put(&quot;description&quot;, stored_description);</span>
+<span class="fc" id="L280">                    jsonObject.put(&quot;category&quot;, stored_category);</span>
+//                    // Convert image into Base64
+//                    String encodedImage = android.util.Base64.encodeToString(
+//                            stored_image,
+//                            android.util.Base64.NO_WRAP
+//                    );
+//
+//                    // Put image string into an array
+//                    JSONArray pictureArray = new JSONArray();
+//                    pictureArray.put(encodedImage);
+//
+//                    jsonObject.put(&quot;locationPicture&quot;, pictureArray);
+
+<span class="nc" id="L293">                } catch (JSONException e) {</span>
+<span class="nc" id="L294">                    Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="fc" id="L295">                }</span>
+
+<span class="fc" id="L297">                return jsonObject.toString().getBytes(StandardCharsets.UTF_8);</span>
+            }
+
+            @Override
+            public String getBodyContentType() {
+<span class="fc" id="L302">                return &quot;application/json; charset=UTF-8&quot;;</span>
+            }
+
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="fc" id="L307">                return getAuthHeaders();</span>
+            }
+
+        };
+
+
+        // Adding request to the Volley request queue
+<span class="fc" id="L314">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(putRequest);</span>
+<span class="fc" id="L315">    }</span>
+
+    /**
+     * adds JWT to authenticated REST requests
+     * @return headers
+     */
+    // Adds the JWT to authenticated REST requests.
+    private Map&lt;String, String&gt; getAuthHeaders() {
+<span class="fc" id="L323">        Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L324">        headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="fc" id="L325">        return headers;</span>
+    }
+
+    /**
+     * checks if map pin exists (whether POST or PUT request is needed)
+     */
+    private void checkMapPinExists() {
+<span class="nc" id="L332">        String URL = mapURL + &quot;/&quot; + mapid;</span>
+<span class="nc" id="L333">        StringRequest getRequest = new StringRequest(</span>
+                Request.Method.GET,
+                URL,
+<span class="nc" id="L336">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String response) {
+<span class="nc" id="L339">                        pinExists = true;</span>
+<span class="nc" id="L340">                        create.setEnabled(true);</span>
+<span class="nc" id="L341">                        Log.d(&quot;Map Pin&quot;, &quot;Map Pin exists: &quot; + response);</span>
+<span class="nc" id="L342">                    }</span>
+                },
+<span class="nc" id="L344">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+
+<span class="nc bnc" id="L348" title="All 2 branches missed.">                        if (error.networkResponse != null) {</span>
+
+<span class="nc" id="L350">                            int status = error.networkResponse.statusCode;</span>
+
+<span class="nc" id="L352">                            String response = new String(</span>
+                                    error.networkResponse.data,
+                                    StandardCharsets.UTF_8
+                            );
+
+<span class="nc" id="L357">                            Log.e(&quot;Map Pin&quot;, &quot;Status: &quot; + status);</span>
+<span class="nc" id="L358">                            Log.e(&quot;Map Pin&quot;, &quot;Response: &quot; + response);</span>
+
+<span class="nc bnc" id="L360" title="All 2 branches missed.">                            if (status == 404) {</span>
+                                // No pin exists, so create one
+<span class="nc" id="L362">                                pinExists = false;</span>
+                            } else {
+                                // Something went wrong, don't allow submission yet
+<span class="nc" id="L365">                                title.append(&quot;\nCould not check existing map pin.&quot;);</span>
+<span class="nc" id="L366">                                create.setEnabled(false);</span>
+                            }
+                        }
+<span class="nc" id="L369">                    }</span>
+                }
+<span class="nc" id="L371">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L374">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L378">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L379">                .addToRequestQueue(getRequest);</span>
+<span class="nc" id="L380">    }</span>
+
+    private void Getid() {
+<span class="fc" id="L383">        String req_URL = mapURL + &quot;/my-pins&quot;;</span>
+
+        // DEBUG LOGS - ADD THESE HERE
+<span class="fc" id="L386">        Log.d(&quot;MAP PIN DEBUG&quot;, &quot;GET URL: &quot; + req_URL);</span>
+<span class="pc bpc" id="L387" title="2 of 4 branches missed.">        Log.d(&quot;MAP PIN DEBUG&quot;, &quot;JWT exists: &quot; + (token != null &amp;&amp; !token.isEmpty()));</span>
+
+        // Prevent submission until we know whether a pin exists
+<span class="fc" id="L390">        create.setEnabled(false);</span>
+
+<span class="fc" id="L392">        StringRequest getRequest = new StringRequest(</span>
+                Request.Method.GET,
+                req_URL,
+
+                response -&gt; {
+<span class="fc" id="L397">                    Log.d(&quot;GET Response&quot;, response);</span>
+
+                    try {
+<span class="fc" id="L400">                        JSONObject jsonObject = new JSONObject(response);</span>
+<span class="fc" id="L401">                        JSONArray mapArray = jsonObject.getJSONArray(&quot;data&quot;);</span>
+
+<span class="pc bpc" id="L403" title="1 of 2 branches missed.">                        if (mapArray.length() &gt; 0) {</span>
+                            // User already has a pin
+<span class="fc" id="L405">                            JSONObject map = mapArray.getJSONObject(0);</span>
+
+<span class="fc" id="L407">                            mapid = map.getInt(&quot;id&quot;);</span>
+<span class="fc" id="L408">                            pinExists = true;</span>
+
+<span class="fc" id="L410">                            Log.d(&quot;MAP ID&quot;, &quot;Existing pin ID: &quot; + mapid);</span>
+<span class="fc" id="L411">                            Log.d(&quot;MAP PIN&quot;, &quot;User already has a pin. Will UPDATE.&quot;);</span>
+
+<span class="fc" id="L413">                        } else {</span>
+                            // User does not have a pin
+<span class="nc" id="L415">                            pinExists = false;</span>
+
+<span class="nc" id="L417">                            Log.d(&quot;MAP PIN&quot;, &quot;No existing pin. Will CREATE.&quot;);</span>
+                        }
+
+<span class="fc" id="L420">                        create.setEnabled(true);</span>
+
+<span class="nc" id="L422">                    } catch (JSONException e) {</span>
+<span class="nc" id="L423">                        Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="nc" id="L424">                        title.append(&quot;\nCould not retrieve map pin.&quot;);</span>
+<span class="fc" id="L425">                    }</span>
+<span class="fc" id="L426">                },</span>
+
+                error -&gt; {
+<span class="nc" id="L429">                    Log.e(&quot;MAP PIN DEBUG&quot;, &quot;GET request failed: &quot; + error.toString());</span>
+
+<span class="nc bnc" id="L431" title="All 2 branches missed.">                    if (error.networkResponse != null) {</span>
+<span class="nc" id="L432">                        Log.e(&quot;MAP PIN DEBUG&quot;, &quot;GET Status: &quot;</span>
+                                + error.networkResponse.statusCode);
+
+<span class="nc" id="L435">                        Log.e(&quot;MAP PIN DEBUG&quot;, &quot;GET Response: &quot;</span>
+                                + new String(error.networkResponse.data,
+                                StandardCharsets.UTF_8));
+                    }
+
+<span class="nc" id="L440">                    title.append(&quot;\nCould not check existing map pin.&quot;);</span>
+<span class="nc" id="L441">                }</span>
+<span class="fc" id="L442">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="fc" id="L445">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="fc" id="L449">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="fc" id="L450">                .addToRequestQueue(getRequest);</span>
+<span class="fc" id="L451">    }</span>
+
+    /**
+     * Helper method to get all input information from the
+     * completed form
+     */
+    private void getInputInformation(){
+<span class="fc" id="L458">        stored_title = Objects.requireNonNull(loc_title.getText()).toString();</span>
+<span class="fc" id="L459">        stored_description = Objects.requireNonNull(loc_description.getText()).toString();</span>
+<span class="fc" id="L460">        stored_lat = Double.parseDouble(Objects.requireNonNull(loc_lat.getText()).toString());</span>
+<span class="fc" id="L461">        stored_long = Double.parseDouble(Objects.requireNonNull(loc_long.getText()).toString());</span>
+       // String imageText = Objects.requireNonNull(loc_image.getText().toString());
+//        //get image
+//        String[] values = imageText.split(&quot;,&quot;);
+//        stored_image = new byte[values.length];
+//
+//        for (int i = 0; i &lt; values.length; i++) {
+//            stored_image[i] = (byte) Integer.parseInt(values[i].trim());
+//        }
+        //get radio button category choice
+<span class="fc" id="L471">        category_choice = category.getCheckedRadioButtonId();</span>
+<span class="fc" id="L472">        RadioButton selected_gender =  findViewById(category_choice);</span>
+<span class="pc bpc" id="L473" title="1 of 2 branches missed.">        if(category_choice != -1){</span>
+<span class="fc" id="L474">            stored_category = selected_gender.getText().toString();</span>
+        } else {
+<span class="nc" id="L476">            stored_category = null;</span>
+        }
+<span class="fc" id="L478">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

@@ -1,0 +1,294 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > MapPinController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.map_pins.controller</a>
+</div>
+
+<h1>Coverage Summary for Class: MapPinController (__ps_5.group_planner.map_pins.controller)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">MapPinController</td>
+<td class="coverageStat">
+  <span class="percent">
+    87.5%
+  </span>
+  <span class="absValue">
+    (7/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    90.9%
+  </span>
+  <span class="absValue">
+    (20/22)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">MapPinController$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    87.5%
+  </span>
+  <span class="absValue">
+    (7/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    90.9%
+  </span>
+  <span class="absValue">
+    (20/22)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.map_pins.controller;
+&nbsp;
+&nbsp;import __ps_5.group_planner.account.security.accounts.AccountDetails;
+&nbsp;import __ps_5.group_planner.map_pins.dto.MapPinDto;
+&nbsp;import __ps_5.group_planner.map_pins.request.CreateMapPinRequest;
+&nbsp;import __ps_5.group_planner.map_pins.request.UpdateMapPinRequest;
+&nbsp;import __ps_5.group_planner.map_pins.service.MapPinService;
+&nbsp;import __ps_5.group_planner.response.ApiResponse;
+&nbsp;import io.swagger.v3.oas.annotations.Operation;
+&nbsp;import io.swagger.v3.oas.annotations.media.Content;
+&nbsp;import io.swagger.v3.oas.annotations.media.Schema;
+&nbsp;import io.swagger.v3.oas.annotations.responses.ApiResponses;
+&nbsp;import io.swagger.v3.oas.annotations.tags.Tag;
+&nbsp;import jakarta.persistence.EntityNotFoundException;
+&nbsp;import jakarta.validation.Valid;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.security.access.AccessDeniedException;
+&nbsp;import org.springframework.security.access.prepost.PreAuthorize;
+&nbsp;import org.springframework.security.core.annotation.AuthenticationPrincipal;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequiredArgsConstructor
+&nbsp;@RequestMapping(&quot;/map-pin&quot;)
+&nbsp;@Tag(name = &quot;Map Pin Controller&quot;, description = &quot;Endpoints for managing map pins&quot;)
+&nbsp;public class MapPinController {
+&nbsp;    private final MapPinService mapPinService;
+&nbsp;
+&nbsp;    @GetMapping(&quot;/{id}&quot;)
+&nbsp;    @Operation(summary = &quot;Get map pin by ID&quot;, description = &quot;Retrieves a map pin given a map pin ID&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+&nbsp;                    responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;Map pin found&quot;,
+&nbsp;                    content = @Content(schema = @Schema(implementation = MapPinDto.class))
+&nbsp;            ),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Map pin not found&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getMapPinById(@PathVariable Long id) {
+&nbsp;        try {
+<b class="fc">&nbsp;            MapPinDto pin = mapPinService.getMapPinById(id);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Map pin successfully found&quot;, pin));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/all&quot;)
+&nbsp;    @Operation(summary = &quot;Get all map pins&quot;, description = &quot;Retrieves all map pins in database&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+&nbsp;                    responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;All map pins found&quot;,
+&nbsp;                    content = @Content(schema = @Schema(implementation = MapPinDto.class, type = &quot;array&quot;))
+&nbsp;            )
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getAllMapPins() {
+<b class="fc">&nbsp;        List&lt;MapPinDto&gt; pins = mapPinService.getAllPins();</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(new ApiResponse(&quot;All map pins were found&quot;, pins));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/nearby&quot;)
+&nbsp;    @Operation(summary = &quot;Get nearby map pins&quot;, description = &quot;Given latitude, longitude, and radius (in miles), grab all nearby map pins&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;Map pins found!&quot;,
+&nbsp;                    content = @Content(schema = @Schema(implementation = MapPinDto.class)))
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getPinsWithinRadius(
+&nbsp;            @RequestParam double latitude,
+&nbsp;            @RequestParam double longitude,
+&nbsp;            @RequestParam double radius
+&nbsp;    ) {
+<b class="fc">&nbsp;        List&lt;MapPinDto&gt; pins = mapPinService.getPinsWithinRadius(latitude, longitude, radius);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(new ApiResponse(&quot;Nearby map pins successfully found&quot;, pins));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/nearby/category/{category}&quot;)
+&nbsp;    @Operation(summary = &quot;Get nearby map pins and filter by category&quot;, description = &quot;Given latitude, longitude, and radius (in miles), grab all nearby map pins and filter by category&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;Map pins found!&quot;,
+&nbsp;                    content = @Content(schema = @Schema(implementation = MapPinDto.class)))
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getNearbyPinsByCategory(
+&nbsp;            @PathVariable String category,
+&nbsp;            @RequestParam double latitude,
+&nbsp;            @RequestParam double longitude,
+&nbsp;            @RequestParam double radius
+&nbsp;    ) {
+<b class="fc">&nbsp;        List&lt;MapPinDto&gt; pins = mapPinService.getPinsWithinRadiusAndCategory(category, latitude, longitude, radius);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(new ApiResponse(&quot;Nearby map pins with category &quot; + category + &quot; were found&quot;, pins));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/my-pins&quot;)
+&nbsp;    @PreAuthorize(&quot;hasRole(&#39;GUIDE&#39;)&quot;)
+&nbsp;    @Operation(summary = &quot;Get current guide&#39;s map pins&quot;, description = &quot;Retrieves all map pins created by the guide&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+&nbsp;                    responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;Map pins found&quot;,
+&nbsp;                    content = @Content(schema = @Schema(implementation = MapPinDto.class, type = &quot;array&quot;))
+&nbsp;            ),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;Access denied (GUIDE role required)&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getMyMapPins(@AuthenticationPrincipal AccountDetails currentUser) {
+<b class="nc">&nbsp;        List&lt;MapPinDto&gt; pins = mapPinService.getPinsByGuideId(currentUser.getId());</b>
+<b class="nc">&nbsp;        return ResponseEntity.ok(new ApiResponse(&quot;Map pins found&quot;, pins));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PostMapping
+&nbsp;    @PreAuthorize(&quot;hasRole(&#39;GUIDE&#39;)&quot;)
+&nbsp;    @Operation(summary = &quot;Create a map pin&quot;, description = &quot;Given a map pin request and the user is a GUIDE, create a map pin&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+&nbsp;                    responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;Map pin created&quot;,
+&nbsp;                    content = @Content(schema = @Schema(type = &quot;integer&quot;, format = &quot;int64&quot;, description = &quot;Created Map Pin ID&quot;))
+&nbsp;            ),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Account not found&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;Access denied (GUIDE role required)&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; createMapPin(
+&nbsp;            @Valid @RequestBody CreateMapPinRequest request,
+&nbsp;            @AuthenticationPrincipal AccountDetails currentUser) {
+&nbsp;        try {
+<b class="fc">&nbsp;            Long pinId = mapPinService.createMapPin(currentUser.getId(), request);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Map pin successfully created&quot;, pinId));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @PutMapping(&quot;/{id}&quot;)
+&nbsp;    @PreAuthorize(&quot;hasRole(&#39;GUIDE&#39;)&quot;)
+&nbsp;    @Operation(summary = &quot;Update map pin&quot;, description = &quot;Given a map pin id, an update request body, and the user owns the map pin, update the map pin&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Map pin updated&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Map pin not found&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;You are not the owner of this map pin or lack GUIDE role&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; updateMapPin(
+&nbsp;            @PathVariable Long id,
+&nbsp;            @Valid @RequestBody UpdateMapPinRequest request,
+&nbsp;            @AuthenticationPrincipal AccountDetails currentUser) {
+&nbsp;        try {
+<b class="fc">&nbsp;            mapPinService.updateMapPin(id, currentUser.getUsername(), request);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Map pin with id &quot; + id + &quot; was successfully updated&quot;, null));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        } catch (AccessDeniedException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @DeleteMapping(&quot;/{id}&quot;)
+&nbsp;    @Operation(summary = &quot;Delete map pin by ID&quot;, description = &quot;Given the map pin ID and the user owns the map pin, delete the map pin&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Map pin deleted&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Map pin not found&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;You are not the owner of this map pin&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; deleteMapPin(
+&nbsp;            @PathVariable Long id,
+&nbsp;            @AuthenticationPrincipal AccountDetails currentUser
+&nbsp;    ) {
+&nbsp;        try {
+<b class="fc">&nbsp;            mapPinService.deleteMapPinById(id, currentUser.getUsername());</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Map pin with id &quot; + id + &quot; was successfully removed&quot;, null));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        } catch (AccessDeniedException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-30 21:33</div>
+</div>
+</body>
+</html>

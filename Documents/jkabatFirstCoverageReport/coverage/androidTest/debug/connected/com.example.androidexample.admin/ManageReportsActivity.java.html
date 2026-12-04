@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ManageReportsActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.admin</a> &gt; <span class="el_source">ManageReportsActivity.java</span></div><h1>ManageReportsActivity.java</h1><pre class="source lang-java linenums">
+package com.example.androidexample.admin;
+
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+import android.util.Log;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.VolleySingleton;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+
+<span class="nc" id="L32">public class ManageReportsActivity extends AppCompatActivity {</span>
+
+    private static final String BASE_URL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/admin/reports&quot;;
+
+<span class="nc" id="L36">    private final int green = Color.rgb(55, 95, 79);</span>
+<span class="nc" id="L37">    private final int sage = Color.rgb(150, 170, 160);</span>
+<span class="nc" id="L38">    private final int cream = Color.rgb(255, 247, 235);</span>
+<span class="nc" id="L39">    private final int orange = Color.rgb(255, 157, 27);</span>
+
+    private LinearLayout reportsList;
+    private TextView statusText;
+
+    //convert dp to pixels
+    private int dp(int value) {
+<span class="nc" id="L46">        return (int) (value * getResources().getDisplayMetrics().density);</span>
+    }
+
+    //rounded background
+    private GradientDrawable roundedBackground(int color, int radius) {
+<span class="nc" id="L51">        GradientDrawable drawable = new GradientDrawable();</span>
+<span class="nc" id="L52">        drawable.setColor(color);</span>
+<span class="nc" id="L53">        drawable.setCornerRadius(dp(radius));</span>
+<span class="nc" id="L54">        return drawable;</span>
+    }
+
+    //create styled button
+    private Button createButton(String text, int color) {
+<span class="nc" id="L59">        Button button = new Button(this);</span>
+<span class="nc" id="L60">        button.setText(text);</span>
+<span class="nc" id="L61">        button.setTextSize(15);</span>
+<span class="nc" id="L62">        button.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L63">        button.setBackground(roundedBackground(color, 12));</span>
+<span class="nc" id="L64">        button.setBackgroundTintList(null);</span>
+<span class="nc" id="L65">        return button;</span>
+    }
+
+    //JWT authorization headers
+    private Map&lt;String, String&gt; getAuthHeaders() {
+<span class="nc" id="L70">        Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L71">        String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;jwt&quot;, &quot;&quot;);</span>
+<span class="nc" id="L72">        headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="nc" id="L73">        return headers;</span>
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L78">        super.onCreate(savedInstanceState);</span>
+
+<span class="nc" id="L80">        LinearLayout mainLayout = new LinearLayout(this);</span>
+<span class="nc" id="L81">        mainLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L82">        mainLayout.setBackgroundColor(sage);</span>
+<span class="nc" id="L83">        mainLayout.setPadding(dp(20), dp(25), dp(20), dp(20));</span>
+
+        //title
+<span class="nc" id="L86">        TextView title = new TextView(this);</span>
+<span class="nc" id="L87">        title.setText(&quot;Manage Reports&quot;);</span>
+<span class="nc" id="L88">        title.setTextSize(28);</span>
+<span class="nc" id="L89">        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L90">        title.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L91">        title.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L92">        mainLayout.addView(title);</span>
+
+        //subtitle
+<span class="nc" id="L95">        TextView subtitle = new TextView(this);</span>
+<span class="nc" id="L96">        subtitle.setText(&quot;View, create, and delete admin reports.&quot;);</span>
+<span class="nc" id="L97">        subtitle.setTextSize(15);</span>
+<span class="nc" id="L98">        subtitle.setTextColor(cream);</span>
+<span class="nc" id="L99">        subtitle.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L100">        subtitle.setPadding(0, dp(10), 0, dp(20));</span>
+<span class="nc" id="L101">        mainLayout.addView(subtitle);</span>
+
+        //create report button
+<span class="nc" id="L104">        Button createReportButton = createButton(&quot;CREATE REPORT&quot;, orange);</span>
+<span class="nc" id="L105">        createReportButton.setTextColor(green);</span>
+<span class="nc" id="L106">        createReportButton.setOnClickListener(v -&gt; showCreateReportDialog());</span>
+<span class="nc" id="L107">        mainLayout.addView(createReportButton);</span>
+
+        //status message
+<span class="nc" id="L110">        statusText = new TextView(this);</span>
+<span class="nc" id="L111">        statusText.setText(&quot;Loading reports...&quot;);</span>
+<span class="nc" id="L112">        statusText.setTextSize(15);</span>
+<span class="nc" id="L113">        statusText.setTextColor(cream);</span>
+<span class="nc" id="L114">        statusText.setPadding(0, dp(15), 0, dp(15));</span>
+<span class="nc" id="L115">        mainLayout.addView(statusText);</span>
+
+        //scrollable reports list
+<span class="nc" id="L118">        ScrollView scrollView = new ScrollView(this);</span>
+
+<span class="nc" id="L120">        reportsList = new LinearLayout(this);</span>
+<span class="nc" id="L121">        reportsList.setOrientation(LinearLayout.VERTICAL);</span>
+
+<span class="nc" id="L123">        scrollView.addView(reportsList);</span>
+
+<span class="nc" id="L125">        mainLayout.addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1));</span>
+
+        //back button
+<span class="nc" id="L128">        Button backButton = createButton(&quot;BACK&quot;, green);</span>
+<span class="nc" id="L129">        backButton.setOnClickListener(v -&gt; finish());</span>
+<span class="nc" id="L130">        mainLayout.addView(backButton);</span>
+
+<span class="nc" id="L132">        setContentView(mainLayout);</span>
+
+<span class="nc" id="L134">        loadReports();</span>
+<span class="nc" id="L135">    }</span>
+
+    //GET all reports
+    private void loadReports() {
+<span class="nc" id="L139">        statusText.setText(&quot;Loading reports...&quot;);</span>
+
+<span class="nc" id="L141">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                BASE_URL,
+                null,
+
+                response -&gt; {
+<span class="nc" id="L147">                    Log.d(&quot;REPORTS&quot;, &quot;GET response: &quot; + response);</span>
+
+<span class="nc" id="L149">                    JSONArray reports = response.optJSONArray(&quot;data&quot;);</span>
+
+<span class="nc bnc" id="L151" title="All 2 branches missed.">                    if (reports == null) {</span>
+<span class="nc" id="L152">                        statusText.setText(&quot;Could not read reports.&quot;);</span>
+<span class="nc" id="L153">                        return;</span>
+                    }
+
+<span class="nc" id="L156">                    displayReports(reports);</span>
+<span class="nc" id="L157">                },</span>
+
+<span class="nc" id="L159">                error -&gt; showError(&quot;Load reports&quot;, error)</span>
+<span class="nc" id="L160">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L163">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L167">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L168">                .addToRequestQueue(request);</span>
+<span class="nc" id="L169">    }</span>
+
+    //display reports
+    private void displayReports(JSONArray reports) {
+<span class="nc" id="L173">        reportsList.removeAllViews();</span>
+
+<span class="nc bnc" id="L175" title="All 2 branches missed.">        if (reports.length() == 0) {</span>
+<span class="nc" id="L176">            statusText.setText(&quot;No reports found.&quot;);</span>
+<span class="nc" id="L177">            return;</span>
+        }
+
+<span class="nc" id="L180">        statusText.setText(&quot;Total Reports: &quot; + reports.length());</span>
+
+<span class="nc bnc" id="L182" title="All 2 branches missed.">        for (int i = 0; i &lt; reports.length(); i++) {</span>
+<span class="nc" id="L183">            JSONObject report = reports.optJSONObject(i);</span>
+
+<span class="nc bnc" id="L185" title="All 2 branches missed.">            if (report == null) {</span>
+<span class="nc" id="L186">                continue;</span>
+            }
+
+<span class="nc" id="L189">            long reportId = report.optLong(&quot;id&quot;, -1);</span>
+<span class="nc" id="L190">            String title = report.optString(&quot;title&quot;, &quot;Untitled Report&quot;);</span>
+<span class="nc" id="L191">            String message = report.optString(&quot;message&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L193">            LinearLayout card = new LinearLayout(this);</span>
+<span class="nc" id="L194">            card.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L195">            card.setPadding(dp(15), dp(15), dp(15), dp(15));</span>
+<span class="nc" id="L196">            card.setBackground(roundedBackground(cream, 15));</span>
+
+<span class="nc" id="L198">            LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(-1, -2);</span>
+<span class="nc" id="L199">            cardParams.bottomMargin = dp(12);</span>
+
+<span class="nc" id="L201">            TextView reportTitle = new TextView(this);</span>
+<span class="nc" id="L202">            reportTitle.setText(title);</span>
+<span class="nc" id="L203">            reportTitle.setTextSize(20);</span>
+<span class="nc" id="L204">            reportTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L205">            reportTitle.setTextColor(green);</span>
+<span class="nc" id="L206">            card.addView(reportTitle);</span>
+
+<span class="nc" id="L208">            TextView reportMessage = new TextView(this);</span>
+<span class="nc" id="L209">            reportMessage.setText(message);</span>
+<span class="nc" id="L210">            reportMessage.setTextSize(14);</span>
+<span class="nc" id="L211">            reportMessage.setTextColor(Color.DKGRAY);</span>
+<span class="nc" id="L212">            reportMessage.setPadding(0, dp(8), 0, dp(12));</span>
+<span class="nc" id="L213">            card.addView(reportMessage);</span>
+
+<span class="nc" id="L215">            Button deleteButton = createButton(&quot;DELETE REPORT&quot;, green);</span>
+<span class="nc" id="L216">            deleteButton.setOnClickListener(v -&gt; {</span>
+<span class="nc bnc" id="L217" title="All 2 branches missed.">                if (reportId == -1) {</span>
+<span class="nc" id="L218">                    Toast.makeText(this, &quot;Report ID missing.&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L219">                    return;</span>
+                }
+
+<span class="nc" id="L222">                new AlertDialog.Builder(this)</span>
+<span class="nc" id="L223">                        .setTitle(&quot;Delete Report&quot;)</span>
+<span class="nc" id="L224">                        .setMessage(&quot;Are you sure you want to delete this report?&quot;)</span>
+<span class="nc" id="L225">                        .setPositiveButton(&quot;DELETE&quot;,</span>
+<span class="nc" id="L226">                                (dialog, which) -&gt; deleteReport(reportId))</span>
+<span class="nc" id="L227">                        .setNegativeButton(&quot;CANCEL&quot;, null)</span>
+<span class="nc" id="L228">                        .show();</span>
+<span class="nc" id="L229">            });</span>
+
+<span class="nc" id="L231">            card.addView(deleteButton);</span>
+<span class="nc" id="L232">            reportsList.addView(card, cardParams);</span>
+        }
+<span class="nc" id="L234">    }</span>
+
+    //create report popup
+    private void showCreateReportDialog() {
+<span class="nc" id="L238">        LinearLayout layout = new LinearLayout(this);</span>
+<span class="nc" id="L239">        layout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L240">        layout.setPadding(dp(20), dp(10), dp(20), dp(10));</span>
+
+<span class="nc" id="L242">        EditText titleInput = new EditText(this);</span>
+<span class="nc" id="L243">        titleInput.setHint(&quot;Report Title&quot;);</span>
+<span class="nc" id="L244">        layout.addView(titleInput);</span>
+
+<span class="nc" id="L246">        EditText messageInput = new EditText(this);</span>
+<span class="nc" id="L247">        messageInput.setHint(&quot;Report Message&quot;);</span>
+<span class="nc" id="L248">        messageInput.setMinLines(3);</span>
+<span class="nc" id="L249">        messageInput.setGravity(Gravity.TOP);</span>
+<span class="nc" id="L250">        layout.addView(messageInput);</span>
+
+<span class="nc" id="L252">        AlertDialog dialog = new AlertDialog.Builder(this)</span>
+<span class="nc" id="L253">                .setTitle(&quot;Create Report&quot;)</span>
+<span class="nc" id="L254">                .setView(layout)</span>
+<span class="nc" id="L255">                .setPositiveButton(&quot;CREATE&quot;, null)</span>
+<span class="nc" id="L256">                .setNegativeButton(&quot;CANCEL&quot;, null)</span>
+<span class="nc" id="L257">                .create();</span>
+
+<span class="nc" id="L259">        dialog.setOnShowListener(v -&gt; {</span>
+<span class="nc" id="L260">            dialog.getButton(AlertDialog.BUTTON_POSITIVE)</span>
+<span class="nc" id="L261">                    .setOnClickListener(button -&gt; {</span>
+<span class="nc" id="L262">                        String title = titleInput.getText().toString().trim();</span>
+<span class="nc" id="L263">                        String message = messageInput.getText().toString().trim();</span>
+
+<span class="nc bnc" id="L265" title="All 4 branches missed.">                        if (title.isEmpty() || message.isEmpty()) {</span>
+<span class="nc" id="L266">                            Toast.makeText(this, &quot;Please enter a title and message.&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L267">                            return;</span>
+                        }
+
+<span class="nc" id="L270">                        createReport(title, message, dialog);</span>
+<span class="nc" id="L271">                    });</span>
+<span class="nc" id="L272">        });</span>
+
+<span class="nc" id="L274">        dialog.show();</span>
+<span class="nc" id="L275">    }</span>
+
+    //POST create report
+    private void createReport(String title, String message,
+                              AlertDialog dialog) {
+        try {
+<span class="nc" id="L281">            JSONObject body = new JSONObject();</span>
+<span class="nc" id="L282">            body.put(&quot;title&quot;, title);</span>
+<span class="nc" id="L283">            body.put(&quot;message&quot;, message);</span>
+
+<span class="nc" id="L285">            JsonObjectRequest request = new JsonObjectRequest(</span>
+                    Request.Method.POST,
+                    BASE_URL,
+                    body,
+
+                    response -&gt; {
+<span class="nc" id="L291">                        Toast.makeText(this, &quot;Report created!&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L292">                        dialog.dismiss();</span>
+<span class="nc" id="L293">                        loadReports();</span>
+<span class="nc" id="L294">                    },</span>
+
+<span class="nc" id="L296">                    error -&gt; showError(&quot;Create report&quot;, error)</span>
+<span class="nc" id="L297">            ) {</span>
+                @Override
+                public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L300">                    return getAuthHeaders();</span>
+                }
+            };
+
+<span class="nc" id="L304">            VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+
+<span class="nc" id="L306">        } catch (Exception e) {</span>
+<span class="nc" id="L307">            Log.e(&quot;REPORTS&quot;, &quot;Could not build report request&quot;, e);</span>
+<span class="nc" id="L308">            Toast.makeText(this, &quot;Could not create report.&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L309">        }</span>
+<span class="nc" id="L310">    }</span>
+
+    //DELETE report
+    private void deleteReport(long reportId) {
+<span class="nc" id="L314">        StringRequest request = new StringRequest(Request.Method.DELETE, BASE_URL + &quot;/&quot; + reportId,</span>
+
+                response -&gt; {
+<span class="nc" id="L317">                    Toast.makeText(this, &quot;Report deleted!&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L318">                    loadReports();</span>
+<span class="nc" id="L319">                },</span>
+
+<span class="nc" id="L321">                error -&gt; showError(&quot;Delete report&quot;, error)</span>
+<span class="nc" id="L322">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L325">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L329">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="nc" id="L330">    }</span>
+
+    //display backend errors
+    private void showError(String action, com.android.volley.VolleyError error) {
+<span class="nc bnc" id="L334" title="All 2 branches missed.">        int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc bnc" id="L336" title="All 4 branches missed.">        String details = error.networkResponse != null &amp;&amp; error.networkResponse.data != null ? new String(error.networkResponse.data, StandardCharsets.UTF_8)  : error.toString();</span>
+
+<span class="nc" id="L338">        Log.e(&quot;REPORTS&quot;, action + &quot; failed: HTTP &quot; + code + &quot; &quot; + details, error);</span>
+
+<span class="nc" id="L340">        statusText.setText(action + &quot; failed: HTTP &quot; + code);</span>
+
+<span class="nc" id="L342">        Toast.makeText(this, action + &quot; failed: HTTP &quot; + code, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L343">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

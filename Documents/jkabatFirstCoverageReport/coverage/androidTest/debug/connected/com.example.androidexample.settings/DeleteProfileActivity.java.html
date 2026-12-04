@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DeleteProfileActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.settings</a> &gt; <span class="el_source">DeleteProfileActivity.java</span></div><h1>DeleteProfileActivity.java</h1><pre class="source lang-java linenums">
+package com.example.androidexample.settings;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.VolleySingleton;
+
+<span class="nc" id="L18">public class DeleteProfileActivity extends AppCompatActivity {</span>
+
+    private EditText usernameInput;
+    private Button deleteButton;
+    private Button cancelButton;
+    private TextView statusText;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L27">        super.onCreate(savedInstanceState);</span>
+
+        //create main layout
+<span class="nc" id="L30">        LinearLayout mainLayout = new LinearLayout(this);</span>
+<span class="nc" id="L31">        mainLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L32">        mainLayout.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L33">        mainLayout.setPadding(60, 60, 60, 60);</span>
+<span class="nc" id="L34">        mainLayout.setBackgroundColor(Color.rgb(245, 248, 246));</span>
+
+        //create title
+<span class="nc" id="L37">        TextView title = new TextView(this);</span>
+<span class="nc" id="L38">        title.setText(&quot;Delete Account&quot;);</span>
+<span class="nc" id="L39">        title.setTextSize(32);</span>
+<span class="nc" id="L40">        title.setTextColor(Color.rgb(55, 95, 79));</span>
+<span class="nc" id="L41">        title.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L42">        title.setPadding(0, 0, 0, 40);</span>
+
+        //create warning
+<span class="nc" id="L45">        TextView warningText = new TextView(this);</span>
+<span class="nc" id="L46">        warningText.setText(&quot;Enter your username to delete your account.&quot;);</span>
+<span class="nc" id="L47">        warningText.setTextSize(18);</span>
+<span class="nc" id="L48">        warningText.setTextColor(Color.rgb(55, 95, 79));</span>
+<span class="nc" id="L49">        warningText.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L50">        warningText.setPadding(0, 0, 0, 30);</span>
+
+        //username input
+<span class="nc" id="L53">        usernameInput = new EditText(this);</span>
+<span class="nc" id="L54">        usernameInput.setHint(&quot;Username&quot;);</span>
+<span class="nc" id="L55">        usernameInput.setTextSize(18);</span>
+<span class="nc" id="L56">        usernameInput.setTextColor(Color.rgb(55, 95, 79));</span>
+<span class="nc" id="L57">        usernameInput.setHintTextColor(Color.rgb(150, 170, 160));</span>
+<span class="nc" id="L58">        usernameInput.setSingleLine(true);</span>
+
+        //delete button
+<span class="nc" id="L61">        deleteButton = new Button(this);</span>
+<span class="nc" id="L62">        deleteButton.setText(&quot;DELETE ACCOUNT&quot;);</span>
+<span class="nc" id="L63">        deleteButton.setTextSize(18);</span>
+<span class="nc" id="L64">        deleteButton.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L65">        deleteButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(55, 95, 79)));</span>
+
+        //cancel button
+<span class="nc" id="L68">        cancelButton = new Button(this);</span>
+<span class="nc" id="L69">        cancelButton.setText(&quot;CANCEL&quot;);</span>
+<span class="nc" id="L70">        cancelButton.setTextSize(18);</span>
+<span class="nc" id="L71">        cancelButton.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L72">        cancelButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(150, 170, 160)));</span>
+
+        //status text
+<span class="nc" id="L75">        statusText = new TextView(this);</span>
+<span class="nc" id="L76">        statusText.setText(&quot;&quot;);</span>
+<span class="nc" id="L77">        statusText.setTextSize(16);</span>
+<span class="nc" id="L78">        statusText.setTextColor(Color.rgb(55, 95, 79));</span>
+<span class="nc" id="L79">        statusText.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L80">        statusText.setPadding(0, 30, 0, 0);</span>
+
+        //add everything to layout
+<span class="nc" id="L83">        mainLayout.addView(title);</span>
+<span class="nc" id="L84">        mainLayout.addView(warningText);</span>
+<span class="nc" id="L85">        mainLayout.addView(usernameInput);</span>
+<span class="nc" id="L86">        mainLayout.addView(deleteButton);</span>
+<span class="nc" id="L87">        mainLayout.addView(cancelButton);</span>
+<span class="nc" id="L88">        mainLayout.addView(statusText);</span>
+
+<span class="nc" id="L90">        setContentView(mainLayout);</span>
+
+        //delete button
+<span class="nc" id="L93">        deleteButton.setOnClickListener(v -&gt; {</span>
+
+<span class="nc" id="L95">            String username = usernameInput.getText().toString();</span>
+
+<span class="nc bnc" id="L97" title="All 2 branches missed.">            if (username.isEmpty()) {</span>
+<span class="nc" id="L98">                statusText.setText(&quot;Enter your username.&quot;);</span>
+            }
+            else {
+<span class="nc" id="L101">                makeDeleteReq(username);</span>
+            }
+<span class="nc" id="L103">        });</span>
+
+        //cancel button
+<span class="nc" id="L106">        cancelButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L107">            finish();</span>
+<span class="nc" id="L108">        });</span>
+<span class="nc" id="L109">    }</span>
+
+    private void makeDeleteReq(String username) {
+
+        //put username at the end of the URL
+<span class="nc" id="L114">        String URL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/account/&quot; + username;</span>
+
+        //create DELETE request
+<span class="nc" id="L117">        StringRequest deleteRequest = new StringRequest(</span>
+                Request.Method.DELETE,
+                URL,
+
+                response -&gt; {
+<span class="nc" id="L122">                    statusText.setText(&quot;Account deleted!&quot;);</span>
+<span class="nc" id="L123">                },</span>
+
+                error -&gt; {
+
+<span class="nc bnc" id="L127" title="All 2 branches missed.">                    if (error.networkResponse != null) {</span>
+
+<span class="nc" id="L129">                        statusText.setText(&quot;Delete failed: &quot; + error.networkResponse.statusCode);</span>
+
+                    }
+                    else {
+<span class="nc" id="L133">                        statusText.setText(&quot;Could not connect to server.&quot;);</span>
+                    }
+<span class="nc" id="L135">                }</span>
+        );
+
+        //send request
+<span class="nc" id="L139">        VolleySingleton</span>
+<span class="nc" id="L140">                .getInstance(getApplicationContext())</span>
+<span class="nc" id="L141">                .addToRequestQueue(deleteRequest);</span>
+<span class="nc" id="L142">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

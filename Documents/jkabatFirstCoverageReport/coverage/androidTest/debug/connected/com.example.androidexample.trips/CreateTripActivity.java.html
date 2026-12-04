@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CreateTripActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.trips</a> &gt; <span class="el_source">CreateTripActivity.java</span></div><h1>CreateTripActivity.java</h1><pre class="source lang-java linenums">
+package com.example.androidexample.trips;
+
+import android.app.DatePickerDialog;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.example.androidexample.HomeActivity;
+import com.example.androidexample.VolleySingleton;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.Calendar;
+import java.util.HashMap;
+import java.util.Map;
+
+<span class="nc" id="L33">public class CreateTripActivity extends AppCompatActivity {</span>
+
+    private EditText tripNameInput;
+    private EditText locationInput;
+    private EditText startDateInput;
+    private EditText endDateInput;
+    private EditText descriptionInput;
+    private EditText activitiesInput;
+    private String groupMaxPeople;
+    private String groupIsPrivate;
+
+    private Button createButton;
+    private Button cancelButton;
+
+    private TextView statusText;
+
+    //app colors to be more convenient in code
+<span class="nc" id="L50">    private final int green = Color.rgb(55, 95, 79);</span>
+<span class="nc" id="L51">    private final int background = Color.rgb(150, 170, 160);</span>
+<span class="nc" id="L52">    private final int cream = Color.rgb(255, 247, 235);</span>
+<span class="nc" id="L53">    private final int orange = Color.rgb(255, 157, 27);</span>
+
+
+    //rounded background for fields to use
+    private GradientDrawable roundedBackground(int color, int radius) {
+<span class="nc" id="L58">        GradientDrawable drawable = new GradientDrawable();</span>
+<span class="nc" id="L59">        drawable.setColor(color);</span>
+<span class="nc" id="L60">        drawable.setCornerRadius(radius);</span>
+<span class="nc" id="L61">        return drawable;</span>
+    }
+
+    //style the input fields
+    private void styleInput(EditText input) {
+<span class="nc" id="L66">        input.setTextColor(green);</span>
+<span class="nc" id="L67">        input.setHintTextColor(Color.rgb(105, 115, 105));</span>
+<span class="nc" id="L68">        input.setBackground(roundedBackground(cream, 20));</span>
+<span class="nc" id="L69">        input.setPadding(25, 20, 25, 20);</span>
+
+<span class="nc" id="L71">        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);</span>
+<span class="nc" id="L72">        params.setMargins(0, 0, 0, 20);</span>
+<span class="nc" id="L73">        input.setLayoutParams(params);</span>
+<span class="nc" id="L74">    }</span>
+
+    //POST request
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L79">        super.onCreate(savedInstanceState);</span>
+
+        //create scroll view
+<span class="nc" id="L82">        ScrollView scrollView = new ScrollView(this);</span>
+<span class="nc" id="L83">        scrollView.setBackgroundColor(background);</span>
+
+        //create main layout
+<span class="nc" id="L86">        LinearLayout mainLayout = new LinearLayout(this);</span>
+<span class="nc" id="L87">        mainLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L88">        mainLayout.setPadding(40, 50, 40, 50);</span>
+<span class="nc" id="L89">        mainLayout.setBackgroundColor(background);</span>
+
+        //title
+<span class="nc" id="L92">        TextView title = new TextView(this);</span>
+<span class="nc" id="L93">        title.setText(&quot;Create Trip&quot;);</span>
+<span class="nc" id="L94">        title.setTextSize(32);</span>
+<span class="nc" id="L95">        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L96">        title.setTextColor(green);</span>
+<span class="nc" id="L97">        title.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L98">        title.setPadding(0, 0, 0, 40);</span>
+
+        //trip name
+<span class="nc" id="L101">        tripNameInput = new EditText(this);</span>
+<span class="nc" id="L102">        tripNameInput.setHint(&quot;Trip Name&quot;);</span>
+<span class="nc" id="L103">        tripNameInput.setTextSize(18);</span>
+<span class="nc" id="L104">        tripNameInput.setSingleLine(true);</span>
+<span class="nc" id="L105">        styleInput(tripNameInput);</span>
+
+        //location
+<span class="nc" id="L108">        locationInput = new EditText(this);</span>
+<span class="nc" id="L109">        locationInput.setHint(&quot;Location&quot;);</span>
+<span class="nc" id="L110">        locationInput.setTextSize(18);</span>
+<span class="nc" id="L111">        locationInput.setSingleLine(true);</span>
+<span class="nc" id="L112">        styleInput(locationInput);</span>
+
+        //start date
+<span class="nc" id="L115">        startDateInput = new EditText(this);</span>
+<span class="nc" id="L116">        startDateInput.setHint(&quot;Start Date&quot;);</span>
+<span class="nc" id="L117">        startDateInput.setTextSize(18);</span>
+<span class="nc" id="L118">        startDateInput.setFocusable(false);</span>
+<span class="nc" id="L119">        startDateInput.setClickable(true);</span>
+<span class="nc" id="L120">        styleInput(startDateInput);</span>
+
+        //open date picker
+<span class="nc" id="L123">        startDateInput.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L124">            showDatePicker(startDateInput);</span>
+<span class="nc" id="L125">        });</span>
+
+        //end date
+<span class="nc" id="L128">        endDateInput = new EditText(this);</span>
+<span class="nc" id="L129">        endDateInput.setHint(&quot;End Date&quot;);</span>
+<span class="nc" id="L130">        endDateInput.setTextSize(18);</span>
+<span class="nc" id="L131">        endDateInput.setFocusable(false);</span>
+<span class="nc" id="L132">        endDateInput.setClickable(true);</span>
+<span class="nc" id="L133">        styleInput(endDateInput);</span>
+
+        //open date picker
+<span class="nc" id="L136">        endDateInput.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L137">            showDatePicker(endDateInput);</span>
+<span class="nc" id="L138">        });</span>
+
+        //description
+<span class="nc" id="L141">        descriptionInput = new EditText(this);</span>
+<span class="nc" id="L142">        descriptionInput.setHint(&quot;Description&quot;);</span>
+<span class="nc" id="L143">        descriptionInput.setTextSize(18);</span>
+<span class="nc" id="L144">        styleInput(descriptionInput);</span>
+
+        //activities
+<span class="nc" id="L147">        activitiesInput = new EditText(this);</span>
+<span class="nc" id="L148">        activitiesInput.setHint(&quot;Activities (hiking, swimming, sightseeing)&quot;);</span>
+<span class="nc" id="L149">        activitiesInput.setTextSize(18);</span>
+<span class="nc" id="L150">        styleInput(activitiesInput);</span>
+
+        //create trip button
+<span class="nc" id="L153">        createButton = new Button(this);</span>
+<span class="nc" id="L154">        createButton.setText(&quot;CREATE TRIP&quot;);</span>
+<span class="nc" id="L155">        createButton.setTextSize(18);</span>
+<span class="nc" id="L156">        createButton.setTextColor(green);</span>
+<span class="nc" id="L157">        createButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L158">        createButton.setBackground(roundedBackground(orange, 50));</span>
+<span class="nc" id="L159">        createButton.setBackgroundTintList(null);</span>
+
+        //cancel button
+<span class="nc" id="L162">        cancelButton = new Button(this);</span>
+<span class="nc" id="L163">        cancelButton.setText(&quot;CANCEL&quot;);</span>
+<span class="nc" id="L164">        cancelButton.setTextSize(18);</span>
+<span class="nc" id="L165">        cancelButton.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L166">        cancelButton.setBackground(roundedBackground(green, 50));</span>
+<span class="nc" id="L167">        cancelButton.setBackgroundTintList(null);</span>
+
+        //status text
+<span class="nc" id="L170">        statusText = new TextView(this);</span>
+<span class="nc" id="L171">        statusText.setText(&quot;&quot;);</span>
+<span class="nc" id="L172">        statusText.setTextSize(16);</span>
+<span class="nc" id="L173">        statusText.setTextColor(green);</span>
+<span class="nc" id="L174">        statusText.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L175">        statusText.setPadding(0, 30, 0, 0);</span>
+
+        //add everything to layout
+<span class="nc" id="L178">        mainLayout.addView(title);</span>
+<span class="nc" id="L179">        mainLayout.addView(tripNameInput);</span>
+<span class="nc" id="L180">        mainLayout.addView(locationInput);</span>
+<span class="nc" id="L181">        mainLayout.addView(startDateInput);</span>
+<span class="nc" id="L182">        mainLayout.addView(endDateInput);</span>
+<span class="nc" id="L183">        mainLayout.addView(descriptionInput);</span>
+<span class="nc" id="L184">        mainLayout.addView(activitiesInput);</span>
+<span class="nc" id="L185">        mainLayout.addView(createButton);</span>
+        //add spacing above cancel button
+<span class="nc" id="L187">        LinearLayout.LayoutParams cancelParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);</span>
+<span class="nc" id="L188">        cancelParams.setMargins(0, 50, 0, 0);</span>
+<span class="nc" id="L189">        mainLayout.addView(cancelButton, cancelParams);</span>
+<span class="nc" id="L190">        mainLayout.addView(statusText);</span>
+
+<span class="nc" id="L192">        scrollView.addView(mainLayout);</span>
+<span class="nc" id="L193">        setContentView(scrollView);</span>
+<span class="nc" id="L194">        loadGroupSettings();</span>
+
+        //create trip
+<span class="nc" id="L197">        createButton.setOnClickListener(v -&gt; {</span>
+
+<span class="nc bnc" id="L199" title="All 6 branches missed.">            if (groupMaxPeople == null || groupMaxPeople.isEmpty() || groupIsPrivate == null) {</span>
+<span class="nc" id="L200">                statusText.setText(&quot;Group settings are still loading. Please try again.&quot;);</span>
+<span class="nc" id="L201">                return;</span>
+            }
+
+            //make sure important fields are filled in
+<span class="nc bnc" id="L205" title="All 2 branches missed.">            if (tripNameInput.getText().toString().isEmpty()) {</span>
+<span class="nc" id="L206">                statusText.setText(&quot;Enter a trip name.&quot;);</span>
+            }
+<span class="nc bnc" id="L208" title="All 2 branches missed.">            else if (locationInput.getText().toString().isEmpty()) {</span>
+<span class="nc" id="L209">                statusText.setText(&quot;Enter a location.&quot;);</span>
+            }
+<span class="nc bnc" id="L211" title="All 2 branches missed.">            else if (startDateInput.getText().toString().isEmpty()) {</span>
+<span class="nc" id="L212">                statusText.setText(&quot;Select a start date.&quot;);</span>
+            }
+<span class="nc bnc" id="L214" title="All 2 branches missed.">            else if (endDateInput.getText().toString().isEmpty()) {</span>
+<span class="nc" id="L215">                statusText.setText(&quot;Select an end date.&quot;);</span>
+            }
+            else {
+<span class="nc" id="L218">                makeCreateTripReq();</span>
+            }
+<span class="nc" id="L220">        });</span>
+
+        //cancel
+<span class="nc" id="L223">        cancelButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L224">            finish();</span>
+<span class="nc" id="L225">        });</span>
+<span class="nc" id="L226">    }</span>
+
+    //get group settings to use when creating a trip
+    private void loadGroupSettings() {
+
+<span class="nc" id="L231">        long groupId = getIntent().getLongExtra(&quot;groupId&quot;, -1);</span>
+
+<span class="nc bnc" id="L233" title="All 2 branches missed.">        if (groupId == -1) {</span>
+<span class="nc" id="L234">            statusText.setText(&quot;No group selected.&quot;);</span>
+<span class="nc" id="L235">            return;</span>
+        }
+
+<span class="nc" id="L238">        String url = &quot;http://coms-3090-044.class.las.iastate.edu:8080/group/&quot; + groupId;</span>
+
+<span class="nc" id="L240">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                url,
+                null,
+
+                response -&gt; {
+<span class="nc" id="L246">                    Log.d(&quot;GROUP_SETTINGS&quot;, &quot;Response: &quot; + response);</span>
+
+<span class="nc" id="L248">                    JSONObject group = response.optJSONObject(&quot;data&quot;);</span>
+
+<span class="nc bnc" id="L250" title="All 2 branches missed.">                    if (group == null) {</span>
+<span class="nc" id="L251">                        statusText.setText(&quot;Could not load group settings.&quot;);</span>
+<span class="nc" id="L252">                        return;</span>
+                    }
+
+<span class="nc" id="L255">                    groupMaxPeople = group.optString(&quot;maxMembers&quot;, &quot;&quot;);</span>
+<span class="nc" id="L256">                    groupIsPrivate = String.valueOf(</span>
+<span class="nc" id="L257">                            group.optBoolean(&quot;private&quot;, false)</span>
+                    );
+
+<span class="nc" id="L260">                    Log.d(&quot;GROUP_SETTINGS&quot;, &quot;Max People: &quot; + groupMaxPeople);</span>
+<span class="nc" id="L261">                    Log.d(&quot;GROUP_SETTINGS&quot;, &quot;Private: &quot; + groupIsPrivate);</span>
+<span class="nc" id="L262">                },</span>
+
+                error -&gt; {
+<span class="nc bnc" id="L265" title="All 2 branches missed.">                    int code = error.networkResponse != null</span>
+<span class="nc" id="L266">                            ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L268">                    Log.e(&quot;GROUP_SETTINGS&quot;, &quot;Failed: &quot; + code, error);</span>
+<span class="nc" id="L269">                    statusText.setText(&quot;Could not load group settings: &quot; + code);</span>
+<span class="nc" id="L270">                }</span>
+<span class="nc" id="L271">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L274">                Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+
+<span class="nc" id="L276">                String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE)</span>
+<span class="nc" id="L277">                        .getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L279">                headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="nc" id="L280">                return headers;</span>
+            }
+        };
+
+<span class="nc" id="L284">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L285">                .addToRequestQueue(request);</span>
+<span class="nc" id="L286">    }</span>
+
+    private void makeCreateTripReq() {
+<span class="nc" id="L289">        long groupId = getIntent().getLongExtra(&quot;groupId&quot;, -1);</span>
+<span class="nc bnc" id="L290" title="All 2 branches missed.">        if (groupId == -1) {</span>
+<span class="nc" id="L291">            statusText.setText(&quot;No group selected.&quot;);</span>
+<span class="nc" id="L292">            return;</span>
+        }
+<span class="nc" id="L294">        String URL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/group/&quot; + groupId + &quot;/trip&quot;;</span>
+
+        try {
+<span class="nc" id="L297">            JSONObject body = new JSONObject();</span>
+
+            //String location
+<span class="nc" id="L300">            body.put(&quot;location&quot;, locationInput.getText().toString());</span>
+
+            //List&lt;String&gt; dates
+<span class="nc" id="L303">            JSONArray dates = new JSONArray();</span>
+<span class="nc" id="L304">            dates.put(startDateInput.getText().toString());</span>
+<span class="nc" id="L305">            dates.put(endDateInput.getText().toString());</span>
+<span class="nc" id="L306">            body.put(&quot;dates&quot;, dates);</span>
+
+            //String tripName
+<span class="nc" id="L309">            body.put(&quot;tripName&quot;, tripNameInput.getText().toString());</span>
+            //use the maximum members from the group
+<span class="nc" id="L311">            body.put(&quot;maxPeople&quot;, groupMaxPeople);</span>
+            //String description
+<span class="nc" id="L313">            body.put(&quot;description&quot;, descriptionInput.getText().toString());</span>
+            //use the privacy setting from the group
+<span class="nc" id="L315">            body.put(&quot;isPrivate&quot;, groupIsPrivate);</span>
+
+            //List&lt;String&gt; activities
+<span class="nc" id="L318">            JSONArray activities = new JSONArray();</span>
+<span class="nc" id="L319">            String activitiesText = activitiesInput.getText().toString();</span>
+
+<span class="nc bnc" id="L321" title="All 2 branches missed.">            if (!activitiesText.isEmpty()) {</span>
+<span class="nc" id="L322">                String[] activityList = activitiesText.split(&quot;,&quot;);</span>
+
+<span class="nc bnc" id="L324" title="All 2 branches missed.">                for (String activity : activityList) {</span>
+<span class="nc" id="L325">                    activities.put(activity.trim());</span>
+                }
+            }
+
+<span class="nc" id="L329">            body.put(&quot;activities&quot;, activities);</span>
+
+            //create POST request
+<span class="nc" id="L332">            JsonObjectRequest createTripRequest = new JsonObjectRequest(</span>
+                    Request.Method.POST,
+                    URL,
+                    body,
+
+                    response -&gt; {
+<span class="nc" id="L338">                        Log.d(&quot;CREATE TRIP&quot;, &quot;POST response: &quot; + response.toString());</span>
+<span class="nc" id="L339">                        statusText.setText(&quot;Trip created!&quot;);</span>
+
+                        //go back to home page after trip is successfully created
+<span class="nc" id="L342">                        Intent intent = new Intent(CreateTripActivity.this, HomeActivity.class);</span>
+<span class="nc" id="L343">                        startActivity(intent);</span>
+<span class="nc" id="L344">                        finish();</span>
+<span class="nc" id="L345">                    },</span>
+
+                    error -&gt; {
+<span class="nc bnc" id="L348" title="All 2 branches missed.">                        if (error.networkResponse != null) {</span>
+<span class="nc" id="L349">                            statusText.setText(&quot;Create trip failed: &quot; + error.networkResponse.statusCode);</span>
+                        }
+                        else {
+<span class="nc" id="L352">                            statusText.setText(&quot;Could not connect to server.&quot;);</span>
+                        }
+<span class="nc" id="L354">                    }</span>
+<span class="nc" id="L355">            ) {</span>
+                @Override
+                public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L358">                    Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+
+                    //get saved JWT token
+<span class="nc" id="L361">                    String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L363">                    Log.d(&quot;CREATE TRIP&quot;, &quot;JWT matches saved login token: &quot; +</span>
+<span class="nc" id="L364">                            token.equals(getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;jwt&quot;, &quot;&quot;)));</span>
+
+<span class="nc" id="L366">                    headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="nc" id="L367">                    return headers;</span>
+                }
+            };
+
+
+            //send request
+<span class="nc" id="L373">            VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(createTripRequest);</span>
+
+        }
+<span class="nc" id="L376">        catch (JSONException e) {</span>
+<span class="nc" id="L377">            statusText.setText(&quot;Could not create trip request.&quot;);</span>
+<span class="nc" id="L378">        }</span>
+<span class="nc" id="L379">    }</span>
+
+    private void showDatePicker(EditText dateInput) {
+
+<span class="nc" id="L383">        Calendar calendar = Calendar.getInstance();</span>
+
+<span class="nc" id="L385">        int year = calendar.get(Calendar.YEAR);</span>
+<span class="nc" id="L386">        int month = calendar.get(Calendar.MONTH);</span>
+<span class="nc" id="L387">        int day = calendar.get(Calendar.DAY_OF_MONTH);</span>
+
+<span class="nc" id="L389">        DatePickerDialog datePicker = new DatePickerDialog(this, (view, selectedYear, selectedMonth, selectedDay) -&gt; {</span>
+<span class="nc" id="L390">            String date = String.format(&quot;%02d/%02d/%04d&quot;, selectedMonth + 1, selectedDay, selectedYear);</span>
+<span class="nc" id="L391">            dateInput.setText(date);</span>
+<span class="nc" id="L392">        }, year, month, day);</span>
+
+<span class="nc" id="L394">        datePicker.show();</span>
+<span class="nc" id="L395">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

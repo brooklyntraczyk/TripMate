@@ -1,0 +1,608 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GuideLocationForm.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.guide</a> &gt; <span class="el_source">GuideLocationForm.java</span></div><h1>GuideLocationForm.java</h1><pre class="source lang-java linenums">package com.example.androidexample.guide;
+
+import static android.graphics.Typeface.DEFAULT_BOLD;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.RadioButton;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.R;
+import com.example.androidexample.VolleySingleton;
+import com.google.android.material.textfield.TextInputEditText;
+import org.json.JSONArray;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+
+<span class="nc" id="L34">public class GuideLocationForm extends AppCompatActivity {</span>
+
+    private String token;
+
+    private Button cancel;
+
+    private Button submit;
+
+    private TextView title;
+
+    private TextInputEditText loc_title;
+    private TextInputEditText description;
+    private TextInputEditText activities;
+    private TextInputEditText guide_list;
+    private TextInputEditText image;
+    private TextInputEditText link;
+    private TextInputEditText address;
+    private ConstraintLayout background;
+    private TextView errmsg;
+
+<span class="nc" id="L54">    private boolean locationExists = false;</span>
+
+    private String stored_title;
+    private String stored_activities;
+    private String[] stored_guides;
+    private String stored_address;
+    private String stored_description;
+    private byte[] stored_image;
+    private String stored_link;
+    // private int guideId = -1;
+<span class="nc" id="L64">    private String guideURL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/guides&quot;;</span>
+
+
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L70">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L71">        setContentView(R.layout.locationform);</span>
+
+        //jwt stuff
+<span class="nc" id="L74">        android.content.SharedPreferences prefs = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE);</span>
+<span class="nc" id="L75">        token = prefs.getString(&quot;jwt&quot;,null);</span>
+        //guideId = getIntent().getIntExtra(&quot;guideId&quot;, -1);
+
+        //initialize UI
+<span class="nc" id="L79">        cancel = findViewById(R.id.cancel_loc_form);</span>
+<span class="nc" id="L80">        submit = findViewById(R.id.submit_loc_form);</span>
+<span class="nc" id="L81">        title = findViewById(R.id.location_form_title);</span>
+<span class="nc" id="L82">        loc_title = findViewById(R.id.title_loc);</span>
+<span class="nc" id="L83">        description = findViewById(R.id.descript_loc);</span>
+<span class="nc" id="L84">        activities = findViewById(R.id.activities_loc);</span>
+<span class="nc" id="L85">        guide_list = findViewById(R.id.guide_list);</span>
+<span class="nc" id="L86">        image = findViewById(R.id.pic_loc);</span>
+<span class="nc" id="L87">        link = findViewById(R.id.link_loc);</span>
+<span class="nc" id="L88">        address = findViewById(R.id.loc_addy);</span>
+<span class="nc" id="L89">        errmsg = findViewById(R.id.err_msg);</span>
+<span class="nc" id="L90">        background = findViewById(R.id.loc_form_background);</span>
+
+<span class="nc" id="L92">        background.setBackgroundColor(Color.rgb(150, 170, 160));</span>
+<span class="nc" id="L93">        title.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L94">        title.setTextSize(25);</span>
+<span class="nc" id="L95">        title.setTypeface(DEFAULT_BOLD);</span>
+<span class="nc" id="L96">        title.setTextColor(Color.rgb(55, 95, 79));</span>
+
+        //update check location
+<span class="nc" id="L99">        submit.setEnabled(false);</span>
+<span class="nc" id="L100">        checkLocationExists();</span>
+
+
+        //cancel button
+<span class="nc" id="L104">        cancel.setOnClickListener(view -&gt; {</span>
+<span class="nc" id="L105">            Intent intent = new Intent(this, GuideSettings.class);</span>
+<span class="nc" id="L106">            startActivity(intent);</span>
+<span class="nc" id="L107">        });</span>
+
+        //submit button
+<span class="nc" id="L110">        submit.setOnClickListener(view -&gt; {</span>
+            //get responses
+<span class="nc" id="L112">            getInputInformation();</span>
+
+            //check if responded AND put or post request
+<span class="nc bnc" id="L115" title="All 4 branches missed.">            if (stored_title.isEmpty() || stored_description.isEmpty()</span>
+<span class="nc bnc" id="L116" title="All 4 branches missed.">                    || stored_activities.isEmpty() || stored_link.isEmpty()</span>
+<span class="nc bnc" id="L117" title="All 4 branches missed.">            || stored_address.isEmpty() || stored_guides.length == 0) {</span>
+<span class="nc" id="L118">                errmsg.setText(&quot;\n PLEASE FILL OUT FULL FORM&quot;);</span>
+<span class="nc" id="L119">                errmsg.setTextColor(Color.RED);</span>
+            } else {
+<span class="nc bnc" id="L121" title="All 2 branches missed.">                if (locationExists) {</span>
+<span class="nc" id="L122">                    makePutReq();</span>
+                } else {
+<span class="nc" id="L124">                    makePostReq();</span>
+                }
+//                if (guideId == -1) {
+//                    makePostReq();
+//                } else {
+//                    makePutReq();
+//                }
+            }
+            //Intent intent = new Intent(this, GuideLocationActivity.class);
+           // startActivity(intent);
+<span class="nc" id="L134">        });</span>
+
+<span class="nc" id="L136">    }</span>
+//    private void makePostReq() {
+//        getInputInformation();
+//
+//        StringRequest postRequest = new StringRequest(
+//                Request.Method.POST,
+//                guideURL,
+//                new Response.Listener&lt;String&gt;() {
+//                    @Override
+//                    public void onResponse(String response) {
+//                        Log.d(&quot;Volley Response&quot;, response);
+//
+//                        try {
+//                            JSONObject jsonObject = new JSONObject(response);
+//
+//                            String user_id = jsonObject.optString(&quot;username&quot;, &quot;&quot;);
+//
+//                            Log.d(&quot;Username&quot;, user_id);
+//
+//                            Intent intent = new Intent(GuideLocationForm.this,
+//                                    GuideLocationActivity.class);
+//                            startActivity(intent);
+//
+//                        } catch (JSONException e) {
+//                            Log.e(&quot;JSON Error&quot;, e.toString());
+//                            errmsg.setText(e.toString());
+//                        }
+//                    }
+//                },
+//                new Response.ErrorListener() {
+//                    @Override
+//                    public void onErrorResponse(VolleyError error) {
+//                        Log.e(&quot;Volley Error&quot;, error.toString());
+//
+//                        if (error.networkResponse != null) {
+//                            Log.e(&quot;HTTP Status&quot;,
+//                                    String.valueOf(error.networkResponse.statusCode));
+//
+//                            String responseBody = new String(
+//                                    error.networkResponse.data,
+//                                    StandardCharsets.UTF_8
+//                            );
+//
+//                            Log.e(&quot;Server Error Message&quot;, responseBody);
+//                        }
+//                    }
+//                }
+//        ) {
+//            @Override
+//            public byte[] getBody() {
+//                JSONObject jsonObject = new JSONObject();
+//
+//                try {
+//                    jsonObject.put(&quot;title&quot;, stored_title);
+//
+//                    JSONArray pictureArray = new JSONArray();
+//
+//                    for (int i = 0; i &lt; stored_image.length; i++) {
+//                        pictureArray.put(stored_image[i] &amp; 0xFF);
+//                    }
+//
+//                    jsonObject.put(&quot;pictures&quot;, pictureArray);
+//                    jsonObject.put(&quot;description&quot;, stored_description);
+//                    JSONArray guidesArray = new JSONArray();
+//
+//                    for (int i = 0; i &lt; stored_guides.length; i++) {
+//                        guidesArray.put(stored_guides[i].trim());
+//                    }
+//
+//                    jsonObject.put(&quot;guideUsers&quot;, guidesArray);
+//                    jsonObject.put(&quot;activities&quot;, stored_activities);
+//                    jsonObject.put(&quot;location&quot;, stored_address);
+//                    jsonObject.put(&quot;link&quot;, stored_link);
+//
+//                } catch (JSONException e) {
+//                    Log.e(&quot;JSON Error&quot;, e.toString());
+//                    errmsg.setText(e.toString());
+//                }
+//
+//                Log.d(&quot;JSON SENT&quot;, jsonObject.toString());
+//
+//                return jsonObject.toString().getBytes(StandardCharsets.UTF_8);
+//            }
+//
+//            @Override
+//            public String getBodyContentType() {
+//                return &quot;application/json; charset=UTF-8&quot;;
+//            }
+//
+//            @Override
+//            public Map&lt;String, String&gt; getHeaders() {
+//                return getAuthHeaders();
+//            }
+//        };
+//
+//        VolleySingleton.getInstance(getApplicationContext())
+//                .addToRequestQueue(postRequest);
+//    }
+
+    private void makePostReq() {
+<span class="nc" id="L236">        getInputInformation();</span>
+
+<span class="nc" id="L238">        StringRequest postRequest = new StringRequest(</span>
+                Request.Method.POST,
+                guideURL,
+<span class="nc" id="L241">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String response) {
+<span class="nc" id="L244">                        Log.d(&quot;Volley Response&quot;, response);</span>
+
+                        try {
+<span class="nc" id="L247">                            JSONObject jsonObject = new JSONObject(response);</span>
+
+<span class="nc" id="L249">                            String user_id = jsonObject.optString(&quot;username&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L251">                            Log.d(&quot;Username&quot;, user_id);</span>
+
+<span class="nc" id="L253">                            Intent intent = new Intent(GuideLocationForm.this,</span>
+                                    GuideLocationActivity.class);
+<span class="nc" id="L255">                            startActivity(intent);</span>
+
+<span class="nc" id="L257">                        } catch (JSONException e) {</span>
+<span class="nc" id="L258">                            Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="nc" id="L259">                            errmsg.setText(e.toString());</span>
+<span class="nc" id="L260">                        }</span>
+<span class="nc" id="L261">                    }</span>
+                },
+<span class="nc" id="L263">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L266">                        Log.e(&quot;Volley Error&quot;, error.toString());</span>
+
+<span class="nc bnc" id="L268" title="All 2 branches missed.">                        if (error.networkResponse != null) {</span>
+<span class="nc" id="L269">                            Log.e(&quot;HTTP Status&quot;,</span>
+<span class="nc" id="L270">                                    String.valueOf(error.networkResponse.statusCode));</span>
+
+<span class="nc" id="L272">                            String responseBody = new String(</span>
+                                    error.networkResponse.data,
+                                    StandardCharsets.UTF_8
+                            );
+
+<span class="nc" id="L277">                            Log.e(&quot;Server Error Message&quot;, responseBody);</span>
+                        }
+<span class="nc" id="L279">                    }</span>
+                }
+<span class="nc" id="L281">        ) {</span>
+            @Override
+            public byte[] getBody() {
+<span class="nc" id="L284">                JSONObject jsonObject = new JSONObject();</span>
+
+                try {
+<span class="nc" id="L287">                    jsonObject.put(&quot;title&quot;, stored_title);</span>
+
+                    // Convert image into Base64
+<span class="nc" id="L290">                    String encodedImage = android.util.Base64.encodeToString(</span>
+                            stored_image,
+                            android.util.Base64.NO_WRAP
+                    );
+
+                    // Put image string into an array
+<span class="nc" id="L296">                    JSONArray pictureArray = new JSONArray();</span>
+<span class="nc" id="L297">                    pictureArray.put(encodedImage);</span>
+
+<span class="nc" id="L299">                    jsonObject.put(&quot;pictures&quot;, pictureArray);</span>
+
+<span class="nc" id="L301">                    jsonObject.put(&quot;description&quot;, stored_description);</span>
+
+                    // Convert guide usernames into JSON array
+<span class="nc" id="L304">                    JSONArray guidesArray = new JSONArray();</span>
+
+<span class="nc bnc" id="L306" title="All 2 branches missed.">                    for (int i = 0; i &lt; stored_guides.length; i++) {</span>
+<span class="nc" id="L307">                        guidesArray.put(stored_guides[i].trim());</span>
+                    }
+
+<span class="nc" id="L310">                    jsonObject.put(&quot;guideUsers&quot;, guidesArray);</span>
+
+<span class="nc" id="L312">                    jsonObject.put(&quot;activities&quot;, stored_activities);</span>
+<span class="nc" id="L313">                    jsonObject.put(&quot;location&quot;, stored_address);</span>
+<span class="nc" id="L314">                    jsonObject.put(&quot;link&quot;, stored_link);</span>
+
+<span class="nc" id="L316">                } catch (JSONException e) {</span>
+<span class="nc" id="L317">                    Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="nc" id="L318">                    errmsg.setText(e.toString());</span>
+<span class="nc" id="L319">                }</span>
+
+<span class="nc" id="L321">                Log.d(&quot;JSON SENT&quot;, jsonObject.toString());</span>
+
+<span class="nc" id="L323">                return jsonObject.toString().getBytes(StandardCharsets.UTF_8);</span>
+            }
+
+            @Override
+            public String getBodyContentType() {
+<span class="nc" id="L328">                return &quot;application/json; charset=UTF-8&quot;;</span>
+            }
+
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L333">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L337">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L338">                .addToRequestQueue(postRequest);</span>
+<span class="nc" id="L339">    }</span>
+
+//    private void makePutReq() {
+//        String url = guideURL + &quot;/&quot; + guideId;
+//
+//        StringRequest putRequest = new StringRequest(
+//                Request.Method.PUT,
+//                url,
+//                new Response.Listener&lt;String&gt;() {
+//                    @Override
+//                    public void onResponse(String response) {
+//                        Log.d(&quot;Volley Response&quot;, response);
+//
+//                        try {
+//                            JSONObject jsonObject = new JSONObject(response);
+//
+//                            String user_id = jsonObject.optString(&quot;username&quot;, &quot;&quot;);
+//
+//                            Log.d(&quot;Username&quot;, user_id);
+//
+//                            Intent intent = new Intent(GuideLocationForm.this,
+//                                    GuideLocationActivity.class);
+//                            startActivity(intent);
+//
+//                        } catch (JSONException e) {
+//                            Log.e(&quot;JSON Error&quot;, e.toString());
+//                            errmsg.setText(e.toString());
+//                        }
+//                    }
+//                },
+//                new Response.ErrorListener() {
+//                    @Override
+//                    public void onErrorResponse(VolleyError error) {
+//                        Log.e(&quot;Volley Error&quot;, error.toString());
+//
+//                        if (error.networkResponse != null) {
+//                            Log.e(&quot;HTTP Status&quot;,
+//                                    String.valueOf(error.networkResponse.statusCode));
+//
+//                            String responseBody = new String(
+//                                    error.networkResponse.data,
+//                                    StandardCharsets.UTF_8
+//                            );
+//
+//                            Log.e(&quot;Server Error Message&quot;, responseBody);
+//                        }
+//                    }
+//                }
+//        ) {
+//            @Override
+//            public byte[] getBody() {
+//                JSONObject jsonObject = new JSONObject();
+//
+//                try {
+//                    jsonObject.put(&quot;title&quot;, stored_title);
+//
+//                    JSONArray pictureArray = new JSONArray();
+//
+//                    for (int i = 0; i &lt; stored_image.length; i++) {
+//                        pictureArray.put(stored_image[i] &amp; 0xFF);
+//                    }
+//
+//                    jsonObject.put(&quot;pictures&quot;, pictureArray);
+//                    jsonObject.put(&quot;description&quot;, stored_description);
+//                    JSONArray guidesArray = new JSONArray();
+//
+//                    for (int i = 0; i &lt; stored_guides.length; i++) {
+//                        guidesArray.put(stored_guides[i].trim());
+//                    }
+//
+//                    jsonObject.put(&quot;guideUsers&quot;, guidesArray);
+//                    jsonObject.put(&quot;activities&quot;, stored_activities);
+//                    jsonObject.put(&quot;location&quot;, stored_address);
+//                    jsonObject.put(&quot;link&quot;, stored_link);
+//
+//                } catch (JSONException e) {
+//                    Log.e(&quot;JSON Error&quot;, e.toString());
+//                }
+//
+//                Log.d(&quot;JSON SENT&quot;, jsonObject.toString());
+//
+//                return jsonObject.toString().getBytes(StandardCharsets.UTF_8);
+//            }
+//
+//            @Override
+//            public String getBodyContentType() {
+//                return &quot;application/json; charset=UTF-8&quot;;
+//            }
+//
+//            @Override
+//            public Map&lt;String, String&gt; getHeaders() {
+//                return getAuthHeaders();
+//            }
+//        };
+//
+//        VolleySingleton.getInstance(getApplicationContext())
+//                .addToRequestQueue(putRequest);
+//    }
+//
+
+    private void makePutReq() {
+<span class="nc" id="L440">        getInputInformation();</span>
+
+<span class="nc" id="L442">        String url = guideURL + &quot;/me&quot;;</span>
+
+<span class="nc" id="L444">        StringRequest putRequest = new StringRequest(</span>
+                Request.Method.PUT,
+                url,
+<span class="nc" id="L447">                new Response.Listener&lt;String&gt;() {</span>
+                    @Override
+                    public void onResponse(String response) {
+<span class="nc" id="L450">                        Log.d(&quot;Volley Response&quot;, response);</span>
+
+                        try {
+<span class="nc" id="L453">                            JSONObject jsonObject = new JSONObject(response);</span>
+
+<span class="nc" id="L455">                            String user_id = jsonObject.optString(&quot;username&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L457">                            Log.d(&quot;Username&quot;, user_id);</span>
+
+<span class="nc" id="L459">                            Intent intent = new Intent(GuideLocationForm.this,</span>
+                                    GuideLocationActivity.class);
+<span class="nc" id="L461">                            startActivity(intent);</span>
+
+<span class="nc" id="L463">                        } catch (JSONException e) {</span>
+<span class="nc" id="L464">                            Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="nc" id="L465">                            errmsg.setText(e.toString());</span>
+<span class="nc" id="L466">                        }</span>
+<span class="nc" id="L467">                    }</span>
+                },
+<span class="nc" id="L469">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L472">                        Log.e(&quot;Volley Error&quot;, error.toString());</span>
+
+<span class="nc bnc" id="L474" title="All 2 branches missed.">                        if (error.networkResponse != null) {</span>
+<span class="nc" id="L475">                            Log.e(&quot;HTTP Status&quot;,</span>
+<span class="nc" id="L476">                                    String.valueOf(error.networkResponse.statusCode));</span>
+
+<span class="nc" id="L478">                            String responseBody = new String(</span>
+                                    error.networkResponse.data,
+                                    StandardCharsets.UTF_8
+                            );
+
+<span class="nc" id="L483">                            Log.e(&quot;Server Error Message&quot;, responseBody);</span>
+                        }
+<span class="nc" id="L485">                    }</span>
+                }
+<span class="nc" id="L487">        ) {</span>
+            @Override
+            public byte[] getBody() {
+<span class="nc" id="L490">                JSONObject jsonObject = new JSONObject();</span>
+
+                try {
+<span class="nc" id="L493">                    jsonObject.put(&quot;title&quot;, stored_title);</span>
+
+                    // Convert image into Base64
+<span class="nc" id="L496">                    String encodedImage = android.util.Base64.encodeToString(</span>
+                            stored_image,
+                            android.util.Base64.NO_WRAP
+                    );
+
+                    // Put image string into an array
+<span class="nc" id="L502">                    JSONArray pictureArray = new JSONArray();</span>
+<span class="nc" id="L503">                    pictureArray.put(encodedImage);</span>
+
+<span class="nc" id="L505">                    jsonObject.put(&quot;pictures&quot;, pictureArray);</span>
+
+<span class="nc" id="L507">                    jsonObject.put(&quot;description&quot;, stored_description);</span>
+
+                    // Convert guide usernames into JSON array
+<span class="nc" id="L510">                    JSONArray guidesArray = new JSONArray();</span>
+
+<span class="nc bnc" id="L512" title="All 2 branches missed.">                    for (int i = 0; i &lt; stored_guides.length; i++) {</span>
+<span class="nc" id="L513">                        guidesArray.put(stored_guides[i].trim());</span>
+                    }
+
+<span class="nc" id="L516">                    jsonObject.put(&quot;guideUsers&quot;, guidesArray);</span>
+
+<span class="nc" id="L518">                    jsonObject.put(&quot;activities&quot;, stored_activities);</span>
+<span class="nc" id="L519">                    jsonObject.put(&quot;location&quot;, stored_address);</span>
+<span class="nc" id="L520">                    jsonObject.put(&quot;link&quot;, stored_link);</span>
+
+<span class="nc" id="L522">                } catch (JSONException e) {</span>
+<span class="nc" id="L523">                    Log.e(&quot;JSON Error&quot;, e.toString());</span>
+<span class="nc" id="L524">                }</span>
+
+<span class="nc" id="L526">                Log.d(&quot;JSON SENT&quot;, jsonObject.toString());</span>
+
+<span class="nc" id="L528">                return jsonObject.toString().getBytes(StandardCharsets.UTF_8);</span>
+            }
+
+            @Override
+            public String getBodyContentType() {
+<span class="nc" id="L533">                return &quot;application/json; charset=UTF-8&quot;;</span>
+            }
+
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L538">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L542">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L543">                .addToRequestQueue(putRequest);</span>
+<span class="nc" id="L544">    }</span>
+    // Adds the JWT to authenticated REST requests.
+    private Map&lt;String, String&gt; getAuthHeaders() {
+<span class="nc" id="L547">        Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L548">        headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="nc" id="L549">        return headers;</span>
+    }
+
+    private void getInputInformation() {
+<span class="nc" id="L553">        stored_title = Objects.requireNonNull(loc_title.getText()).toString();</span>
+<span class="nc" id="L554">        stored_description = Objects.requireNonNull(description.getText()).toString();</span>
+<span class="nc" id="L555">        stored_address = Objects.requireNonNull(address.getText()).toString();</span>
+<span class="nc" id="L556">        stored_link = Objects.requireNonNull(link.getText()).toString();</span>
+<span class="nc" id="L557">        stored_activities = Objects.requireNonNull(activities.getText()).toString();</span>
+
+<span class="nc" id="L559">        stored_guides = guide_list.getText().toString().split(&quot;,&quot;);</span>
+
+<span class="nc" id="L561">        String imageText = image.getText().toString();</span>
+
+<span class="nc" id="L563">        String[] values = imageText.split(&quot;,&quot;);</span>
+<span class="nc" id="L564">        stored_image = new byte[values.length];</span>
+
+<span class="nc bnc" id="L566" title="All 2 branches missed.">        for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="nc" id="L567">            stored_image[i] = (byte) Integer.parseInt(values[i].trim());</span>
+        }
+<span class="nc" id="L569">    }</span>
+
+    private void checkLocationExists() {
+<span class="nc" id="L572">        String URL = guideURL + &quot;/me&quot;;</span>
+
+<span class="nc" id="L574">        StringRequest getRequest = new StringRequest(</span>
+                Request.Method.GET,
+                URL,
+                response -&gt; {
+<span class="nc" id="L578">                    locationExists = true;</span>
+<span class="nc" id="L579">                    submit.setEnabled(true);</span>
+<span class="nc" id="L580">                    Log.d(&quot;Location&quot;, &quot;Location exists: &quot; + response);</span>
+<span class="nc" id="L581">                },</span>
+                error -&gt; {
+<span class="nc bnc" id="L583" title="All 4 branches missed.">                    if (error.networkResponse != null</span>
+                            &amp;&amp; error.networkResponse.statusCode == 404) {
+
+<span class="nc" id="L586">                        locationExists = false;</span>
+<span class="nc" id="L587">                        submit.setEnabled(true);</span>
+
+                    } else {
+<span class="nc" id="L590">                        errmsg.setText(&quot;Could not check existing guide.&quot;);</span>
+<span class="nc" id="L591">                        Log.e(&quot;Profile&quot;, &quot;GET Error: &quot; + error.toString());</span>
+                    }
+<span class="nc" id="L593">                }</span>
+<span class="nc" id="L594">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L597">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L601">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L602">                .addToRequestQueue(getRequest);</span>
+<span class="nc" id="L603">    }</span>
+
+}
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ManageUsersActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.admin</a> &gt; <span class="el_source">ManageUsersActivity.java</span></div><h1>ManageUsersActivity.java</h1><pre class="source lang-java linenums">package com.example.androidexample.admin;
+
+import android.app.AlertDialog;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+import android.app.AlertDialog;
+import android.content.Intent;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.example.androidexample.VolleySingleton;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/** Admin interface for viewing and managing TripMate accounts.
+ * @author Brooklyn Traczyk
+ */
+<span class="nc" id="L34">public class ManageUsersActivity extends AppCompatActivity {</span>
+    private static final String URL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/admin/users&quot;;
+<span class="nc" id="L36">    private final int green = Color.rgb(55, 95, 79);</span>
+<span class="nc" id="L37">    private final int cream = Color.rgb(255, 247, 235);</span>
+<span class="nc" id="L38">    private final int sage = Color.rgb(150, 170, 160);</span>
+    private LinearLayout usersList;
+    private TextView statusText;
+
+    private int dp(int value) {
+<span class="nc" id="L43">        return (int) (value * getResources().getDisplayMetrics().density);</span>
+    }
+
+    private GradientDrawable rounded(int color) {
+<span class="nc" id="L47">        GradientDrawable drawable = new GradientDrawable();</span>
+<span class="nc" id="L48">        drawable.setColor(color);</span>
+<span class="nc" id="L49">        drawable.setCornerRadius(dp(14));</span>
+<span class="nc" id="L50">        return drawable;</span>
+    }
+
+    private TextView text(String value, int size, int color, boolean bold) {
+<span class="nc" id="L54">        TextView view = new TextView(this);</span>
+<span class="nc" id="L55">        view.setText(value);</span>
+<span class="nc" id="L56">        view.setTextSize(size);</span>
+<span class="nc" id="L57">        view.setTextColor(color);</span>
+<span class="nc bnc" id="L58" title="All 2 branches missed.">        if (bold) view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L59">        return view;</span>
+    }
+
+    private Button button(String value) {
+<span class="nc" id="L63">        Button button = new Button(this);</span>
+<span class="nc" id="L64">        button.setText(value);</span>
+<span class="nc" id="L65">        button.setTextSize(12);</span>
+<span class="nc" id="L66">        button.setTextColor(cream);</span>
+<span class="nc" id="L67">        button.setBackgroundTintList(ColorStateList.valueOf(green));</span>
+<span class="nc" id="L68">        return button;</span>
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L73">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L74">        LinearLayout root = new LinearLayout(this);</span>
+<span class="nc" id="L75">        root.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L76">        root.setBackgroundColor(sage);</span>
+<span class="nc" id="L77">        root.setPadding(dp(16), dp(20), dp(16), dp(12));</span>
+
+<span class="nc" id="L79">        TextView title = text(&quot;Manage Users&quot;, 28, Color.WHITE, true);</span>
+<span class="nc" id="L80">        title.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L81">        root.addView(title);</span>
+
+<span class="nc" id="L83">        statusText = text(&quot;Loading users...&quot;, 15, cream, false);</span>
+<span class="nc" id="L84">        statusText.setPadding(0, dp(12), 0, dp(12));</span>
+<span class="nc" id="L85">        root.addView(statusText);</span>
+
+<span class="nc" id="L87">        ScrollView scroll = new ScrollView(this);</span>
+<span class="nc" id="L88">        usersList = new LinearLayout(this);</span>
+<span class="nc" id="L89">        usersList.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L90">        scroll.addView(usersList);</span>
+<span class="nc" id="L91">        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));</span>
+
+<span class="nc" id="L93">        Button refresh = button(&quot;REFRESH USERS&quot;);</span>
+<span class="nc" id="L94">        refresh.setOnClickListener(v -&gt; loadUsers());</span>
+<span class="nc" id="L95">        root.addView(refresh);</span>
+<span class="nc" id="L96">        Button back = button(&quot;BACK TO DASHBOARD&quot;);</span>
+<span class="nc" id="L97">        back.setOnClickListener(v -&gt; finish());</span>
+<span class="nc" id="L98">        root.addView(back);</span>
+<span class="nc" id="L99">        setContentView(root);</span>
+<span class="nc" id="L100">        loadUsers();</span>
+<span class="nc" id="L101">    }</span>
+
+    private Map&lt;String, String&gt; headers() {
+<span class="nc" id="L104">        String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;jwt&quot;, &quot;&quot;);</span>
+<span class="nc" id="L105">        Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L106">        headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="nc" id="L107">        return headers;</span>
+    }
+
+    private void loadUsers() {
+<span class="nc" id="L111">        statusText.setText(&quot;Loading users...&quot;);</span>
+<span class="nc" id="L112">        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, URL, null,</span>
+                response -&gt; {
+<span class="nc" id="L114">                    JSONArray users = extractUsers(response);</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">                    if (users == null) {</span>
+<span class="nc" id="L116">                        statusText.setText(&quot;Unexpected user response format. Check Logcat/backend JSON.&quot;);</span>
+<span class="nc" id="L117">                        return;</span>
+                    }
+<span class="nc" id="L119">                    showUsers(users);</span>
+<span class="nc" id="L120">                },</span>
+<span class="nc" id="L121">                error -&gt; statusText.setText(&quot;Could not load users: &quot; + errorCode(error))) {</span>
+            @Override
+<span class="nc" id="L123">            public Map&lt;String, String&gt; getHeaders() { return headers(); }</span>
+        };
+<span class="nc" id="L125">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
+<span class="nc" id="L126">    }</span>
+
+    private JSONArray extractUsers(JSONObject response) {
+<span class="nc" id="L129">        JSONArray array = response.optJSONArray(&quot;data&quot;);</span>
+<span class="nc bnc" id="L130" title="All 2 branches missed.">        if (array != null) {</span>
+<span class="nc" id="L131">            return array;</span>
+        }
+<span class="nc" id="L133">        array = response.optJSONArray(&quot;users&quot;);</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">        if (array != null) {</span>
+<span class="nc" id="L135">            return array;</span>
+        }
+<span class="nc" id="L137">        array = response.optJSONArray(&quot;content&quot;);</span>
+<span class="nc bnc" id="L138" title="All 2 branches missed.">        if (array != null) {</span>
+<span class="nc" id="L139">            return array;</span>
+        }
+<span class="nc" id="L141">        JSONObject data = response.optJSONObject(&quot;data&quot;);</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">        if (data != null) {</span>
+<span class="nc" id="L143">            array = data.optJSONArray(&quot;users&quot;);</span>
+<span class="nc bnc" id="L144" title="All 2 branches missed.">            if (array == null) {</span>
+<span class="nc" id="L145">                array = data.optJSONArray(&quot;content&quot;);</span>
+            }
+        }
+<span class="nc" id="L148">        return array;</span>
+    }
+
+    private void showUsers(JSONArray users) {
+<span class="nc" id="L152">        usersList.removeAllViews();</span>
+<span class="nc" id="L153">        statusText.setText(users.length() + &quot; users found&quot;);</span>
+<span class="nc bnc" id="L154" title="All 2 branches missed.">        for (int i = 0; i &lt; users.length(); i++) {</span>
+<span class="nc" id="L155">            JSONObject user = users.optJSONObject(i);</span>
+<span class="nc bnc" id="L156" title="All 2 branches missed.">            if (user == null) {</span>
+<span class="nc" id="L157">                continue;</span>
+            }
+<span class="nc" id="L159">            long id = user.optLong(&quot;id&quot;, user.optLong(&quot;userId&quot;, -1));</span>
+<span class="nc" id="L160">            String name = user.optString(&quot;username&quot;, user.optString(&quot;name&quot;, &quot;User&quot;));</span>
+<span class="nc" id="L161">            String role = user.optString(&quot;role&quot;, &quot;Unknown&quot;);</span>
+<span class="nc" id="L162">            String status = user.optString(&quot;status&quot;, &quot;Unknown&quot;);</span>
+<span class="nc" id="L163">            LinearLayout card = new LinearLayout(this);</span>
+<span class="nc" id="L164">            card.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L165">            card.setPadding(dp(14), dp(12), dp(14), dp(12));</span>
+<span class="nc" id="L166">            card.setBackground(rounded(cream));</span>
+<span class="nc" id="L167">            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);</span>
+<span class="nc" id="L168">            params.bottomMargin = dp(12);</span>
+<span class="nc" id="L169">            card.addView(text(name + &quot; (ID: &quot; + id + &quot;)&quot;, 18, green, true));</span>
+<span class="nc" id="L170">            card.addView(text(&quot;Role: &quot; + role + &quot;   Status: &quot; + status, 14, Color.DKGRAY, false));</span>
+
+<span class="nc" id="L172">            Button details = button(&quot;VIEW DETAILS&quot;);</span>
+<span class="nc" id="L173">            Button changeRole = button(&quot;CHANGE ROLE&quot;);</span>
+<span class="nc" id="L174">            Button changeStatus = button(&quot;CHANGE STATUS&quot;);</span>
+<span class="nc" id="L175">            Button chat = button(&quot;CHAT&quot;);</span>
+<span class="nc" id="L176">            Button delete = button(&quot;DELETE USER&quot;);</span>
+
+<span class="nc bnc" id="L178" title="All 2 branches missed.">            boolean validId = id &gt;= 0;</span>
+<span class="nc" id="L179">            details.setOnClickListener(v -&gt; loadUserDetails(id));</span>
+<span class="nc" id="L180">            changeRole.setOnClickListener(v -&gt; chooseRole(id));</span>
+<span class="nc" id="L181">            changeStatus.setOnClickListener(v -&gt; chooseStatus(id));</span>
+
+<span class="nc" id="L183">            chat.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L184">                Intent intent = new Intent(ManageUsersActivity.this, com.example.androidexample.ChatMainActivity.class);</span>
+
+<span class="nc" id="L186">                intent.putExtra(&quot;chatUsername&quot;, name);</span>
+<span class="nc" id="L187">                intent.putExtra(&quot;fromAdmin&quot;, true);</span>
+
+<span class="nc" id="L189">                startActivity(intent);</span>
+<span class="nc" id="L190">            });</span>
+
+<span class="nc" id="L192">            delete.setOnClickListener(v -&gt; confirmDelete(id, name));</span>
+<span class="nc" id="L193">            details.setOnClickListener(v -&gt; loadUserDetails(id));</span>
+<span class="nc" id="L194">            changeRole.setOnClickListener(v -&gt; chooseRole(id));</span>
+<span class="nc" id="L195">            changeStatus.setOnClickListener(v -&gt; chooseStatus(id));</span>
+<span class="nc" id="L196">            delete.setOnClickListener(v -&gt; confirmDelete(id, name));</span>
+
+<span class="nc" id="L198">            card.addView(details);</span>
+<span class="nc" id="L199">            card.addView(changeRole);</span>
+<span class="nc" id="L200">            card.addView(changeStatus);</span>
+<span class="nc" id="L201">            card.addView(chat);</span>
+<span class="nc" id="L202">            card.addView(delete);</span>
+<span class="nc" id="L203">            usersList.addView(card, params);</span>
+        }
+<span class="nc" id="L205">    }</span>
+
+    private void loadUserDetails(long id) {
+<span class="nc" id="L208">        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, URL + &quot;/&quot; + id, null,</span>
+                response -&gt; {
+<span class="nc" id="L210">                    JSONObject detail = response.optJSONObject(&quot;data&quot;);</span>
+<span class="nc bnc" id="L211" title="All 2 branches missed.">                    final JSONObject shownUser = detail == null ? response : detail;</span>
+<span class="nc" id="L212">                    new AlertDialog.Builder(this).setTitle(&quot;User Details&quot;)</span>
+<span class="nc" id="L213">                            .setMessage(shownUser.toString()).setPositiveButton(&quot;OK&quot;, null).show();</span>
+<span class="nc" id="L214">                }, error -&gt; showError(&quot;Load details&quot;, error)) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L217">                return headers();</span>
+            }
+        };
+<span class="nc" id="L220">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
+<span class="nc" id="L221">    }</span>
+
+    private void chooseRole(long id) {
+<span class="nc" id="L224">        String[] roles = {&quot;TRAVELER&quot;, &quot;GUIDE&quot;, &quot;ADMIN&quot;};</span>
+<span class="nc" id="L225">        new AlertDialog.Builder(this).setTitle(&quot;Change User Role&quot;).setItems(roles, (dialog, which) -&gt;</span>
+<span class="nc" id="L226">                        confirmPatch(id, &quot;role&quot;, roles[which])).setNegativeButton(&quot;CANCEL&quot;, null).show();</span>
+<span class="nc" id="L227">    }</span>
+
+    private void chooseStatus(long id) {
+<span class="nc" id="L230">        String[] statuses = {&quot;ACTIVE&quot;, &quot;SUSPENDED&quot;};</span>
+<span class="nc" id="L231">        new AlertDialog.Builder(this).setTitle(&quot;Change Account Status&quot;).setItems(statuses, (dialog, which) -&gt;</span>
+<span class="nc" id="L232">                        confirmPatch(id, &quot;status&quot;, statuses[which])).setNegativeButton(&quot;CANCEL&quot;, null).show();</span>
+<span class="nc" id="L233">    }</span>
+
+    private void confirmPatch(long id, String field, String value) {
+<span class="nc" id="L236">        new AlertDialog.Builder(this).setTitle(&quot;Confirm Change&quot;).setMessage(&quot;Change user &quot; + id + &quot; &quot; + field + &quot; to &quot; + value + &quot;?&quot;)</span>
+<span class="nc" id="L237">                .setPositiveButton(&quot;CONFIRM&quot;, (dialog, which) -&gt; patchUser(id, field, value))</span>
+<span class="nc" id="L238">                .setNegativeButton(&quot;CANCEL&quot;, null).show();</span>
+<span class="nc" id="L239">    }</span>
+
+    private void patchUser(long id, String field, String value) {
+<span class="nc" id="L242">        JSONObject body = new JSONObject();</span>
+        try {
+<span class="nc" id="L244">            body.put(field, value);</span>
+        }
+<span class="nc" id="L246">        catch (JSONException e) {</span>
+<span class="nc" id="L247">            Toast.makeText(this, &quot;Invalid request&quot;, Toast.LENGTH_SHORT).show(); return;</span>
+<span class="nc" id="L248">        }</span>
+<span class="nc" id="L249">        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PATCH, URL + &quot;/&quot; + id + &quot;/&quot; + field, body,</span>
+<span class="nc" id="L250">                response -&gt; { Toast.makeText(this, &quot;User updated&quot;, Toast.LENGTH_SHORT).show(); loadUsers(); },</span>
+<span class="nc" id="L251">                error -&gt; showError(&quot;Update user&quot;, error)) {</span>
+            @Override
+<span class="nc" id="L253">            public Map&lt;String, String&gt; getHeaders() { return headers(); }</span>
+        };
+<span class="nc" id="L255">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
+<span class="nc" id="L256">    }</span>
+
+    private void confirmDelete(long id, String name) {
+<span class="nc" id="L259">        new AlertDialog.Builder(this).setTitle(&quot;Delete User&quot;).setMessage(&quot;Permanently delete &quot; + name + &quot; (ID &quot; + id + &quot;)? This cannot be undone.&quot;)</span>
+<span class="nc" id="L260">                .setPositiveButton(&quot;DELETE&quot;, (dialog, which) -&gt; deleteUser(id)).setNegativeButton(&quot;CANCEL&quot;, null).show();</span>
+<span class="nc" id="L261">    }</span>
+
+    private void deleteUser(long id) {
+
+<span class="nc" id="L265">        String url = URL + &quot;/&quot; + id;</span>
+
+<span class="nc" id="L267">        com.android.volley.toolbox.StringRequest request =</span>
+                new com.android.volley.toolbox.StringRequest(
+                        Request.Method.DELETE,
+                        url,
+                        response -&gt; {
+<span class="nc" id="L272">                            Toast.makeText(this, &quot;User deleted&quot;, Toast.LENGTH_SHORT).show();</span>
+
+<span class="nc" id="L274">                            loadUsers();</span>
+<span class="nc" id="L275">                        },</span>
+                        error -&gt; {
+<span class="nc" id="L277">                            int code = errorCode(error);</span>
+
+<span class="nc" id="L279">                            String message = &quot;&quot;;</span>
+
+<span class="nc bnc" id="L281" title="All 4 branches missed.">                            if (error.networkResponse != null &amp;&amp; error.networkResponse.data != null) {</span>
+<span class="nc" id="L282">                                message = new String(error.networkResponse.data, java.nio.charset.StandardCharsets.UTF_8);</span>
+                            }
+
+<span class="nc" id="L285">                            android.util.Log.e(&quot;ADMIN_DELETE&quot;, &quot;HTTP &quot; + code + &quot;: &quot; + message);</span>
+
+<span class="nc bnc" id="L287" title="All 2 branches missed.">                            if (code == 409) {</span>
+<span class="nc" id="L288">                                new AlertDialog.Builder(this)</span>
+<span class="nc" id="L289">                                        .setTitle(&quot;Cannot Delete User&quot;)</span>
+<span class="nc" id="L290">                                        .setMessage(&quot;This user still owns groups, pins, or messages. Suspend the account instead.&quot;)</span>
+<span class="nc" id="L291">                                        .setPositiveButton(&quot;OK&quot;, null)</span>
+<span class="nc" id="L292">                                        .show();</span>
+                            } else {
+<span class="nc" id="L294">                                Toast.makeText(this, &quot;Delete failed: HTTP &quot; + code, Toast.LENGTH_LONG).show();</span>
+                            }
+<span class="nc" id="L296">                        }</span>
+<span class="nc" id="L297">                ) {</span>
+                    @Override
+                    public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L300">                        return headers();</span>
+                    }
+                };
+
+<span class="nc" id="L304">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
+<span class="nc" id="L305">    }</span>
+
+    private int errorCode(com.android.volley.VolleyError error) {
+<span class="nc bnc" id="L308" title="All 2 branches missed.">        return error.networkResponse == null ? -1 : error.networkResponse.statusCode;</span>
+    }
+
+    private void showError(String action, com.android.volley.VolleyError error) {
+<span class="nc" id="L312">        Toast.makeText(this, action + &quot; failed: &quot; + errorCode(error), Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L313">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

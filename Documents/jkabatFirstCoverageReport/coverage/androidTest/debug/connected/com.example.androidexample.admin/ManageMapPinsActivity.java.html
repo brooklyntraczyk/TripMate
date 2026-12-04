@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ManageMapPinsActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.admin</a> &gt; <span class="el_source">ManageMapPinsActivity.java</span></div><h1>ManageMapPinsActivity.java</h1><pre class="source lang-java linenums">
+package com.example.androidexample.admin;
+
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.util.Log;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.example.androidexample.VolleySingleton;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
+
+<span class="nc" id="L27">public class ManageMapPinsActivity extends AppCompatActivity {</span>
+
+<span class="nc" id="L29">    private final String BASE_URL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/map-pin&quot;;</span>
+
+<span class="nc" id="L31">    private final int green = Color.rgb(55, 95, 79);</span>
+<span class="nc" id="L32">    private final int sage = Color.rgb(150, 170, 160);</span>
+<span class="nc" id="L33">    private final int cream = Color.rgb(255, 247, 235);</span>
+
+    private LinearLayout pinsList;
+    private TextView statusText;
+
+    //convert dp to pixels
+    private int dp(int value) {
+<span class="nc" id="L40">        return (int) (value * getResources().getDisplayMetrics().density);</span>
+    }
+
+    //rounded background
+    private GradientDrawable roundedBackground(int color, int radius) {
+<span class="nc" id="L45">        GradientDrawable drawable = new GradientDrawable();</span>
+<span class="nc" id="L46">        drawable.setColor(color);</span>
+<span class="nc" id="L47">        drawable.setCornerRadius(dp(radius));</span>
+<span class="nc" id="L48">        return drawable;</span>
+    }
+
+    //create styled button
+    private Button createButton(String text) {
+<span class="nc" id="L53">        Button button = new Button(this);</span>
+<span class="nc" id="L54">        button.setText(text);</span>
+<span class="nc" id="L55">        button.setTextSize(15);</span>
+<span class="nc" id="L56">        button.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L57">        button.setBackground(roundedBackground(green, 12));</span>
+<span class="nc" id="L58">        button.setBackgroundTintList(null);</span>
+<span class="nc" id="L59">        return button;</span>
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L64">        super.onCreate(savedInstanceState);</span>
+
+<span class="nc" id="L66">        LinearLayout mainLayout = new LinearLayout(this);</span>
+<span class="nc" id="L67">        mainLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L68">        mainLayout.setBackgroundColor(sage);</span>
+<span class="nc" id="L69">        mainLayout.setPadding(dp(20), dp(25), dp(20), dp(20));</span>
+
+        //page title
+<span class="nc" id="L72">        TextView title = new TextView(this);</span>
+<span class="nc" id="L73">        title.setText(&quot;Map Pins&quot;);</span>
+<span class="nc" id="L74">        title.setTextSize(28);</span>
+<span class="nc" id="L75">        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L76">        title.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L77">        title.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L78">        mainLayout.addView(title);</span>
+
+        //subtitle
+<span class="nc" id="L81">        TextView subtitle = new TextView(this);</span>
+<span class="nc" id="L82">        subtitle.setText(&quot;View all TripMate map pins.&quot;);</span>
+<span class="nc" id="L83">        subtitle.setTextSize(15);</span>
+<span class="nc" id="L84">        subtitle.setTextColor(cream);</span>
+<span class="nc" id="L85">        subtitle.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L86">        subtitle.setPadding(0, dp(10), 0, dp(20));</span>
+<span class="nc" id="L87">        mainLayout.addView(subtitle);</span>
+
+        //status message
+<span class="nc" id="L90">        statusText = new TextView(this);</span>
+<span class="nc" id="L91">        statusText.setText(&quot;Loading map pins...&quot;);</span>
+<span class="nc" id="L92">        statusText.setTextSize(15);</span>
+<span class="nc" id="L93">        statusText.setTextColor(cream);</span>
+<span class="nc" id="L94">        statusText.setPadding(0, dp(10), 0, dp(15));</span>
+<span class="nc" id="L95">        mainLayout.addView(statusText);</span>
+
+        //scrollable list
+<span class="nc" id="L98">        ScrollView scrollView = new ScrollView(this);</span>
+
+<span class="nc" id="L100">        pinsList = new LinearLayout(this);</span>
+<span class="nc" id="L101">        pinsList.setOrientation(LinearLayout.VERTICAL);</span>
+
+<span class="nc" id="L103">        scrollView.addView(pinsList);</span>
+
+<span class="nc" id="L105">        mainLayout.addView(scrollView, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));</span>
+
+        //back button
+<span class="nc" id="L108">        Button backButton = createButton(&quot;BACK&quot;);</span>
+<span class="nc" id="L109">        backButton.setOnClickListener(v -&gt; finish());</span>
+<span class="nc" id="L110">        mainLayout.addView(backButton);</span>
+
+<span class="nc" id="L112">        setContentView(mainLayout);</span>
+
+<span class="nc" id="L114">        loadMapPins();</span>
+<span class="nc" id="L115">    }</span>
+
+    //get all map pins from backend
+    private void loadMapPins() {
+
+<span class="nc" id="L120">        statusText.setText(&quot;Loading map pins...&quot;);</span>
+
+<span class="nc" id="L122">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                BASE_URL + &quot;/all&quot;,
+                null,
+
+                response -&gt; {
+<span class="nc" id="L128">                    Log.d(&quot;MAP_PINS&quot;, &quot;Response: &quot; + response);</span>
+
+<span class="nc" id="L130">                    JSONArray pins = response.optJSONArray(&quot;data&quot;);</span>
+
+<span class="nc bnc" id="L132" title="All 2 branches missed.">                    if (pins == null) {</span>
+<span class="nc" id="L133">                        statusText.setText(&quot;Could not read map pins.&quot;);</span>
+<span class="nc" id="L134">                        return;</span>
+                    }
+
+<span class="nc" id="L137">                    displayMapPins(pins);</span>
+<span class="nc" id="L138">                },</span>
+
+                error -&gt; {
+<span class="nc bnc" id="L141" title="All 2 branches missed.">                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L143">                    Log.e(&quot;MAP_PINS&quot;, &quot;GET failed: &quot; + code, error);</span>
+
+<span class="nc" id="L145">                    statusText.setText(&quot;Could not load map pins: &quot; + code);</span>
+<span class="nc" id="L146">                }</span>
+<span class="nc" id="L147">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L150">                Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+
+<span class="nc" id="L152">                String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;jwt&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L154">                headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+
+<span class="nc" id="L156">                return headers;</span>
+            }
+        };
+
+<span class="nc" id="L160">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="nc" id="L161">    }</span>
+
+    //display all map pins
+    private void displayMapPins(JSONArray pins) {
+
+<span class="nc" id="L166">        pinsList.removeAllViews();</span>
+
+<span class="nc bnc" id="L168" title="All 2 branches missed.">        if (pins.length() == 0) {</span>
+<span class="nc" id="L169">            statusText.setText(&quot;No map pins found.&quot;);</span>
+<span class="nc" id="L170">            return;</span>
+        }
+
+<span class="nc" id="L173">        statusText.setText(&quot;Total Map Pins: &quot; + pins.length());</span>
+
+<span class="nc bnc" id="L175" title="All 2 branches missed.">        for (int i = 0; i &lt; pins.length(); i++) {</span>
+
+<span class="nc" id="L177">            JSONObject pin = pins.optJSONObject(i);</span>
+
+<span class="nc bnc" id="L179" title="All 2 branches missed.">            if (pin == null) {</span>
+<span class="nc" id="L180">                continue;</span>
+            }
+
+            //get pin information
+<span class="nc" id="L184">            String title = pin.optString(&quot;title&quot;, &quot;Untitled Pin&quot;);</span>
+<span class="nc" id="L185">            String description = pin.optString(&quot;description&quot;, &quot;&quot;);</span>
+<span class="nc" id="L186">            String category = pin.optString(&quot;category&quot;, &quot;Uncategorized&quot;);</span>
+
+<span class="nc" id="L188">            double latitude = pin.optDouble(&quot;latitude&quot;, 0);</span>
+<span class="nc" id="L189">            double longitude = pin.optDouble(&quot;longitude&quot;, 0);</span>
+
+<span class="nc" id="L191">            long pinId = pin.optLong(&quot;id&quot;, -1);</span>
+
+            //create pin card
+<span class="nc" id="L194">            LinearLayout card = new LinearLayout(this);</span>
+<span class="nc" id="L195">            card.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L196">            card.setPadding(dp(15), dp(15), dp(15), dp(15));</span>
+<span class="nc" id="L197">            card.setBackground(roundedBackground(cream, 15));</span>
+
+<span class="nc" id="L199">            LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(-1, -2);</span>
+<span class="nc" id="L200">            cardParams.bottomMargin = dp(12);</span>
+
+            //pin title
+<span class="nc" id="L203">            TextView pinTitle = new TextView(this);</span>
+<span class="nc" id="L204">            pinTitle.setText(title);</span>
+<span class="nc" id="L205">            pinTitle.setTextSize(20);</span>
+<span class="nc" id="L206">            pinTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L207">            pinTitle.setTextColor(green);</span>
+<span class="nc" id="L208">            card.addView(pinTitle);</span>
+
+            //pin details
+<span class="nc" id="L211">            TextView pinDetails = new TextView(this);</span>
+<span class="nc" id="L212">            pinDetails.setText(&quot;Pin ID: &quot; + pinId +</span>
+                            &quot;\nCategory: &quot; + category +
+                            &quot;\nDescription: &quot; + description +
+                            &quot;\nLatitude: &quot; + latitude +
+                            &quot;\nLongitude: &quot; + longitude
+            );
+
+<span class="nc" id="L219">            pinDetails.setTextSize(14);</span>
+<span class="nc" id="L220">            pinDetails.setTextColor(Color.DKGRAY);</span>
+<span class="nc" id="L221">            pinDetails.setPadding(0, dp(10), 0, 0);</span>
+
+<span class="nc" id="L223">            card.addView(pinDetails);</span>
+
+<span class="nc" id="L225">            pinsList.addView(card, cardParams);</span>
+        }
+<span class="nc" id="L227">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GuideSettings.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.guide</a> &gt; <span class="el_source">GuideSettings.java</span></div><h1>GuideSettings.java</h1><pre class="source lang-java linenums">package com.example.androidexample.guide;
+
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.androidexample.auth.LoginActivity;
+import com.example.androidexample.settings.AllUserPrefs;
+import com.example.androidexample.settings.DeleteProfileActivity;
+import com.example.androidexample.settings.EditProfileActivity;
+import com.example.androidexample.settings.PrefActivity;
+import com.example.androidexample.settings.ProfileDisplay;
+
+
+<span class="nc" id="L25">public class GuideSettings extends AppCompatActivity {</span>
+    //app colors
+<span class="nc" id="L27">    private final int green = Color.rgb(55, 95, 79);</span>
+<span class="nc" id="L28">    private final int cream = Color.rgb(255, 247, 235);</span>
+<span class="nc" id="L29">    private final int sage = Color.rgb(150, 170, 160);</span>
+<span class="nc" id="L30">    private final int red = Color.rgb(170, 65, 65);</span>
+
+    //convert dp to pixels
+    private int dp(int value) {
+<span class="nc" id="L34">        return (int) (value * getResources().getDisplayMetrics().density);</span>
+    }
+
+    //rounded background
+    private GradientDrawable roundedBackground(int color, int radius) {
+<span class="nc" id="L39">        GradientDrawable background = new GradientDrawable();</span>
+<span class="nc" id="L40">        background.setColor(color);</span>
+<span class="nc" id="L41">        background.setCornerRadius(dp(radius));</span>
+<span class="nc" id="L42">        return background;</span>
+    }
+
+    //create styled settings button
+    private Button createButton(String text) {
+<span class="nc" id="L47">        Button button = new Button(this);</span>
+<span class="nc" id="L48">        button.setText(text);</span>
+<span class="nc" id="L49">        button.setTextSize(15);</span>
+<span class="nc" id="L50">        button.setTextColor(green);</span>
+<span class="nc" id="L51">        button.setAllCaps(false);</span>
+<span class="nc" id="L52">        button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L53">        button.setBackground(roundedBackground(cream, 12));</span>
+<span class="nc" id="L54">        button.setBackgroundTintList(null);</span>
+<span class="nc" id="L55">        return button;</span>
+    }
+
+    //add button with consistent spacing
+    private void addButton(LinearLayout layout, Button button) {
+<span class="nc" id="L60">        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, dp(55));</span>
+
+<span class="nc" id="L62">        params.bottomMargin = dp(12);</span>
+<span class="nc" id="L63">        layout.addView(button, params);</span>
+<span class="nc" id="L64">    }</span>
+
+    //section heading
+    private TextView createSectionTitle(String text) {
+<span class="nc" id="L68">        TextView title = new TextView(this);</span>
+<span class="nc" id="L69">        title.setText(text);</span>
+<span class="nc" id="L70">        title.setTextSize(20);</span>
+<span class="nc" id="L71">        title.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L72">        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L73">        title.setPadding(0, dp(18), 0, dp(12));</span>
+<span class="nc" id="L74">        return title;</span>
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L79">        super.onCreate(savedInstanceState);</span>
+
+        //main layout
+<span class="nc" id="L82">        LinearLayout mainLayout = new LinearLayout(this);</span>
+<span class="nc" id="L83">        mainLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L84">        mainLayout.setBackgroundColor(sage);</span>
+
+<span class="nc" id="L86">        ScrollView scrollView = new ScrollView(this);</span>
+
+<span class="nc" id="L88">        LinearLayout contentLayout = new LinearLayout(this);</span>
+<span class="nc" id="L89">        contentLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L90">        contentLayout.setPadding(dp(20), dp(25), dp(20), dp(25));</span>
+
+        //title
+<span class="nc" id="L93">        TextView title = new TextView(this);</span>
+<span class="nc" id="L94">        title.setText(&quot;Settings&quot;);</span>
+<span class="nc" id="L95">        title.setTextSize(30);</span>
+<span class="nc" id="L96">        title.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L97">        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L98">        title.setGravity(Gravity.CENTER);</span>
+
+<span class="nc" id="L100">        TextView subtitle = new TextView(this);</span>
+<span class="nc" id="L101">        subtitle.setText(&quot;Manage your TripMate account&quot;);</span>
+<span class="nc" id="L102">        subtitle.setTextSize(15);</span>
+<span class="nc" id="L103">        subtitle.setTextColor(cream);</span>
+<span class="nc" id="L104">        subtitle.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L105">        subtitle.setPadding(0, dp(6), 0, dp(20));</span>
+
+<span class="nc" id="L107">        contentLayout.addView(title);</span>
+<span class="nc" id="L108">        contentLayout.addView(subtitle);</span>
+
+        //profile section
+<span class="nc" id="L111">        contentLayout.addView(createSectionTitle(&quot;My Account&quot;));</span>
+
+<span class="nc" id="L113">        Button profileButton = createButton(&quot;VIEW PROFILE&quot;);</span>
+<span class="nc" id="L114">        Button editProfileButton = createButton(&quot;UPDATE USER INFORMATION&quot;);</span>
+
+<span class="nc" id="L116">        addButton(contentLayout, profileButton);</span>
+<span class="nc" id="L117">        addButton(contentLayout, editProfileButton);</span>
+
+        //preferences section
+<span class="nc" id="L120">        contentLayout.addView(createSectionTitle(&quot;Preferences&quot;));</span>
+
+<span class="nc" id="L122">        Button updatePrefButton = createButton(&quot;UPDATE PREFERENCES&quot;);</span>
+<span class="nc" id="L123">        Button allUserButton = createButton(&quot;ALL USER PREFS&quot;);</span>
+
+<span class="nc" id="L125">        addButton(contentLayout, updatePrefButton);</span>
+<span class="nc" id="L126">        addButton(contentLayout, allUserButton);</span>
+
+        //guide section
+<span class="nc" id="L129">        contentLayout.addView(createSectionTitle(&quot;Guide&quot;));</span>
+
+<span class="nc" id="L131">        Button createLocationButton = createButton(&quot;CREATE/EDIT LOCATION&quot;);</span>
+<span class="nc" id="L132">        Button viewLocationButton = createButton(&quot;VIEW LOCATION&quot;);</span>
+<span class="nc" id="L133">        Button listAllLocationsButton = createButton(&quot;LIST ALL LOCATIONS&quot;);</span>
+
+<span class="nc" id="L135">        addButton(contentLayout, createLocationButton);</span>
+<span class="nc" id="L136">        addButton(contentLayout, viewLocationButton);</span>
+<span class="nc" id="L137">        addButton(contentLayout, listAllLocationsButton);</span>
+
+        //account actions section
+<span class="nc" id="L140">        contentLayout.addView(createSectionTitle(&quot;Account Actions&quot;));</span>
+
+<span class="nc" id="L142">        Button logoutButton = createButton(&quot;LOG OUT&quot;);</span>
+<span class="nc" id="L143">        logoutButton.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L144">        logoutButton.setBackground(roundedBackground(green, 12));</span>
+
+<span class="nc" id="L146">        Button deleteAccountButton = createButton(&quot;DELETE ACCOUNT&quot;);</span>
+<span class="nc" id="L147">        deleteAccountButton.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L148">        deleteAccountButton.setBackground(roundedBackground(red, 12));</span>
+
+<span class="nc" id="L150">        addButton(contentLayout, logoutButton);</span>
+<span class="nc" id="L151">        addButton(contentLayout, deleteAccountButton);</span>
+
+<span class="nc" id="L153">        scrollView.addView(contentLayout);</span>
+
+<span class="nc" id="L155">        mainLayout.addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1));</span>
+
+        //bottom cancel button
+<span class="nc" id="L158">        Button cancelButton = createButton(&quot;BACK&quot;);</span>
+<span class="nc" id="L159">        cancelButton.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L160">        cancelButton.setBackground(roundedBackground(green, 12));</span>
+
+<span class="nc" id="L162">        LinearLayout.LayoutParams backParams = new LinearLayout.LayoutParams(-1, dp(50));</span>
+<span class="nc" id="L163">        backParams.setMargins(dp(20), dp(5), dp(20), dp(15));</span>
+
+<span class="nc" id="L165">        mainLayout.addView(cancelButton, backParams);</span>
+
+<span class="nc" id="L167">        setContentView(mainLayout);</span>
+
+        //view profile
+<span class="nc" id="L170">        profileButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L171">            Intent intent = new Intent(GuideSettings.this, ProfileDisplay.class);</span>
+<span class="nc" id="L172">            startActivity(intent);</span>
+<span class="nc" id="L173">        });</span>
+
+        //edit profile
+<span class="nc" id="L176">        editProfileButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L177">            Intent intent = new Intent(GuideSettings.this, EditProfileActivity.class);</span>
+<span class="nc" id="L178">            startActivity(intent);</span>
+<span class="nc" id="L179">        });</span>
+
+        //update preferences
+<span class="nc" id="L182">        updatePrefButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L183">            Intent intent = new Intent(GuideSettings.this, PrefActivity.class);</span>
+<span class="nc" id="L184">            startActivity(intent);</span>
+<span class="nc" id="L185">        });</span>
+
+        //Create Location
+<span class="nc" id="L188">        createLocationButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L189">            Intent intent = new Intent(GuideSettings.this, GuideLocationForm.class);</span>
+<span class="nc" id="L190">            intent.putExtra(&quot;guideId&quot;, -1);</span>
+<span class="nc" id="L191">            startActivity(intent);</span>
+<span class="nc" id="L192">        });</span>
+
+        //View Location
+<span class="nc" id="L195">        viewLocationButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L196">            Intent intent = new Intent(GuideSettings.this, GuideLocationActivity.class);</span>
+<span class="nc" id="L197">            startActivity(intent);</span>
+<span class="nc" id="L198">        });</span>
+
+        //View All Locations
+<span class="nc" id="L201">        listAllLocationsButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L202">            Intent intent = new Intent(GuideSettings.this, ListAllLocations.class);</span>
+<span class="nc" id="L203">            startActivity(intent);</span>
+<span class="nc" id="L204">        });</span>
+
+        //all user preferences
+<span class="nc" id="L207">        allUserButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L208">            Intent intent = new Intent(GuideSettings.this, AllUserPrefs.class);</span>
+<span class="nc" id="L209">            startActivity(intent);</span>
+<span class="nc" id="L210">        });</span>
+
+        //delete account
+<span class="nc" id="L213">        deleteAccountButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L214">            Intent intent = new Intent(GuideSettings.this, DeleteProfileActivity.class);</span>
+<span class="nc" id="L215">            startActivity(intent);</span>
+<span class="nc" id="L216">        });</span>
+
+        //log out
+<span class="nc" id="L219">        logoutButton.setOnClickListener(v -&gt; logout());</span>
+
+        //return to previous screen
+<span class="nc" id="L222">        cancelButton.setOnClickListener(v -&gt; finish());</span>
+<span class="nc" id="L223">    }</span>
+
+    //log out current user
+    private void logout() {
+
+<span class="nc" id="L228">        SharedPreferences preferences = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE);</span>
+
+<span class="nc" id="L230">        preferences.edit().remove(&quot;jwt&quot;).remove(&quot;username&quot;).remove(&quot;userId&quot;).apply();</span>
+
+<span class="nc" id="L232">        Intent intent = new Intent(GuideSettings.this, LoginActivity.class);</span>
+
+<span class="nc" id="L234">        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);</span>
+
+<span class="nc" id="L236">        startActivity(intent);</span>
+<span class="nc" id="L237">        finish();</span>
+<span class="nc" id="L238">    }</span>
+}
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

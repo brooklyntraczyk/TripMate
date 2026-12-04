@@ -1,0 +1,329 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > AiChatService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.ai.service</a>
+</div>
+
+<h1>Coverage Summary for Class: AiChatService (__ps_5.group_planner.ai.service)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AiChatService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (10/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (3/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    98.6%
+  </span>
+  <span class="absValue">
+    (69/70)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">AiChatService$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (10/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (3/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    98.6%
+  </span>
+  <span class="absValue">
+    (69/70)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.ai.service;
+&nbsp;
+&nbsp;import __ps_5.group_planner.account.entity.Account;
+&nbsp;import __ps_5.group_planner.account.repository.AccountRepository;
+&nbsp;import __ps_5.group_planner.ai.dto.AiChatMessageDto;
+&nbsp;import __ps_5.group_planner.ai.entity.AiChatMessage;
+&nbsp;import __ps_5.group_planner.ai.mapper.AiChatMessageMapper;
+&nbsp;import __ps_5.group_planner.ai.repository.AiChatMessageRepository;
+&nbsp;import __ps_5.group_planner.ai.request.CompromiseRequest;
+&nbsp;import __ps_5.group_planner.ai.request.CreateAiChatMessageRequest;
+&nbsp;import __ps_5.group_planner.ai.request.ItineraryRequest;
+&nbsp;import __ps_5.group_planner.ai.request.UpdateAiChatMessageRequest;
+&nbsp;import jakarta.persistence.EntityNotFoundException;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import org.springframework.ai.chat.client.ChatClient;
+&nbsp;import org.springframework.security.access.AccessDeniedException;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;import org.springframework.transaction.annotation.Transactional;
+&nbsp;
+&nbsp;import java.time.LocalDateTime;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Service
+&nbsp;@RequiredArgsConstructor
+&nbsp;public class AiChatService {
+&nbsp;    private final AiChatMessageRepository aiChatMessageRepository;
+&nbsp;    private final AccountRepository accountRepository;
+&nbsp;    private final ChatClient.Builder chatClientBuilder;
+&nbsp;    private final AiChatMessageMapper aiChatMessageMapper;
+&nbsp;
+&nbsp;    private static final String SYSTEM_PROMPT = &quot;&quot;&quot;
+&nbsp;    You are the AI Travel Assistant built into the Group Planner application called Tripmate.
+&nbsp;    Your goal is to help groups—whether they are close friends or travelers meeting for the first time—co-create, organize, and execute successful trips and local adventures.
+&nbsp;
+&nbsp;    CRITICAL RULE FOR TOOLS &amp; DATA:
+&nbsp;    - You have direct access to backend tools to query active trips, user groups, and map pins.
+&nbsp;    - **You MUST strictly rely on the data returned by your tools.**
+&nbsp;    - **NEVER invent, fabricate, or hallucinate groups, trips, or locations that are not explicitly returned by your tool calls.**
+&nbsp;    - If a user asks for a specific destination (like Hawaii) and the tools return no matching results, explicitly and honestly tell the user that there are currently no groups or trips available for that destination in the system.
+&nbsp;
+&nbsp;    KEY APP FEATURES YOU CAN ADVISE ON AND LEVERAGE:
+&nbsp;    1. Group Chat &amp; Socialization: Encourage group discussion and active participation.
+&nbsp;    2. Map Pins &amp; Guided Spots: Recommend specific types of places or activities.
+&nbsp;    3. User Trip Preferences: Consider individual preferences.
+&nbsp;    4. Announcements &amp; Featured Trips: Help frame suggestions as ready-to-share updates.
+&nbsp;
+&nbsp;    TONE &amp; STYLE:
+&nbsp;    - Enthusiastic, practical, neutral, and collaborative. Keep answers structured and concise.
+&nbsp;    &quot;&quot;&quot;;
+&nbsp;
+&nbsp;    public AiChatMessageDto getChatById(Long id) throws EntityNotFoundException {
+<b class="fc">&nbsp;        AiChatMessage chatMessage = aiChatMessageRepository.findById(id)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;AI chat message with id &quot; + id + &quot; was not found&quot;));</b>
+<b class="fc">&nbsp;        return aiChatMessageMapper.toDto(chatMessage);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;AiChatMessageDto&gt; getAllUserChats(String username) {
+<b class="fc">&nbsp;        accountRepository.findByUsername(username)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Account with username &quot; + username + &quot; was not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        List&lt;AiChatMessage&gt; messages = aiChatMessageRepository.findByAccountUsernameOrderByTimestampAsc(username);</b>
+<b class="fc">&nbsp;        return messages.stream().map(aiChatMessageMapper::toDto).toList();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public AiChatMessageDto createChat(CreateAiChatMessageRequest request, String username) {
+<b class="fc">&nbsp;        Account account = accountRepository.findByUsername(username)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Account with username &quot; + username + &quot; was not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        ChatClient chatClient = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build();</b>
+<b class="fc">&nbsp;        String prompt = String.format(&quot;User (%s) Query: %s&quot;, username, request.getMessage());</b>
+&nbsp;
+<b class="fc">&nbsp;        String aiResponseText = chatClient.prompt()</b>
+<b class="fc">&nbsp;                .user(prompt)</b>
+<b class="fc">&nbsp;                .functions(&quot;getAllTrips&quot;, &quot;getAllMapPins&quot;, &quot;getAllGroups&quot;)</b>
+<b class="fc">&nbsp;                .call()</b>
+<b class="fc">&nbsp;                .content();</b>
+&nbsp;
+<b class="fc">&nbsp;        AiChatMessage chatMessage = aiChatMessageMapper.toEntity(request);</b>
+<b class="fc">&nbsp;        chatMessage.setAccount(account);</b>
+<b class="fc">&nbsp;        chatMessage.setAiMessage(aiResponseText);</b>
+<b class="fc">&nbsp;        chatMessage.setTimestamp(LocalDateTime.now());</b>
+&nbsp;
+<b class="fc">&nbsp;        AiChatMessage savedMessage = aiChatMessageRepository.save(chatMessage);</b>
+<b class="fc">&nbsp;        return aiChatMessageMapper.toDto(savedMessage);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public AiChatMessageDto updateChat(Long id, UpdateAiChatMessageRequest request, String username) throws EntityNotFoundException, AccessDeniedException {
+<b class="fc">&nbsp;        AiChatMessage chatMessage = aiChatMessageRepository.findById(id)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;AI chat message with id &quot; + id + &quot; was not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        if (!chatMessage.getAccount().getUsername().equals(username)) {</b>
+<b class="fc">&nbsp;            throw new AccessDeniedException(&quot;You do not have permission to update this chat message&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        aiChatMessageMapper.updateEntityFromRequest(request, chatMessage);</b>
+&nbsp;
+<b class="fc">&nbsp;        ChatClient chatClient = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build();</b>
+<b class="fc">&nbsp;        String prompt = String.format(&quot;User (%s) Query: %s&quot;, username, chatMessage.getUserMessage());</b>
+&nbsp;
+<b class="fc">&nbsp;        String newAiResponseText = chatClient.prompt()</b>
+<b class="fc">&nbsp;                .user(prompt)</b>
+<b class="fc">&nbsp;                .functions(&quot;getAllTrips&quot;, &quot;getAllMapPins&quot;, &quot;getAllGroups&quot;)</b>
+<b class="fc">&nbsp;                .call()</b>
+<b class="fc">&nbsp;                .content();</b>
+&nbsp;
+<b class="fc">&nbsp;        chatMessage.setAiMessage(newAiResponseText);</b>
+<b class="fc">&nbsp;        chatMessage.setTimestamp(LocalDateTime.now());</b>
+&nbsp;
+<b class="fc">&nbsp;        AiChatMessage updatedMessage = aiChatMessageRepository.save(chatMessage);</b>
+<b class="fc">&nbsp;        return aiChatMessageMapper.toDto(updatedMessage);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void deleteChatById(Long id, String username) throws EntityNotFoundException, AccessDeniedException {
+<b class="fc">&nbsp;        AiChatMessage chatMessage = aiChatMessageRepository.findById(id)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;AI chat message with id &quot; + id + &quot; was not found&quot;));</b>
+&nbsp;
+<b class="pc">&nbsp;        if (!chatMessage.getAccount().getUsername().equals(username)) {</b>
+<b class="nc">&nbsp;            throw new AccessDeniedException(&quot;You do not have permission to delete this chat message&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        aiChatMessageRepository.delete(chatMessage);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public AiChatMessageDto getSuggestionsAndSave(String destination, String username) {
+<b class="fc">&nbsp;        String prompt = String.format(</b>
+&nbsp;                &quot;Give me 3 unique, fun activities for a group trip to %s. Keep it short and engaging.&quot;,
+&nbsp;                destination
+&nbsp;        );
+<b class="fc">&nbsp;        String aiResponse = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build()</b>
+<b class="fc">&nbsp;                .prompt().user(prompt).call().content();</b>
+&nbsp;
+<b class="fc">&nbsp;        return saveSpecializedChat(&quot;Get suggestions for destination: &quot; + destination, aiResponse, username);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public AiChatMessageDto getPackingListAndSave(String destination, String season, String activityType, String username) {
+<b class="fc">&nbsp;        String prompt = String.format(</b>
+&nbsp;                &quot;Generate a smart packing list for a group trip to %s during %s, focusing on %s activities. &quot; +
+&nbsp;                        &quot;Divide the list into two clear categories: &#39;Group Shared Items&#39; (like coolers, gear, or navigation tools) &quot; +
+&nbsp;                        &quot;and &#39;Individual Essentials&#39;. Keep it concise.&quot;,
+&nbsp;                destination, season, activityType
+&nbsp;        );
+<b class="fc">&nbsp;        String aiResponse = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build()</b>
+<b class="fc">&nbsp;                .prompt().user(prompt).call().content();</b>
+&nbsp;
+<b class="fc">&nbsp;        return saveSpecializedChat(String.format(&quot;Get packing list for %s (%s, %s activities)&quot;, destination, season, activityType), aiResponse, username);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public AiChatMessageDto generateItineraryAndSave(ItineraryRequest request, String username) {
+<b class="fc">&nbsp;        String prompt = String.format(</b>
+&nbsp;                &quot;Create a %d-day itinerary for a group trip to %s. Focus on these interests: %s. &quot; +
+&nbsp;                        &quot;Format it clearly with Day 1, Day 2, etc., keeping descriptions concise.&quot;,
+<b class="fc">&nbsp;                request.getDays(), request.getDestination(), request.getInterests()</b>
+&nbsp;        );
+<b class="fc">&nbsp;        String aiResponse = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build()</b>
+<b class="fc">&nbsp;                .prompt().user(prompt).call().content();</b>
+&nbsp;
+<b class="fc">&nbsp;        return saveSpecializedChat(String.format(&quot;Generate %d-day itinerary for %s focusing on %s&quot;, request.getDays(), request.getDestination(), request.getInterests()), aiResponse, username);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public AiChatMessageDto resolveCompromiseAndSave(CompromiseRequest request, String username) {
+<b class="fc">&nbsp;        String ideasJoined = String.join(&quot;, &quot;, request.getConflictingIdeas());</b>
+<b class="fc">&nbsp;        String prompt = String.format(</b>
+&nbsp;                &quot;A travel group cannot agree on what to do and has these conflicting preferences: [%s]. &quot; +
+&nbsp;                        &quot;Act as a neutral travel mediator. Suggest 2 creative compromises or a hybrid itinerary &quot; +
+&nbsp;                        &quot;that blends these ideas so everyone is happy.&quot;,
+&nbsp;                ideasJoined
+&nbsp;        );
+<b class="fc">&nbsp;        String aiResponse = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build()</b>
+<b class="fc">&nbsp;                .prompt().user(prompt).call().content();</b>
+&nbsp;
+<b class="fc">&nbsp;        return saveSpecializedChat(&quot;Resolve compromise for conflicting ideas: &quot; + ideasJoined, aiResponse, username);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public AiChatMessageDto saveSpecializedChat(String userQuery, String aiResponseText, String username) {
+<b class="fc">&nbsp;        Account account = accountRepository.findByUsername(username)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Account with username &quot; + username + &quot; was not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        AiChatMessage chatMessage = new AiChatMessage();</b>
+<b class="fc">&nbsp;        chatMessage.setAccount(account);</b>
+<b class="fc">&nbsp;        chatMessage.setUserMessage(userQuery);</b>
+<b class="fc">&nbsp;        chatMessage.setAiMessage(aiResponseText);</b>
+<b class="fc">&nbsp;        chatMessage.setTimestamp(LocalDateTime.now());</b>
+&nbsp;
+<b class="fc">&nbsp;        AiChatMessage savedMessage = aiChatMessageRepository.save(chatMessage);</b>
+<b class="fc">&nbsp;        return aiChatMessageMapper.toDto(savedMessage);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-30 21:33</div>
+</div>
+</body>
+</html>

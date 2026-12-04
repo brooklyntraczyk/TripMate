@@ -1,0 +1,318 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > AdminController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.admin.controller</a>
+</div>
+
+<h1>Coverage Summary for Class: AdminController (__ps_5.group_planner.admin.controller)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AdminController</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/29)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">AdminController$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/29)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.admin.controller;
+&nbsp;
+&nbsp;import __ps_5.group_planner.admin.dto.AdminUserDto;
+&nbsp;import __ps_5.group_planner.admin.request.UpdateRoleRequest;
+&nbsp;import __ps_5.group_planner.admin.request.UpdateStatusRequest;
+&nbsp;import __ps_5.group_planner.admin.service.AdminService;
+&nbsp;import __ps_5.group_planner.response.ApiResponse;
+&nbsp;import io.swagger.v3.oas.annotations.tags.Tag;
+&nbsp;import jakarta.persistence.EntityNotFoundException;
+&nbsp;import jakarta.validation.Valid;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import org.springframework.dao.DataIntegrityViolationException;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.security.access.prepost.PreAuthorize;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;import io.swagger.v3.oas.annotations.Operation;
+&nbsp;import io.swagger.v3.oas.annotations.responses.ApiResponses;
+&nbsp;import __ps_5.group_planner.admin.request.CreateReportRequest;
+&nbsp;import __ps_5.group_planner.admin.dto.ReportDto;
+&nbsp;import __ps_5.group_planner.account.security.accounts.AccountDetails;
+&nbsp;import org.springframework.security.core.annotation.AuthenticationPrincipal;
+&nbsp;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/admin&quot;)
+&nbsp;@RequiredArgsConstructor
+&nbsp;@PreAuthorize(&quot;hasRole(&#39;ADMIN&#39;)&quot;)
+&nbsp;@Tag(name = &quot;Admin Controller&quot;, description = &quot;Admin-only endpoints for managing users, trips and groups&quot;)
+&nbsp;public class AdminController {
+&nbsp;    private final AdminService adminService;
+&nbsp;
+&nbsp;    @Operation(summary = &quot;Get all users&quot;, description = &quot;Returns every user account. Admin only&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Users found&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;Caller is not an admin&quot;)
+&nbsp;    })
+&nbsp;    @GetMapping(&quot;/users&quot;)
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getAllUsers() {
+<b class="nc">&nbsp;        return ResponseEntity.ok(new ApiResponse(&quot;All users found&quot;, adminService.getAllUsers()));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Operation(summary = &quot;Get a user by id&quot;, description = &quot;Returns one user account. Admin only&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;User found&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;Caller is not an admin&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;User not found&quot;)
+&nbsp;    })
+&nbsp;    @GetMapping(&quot;/users/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getUserById(@PathVariable Long id) {
+&nbsp;        try {
+<b class="nc">&nbsp;            AdminUserDto dto = adminService.getUserById(id);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;User found&quot;, dto));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @Operation(summary = &quot;Get all trips&quot;, description = &quot;Returns every trip. Optionally filter by the group&#39;s status (planning, adventure or complete)&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Trips found&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;Caller is not an admin&quot;)
+&nbsp;    })
+&nbsp;    @GetMapping(&quot;/trips&quot;)
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getAllTrips(@RequestParam(required = false) String status) {
+<b class="nc">&nbsp;        return ResponseEntity.ok(new ApiResponse(&quot;All trips found&quot;, adminService.getAllTrips(status)));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Operation(summary = &quot;Get all groups&quot;, description = &quot;Returns every group. Optionally filter by status (planning, adventure or complete)&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Groups found&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;Caller is not an admin&quot;)
+&nbsp;    })
+&nbsp;    @GetMapping(&quot;/groups&quot;)
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getAllGroups(@RequestParam(required = false) String status) {
+<b class="nc">&nbsp;        return ResponseEntity.ok(new ApiResponse(&quot;All groups found&quot;, adminService.getAllGroups(status)));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Operation(summary = &quot;Update a user&#39;s role&quot;, description = &quot;Changes a user&#39;s role to TRAVELER, GUIDE or ADMIN&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Role updated&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;400&quot;, description = &quot;Invalid role&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;Caller is not an admin&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;User not found&quot;)
+&nbsp;    })
+&nbsp;    @PatchMapping(&quot;/users/{id}/role&quot;)
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; updateRole(@PathVariable Long id,
+&nbsp;                                                  @Valid @RequestBody UpdateRoleRequest request) {
+&nbsp;        try {
+<b class="nc">&nbsp;            adminService.updateRole(id, request.getRole());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Role successfully updated&quot;, null));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @Operation(summary = &quot;Update a user&#39;s status&quot;, description = &quot;Suspends or reactivates an account (ACTIVE or SUSPENDED)&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Status updated&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;400&quot;, description = &quot;Invalid status&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;Caller is not an admin&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;User not found&quot;)
+&nbsp;    })
+&nbsp;    @PatchMapping(&quot;/users/{id}/status&quot;)
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; updateStatus(@PathVariable Long id,
+&nbsp;                                                    @Valid @RequestBody UpdateStatusRequest request) {
+&nbsp;        try {
+<b class="nc">&nbsp;            adminService.updateStatus(id, request.getStatus());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Status successfully updated&quot;, null));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @Operation(summary = &quot;Delete a user&quot;, description = &quot;Permanently deletes a user account&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;User deleted&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;Caller is not an admin&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;User not found&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;409&quot;, description = &quot;User still owns groups, pins or messages. Suspend the account instead&quot;)
+&nbsp;    })
+&nbsp;    @DeleteMapping(&quot;/users/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; deleteUser(@PathVariable Long id) {
+&nbsp;        try {
+<b class="nc">&nbsp;            adminService.deleteUser(id);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;User successfully deleted&quot;, null));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        } catch (DataIntegrityViolationException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.CONFLICT)</b>
+<b class="nc">&nbsp;                    .body(new ApiResponse(&quot;This user still owns groups, pins or messages. Suspend the account instead.&quot;, null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @Operation(summary = &quot;Delete a trip&quot;, description = &quot;Permanently deletes a trip&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Trip deleted&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;Caller is not an admin&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Trip not found&quot;)
+&nbsp;    })
+&nbsp;    @DeleteMapping(&quot;/trips/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; deleteTrip(@PathVariable Long id) {
+&nbsp;        try {
+<b class="nc">&nbsp;            adminService.deleteTrip(id);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Trip successfully deleted&quot;, null));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @Operation(summary = &quot;Delete a group&quot;, description = &quot;Permanently deletes a group and its trips&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Group deleted&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;Caller is not an admin&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Group not found&quot;)
+&nbsp;    })
+&nbsp;    @DeleteMapping(&quot;/groups/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; deleteGroup(@PathVariable Long id) {
+&nbsp;        try {
+<b class="nc">&nbsp;            adminService.deleteGroup(id);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Group successfully deleted&quot;, null));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;    @Operation(summary = &quot;Create a report&quot;, description = &quot;Posts a sticky-note style report that other admins can see. The author is taken from the logged-in admin&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;201&quot;, description = &quot;Report created&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;400&quot;, description = &quot;Title or message missing or too long&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;Caller is not an admin&quot;)
+&nbsp;    })
+&nbsp;    @PostMapping(&quot;/reports&quot;)
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; createReport(@Valid @RequestBody CreateReportRequest request,
+&nbsp;                                                    @AuthenticationPrincipal AccountDetails currentUser) {
+<b class="nc">&nbsp;        ReportDto dto = adminService.createReport(request.getTitle(), request.getMessage(), currentUser.getUsername());</b>
+<b class="nc">&nbsp;        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse(&quot;Report created&quot;, dto));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Operation(summary = &quot;Get all reports&quot;, description = &quot;Returns every report, newest first&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Reports found&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;Caller is not an admin&quot;)
+&nbsp;    })
+&nbsp;    @GetMapping(&quot;/reports&quot;)
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getAllReports() {
+<b class="nc">&nbsp;        return ResponseEntity.ok(new ApiResponse(&quot;All reports found&quot;, adminService.getAllReports()));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Operation(summary = &quot;Delete a report&quot;, description = &quot;Deletes a report&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Report deleted&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;Caller is not an admin&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Report not found&quot;)
+&nbsp;    })
+&nbsp;    @DeleteMapping(&quot;/reports/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; deleteReport(@PathVariable Long id) {
+&nbsp;        try {
+<b class="nc">&nbsp;            adminService.deleteReport(id);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Report successfully deleted&quot;, null));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-30 21:33</div>
+</div>
+</body>
+</html>

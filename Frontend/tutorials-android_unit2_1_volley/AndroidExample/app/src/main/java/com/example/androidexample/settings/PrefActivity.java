@@ -72,6 +72,7 @@ public class PrefActivity extends AppCompatActivity{
     private TextView submit_warning;
 
     private Boolean profileExists = false;
+    private boolean validationErrorShown = false;
 
     //private String prefsURL = " http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + MainActivity.global_username;
     private String prefsURL; //jwt stuff
@@ -202,6 +203,11 @@ public class PrefActivity extends AppCompatActivity{
                 }
 
                 if (errorMessage != null) {
+                    validationErrorShown = true;
+
+                    submit_warning.setText(errorMessage);
+                    submit_warning.setVisibility(View.VISIBLE);
+
                     Toast.makeText(PrefActivity.this, errorMessage, Toast.LENGTH_LONG).show();
                     return;
                 }
@@ -536,6 +542,7 @@ public class PrefActivity extends AppCompatActivity{
 
     private void checkProfileExists() {
         submit_warning.setText("Checking saved preferences...");
+        submit_warning.setVisibility(View.VISIBLE);
 
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
@@ -543,18 +550,34 @@ public class PrefActivity extends AppCompatActivity{
                 response -> {
                     profileExists = true;
                     submit_button.setEnabled(true);
-                    submit_warning.setText("");
+
+                    if (!validationErrorShown) {
+                        submit_warning.setText("");
+                        submit_warning.setVisibility(View.GONE);
+                    }
+
                     Log.d("Profile", "Preferences already exist");
                 },
                 error -> {
-                    int status = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+                    int status = error.networkResponse != null
+                            ? error.networkResponse.statusCode : -1;
 
                     if (status == 404) {
                         profileExists = false;
-                        submit_warning.setText("");
+
+                        if (!validationErrorShown) {
+                            submit_warning.setText("");
+                            submit_warning.setVisibility(View.GONE);
+                        }
+
                         Log.d("Profile", "No preferences saved yet");
                     } else {
-                        submit_warning.setText("Could not check preferences (HTTP " + status + ")");
+                        if (!validationErrorShown) {
+                            submit_warning.setText(
+                                    "Could not check preferences (HTTP " + status + ")");
+                            submit_warning.setVisibility(View.VISIBLE);
+                        }
+
                         Log.e("Profile", "Preference check failed", error);
                     }
 

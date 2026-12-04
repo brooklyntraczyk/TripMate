@@ -1,0 +1,444 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MyGroupsActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.trips</a> &gt; <span class="el_source">MyGroupsActivity.java</span></div><h1>MyGroupsActivity.java</h1><pre class="source lang-java linenums">
+package com.example.androidexample.trips;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+import android.widget.EditText;
+import androidx.appcompat.app.AlertDialog;
+import java.util.Locale;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.example.androidexample.VolleySingleton;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Activity that displays the groups a user belongs to in TripMate.
+ * Allows users to create new groups and view existing groups.
+ * Group leaders can create trips for groups they own.
+ *
+ * @author Brooklyn Traczyk
+ */
+<span class="nc" id="L39">public class MyGroupsActivity extends AppCompatActivity {</span>
+
+    //app colors
+<span class="nc" id="L42">    private final int green = Color.rgb(55, 95, 79);</span>
+<span class="nc" id="L43">    private final int cream = Color.rgb(255, 247, 235);</span>
+<span class="nc" id="L44">    private final int sage = Color.rgb(150, 170, 160);</span>
+
+<span class="nc" id="L46">    private final String groupsUrl = &quot;http://coms-3090-044.class.las.iastate.edu:8080/group/my-groups&quot;;</span>
+
+    private LinearLayout groupsList;
+    private TextView statusText;
+
+    /**
+     * Converts density-independent pixels into screen pixels.
+     * @param value the measurement in dp
+     * @return the converted measurement in pixels
+     */
+    private int dp(int value) {
+<span class="nc" id="L57">        return (int) (value * getResources().getDisplayMetrics().density);</span>
+    }
+
+    /**
+     * Creates a rounded background for UI elements.
+     * @param color the background color
+     * @param radius the corner radius in dp
+     * @return a GradientDrawable with the specified color and radius
+     */
+    private GradientDrawable roundedBackground(int color, int radius) {
+<span class="nc" id="L67">        GradientDrawable background = new GradientDrawable();</span>
+<span class="nc" id="L68">        background.setColor(color);</span>
+<span class="nc" id="L69">        background.setCornerRadius(dp(radius));</span>
+<span class="nc" id="L70">        return background;</span>
+    }
+
+    /**
+     * Creates a button styled with the TripMate color scheme.
+     *
+     * @param text the text displayed on the button
+     * @return a styled Button
+     */
+    private Button createButton(String text) {
+<span class="nc" id="L80">        Button button = new Button(this);</span>
+<span class="nc" id="L81">        button.setText(text);</span>
+<span class="nc" id="L82">        button.setTextSize(14);</span>
+<span class="nc" id="L83">        button.setTextColor(cream);</span>
+<span class="nc" id="L84">        button.setBackground(roundedBackground(green, 12));</span>
+<span class="nc" id="L85">        return button;</span>
+    }
+
+    /**
+     * Initializes the My Groups screen and its UI components.
+     * Creates the group list, navigation buttons, and page layout.
+     * Allows users to open the Create Group screen.
+     *
+     * @param savedInstanceState the previously saved activity state,
+     *                           or null if the activity is newly created
+     */
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L98">        super.onCreate(savedInstanceState);</span>
+
+        //main layout
+<span class="nc" id="L101">        LinearLayout mainLayout = new LinearLayout(this);</span>
+<span class="nc" id="L102">        mainLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L103">        mainLayout.setBackgroundColor(sage);</span>
+
+<span class="nc" id="L105">        ScrollView scrollView = new ScrollView(this);</span>
+
+<span class="nc" id="L107">        LinearLayout contentLayout = new LinearLayout(this);</span>
+<span class="nc" id="L108">        contentLayout.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L109">        contentLayout.setPadding(dp(20), dp(25), dp(20), dp(20));</span>
+
+        //title
+<span class="nc" id="L112">        TextView title = new TextView(this);</span>
+<span class="nc" id="L113">        title.setText(&quot;My Groups&quot;);</span>
+<span class="nc" id="L114">        title.setTextSize(30);</span>
+<span class="nc" id="L115">        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L116">        title.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L117">        title.setGravity(Gravity.CENTER);</span>
+
+        //subtitle
+<span class="nc" id="L120">        TextView subtitle = new TextView(this);</span>
+<span class="nc" id="L121">        subtitle.setText(&quot;Select a group to plan a trip.&quot;);</span>
+<span class="nc" id="L122">        subtitle.setTextSize(16);</span>
+<span class="nc" id="L123">        subtitle.setTextColor(cream);</span>
+<span class="nc" id="L124">        subtitle.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L125">        subtitle.setPadding(0, dp(8), 0, dp(20));</span>
+
+        //create group button
+<span class="nc" id="L128">        Button createGroupButton = createButton(&quot;CREATE GROUP&quot;);</span>
+
+<span class="nc" id="L130">        createGroupButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L131">            Intent intent = new Intent(MyGroupsActivity.this, CreateGroupActivity.class);</span>
+<span class="nc" id="L132">            startActivity(intent);</span>
+<span class="nc" id="L133">        });</span>
+        //join group button
+<span class="nc" id="L135">        Button joinGroupButton = createButton(&quot;JOIN GROUP&quot;);</span>
+
+<span class="nc" id="L137">        joinGroupButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L138">            showJoinGroupDialog();</span>
+<span class="nc" id="L139">        });</span>
+
+        //section title
+<span class="nc" id="L142">        TextView sectionTitle = new TextView(this);</span>
+<span class="nc" id="L143">        sectionTitle.setText(&quot;Your Groups&quot;);</span>
+<span class="nc" id="L144">        sectionTitle.setTextSize(21);</span>
+<span class="nc" id="L145">        sectionTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L146">        sectionTitle.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L147">        sectionTitle.setPadding(0, dp(20), 0, dp(10));</span>
+
+        //status message
+<span class="nc" id="L150">        statusText = new TextView(this);</span>
+<span class="nc" id="L151">        statusText.setText(&quot;Loading groups...&quot;);</span>
+<span class="nc" id="L152">        statusText.setTextSize(15);</span>
+<span class="nc" id="L153">        statusText.setTextColor(cream);</span>
+
+        //group list
+<span class="nc" id="L156">        groupsList = new LinearLayout(this);</span>
+<span class="nc" id="L157">        groupsList.setOrientation(LinearLayout.VERTICAL);</span>
+
+        //back button
+<span class="nc" id="L160">        Button backButton = createButton(&quot;BACK&quot;);</span>
+
+<span class="nc" id="L162">        backButton.setOnClickListener(v -&gt; finish());</span>
+
+<span class="nc" id="L164">        contentLayout.addView(title);</span>
+<span class="nc" id="L165">        contentLayout.addView(subtitle);</span>
+<span class="nc" id="L166">        contentLayout.addView(createGroupButton);</span>
+<span class="nc" id="L167">        LinearLayout.LayoutParams joinParams = new LinearLayout.LayoutParams(-1, -2);</span>
+<span class="nc" id="L168">        joinParams.topMargin = dp(10);</span>
+
+<span class="nc" id="L170">        contentLayout.addView(joinGroupButton, joinParams);</span>
+<span class="nc" id="L171">        contentLayout.addView(sectionTitle);</span>
+<span class="nc" id="L172">        contentLayout.addView(statusText);</span>
+<span class="nc" id="L173">        contentLayout.addView(groupsList);</span>
+
+<span class="nc" id="L175">        scrollView.addView(contentLayout);</span>
+
+<span class="nc" id="L177">        mainLayout.addView(scrollView, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));</span>
+
+<span class="nc" id="L179">        mainLayout.addView(backButton);</span>
+<span class="nc" id="L180">        setContentView(mainLayout);</span>
+<span class="nc" id="L181">    }</span>
+
+    /**
+     * Refreshes the user's groups whenever the activity resumes.
+     * Ensures newly created groups appear when returning to this screen.
+     */
+    @Override
+    protected void onResume() {
+<span class="nc" id="L189">        super.onResume();</span>
+        //refresh when returning from another page
+<span class="nc" id="L191">        loadGroups();</span>
+<span class="nc" id="L192">    }</span>
+
+    /**
+     * Retrieves the saved JWT token and creates authorization headers.
+     * These headers are used to authenticate requests to the backend.
+     *
+     * @return a map containing the Authorization header
+     */
+    private Map&lt;String, String&gt; getAuthHeaders() {
+<span class="nc" id="L201">        Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L202">        String token = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getString(&quot;jwt&quot;, &quot;&quot;);</span>
+<span class="nc" id="L203">        headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+
+<span class="nc" id="L205">        return headers;</span>
+    }
+
+    /**
+     * Sends a GET request to the backend to retrieve the user's groups.
+     * Uses JWT authentication and processes the returned JSON response.
+     * Displays the groups or an error message if the request fails.
+     */
+    private void loadGroups() {
+
+<span class="nc" id="L215">        statusText.setText(&quot;Loading groups...&quot;);</span>
+
+<span class="nc" id="L217">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                groupsUrl,
+                null,
+
+                response -&gt; {
+<span class="nc" id="L223">                    Log.d(&quot;MY_GROUPS&quot;, &quot;GET response: &quot; + response);</span>
+
+<span class="nc" id="L225">                    Object data = response.opt(&quot;data&quot;);</span>
+<span class="nc" id="L226">                    JSONArray groups = null;</span>
+
+<span class="nc bnc" id="L228" title="All 2 branches missed.">                    if (data instanceof JSONArray) {</span>
+<span class="nc" id="L229">                        groups = (JSONArray) data;</span>
+                    }
+<span class="nc bnc" id="L231" title="All 2 branches missed.">                    else if (data instanceof JSONObject) {</span>
+<span class="nc" id="L232">                        JSONObject object = (JSONObject) data;</span>
+
+<span class="nc" id="L234">                        groups = object.optJSONArray(&quot;groups&quot;);</span>
+
+<span class="nc bnc" id="L236" title="All 2 branches missed.">                        if (groups == null) {</span>
+<span class="nc" id="L237">                            groups = object.optJSONArray(&quot;content&quot;);</span>
+                        }
+                    }
+
+<span class="nc bnc" id="L241" title="All 2 branches missed.">                    if (groups != null) {</span>
+<span class="nc" id="L242">                        displayGroups(groups);</span>
+                    } else {
+<span class="nc" id="L244">                        statusText.setText(&quot;Could not read groups from server.&quot;);</span>
+<span class="nc" id="L245">                        Log.e(&quot;MY_GROUPS&quot;, &quot;Unexpected response: &quot; + response);</span>
+                    }
+<span class="nc" id="L247">                },</span>
+
+                error -&gt; {
+<span class="nc bnc" id="L250" title="All 2 branches missed.">                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L252">                    Log.e(&quot;MY_GROUPS&quot;, &quot;GET failed: &quot; + code, error);</span>
+
+<span class="nc" id="L254">                    statusText.setText(&quot;Could not load groups: &quot; + code);</span>
+<span class="nc" id="L255">                }</span>
+<span class="nc" id="L256">        ) {</span>
+            /**
+             * Provides the authorization headers for the group retrieval request.
+             * @return a map containing the JWT authorization header
+             */
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L263">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L267">        VolleySingleton.getInstance(this).addToRequestQueue(request);</span>
+<span class="nc" id="L268">    }</span>
+
+    /**
+     * Displays the user's groups as individual cards on the screen.
+     * Shows group names, member counts, and privacy settings.
+     * Checks group ownership to determine whether the user can create trips.
+     *
+     * @param groups the JSON array containing the user's group information
+     */
+    private void displayGroups(JSONArray groups) {
+
+<span class="nc" id="L279">        groupsList.removeAllViews();</span>
+
+<span class="nc bnc" id="L281" title="All 2 branches missed.">        if (groups.length() == 0) {</span>
+<span class="nc" id="L282">            statusText.setText(&quot;You are not in any groups yet.&quot;);</span>
+<span class="nc" id="L283">            return;</span>
+        }
+
+<span class="nc" id="L286">        statusText.setText(&quot;&quot;);</span>
+
+<span class="nc bnc" id="L288" title="All 2 branches missed.">        for (int i = 0; i &lt; groups.length(); i++) {</span>
+
+<span class="nc" id="L290">            JSONObject group = groups.optJSONObject(i);</span>
+
+<span class="nc bnc" id="L292" title="All 2 branches missed.">            if (group == null) {</span>
+<span class="nc" id="L293">                continue;</span>
+            }
+<span class="nc" id="L295">            Log.d(&quot;GROUP_DEBUG&quot;, &quot;Group data: &quot; + group.toString());</span>
+<span class="nc" id="L296">            Log.d(&quot;GROUP_DEBUG&quot;, &quot;Current user ID: &quot; + getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE).getLong(&quot;userId&quot;, -1));</span>
+
+<span class="nc" id="L298">            long groupId = group.optLong(&quot;id&quot;, group.optLong(&quot;groupId&quot;, -1));</span>
+<span class="nc" id="L299">            long ownerId = group.optLong(&quot;ownerId&quot;, -1);</span>
+
+<span class="nc" id="L301">            String groupName = group.optString(&quot;groupName&quot;, &quot;Unnamed Group&quot;);</span>
+<span class="nc" id="L302">            String rawInviteCode = group.optString(&quot;inviteCode&quot;, &quot;&quot;);</span>
+<span class="nc bnc" id="L303" title="All 4 branches missed.">            final String inviteCode = rawInviteCode == null || rawInviteCode.equalsIgnoreCase(&quot;null&quot;) ? &quot;&quot; : rawInviteCode;</span>
+
+
+<span class="nc" id="L306">            int numOfMembers = group.optInt(&quot;numOfMembers&quot;, 0);</span>
+<span class="nc" id="L307">            int maxMembers = group.optInt(&quot;maxMembers&quot;, 0);</span>
+
+<span class="nc" id="L309">            boolean isPrivate = group.optBoolean(&quot;private&quot;, false);</span>
+
+            //group card
+<span class="nc" id="L312">            LinearLayout card = new LinearLayout(this);</span>
+<span class="nc" id="L313">            card.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L314">            card.setPadding(dp(15), dp(12), dp(15), dp(12));</span>
+<span class="nc" id="L315">            card.setBackground(roundedBackground(cream, 16));</span>
+
+<span class="nc" id="L317">            LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(-1, -2);</span>
+
+<span class="nc" id="L319">            cardParams.bottomMargin = dp(12);</span>
+
+<span class="nc" id="L321">            TextView nameText = new TextView(this);</span>
+<span class="nc" id="L322">            nameText.setText(groupName);</span>
+<span class="nc" id="L323">            nameText.setTextSize(20);</span>
+<span class="nc" id="L324">            nameText.setTypeface(Typeface.DEFAULT, Typeface.BOLD);</span>
+<span class="nc" id="L325">            nameText.setTextColor(green);</span>
+
+<span class="nc" id="L327">            TextView detailsText = new TextView(this);</span>
+<span class="nc bnc" id="L328" title="All 2 branches missed.">            detailsText.setText(&quot;Members: &quot; + numOfMembers + &quot;/&quot; + maxMembers + &quot;\nPrivacy: &quot; + (isPrivate ? &quot;Private&quot; : &quot;Public&quot;));</span>
+<span class="nc" id="L329">            detailsText.setTextSize(14);</span>
+<span class="nc" id="L330">            detailsText.setTextColor(Color.DKGRAY);</span>
+<span class="nc" id="L331">            detailsText.setPadding(0, dp(8), 0, dp(10));</span>
+
+<span class="nc" id="L333">            card.addView(nameText);</span>
+<span class="nc" id="L334">            card.addView(detailsText);</span>
+
+            //open group details when the card is clicked
+<span class="nc" id="L337">            card.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L338">                Intent intent = new Intent(MyGroupsActivity.this, GroupDetailsActivity.class);</span>
+<span class="nc" id="L339">                intent.putExtra(&quot;groupId&quot;, groupId);</span>
+<span class="nc" id="L340">                intent.putExtra(&quot;groupName&quot;, groupName);</span>
+<span class="nc" id="L341">                intent.putExtra(&quot;inviteCode&quot;, inviteCode);</span>
+<span class="nc" id="L342">                intent.putExtra(&quot;ownerId&quot;, ownerId);</span>
+<span class="nc" id="L343">                startActivity(intent);</span>
+<span class="nc" id="L344">            });</span>
+
+<span class="nc" id="L346">            groupsList.addView(card, cardParams);</span>
+        }
+<span class="nc" id="L348">    }</span>
+
+    //show popup for joining a group
+    private void showJoinGroupDialog() {
+
+<span class="nc" id="L353">        EditText codeInput = new EditText(this);</span>
+<span class="nc" id="L354">        codeInput.setHint(&quot;Enter invite code&quot;);</span>
+<span class="nc" id="L355">        codeInput.setSingleLine(true);</span>
+
+<span class="nc" id="L357">        LinearLayout container = new LinearLayout(this);</span>
+<span class="nc" id="L358">        container.setOrientation(LinearLayout.VERTICAL);</span>
+<span class="nc" id="L359">        container.setPadding(dp(20), dp(10), dp(20), 0);</span>
+<span class="nc" id="L360">        container.addView(codeInput);</span>
+
+<span class="nc" id="L362">        AlertDialog dialog = new AlertDialog.Builder(this)</span>
+<span class="nc" id="L363">                .setTitle(&quot;Join a Group&quot;)</span>
+<span class="nc" id="L364">                .setMessage(&quot;Enter the invite code shared by the group owner.&quot;)</span>
+<span class="nc" id="L365">                .setView(container)</span>
+<span class="nc" id="L366">                .setPositiveButton(&quot;JOIN&quot;, null)</span>
+<span class="nc" id="L367">                .setNegativeButton(&quot;CANCEL&quot;, null)</span>
+<span class="nc" id="L368">                .create();</span>
+
+<span class="nc" id="L370">        dialog.setOnShowListener(v -&gt; {</span>
+<span class="nc" id="L371">            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -&gt; {</span>
+
+<span class="nc" id="L373">                String inviteCode = codeInput.getText().toString().trim();</span>
+
+<span class="nc bnc" id="L375" title="All 2 branches missed.">                if (inviteCode.isEmpty()) {</span>
+<span class="nc" id="L376">                    codeInput.setError(&quot;Enter an invite code&quot;);</span>
+<span class="nc" id="L377">                    return;</span>
+                }
+
+                //send invite code to backend
+<span class="nc" id="L381">                joinGroupByCode(inviteCode, dialog);</span>
+<span class="nc" id="L382">            });</span>
+<span class="nc" id="L383">        });</span>
+
+<span class="nc" id="L385">        dialog.show();</span>
+<span class="nc" id="L386">    }</span>
+
+    //join a group using an invite code
+
+    private void joinGroupByCode(String inviteCode, AlertDialog dialog) {
+
+<span class="nc" id="L392">        String url = &quot;http://coms-3090-044.class.las.iastate.edu:8080&quot;</span>
+<span class="nc" id="L393">                + &quot;/group/join/&quot; + android.net.Uri.encode(inviteCode);</span>
+
+<span class="nc" id="L395">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.PATCH,
+                url,
+                null,
+
+                response -&gt; {
+<span class="nc" id="L401">                    Toast.makeText(this,</span>
+                            &quot;Successfully joined group!&quot;,
+<span class="nc" id="L403">                            Toast.LENGTH_SHORT).show();</span>
+
+<span class="nc" id="L405">                    dialog.dismiss();</span>
+<span class="nc" id="L406">                    loadGroups();</span>
+<span class="nc" id="L407">                },</span>
+
+                error -&gt; {
+<span class="nc bnc" id="L410" title="All 2 branches missed.">                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;</span>
+
+<span class="nc" id="L412">                    Log.e(&quot;JOIN_GROUP&quot;, &quot;Failed: HTTP &quot; + code, error);</span>
+
+<span class="nc bnc" id="L414" title="All 2 branches missed.">                    if (code == 400) {</span>
+<span class="nc" id="L415">                        Toast.makeText(this,</span>
+                                &quot;Invalid invite code or unable to join.&quot;,
+<span class="nc" id="L417">                                Toast.LENGTH_LONG).show();</span>
+<span class="nc bnc" id="L418" title="All 2 branches missed.">                    } else if (code == 404) {</span>
+<span class="nc" id="L419">                        Toast.makeText(this,</span>
+                                &quot;Group not found.&quot;,
+<span class="nc" id="L421">                                Toast.LENGTH_LONG).show();</span>
+<span class="nc bnc" id="L422" title="All 2 branches missed.">                    } else if (code == 409) {</span>
+<span class="nc" id="L423">                        Toast.makeText(this,</span>
+                                &quot;You may already be in this group or it is full.&quot;,
+<span class="nc" id="L425">                                Toast.LENGTH_LONG).show();</span>
+                    } else {
+<span class="nc" id="L427">                        Toast.makeText(this,</span>
+                                &quot;Could not join group: HTTP &quot; + code,
+<span class="nc" id="L429">                                Toast.LENGTH_LONG).show();</span>
+                    }
+<span class="nc" id="L431">                }</span>
+<span class="nc" id="L432">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L435">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L439">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L440">                .addToRequestQueue(request);</span>
+<span class="nc" id="L441">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>

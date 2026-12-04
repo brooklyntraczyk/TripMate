@@ -1,0 +1,438 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MapActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.androidexample.guide</a> &gt; <span class="el_source">MapActivity.java</span></div><h1>MapActivity.java</h1><pre class="source lang-java linenums">package com.example.androidexample.guide;
+
+import static android.graphics.Typeface.DEFAULT_BOLD;
+
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.StringRequest;
+import com.example.androidexample.HomeActivity;
+import com.example.androidexample.R;
+import com.example.androidexample.VolleySingleton;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
+import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.MapView;
+import com.google.android.gms.maps.OnMapReadyCallback;
+import com.google.android.gms.maps.CameraUpdateFactory;
+import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.Marker;
+import com.google.android.gms.maps.model.MarkerOptions;
+import com.google.android.gms.tasks.CancellationTokenSource;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * displays Google Maps map with interactive Guide Location map pins
+ */
+<span class="nc" id="L48">public class MapActivity extends AppCompatActivity  implements OnMapReadyCallback {</span>
+
+   private Button home;
+
+   private TextView title;
+
+   private TextView location_info;
+
+   private ConstraintLayout background;
+
+   private Button create_pin;
+   private Button delete_pin;
+   private JSONObject selectedLocation;
+
+    private MapView mapView;
+    private GoogleMap googleMap;
+    private FusedLocationProviderClient locationClient;
+    private static final int LOCATION_REQUEST = 1;
+
+    private String token;
+
+<span class="nc" id="L69">    private String mapURL = &quot;http://coms-3090-044.class.las.iastate.edu:8080/map-pin/&quot;;</span>
+
+    /**
+     * creates screen and initializes UI elements
+     * @param savedInstanceState
+     */
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L77">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L78">        setContentView(R.layout.map_activity);</span>
+
+        //jwt stuff
+<span class="nc" id="L81">        android.content.SharedPreferences prefs = getSharedPreferences(&quot;TripMate&quot;, MODE_PRIVATE);</span>
+<span class="nc" id="L82">        token = prefs.getString(&quot;jwt&quot;, null);</span>
+
+<span class="nc" id="L84">        locationClient = LocationServices.getFusedLocationProviderClient(this);</span>
+<span class="nc" id="L85">        mapView = findViewById(R.id.mapView);</span>
+<span class="nc" id="L86">        background = findViewById(R.id.map_layout);</span>
+<span class="nc" id="L87">        home = findViewById(R.id.map_home);</span>
+<span class="nc" id="L88">        title = findViewById(R.id.map_title);</span>
+<span class="nc" id="L89">        location_info = findViewById(R.id.location_info);</span>
+//        create_pin = findViewById(R.id.create_pin_map);
+//        delete_pin = findViewById(R.id.del_pin_map);
+
+        //set UI
+<span class="nc" id="L94">        background.setBackgroundColor(Color.rgb(150, 170, 160));</span>
+<span class="nc" id="L95">        title.setGravity(Gravity.CENTER);</span>
+<span class="nc" id="L96">        title.setTextSize(25);</span>
+<span class="nc" id="L97">        title.setTypeface(DEFAULT_BOLD);</span>
+<span class="nc" id="L98">        title.setTextColor(Color.rgb(55, 95, 79));</span>
+<span class="nc" id="L99">        location_info.setTextSize(15);</span>
+<span class="nc" id="L100">        location_info.setTextColor(Color.BLACK);</span>
+<span class="nc" id="L101">        location_info.setText(&quot;Click a pin to see location infomation&quot;);</span>
+
+
+<span class="nc" id="L104">        mapView.onCreate(savedInstanceState);</span>
+<span class="nc" id="L105">        mapView.getMapAsync(this);</span>
+
+        //home button listener
+<span class="nc" id="L108">        home.setOnClickListener(view -&gt; {</span>
+<span class="nc" id="L109">            Intent intent = new Intent(this, HomeActivity.class);</span>
+<span class="nc" id="L110">            startActivity(intent);</span>
+<span class="nc" id="L111">        });</span>
+
+//        //Location button listener
+//        seeLocation.setOnClickListener(view -&gt; {
+//            if (selectedLocation != null) {
+//                Intent intent = new Intent(this, GuideLocationActivity.class);
+//
+//                try {
+//                    intent.putExtra(&quot;id&quot;, selectedLocation.getInt(&quot;id&quot;));
+//                    intent.putExtra(&quot;title&quot;, selectedLocation.getString(&quot;title&quot;));
+//                    intent.putExtra(&quot;description&quot;, selectedLocation.getString(&quot;description&quot;));
+//
+//                    startActivity(intent);
+//
+//                } catch (JSONException e) {
+//                    e.printStackTrace();
+//                }
+//            } else {
+//                location_info.setText(&quot;Please click a location first!&quot;);
+//            }
+//        });
+
+//        //create pin button listener
+//        create_pin.setOnClickListener(view -&gt; {
+//            Intent intent = new Intent(this, CreateMapPin.class);
+//            startActivity(intent);
+//        });
+//
+//        //create pin button listener
+//        delete_pin.setOnClickListener(view -&gt; {
+//           deletePin();
+//        });
+<span class="nc" id="L143">   }</span>
+
+    /**
+     * initializes Google Maps map
+     * @param map
+     */
+    @Override
+    public void onMapReady(GoogleMap map) {
+<span class="nc" id="L151">        googleMap = map;</span>
+
+        //adds all markers in database
+<span class="nc" id="L154">        makeGetReq();</span>
+
+        // Center the camera on the phone's current location
+<span class="nc" id="L157">        getPhoneLocation();</span>
+
+<span class="nc" id="L159">        googleMap.setOnMarkerClickListener(marker -&gt; {</span>
+<span class="nc" id="L160">            Object locationObject = marker.getTag();</span>
+
+<span class="nc bnc" id="L162" title="All 2 branches missed.">            if (locationObject != null) {</span>
+<span class="nc" id="L163">                selectedLocation = (JSONObject) locationObject;</span>
+
+                try {
+<span class="nc" id="L166">                     String locationTitle = selectedLocation.getString(&quot;title&quot;);</span>
+<span class="nc" id="L167">                     String locationDescription = selectedLocation.getString(&quot;description&quot;);</span>
+<span class="nc" id="L168">                     location_info.setText(&quot;LOCATION: &quot; + locationTitle + &quot;\n&quot; + locationDescription);</span>
+
+
+<span class="nc" id="L171">                } catch (JSONException e) {</span>
+<span class="nc" id="L172">                    e.printStackTrace();</span>
+<span class="nc" id="L173">                }</span>
+            }
+
+<span class="nc" id="L176">            return false;</span>
+        });
+
+<span class="nc" id="L179">    }</span>
+
+    /**
+     * finds current phone location
+     * of the user
+     */
+    private void getPhoneLocation() {
+<span class="nc bnc" id="L186" title="All 2 branches missed.">        if (ContextCompat.checkSelfPermission(this,</span>
+                Manifest.permission.ACCESS_FINE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED
+<span class="nc bnc" id="L189" title="All 2 branches missed.">                &amp;&amp; ContextCompat.checkSelfPermission(this,</span>
+                Manifest.permission.ACCESS_COARSE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) {
+
+<span class="nc" id="L193">            ActivityCompat.requestPermissions(this,</span>
+                    new String[]{
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                    },
+                    LOCATION_REQUEST);
+
+<span class="nc" id="L200">            return;</span>
+        }
+
+        try {
+<span class="nc" id="L204">            googleMap.setMyLocationEnabled(true);</span>
+
+<span class="nc" id="L206">            CancellationTokenSource tokenSource =</span>
+                    new CancellationTokenSource();
+
+<span class="nc" id="L209">            locationClient.getCurrentLocation(</span>
+                    Priority.PRIORITY_HIGH_ACCURACY,
+<span class="nc" id="L211">                    tokenSource.getToken()</span>
+<span class="nc" id="L212">            ).addOnSuccessListener(location -&gt; {</span>
+<span class="nc bnc" id="L213" title="All 2 branches missed.">                if (location != null) {</span>
+<span class="nc" id="L214">                    LatLng phoneLocation = new LatLng(</span>
+<span class="nc" id="L215">                            location.getLatitude(),</span>
+<span class="nc" id="L216">                            location.getLongitude());</span>
+
+<span class="nc" id="L218">                    googleMap.animateCamera(</span>
+<span class="nc" id="L219">                            CameraUpdateFactory.newLatLngZoom(</span>
+                                    phoneLocation, 15));
+                }
+<span class="nc" id="L222">            });</span>
+
+<span class="nc" id="L224">        } catch (SecurityException e) {</span>
+<span class="nc" id="L225">            e.printStackTrace();</span>
+<span class="nc" id="L226">        }</span>
+<span class="nc" id="L227">    }</span>
+
+    /**
+     * receives all map pins created from database using
+     * GET request
+     */
+    private void makeGetReq() {
+<span class="nc" id="L234">        String req_URL = mapURL + &quot;all&quot;;</span>
+<span class="nc" id="L235">        StringRequest getRequest = new StringRequest(</span>
+                Request.Method.GET,
+                req_URL,
+
+                response -&gt; {
+<span class="nc" id="L240">                    Log.d(&quot;GET Response&quot;, response);</span>
+
+                    try {
+<span class="nc" id="L243">                        JSONObject jsonObject = new JSONObject(response);</span>
+<span class="nc" id="L244">                        JSONArray locations = jsonObject.getJSONArray(&quot;data&quot;);</span>
+
+<span class="nc" id="L246">                        Log.d(&quot;MAP_PIN&quot;, &quot;Response received: &quot; + response);</span>
+
+<span class="nc bnc" id="L248" title="All 2 branches missed.">                        for (int i = 0; i &lt; locations.length(); i++) {</span>
+<span class="nc" id="L249">                            JSONObject locationObject = locations.getJSONObject(i);</span>
+
+<span class="nc" id="L251">                            double latitude = locationObject.getDouble(&quot;latitude&quot;);</span>
+<span class="nc" id="L252">                            double longitude = locationObject.getDouble(&quot;longitude&quot;);</span>
+<span class="nc" id="L253">                            String title = locationObject.getString(&quot;title&quot;);</span>
+
+<span class="nc" id="L255">                            LatLng location = new LatLng(latitude, longitude);</span>
+
+<span class="nc" id="L257">                            Marker marker = googleMap.addMarker(</span>
+                                    new MarkerOptions()
+<span class="nc" id="L259">                                            .position(location)</span>
+<span class="nc" id="L260">                                            .title(title)</span>
+<span class="nc" id="L261">                                            .icon(com.google.android.gms.maps.model.BitmapDescriptorFactory</span>
+<span class="nc" id="L262">                                                    .defaultMarker(</span>
+                                                            com.google.android.gms.maps.model.BitmapDescriptorFactory.HUE_RED
+                                                    )
+                                            )
+<span class="nc" id="L266">                                            .anchor(0.5f, 1.0f)</span>
+<span class="nc" id="L267">                                            .visible(true)</span>
+                            );
+
+
+<span class="nc bnc" id="L271" title="All 2 branches missed.">                            if (marker != null) {</span>
+<span class="nc" id="L272">                                marker.setTag(locationObject);</span>
+<span class="nc" id="L273">                                marker.setVisible(true);</span>
+
+<span class="nc" id="L275">                                Log.d(&quot;MAP_PIN&quot;, &quot;Marker visible: &quot; + marker.isVisible());</span>
+                            }
+
+<span class="nc" id="L278">                            Log.d(&quot;MAP_PIN&quot;, &quot;Marker created: &quot; + marker);</span>
+<span class="nc" id="L279">                            Log.d(&quot;MAP_PIN&quot;, &quot;Coordinates: &quot; + latitude + &quot;, &quot; + longitude);</span>
+
+                            // Save the location's information for the marker click listener
+<span class="nc bnc" id="L282" title="All 2 branches missed.">                            if (marker != null) {</span>
+<span class="nc" id="L283">                                marker.setTag(locationObject);</span>
+                            }
+                        }
+
+
+<span class="nc" id="L288">                    } catch (JSONException e) {</span>
+<span class="nc" id="L289">                        Log.e(&quot;JSON Error&quot;, &quot;Could not parse map locations&quot;, e);</span>
+<span class="nc" id="L290">                    }</span>
+<span class="nc" id="L291">                },</span>
+
+                error -&gt; {
+<span class="nc" id="L294">                    Log.e(&quot;GET Error&quot;, error.toString());</span>
+
+<span class="nc bnc" id="L296" title="All 2 branches missed.">                    if (error.networkResponse != null) {</span>
+<span class="nc" id="L297">                        Log.e(&quot;GET Status Code&quot;,</span>
+<span class="nc" id="L298">                                String.valueOf(error.networkResponse.statusCode));</span>
+
+<span class="nc bnc" id="L300" title="All 2 branches missed.">                        if (error.networkResponse.data != null) {</span>
+<span class="nc" id="L301">                            String errorBody = new String(error.networkResponse.data);</span>
+<span class="nc" id="L302">                            Log.e(&quot;GET Error Response&quot;, errorBody);</span>
+                        }
+                    }
+<span class="nc" id="L305">                }</span>
+<span class="nc" id="L306">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L309">                return getAuthHeaders();</span>
+            }
+        };
+
+<span class="nc" id="L313">        VolleySingleton.getInstance(getApplicationContext())</span>
+<span class="nc" id="L314">                .addToRequestQueue(getRequest);</span>
+<span class="nc" id="L315">    }</span>
+
+    /**
+     * adds JWT to authenticated REST requests
+     * @return headers
+     */
+    private Map&lt;String, String&gt; getAuthHeaders() {
+<span class="nc" id="L322">        Map&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L323">        headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + token);</span>
+<span class="nc" id="L324">        return headers;</span>
+    }
+
+    private void deletePin(){
+        //create DELETE request
+<span class="nc" id="L329">        String URL = mapURL + &quot;/&quot; + token;</span>
+<span class="nc" id="L330">        StringRequest deleteRequest = new StringRequest(</span>
+                Request.Method.DELETE,
+                URL,
+
+                response -&gt; {
+<span class="nc" id="L335">                    location_info.setText(&quot;Pin deleted!&quot;);</span>
+<span class="nc" id="L336">                },</span>
+
+                error -&gt; {
+
+<span class="nc bnc" id="L340" title="All 2 branches missed.">                    if (error.networkResponse != null) {</span>
+
+<span class="nc" id="L342">                        location_info.setText(&quot;Delete failed: &quot; + error.networkResponse.statusCode);</span>
+<span class="nc" id="L343">                        location_info.append(&quot;\n Can only delete owned pins!&quot;);</span>
+
+                    }
+                    else {
+<span class="nc" id="L347">                        location_info.setText(&quot;Could not connect to server.&quot;);</span>
+                    }
+<span class="nc" id="L349">                }</span>
+<span class="nc" id="L350">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() {
+<span class="nc" id="L353">                return getAuthHeaders();</span>
+            }
+        };
+
+        //send request
+<span class="nc" id="L358">        VolleySingleton</span>
+<span class="nc" id="L359">                .getInstance(getApplicationContext())</span>
+<span class="nc" id="L360">                .addToRequestQueue(deleteRequest);</span>
+<span class="nc" id="L361">    }</span>
+
+    /**
+     * requests location permissions from the user
+     * @param requestCode The request code passed in {@link #requestPermissions(
+     * android.app.Activity, String[], int)}
+     * @param permissions The requested permissions. Never null.
+     * @param grantResults The grant results for the corresponding permissions
+     *     which is either {@link android.content.pm.PackageManager#PERMISSION_GRANTED}
+     *     or {@link android.content.pm.PackageManager#PERMISSION_DENIED}. Never null.
+     *
+     */
+    @Override
+    public void onRequestPermissionsResult(int requestCode,
+                                           @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+<span class="nc" id="L377">        super.onRequestPermissionsResult(</span>
+                requestCode, permissions, grantResults);
+
+<span class="nc bnc" id="L380" title="All 2 branches missed.">        if (requestCode == LOCATION_REQUEST) {</span>
+<span class="nc bnc" id="L381" title="All 2 branches missed.">            if (ContextCompat.checkSelfPermission(this,</span>
+                    Manifest.permission.ACCESS_FINE_LOCATION)
+                    == PackageManager.PERMISSION_GRANTED
+<span class="nc bnc" id="L384" title="All 2 branches missed.">                    || ContextCompat.checkSelfPermission(this,</span>
+                    Manifest.permission.ACCESS_COARSE_LOCATION)
+                    == PackageManager.PERMISSION_GRANTED) {
+<span class="nc" id="L387">                getPhoneLocation();</span>
+            }
+        }
+<span class="nc" id="L390">    }</span>
+
+    /**
+     * refreshes map view
+     */
+    @Override
+    protected void onResume() {
+<span class="nc" id="L397">        super.onResume();</span>
+<span class="nc" id="L398">        mapView.onResume();</span>
+<span class="nc" id="L399">    }</span>
+
+    /**
+     * pauses map view
+     */
+    @Override
+    protected void onPause() {
+<span class="nc" id="L406">        mapView.onPause();</span>
+<span class="nc" id="L407">        super.onPause();</span>
+<span class="nc" id="L408">    }</span>
+
+    /**
+     * ends map view
+     */
+    @Override
+    protected void onDestroy() {
+<span class="nc" id="L415">        mapView.onDestroy();</span>
+<span class="nc" id="L416">        super.onDestroy();</span>
+<span class="nc" id="L417">    }</span>
+
+    /**
+     * initializes map view
+     * @param outState
+     */
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+<span class="nc" id="L425">        super.onSaveInstanceState(outState);</span>
+<span class="nc" id="L426">        mapView.onSaveInstanceState(outState);</span>
+<span class="nc" id="L427">    }</span>
+
+    /**
+     * releases resources if memory use is high
+     */
+    @Override
+    public void onLowMemory() {
+<span class="nc" id="L434">        super.onLowMemory();</span>
+<span class="nc" id="L435">        mapView.onLowMemory();</span>
+<span class="nc" id="L436">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>Generated by the Android Gradle plugin 9.3.2</div></body></html>
