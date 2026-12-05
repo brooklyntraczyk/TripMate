@@ -222,7 +222,7 @@ public class AiChatControllerSystemTest {
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenCallingSuggestionsPackingItineraryAndCompromise_thenEntriesPersistInUserHistory() throws JSONException {
+    void whenCallingSuggestionsPackingItineraryAndCompromise_thenEntriesPersistInUserHistory() throws Exception {
         String user = uniqueName("aiToolsUser");
         String token = jwtHelper.obtainJwt(user);
 
@@ -297,7 +297,7 @@ public class AiChatControllerSystemTest {
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenOperatingOnMissingChatId_thenReturnsNotFound() {
+    void whenOperatingOnMissingChatId_thenReturnsNotFound() throws JSONException {
         String user = uniqueName("aiMissingUser");
         String token = jwtHelper.obtainJwt(user);
         long missingId = 999_999_999L;

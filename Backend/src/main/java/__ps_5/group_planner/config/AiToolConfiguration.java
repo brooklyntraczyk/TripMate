@@ -1,6 +1,5 @@
 package __ps_5.group_planner.config;
 
-import __ps_5.group_planner.admin.service.AdminService;
 import __ps_5.group_planner.group.dto.TripGroupDto;
 import __ps_5.group_planner.group.service.TripGroupService;
 import __ps_5.group_planner.map_pins.dto.MapPinDto;

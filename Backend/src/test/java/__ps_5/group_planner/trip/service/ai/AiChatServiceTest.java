@@ -89,9 +89,9 @@ class AiChatServiceTest {
         doReturn("Mocked AI Response").when(callResponseSpec).content();
     }
 
-    private void stubChatClientWithFunctions() {
+    private void stubChatClientWithTools() {
         stubBasicChatClient();
-        doReturn(requestSpec).when(requestSpec).functions(anyString(), anyString(), anyString());
+        doReturn(requestSpec).when(requestSpec).toolNames(anyString(), anyString(), anyString());
     }
 
     @Test
@@ -124,7 +124,7 @@ class AiChatServiceTest {
         CreateAiChatMessageRequest request = new CreateAiChatMessageRequest();
         request.setMessage("Hello AI");
 
-        stubChatClientWithFunctions();
+        stubChatClientWithTools();
         when(accountRepository.findByUsername("testUser")).thenReturn(Optional.of(mockAccount));
         when(aiChatMessageMapper.toEntity(request)).thenReturn(mockChatMessage);
         when(aiChatMessageRepository.save(any(AiChatMessage.class))).thenReturn(mockChatMessage);
@@ -141,7 +141,7 @@ class AiChatServiceTest {
         UpdateAiChatMessageRequest request = new UpdateAiChatMessageRequest();
         request.setMessage("Updated query");
 
-        stubChatClientWithFunctions();
+        stubChatClientWithTools();
         when(aiChatMessageRepository.findById(10L)).thenReturn(Optional.of(mockChatMessage));
         when(aiChatMessageRepository.save(any(AiChatMessage.class))).thenReturn(mockChatMessage);
         when(aiChatMessageMapper.toDto(mockChatMessage)).thenReturn(mockChatDto);

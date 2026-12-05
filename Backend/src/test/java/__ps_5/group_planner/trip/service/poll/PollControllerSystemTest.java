@@ -294,7 +294,7 @@ public class PollControllerSystemTest {
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenOperatingOnMissingPollOptionGroupOrVote_thenReturnsNotFound() {
+    void whenOperatingOnMissingPollOptionGroupOrVote_thenReturnsNotFound() throws JSONException {
         String user = uniqueName("pollNotFoundUser");
         String token = jwtHelper.obtainJwt(user);
         long missingId = 999_999_999L;

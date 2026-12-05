@@ -72,7 +72,7 @@ public class AiChatService {
 
         String aiResponseText = chatClient.prompt()
                 .user(prompt)
-                .functions("getAllTrips", "getAllMapPins", "getAllGroups")
+                .toolNames("getAllTrips", "getAllMapPins", "getAllGroups")
                 .call()
                 .content();
 
@@ -101,7 +101,7 @@ public class AiChatService {
 
         String newAiResponseText = chatClient.prompt()
                 .user(prompt)
-                .functions("getAllTrips", "getAllMapPins", "getAllGroups")
+                .toolNames("getAllTrips", "getAllMapPins", "getAllGroups")
                 .call()
                 .content();
 
