@@ -1611,7 +1611,26 @@ public class GroupDetailsActivity extends AppCompatActivity {
                 voteButton.setEnabled(false);
             }
 
-            optionsList.addView(voteButton, params);
+            LinearLayout optionRow = new LinearLayout(this);
+            optionRow.setOrientation(LinearLayout.HORIZONTAL);
+            optionRow.setGravity(Gravity.CENTER_VERTICAL);
+
+            optionRow.addView(voteButton, new LinearLayout.LayoutParams(0, -2, 1));
+
+            TextView optionMenuButton = new TextView(this);
+            optionMenuButton.setText("⋮");
+            optionMenuButton.setTextSize(22);
+            optionMenuButton.setTextColor(green);
+            optionMenuButton.setPadding(dp(8), dp(8), dp(4), dp(8));
+
+            if (optionId != -1) {
+                optionMenuButton.setOnClickListener(v ->
+                        showOptionMenu(v, optionId, optionName));
+
+                optionRow.addView(optionMenuButton);
+            }
+
+            optionsList.addView(optionRow, params);
         }
 
         if (!hasVoted) {
@@ -1714,7 +1733,39 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
                 return true;
             }
+            return false;
+        });
 
+        menu.show();
+    }
+
+    private void showOptionMenu(View anchor, long optionId, String optionName) {
+
+        PopupMenu menu = new PopupMenu(this, anchor);
+
+        menu.getMenu().add("Edit option");
+        menu.getMenu().add("Delete option");
+
+        menu.setOnMenuItemClickListener(item -> {
+
+            if (item.getTitle().equals("Edit option")) {
+                showEditOptionDialog(optionId, optionName);
+                return true;
+            }
+
+
+            if (item.getTitle().equals("Delete option")) {
+
+                new AlertDialog.Builder(this)
+                        .setTitle("Delete option?")
+                        .setMessage("Are you sure you want to delete " + optionName + "?")
+                        .setPositiveButton("Delete", (dialog, which) ->
+                                deletePollOption(optionId))
+                        .setNegativeButton("Cancel", null)
+                        .show();
+
+                return true;
+            }
 
             return false;
         });
@@ -1738,6 +1789,34 @@ public class GroupDetailsActivity extends AppCompatActivity {
                 error -> {
                     statusMessage("Could not delete poll.");
                     Log.e("POLL_DELETE", "Could not delete poll", error);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getGroupAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+
+    private void deletePollOption(long optionId) {
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080" + "/poll/options/" + optionId;
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.DELETE,
+                url,
+                null,
+
+                response -> {
+                    statusMessage("Option deleted!");
+                    loadGroupPolls();
+                },
+
+                error -> {
+                    statusMessage("Could not delete option.");
+                    Log.e("OPTION_DELETE", "Could not delete option", error);
                 }
         ) {
             @Override
@@ -1793,6 +1872,72 @@ public class GroupDetailsActivity extends AppCompatActivity {
                     updatePoll(pollId, newQuestion, newDescription, dialog);
                 });
     }
+
+    private void showEditOptionDialog(long optionId, String optionName) {
+        EditText optionInput = new EditText(this);
+        optionInput.setHint("Option text");
+        optionInput.setText(optionName);
+
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(dp(20), dp(10), dp(20), dp(10));
+        layout.addView(optionInput);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Edit option")
+                .setView(layout)
+                .setPositiveButton("Save", null)
+                .setNegativeButton("Cancel", null)
+                .create();
+
+        dialog.show();
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+
+                    String newOptionText = optionInput.getText()
+                            .toString().trim();
+
+                    if (newOptionText.isEmpty()) {
+                        optionInput.setError("Option is required");
+                        return;
+                    }
+
+                    updatePollOption(optionId, newOptionText, dialog);
+                });
+    }
+
+
+    private void updatePollOption(long optionId, String newOptionText, AlertDialog dialog) {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080" + "/poll/options/" + optionId + "?newOptionText=" + android.net.Uri.encode(newOptionText);
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.PUT,
+                url,
+                null,
+
+                response -> {
+                    dialog.dismiss();
+                    statusMessage("Option updated!");
+                    loadGroupPolls();
+                },
+
+                error -> {
+                    statusMessage("Could not update option.");
+                    Log.e("OPTION_UPDATE", "Could not update option", error);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getGroupAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
 
 
     private void updatePoll(long pollId, String question, String description, AlertDialog dialog) {
