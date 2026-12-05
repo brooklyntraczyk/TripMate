@@ -235,7 +235,7 @@ public class HomeActivity extends AppCompatActivity {
 
         //AI Chat Button
         TextView AIChatButton = new TextView(this);
-        AIChatButton.setText("Questions? Ask Joe, our AI Chat Bot!");
+        AIChatButton.setText("Questions? Ask Dug, our AI Chat Bot!");
         AIChatButton.setTextSize(16);
         AIChatButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         AIChatButton.setTextColor(Color.WHITE);
