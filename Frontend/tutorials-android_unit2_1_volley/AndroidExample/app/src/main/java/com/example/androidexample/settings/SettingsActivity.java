@@ -115,10 +115,10 @@ public class SettingsActivity extends AppCompatActivity {
         contentLayout.addView(createSectionTitle("Preferences"));
 
         Button updatePrefButton = createButton("UPDATE PREFERENCES");
-        Button allUserButton = createButton("ALL USER PREFS");
+//        Button allUserButton = createButton("ALL USER PREFS");
 
         addButton(contentLayout, updatePrefButton);
-        addButton(contentLayout, allUserButton);
+//        addButton(contentLayout, allUserButton);
 
         //account actions section
         contentLayout.addView(createSectionTitle("Account Actions"));
@@ -169,10 +169,10 @@ public class SettingsActivity extends AppCompatActivity {
         });
 
         //all user preferences
-        allUserButton.setOnClickListener(v -> {
-            Intent intent = new Intent(SettingsActivity.this, AllUserPrefs.class);
-            startActivity(intent);
-        });
+//        allUserButton.setOnClickListener(v -> {
+//            Intent intent = new Intent(SettingsActivity.this, AllUserPrefs.class);
+//            startActivity(intent);
+//        });
 
         //delete account
         deleteAccountButton.setOnClickListener(v -> {
