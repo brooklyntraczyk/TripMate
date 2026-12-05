@@ -75,6 +75,7 @@ public class WebSecurityConfig {
                         .requestMatchers("/announcements/**").permitAll()
                         .requestMatchers("/chat/**").permitAll()
                         .requestMatchers("/api/**").permitAll()
+                        .requestMatchers("/trip/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .headers(headers -> headers
