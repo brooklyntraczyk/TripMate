@@ -1325,11 +1325,17 @@ public class GroupDetailsActivity extends AppCompatActivity {
                             loadPollOptions(pollId, optionsList);
 
                             // Add another answer choice
-                            Button optionButton = createButton("ADD OPTION", green);
+                            TextView optionButton = new TextView(this);
+                            optionButton.setText("+ Add option");
+                            optionButton.setTextSize(14);
+                            optionButton.setTextColor(green);
+                            optionButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                            optionButton.setPadding(dp(4), dp(12), dp(4), dp(12));
                             optionButton.setOnClickListener(v ->
                                     showAddPollOptionDialog(pollId));
 
                             pollCard.addView(optionButton);
+
                         }
 
                         // Add poll card to screen
@@ -1403,9 +1409,11 @@ public class GroupDetailsActivity extends AppCompatActivity {
                 .addToRequestQueue(request);
     }
 
+
     private void loadPollOptions(long pollId, LinearLayout optionsList) {
 
-        String url = "http://coms-3090-044.class.las.iastate.edu:8080" + "/poll/" + pollId + "/options";
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080"
+                + "/poll/" + pollId + "/options";
 
         optionsList.removeAllViews();
 
@@ -1420,9 +1428,9 @@ public class GroupDetailsActivity extends AppCompatActivity {
                 null,
 
                 response -> {
-                    optionsList.removeAllViews();
-
                     JSONArray options = response.optJSONArray("data");
+
+                    optionsList.removeAllViews();
 
                     if (options == null || options.length() == 0) {
                         TextView emptyText = new TextView(this);
@@ -1432,52 +1440,60 @@ public class GroupDetailsActivity extends AppCompatActivity {
                         return;
                     }
 
+                    // Keep track of the user's selected option
+                    long[] selectedOptionId = {-1};
+                    int[] completedRequests = {0};
+
                     for (int i = 0; i < options.length(); i++) {
 
                         JSONObject option = options.optJSONObject(i);
 
-                        if (option == null) {
+                        long optionId = option != null
+                                ? option.optLong("id", -1) : -1;
+
+                        if (optionId == -1) {
+                            completedRequests[0]++;
+
+                            if (completedRequests[0] == options.length()) {
+                                displayPollOptions(options, optionsList,
+                                        selectedOptionId[0]);
+                            }
+
                             continue;
                         }
 
-                        long optionId = option.optLong("id", -1);
-                        String optionName = option.optString("text", "Unknown Option");
+                        checkOptionVotes(optionId, (hasVoted, voteCount) -> {
 
-                        Button voteButton = createButton(optionName, green);
+                            try {
+                                option.put("voteCount", voteCount);
+                            } catch (Exception e) {
+                                Log.e("POLL_VOTES", "Could not store vote count", e);
+                            }
 
-                        LinearLayout.LayoutParams params =
-                                new LinearLayout.LayoutParams(-1, -2);
-                        params.bottomMargin = dp(6);
+                            if (hasVoted) {
+                                selectedOptionId[0] = optionId;
+                            }
 
-                        if (optionId != -1) {
-                            voteButton.setOnClickListener(v -> {
-                                new AlertDialog.Builder(this)
-                                        .setTitle("Vote for this option?")
-                                        .setMessage(optionName)
-                                        .setPositiveButton("VOTE", (dialog, which) ->
-                                                voteOnPoll(optionId))
-                                        .setNegativeButton("CANCEL", null)
-                                        .show();
-                            });
-                        } else {
-                            voteButton.setEnabled(false);
-                        }
+                            completedRequests[0]++;
 
-                        optionsList.addView(voteButton, params);
+                            // Wait until all options have been checked
+                            if (completedRequests[0] == options.length()) {
+                                displayPollOptions(options, optionsList,
+                                        selectedOptionId[0]);
+                            }
+                        });
                     }
                 },
 
                 error -> {
-                    int code = error.networkResponse != null ? error.networkResponse.statusCode : -1;
-
-                    Log.e("POLL_OPTIONS", "Failed: HTTP " + code, error);
-
                     optionsList.removeAllViews();
 
                     TextView errorText = new TextView(this);
-                    errorText.setText("Could not load options: HTTP " + code);
+                    errorText.setText("Could not load poll options.");
                     errorText.setTextColor(Color.DKGRAY);
                     optionsList.addView(errorText);
+
+                    Log.e("POLL_OPTIONS", "Could not load options", error);
                 }
         ) {
             @Override
@@ -1486,6 +1502,120 @@ public class GroupDetailsActivity extends AppCompatActivity {
             }
         };
 
-        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);
+        request.setShouldCache(false);
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
     }
+
+
+    private void displayPollOptions(JSONArray options, LinearLayout optionsList, long selectedOptionId) {
+        optionsList.removeAllViews();
+        boolean hasVoted = selectedOptionId != -1;
+        for (int i = 0; i < options.length(); i++) {
+            JSONObject option = options.optJSONObject(i);
+            if (option == null) {
+                continue;
+            }
+            long optionId = option.optLong("id", -1);
+            String optionName = option.optString("optionText", "Unknown Option");
+            long voteCount = option.optLong("voteCount", 1);
+
+            String buttonText = optionName;
+
+            // Only show results if the current user voted
+            if (hasVoted) {
+                if (voteCount >= 0) {
+                    buttonText += " - " + voteCount + (voteCount == 1 ? " vote" : " votes");
+                }
+            }
+
+            boolean isSelected = hasVoted && optionId == selectedOptionId;
+
+            if (isSelected) {
+                buttonText = "✓ " + buttonText;
+            }
+
+
+            Button voteButton = createButton(buttonText, isSelected ? Color.rgb(185, 210, 190) : green);
+
+            if (isSelected) {
+                voteButton.setTextColor(green);
+            }
+
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+
+            params.bottomMargin = dp(6);
+
+            if (optionId != -1) {
+                voteButton.setOnClickListener(v -> voteOnPoll(optionId));
+            } else {
+                voteButton.setEnabled(false);
+            }
+
+            optionsList.addView(voteButton, params);
+        }
+
+        if (!hasVoted) {
+            TextView message = new TextView(this);
+            message.setText("Vote to reveal results.");
+            message.setTextSize(12);
+            message.setTextColor(Color.DKGRAY);
+            message.setGravity(Gravity.CENTER);
+            message.setPadding(0, dp(4), 0, dp(4));
+
+            optionsList.addView(message);
+        }
+    }
+
+    private void checkOptionVotes(long optionId, java.util.function.BiConsumer<Boolean, Integer> callback) {        long currentUserId = getSharedPreferences("TripMate", MODE_PRIVATE).getLong("userId", -1);
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080" + "/poll/options/" + optionId + "/votes";
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+
+
+                response -> {
+                    JSONArray votes = response.optJSONArray("data");
+
+                    boolean hasVoted = false;
+                    int voteCount = 0;
+
+                    if (votes != null) {
+
+                        voteCount = votes.length();
+
+                        for (int i = 0; i < votes.length(); i++) {
+
+                            JSONObject vote = votes.optJSONObject(i);
+
+                            if (vote != null && currentUserId != -1 &&
+                                    vote.optLong("voterId", -1) == currentUserId) {
+
+                                hasVoted = true;
+                            }
+                        }
+                    }
+
+                    callback.accept(hasVoted, voteCount);
+                },
+
+                error -> {
+                    Log.e("POLL_VOTES", "Could not retrieve votes", error);
+                    callback.accept(false, -1);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getGroupAuthHeaders();
+            }
+        };
+
+        request.setShouldCache(false);
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
 }
