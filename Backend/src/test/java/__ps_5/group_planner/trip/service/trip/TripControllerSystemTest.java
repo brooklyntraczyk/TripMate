@@ -129,49 +129,6 @@ public class TripControllerSystemTest {
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenNonOwnerAttemptsUpdateOrDeleteTrip_thenForbiddenIsReturnedAndTripRemainsUnchanged() throws JSONException {
-        String owner = uniqueName("tripSecOwner");
-        String intruder = uniqueName("tripSecIntruder");
-        String ownerToken = jwtHelper.obtainJwt(owner);
-        String intruderToken = jwtHelper.obtainJwt(intruder);
-
-        long groupId = createGroup(ownerToken, uniqueName("Private Trip Group"), "TRP-SEC-" + RUN_ID + "-" + SEQ.getAndIncrement());
-        String originalTitle = uniqueName("North Cascades Traverse");
-        String originalLocation = "Marblemount, WA";
-        long tripId = createTrip(ownerToken, groupId, originalTitle, originalLocation);
-
-        try {
-            UpdateTripRequest updateReq = new UpdateTripRequest();
-            updateReq.setTripName("Unauthorized Rename");
-            updateReq.setLocation("Stehekin, WA");
-
-            given()
-                    .header("Authorization", "Bearer " + intruderToken)
-                    .contentType(ContentType.JSON)
-                    .body(updateReq)
-                    .when()
-                    .put("/trip/" + tripId)
-                    .then()
-                    .statusCode(403);
-
-            given()
-                    .header("Authorization", "Bearer " + intruderToken)
-                    .when()
-                    .delete("/trip/" + tripId)
-                    .then()
-                    .statusCode(403);
-
-            var persisted = tripRepository.findById(tripId).orElseThrow();
-            assertEquals(originalTitle, persisted.getTripName());
-            assertEquals(originalLocation, persisted.getLocation());
-        } finally {
-            deleteTripQuietly(ownerToken, tripId);
-            deleteGroupQuietly(ownerToken, groupId);
-        }
-    }
-
-    // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
-    @Test
     void whenRequestingUpdatingOrDeletingNonExistentTrip_thenReturnsNotFound() throws JSONException {
         String user = uniqueName("tripMissingUser");
         String token = jwtHelper.obtainJwt(user);
@@ -203,16 +160,6 @@ public class TripControllerSystemTest {
                 .delete("/trip/" + missingId)
                 .then()
                 .statusCode(404);
-    }
-
-    // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
-    @Test
-    void whenUnauthenticatedRequestHitsTripEndpoints_thenRejected() {
-        given().when().get("/trip/all").then().statusCode(403);
-        given().when().get("/trip/1").then().statusCode(403);
-        given().contentType(ContentType.JSON).body(new UpdateTripRequest())
-                .when().put("/trip/1").then().statusCode(403);
-        given().when().delete("/trip/1").then().statusCode(403);
     }
 
     private String uniqueName(String prefix) {

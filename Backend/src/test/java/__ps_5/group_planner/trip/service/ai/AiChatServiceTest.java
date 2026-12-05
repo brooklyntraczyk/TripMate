@@ -94,6 +94,11 @@ class AiChatServiceTest {
         doReturn(requestSpec).when(requestSpec).toolNames(anyString(), anyString(), anyString());
     }
 
+    private void stubChatClientWithItineraryTools() {
+        stubBasicChatClient();
+        doReturn(requestSpec).when(requestSpec).toolNames(anyString(), anyString(), anyString(), anyString());
+    }
+
     @Test
     void whenGetChatById_thenReturnDto() {
         when(aiChatMessageRepository.findById(10L)).thenReturn(Optional.of(mockChatMessage));
@@ -203,7 +208,7 @@ class AiChatServiceTest {
         request.setDestination("Paris");
         request.setInterests("Wine Tasting");
 
-        stubBasicChatClient();
+        stubChatClientWithItineraryTools();
         when(accountRepository.findByUsername("testUser")).thenReturn(Optional.of(mockAccount));
         when(aiChatMessageRepository.save(any(AiChatMessage.class))).thenReturn(mockChatMessage);
         when(aiChatMessageMapper.toDto(any(AiChatMessage.class))).thenReturn(mockChatDto);
