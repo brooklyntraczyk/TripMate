@@ -1310,6 +1310,7 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
                         TextView menuButton = new TextView(this);
                         menuButton.setText("⋮");
+                        menuButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
                         menuButton.setTextSize(26);
                         menuButton.setTextColor(green);
                         menuButton.setPadding(dp(10), 0, dp(4), 0);
@@ -1619,7 +1620,8 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
             TextView optionMenuButton = new TextView(this);
             optionMenuButton.setText("⋮");
-            optionMenuButton.setTextSize(22);
+            optionMenuButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+            optionMenuButton.setTextSize(18);
             optionMenuButton.setTextColor(green);
             optionMenuButton.setPadding(dp(8), dp(8), dp(4), dp(8));
 
