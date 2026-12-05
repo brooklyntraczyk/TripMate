@@ -6,6 +6,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -15,6 +16,7 @@ import android.widget.Toast;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import android.widget.CheckBox;
+import android.widget.PopupMenu;
 import com.android.volley.VolleyError;
 import java.nio.charset.StandardCharsets;
 
@@ -1300,11 +1302,24 @@ public class GroupDetailsActivity extends AppCompatActivity {
                         questionText.setTextSize(18);
                         questionText.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
                         questionText.setTextColor(green);
-                        pollCard.addView(questionText);
+
+                        LinearLayout pollHeader = new LinearLayout(this);
+                        pollHeader.setOrientation(LinearLayout.HORIZONTAL);
+                        pollHeader.setGravity(Gravity.CENTER_VERTICAL);
+                        pollHeader.addView(questionText, new LinearLayout.LayoutParams(0, -2, 1));
+
+                        TextView menuButton = new TextView(this);
+                        menuButton.setText("⋮");
+                        menuButton.setTextSize(26);
+                        menuButton.setTextColor(green);
+                        menuButton.setPadding(dp(10), 0, dp(4), 0);
+
+                        menuButton.setOnClickListener(v -> showPollMenu(v, pollId, poll.optString("question", ""), poll.optString("description", "")));
+                        pollHeader.addView(menuButton);
+                        pollCard.addView(pollHeader);
 
                         // Poll description
-                        if (!description.isEmpty()
-                                && !description.equalsIgnoreCase("null")) {
+                        if (!description.isEmpty() && !description.equalsIgnoreCase("null")) {
 
                             TextView descriptionText = new TextView(this);
                             descriptionText.setText(description);
@@ -1409,11 +1424,38 @@ public class GroupDetailsActivity extends AppCompatActivity {
                 .addToRequestQueue(request);
     }
 
+    private void removeVote(long pollId) {
+
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080" + "/poll/" + pollId + "/vote";
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.DELETE,
+                url,
+                null,
+
+                response -> {
+                    statusMessage("Vote removed!");
+                    loadGroupPolls();
+                },
+
+                error -> {
+                    statusMessage("Could not remove vote.");
+                    Log.e("POLL_VOTES", "Could not remove vote", error);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getGroupAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
 
     private void loadPollOptions(long pollId, LinearLayout optionsList) {
-
-        String url = "http://coms-3090-044.class.las.iastate.edu:8080"
-                + "/poll/" + pollId + "/options";
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080" + "/poll/" + pollId + "/options";
 
         optionsList.removeAllViews();
 
@@ -1448,16 +1490,13 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
                         JSONObject option = options.optJSONObject(i);
 
-                        long optionId = option != null
-                                ? option.optLong("id", -1) : -1;
+                        long optionId = option != null ? option.optLong("id", -1) : -1;
 
                         if (optionId == -1) {
                             completedRequests[0]++;
 
                             if (completedRequests[0] == options.length()) {
-                                displayPollOptions(options, optionsList,
-                                        selectedOptionId[0]);
-                            }
+                                displayPollOptions(options, optionsList, selectedOptionId[0], pollId);                            }
 
                             continue;
                         }
@@ -1478,8 +1517,7 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
                             // Wait until all options have been checked
                             if (completedRequests[0] == options.length()) {
-                                displayPollOptions(options, optionsList,
-                                        selectedOptionId[0]);
+                                displayPollOptions(options, optionsList, selectedOptionId[0], pollId);
                             }
                         });
                     }
@@ -1509,9 +1547,25 @@ public class GroupDetailsActivity extends AppCompatActivity {
     }
 
 
-    private void displayPollOptions(JSONArray options, LinearLayout optionsList, long selectedOptionId) {
+    private void displayPollOptions(JSONArray options, LinearLayout optionsList, long selectedOptionId, long pollId) {
         optionsList.removeAllViews();
         boolean hasVoted = selectedOptionId != -1;
+        long totalVotes = 0;
+        for (int i = 0; i < options.length(); i++) {
+            JSONObject option = options.optJSONObject(i);
+
+            if (option != null) {
+                long count = option.optLong("voteCount", -1);
+
+                if (count < 0) {
+                    totalVotes = -1;
+                    break;
+                }
+
+                totalVotes += count;
+            }
+        }
+
         for (int i = 0; i < options.length(); i++) {
             JSONObject option = options.optJSONObject(i);
             if (option == null) {
@@ -1524,11 +1578,15 @@ public class GroupDetailsActivity extends AppCompatActivity {
             String buttonText = optionName;
 
             // Only show results if the current user voted
-            if (hasVoted) {
-                if (voteCount >= 0) {
-                    buttonText += " - " + voteCount + (voteCount == 1 ? " vote" : " votes");
+            if (hasVoted && voteCount >= 0) {
+                buttonText += " - " + voteCount + (voteCount == 1 ? " vote" : " votes");
+
+                if (totalVotes > 0) {
+                    int percentage = (int) Math.round(voteCount * 100.0 / totalVotes);
+                    buttonText += " (" + percentage + "%)";
                 }
             }
+
 
             boolean isSelected = hasVoted && optionId == selectedOptionId;
 
@@ -1566,6 +1624,18 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
             optionsList.addView(message);
         }
+
+        else {
+            TextView removeVoteButton = new TextView(this);
+            removeVoteButton.setText("Remove vote");
+            removeVoteButton.setTextSize(13);
+            removeVoteButton.setTextColor(green);
+            removeVoteButton.setGravity(Gravity.END);
+            removeVoteButton.setPadding(0, dp(6), 0, dp(6));
+            removeVoteButton.setOnClickListener(v -> removeVote(pollId));
+            optionsList.addView(removeVoteButton);
+        }
+
     }
 
     private void checkOptionVotes(long optionId, java.util.function.BiConsumer<Boolean, Integer> callback) {        long currentUserId = getSharedPreferences("TripMate", MODE_PRIVATE).getLong("userId", -1);
@@ -1613,6 +1683,151 @@ public class GroupDetailsActivity extends AppCompatActivity {
         };
 
         request.setShouldCache(false);
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+
+    private void showPollMenu(View anchor, long pollId, String question, String description) {
+
+        PopupMenu menu = new PopupMenu(this, anchor);
+
+        menu.getMenu().add("Edit poll");
+        menu.getMenu().add("Delete poll");
+
+        menu.setOnMenuItemClickListener(item -> {
+
+            if (item.getTitle().equals("Edit poll")) {
+                showEditPollDialog(pollId, question, description);
+                return true;
+            }
+
+            if (item.getTitle().equals("Delete poll")) {
+                new AlertDialog.Builder(this)
+                        .setTitle("Delete poll?")
+                        .setMessage("This will permanently delete the poll, its options, and all votes.")
+                        .setPositiveButton("Delete", (dialog, which) ->
+                                deletePoll(pollId))
+                        .setNegativeButton("Cancel", null)
+                        .show();
+
+                return true;
+            }
+
+
+            return false;
+        });
+
+        menu.show();
+    }
+
+
+    private void deletePoll(long pollId) {
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080" + "/poll/" + pollId;
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.DELETE,
+                url,
+                null,
+
+                response -> {
+                    statusMessage("Poll deleted!");
+                    loadGroupPolls();
+                },
+
+                error -> {
+                    statusMessage("Could not delete poll.");
+                    Log.e("POLL_DELETE", "Could not delete poll", error);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getGroupAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+    private void showEditPollDialog(long pollId, String question, String description) {
+
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(dp(20), dp(10), dp(20), dp(10));
+
+        EditText questionInput = new EditText(this);
+        questionInput.setHint("Poll question");
+        questionInput.setText(question);
+
+        EditText descriptionInput = new EditText(this);
+        descriptionInput.setHint("Description (optional)");
+        descriptionInput.setText(description);
+
+        layout.addView(questionInput);
+        layout.addView(descriptionInput);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Edit poll")
+                .setView(layout)
+                .setPositiveButton("Save", null)
+                .setNegativeButton("Cancel", null)
+                .create();
+
+        dialog.show();
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+
+                    String newQuestion = questionInput.getText()
+                            .toString().trim();
+
+                    String newDescription = descriptionInput.getText()
+                            .toString().trim();
+
+                    if (newQuestion.isEmpty()) {
+                        questionInput.setError("Question is required");
+                        return;
+                    }
+
+                    updatePoll(pollId, newQuestion, newDescription, dialog);
+                });
+    }
+
+
+    private void updatePoll(long pollId, String question, String description, AlertDialog dialog) {
+        String url = "http://coms-3090-044.class.las.iastate.edu:8080" + "/poll/" + pollId;
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("question", question);
+            body.put("description", description);
+        } catch (Exception e) {
+            statusMessage("Could not create request.");
+            return;
+        }
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.PUT,
+                url,
+                body,
+
+                response -> {
+                    dialog.dismiss();
+                    statusMessage("Poll updated!");
+                    loadGroupPolls();
+                },
+
+                error -> {
+                    statusMessage("Could not update poll.");
+                    Log.e("POLL_UPDATE", "Could not update poll", error);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getGroupAuthHeaders();
+            }
+        };
 
         VolleySingleton.getInstance(getApplicationContext())
                 .addToRequestQueue(request);
