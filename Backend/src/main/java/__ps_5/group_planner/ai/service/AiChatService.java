@@ -10,6 +10,7 @@ import __ps_5.group_planner.ai.request.CompromiseRequest;
 import __ps_5.group_planner.ai.request.CreateAiChatMessageRequest;
 import __ps_5.group_planner.ai.request.ItineraryRequest;
 import __ps_5.group_planner.ai.request.UpdateAiChatMessageRequest;
+import __ps_5.group_planner.trip.repository.TripRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
@@ -27,6 +28,7 @@ public class AiChatService {
     private final AccountRepository accountRepository;
     private final ChatClient.Builder chatClientBuilder;
     private final AiChatMessageMapper aiChatMessageMapper;
+    private final TripRepository tripRepository;
 
     private static final String SYSTEM_PROMPT = """
     You are the AI Travel Assistant built into the Group Planner application called Tripmate.
@@ -151,16 +153,53 @@ public class AiChatService {
     }
 
     @Transactional
-    public AiChatMessageDto generateItineraryAndSave(ItineraryRequest request, String username) {
-        String prompt = String.format(
-                "Create a %d-day itinerary for a group trip to %s. Focus on these interests: %s. " +
-                        "Format it clearly with Day 1, Day 2, etc., keeping descriptions concise.",
-                request.getDays(), request.getDestination(), request.getInterests()
-        );
-        String aiResponse = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build()
-                .prompt().user(prompt).call().content();
+    public AiChatMessageDto generateItineraryAndSave(ItineraryRequest request, String username) throws EntityNotFoundException {
+        Account account = accountRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException("Account with username " + username + " was not found"));
 
-        return saveSpecializedChat(String.format("Generate %d-day itinerary for %s focusing on %s", request.getDays(), request.getDestination(), request.getInterests()), aiResponse, username);
+        String prompt;
+        if (request.getTripId() != null) {
+            tripRepository.findById(request.getTripId())
+                    .orElseThrow(() -> new EntityNotFoundException("Trip with id " + request.getTripId() + " was not found"));
+
+            prompt = String.format(
+                    "User (%s) is requesting a %d-day itinerary for tripId %d in %s. " +
+                            "Focus on these interests: %s. " +
+                            "Format it clearly with Day 1, Day 2, etc., keeping descriptions concise, " +
+                            "and use the addItineraryItem tool to add each activity to tripId %d using username %s.",
+                    username,
+                    request.getDays(),
+                    request.getTripId(),
+                    request.getDestination(),
+                    request.getInterests(),
+                    request.getTripId(),
+                    username
+            );
+        } else {
+            prompt = String.format(
+                    "User (%s) is requesting a %d-day itinerary for a group trip to %s. " +
+                            "Focus on these interests: %s. " +
+                            "Format it clearly with Day 1, Day 2, etc., keeping descriptions concise.",
+                    username,
+                    request.getDays(),
+                    request.getDestination(),
+                    request.getInterests()
+            );
+        }
+
+        String aiResponse = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build()
+                .prompt()
+                .user(prompt)
+                .toolNames("getAllTrips", "getAllMapPins", "getAllGroups", "addItineraryItem")
+                .call()
+                .content();
+
+        return saveSpecializedChat(
+                String.format("Generate %d-day itinerary for %s focusing on %s",
+                        request.getDays(), request.getDestination(), request.getInterests()),
+                aiResponse,
+                username
+        );
     }
 
     @Transactional

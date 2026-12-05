@@ -7,4 +7,5 @@ public class ItineraryRequest {
     private int days;
     private String destination;
     private String interests;
+    private Long tripId;
 }
