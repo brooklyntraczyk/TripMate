@@ -25,6 +25,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
+
 public class AIChat extends AppCompatActivity {
 
     private Button back;
@@ -33,6 +35,8 @@ public class AIChat extends AppCompatActivity {
     private ScrollView scrollView;
     private EditText input;
     private String token;
+    private Button delete;
+    private String chatId;
     private String baseURL = "http://coms-3090-044.class.las.iastate.edu:8080";
 
     @Override
@@ -44,12 +48,17 @@ public class AIChat extends AppCompatActivity {
         token = getSharedPreferences("TripMate", MODE_PRIVATE)
                 .getString("jwt", "");
 
+        // Load saved AI chat ID
+        chatId = getSharedPreferences("TripMate", MODE_PRIVATE)
+                .getString("aiChatId", null);
+
         //initialize UI
         back = findViewById(R.id.ai_back);
         send = findViewById(R.id.ai_send);
         messages = findViewById(R.id.ai_messages);
         input = findViewById(R.id.ai_input);
         scrollView = findViewById(R.id.ai_scroll);
+        delete = findViewById(R.id.ai_clear);
 
 
         //back button
@@ -70,10 +79,73 @@ public class AIChat extends AppCompatActivity {
             sendToAI(message);
         });
 
+        //clear chat button
+        delete.setOnClickListener(v -> {
+            clearAIChats();
+        });
+
         //load chats
         loadChats();
     }
 
+    //clear chat
+    private void clearAIChats() {
+
+        if (chatId == null || chatId.isEmpty()) {
+            Toast.makeText(this,
+                    "No AI chat found",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String URL = baseURL + "/api/ai/chat/" + chatId;
+
+        StringRequest deleteRequest = new StringRequest(
+                Request.Method.DELETE,
+                URL,
+
+                response -> {
+
+                    Toast.makeText(this,
+                            "Chat Cleared",
+                            Toast.LENGTH_SHORT).show();
+
+                    // Clear saved chat ID
+                    chatId = null;
+
+                    getSharedPreferences("TripMate", MODE_PRIVATE)
+                            .edit()
+                            .remove("aiChatId")
+                            .apply();
+
+                    // Clear displayed messages
+                    messages.removeAllViews();
+                },
+
+                error -> {
+                    Log.e("AI_CHAT", "DELETE error: " + error.toString());
+
+                    if (error.networkResponse != null) {
+                        Log.e("AI_CHAT", "DELETE status: " +
+                                error.networkResponse.statusCode);
+                    }
+
+                    Toast.makeText(this,
+                            "Delete Failed",
+                            Toast.LENGTH_SHORT).show();
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new java.util.HashMap<>();
+                headers.put("Authorization", "Bearer " + token);
+                return headers;
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(deleteRequest);
+    }
     private void sendToAI(String message) {
         String url = baseURL + "/api/ai/chat";
 
@@ -85,14 +157,25 @@ public class AIChat extends AppCompatActivity {
                     try {
                         JSONObject result = new JSONObject(response);
 
-                        // Handle either direct response or data wrapper
+                        // Handle data wrapper
                         if (result.has("data") &&
                                 result.opt("data") instanceof JSONObject) {
                             result = result.getJSONObject("data");
                         }
 
-                        String aiResponse =
-                                result.optString("aiMessage", "");
+                        // Save chat ID returned by backend
+                        if (result.has("id")) {
+                            chatId = result.optString("id");
+
+                            getSharedPreferences("TripMate", MODE_PRIVATE)
+                                    .edit()
+                                    .putString("aiChatId", chatId)
+                                    .apply();
+
+                            Log.d("AI_CHAT", "Saved chat ID: " + chatId);
+                        }
+
+                        String aiResponse = result.optString("aiMessage", "");
 
                         if (aiResponse.isEmpty()) {
                             Log.e("AI_CHAT", "Missing aiMessage: " + response);
@@ -102,7 +185,7 @@ public class AIChat extends AppCompatActivity {
                             return;
                         }
 
-                        // Display AI response on left
+                        // Display AI response
                         addMessage(aiResponse, false);
 
                     } catch (Exception e) {
@@ -117,7 +200,6 @@ public class AIChat extends AppCompatActivity {
                     Log.e("AI_CHAT", "POST error: " + error.toString());
 
                     if (error.networkResponse != null) {
-
                         Log.e("AI_CHAT", "Status: " +
                                 error.networkResponse.statusCode);
 
@@ -127,9 +209,6 @@ public class AIChat extends AppCompatActivity {
                                     StandardCharsets.UTF_8
                             );
 
-                            Log.d("AI_CHAT", "Sending authenticated request");
-                            Log.d("AI_CHAT", "Token available: " +
-                                    (token != null && !token.isEmpty()));
                             Log.e("AI_CHAT", "Server response: " + errorBody);
                         }
                     }
@@ -159,12 +238,9 @@ public class AIChat extends AppCompatActivity {
             }
 
             @Override
-            public java.util.Map<String, String> getHeaders() {
-                java.util.Map<String, String> headers =
-                        new java.util.HashMap<>();
-
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new java.util.HashMap<>();
                 headers.put("Authorization", "Bearer " + token);
-
                 return headers;
             }
         };
@@ -172,7 +248,6 @@ public class AIChat extends AppCompatActivity {
         VolleySingleton.getInstance(this)
                 .addToRequestQueue(request);
     }
-
 
     //add message to chat layout
 

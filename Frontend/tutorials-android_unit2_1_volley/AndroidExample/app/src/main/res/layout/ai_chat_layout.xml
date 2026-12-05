@@ -9,24 +9,30 @@
 
     <Button
         android:id="@+id/ai_back"
-        android:layout_width="106dp"
-        android:layout_height="54dp"
+        android:layout_width="135dp"
+        android:layout_height="51dp"
         android:layout_marginStart="20dp"
-        android:layout_marginTop="17dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="20dp"
         android:text="← Back"
+        android:textIsSelectable="false"
+        android:textSize="20sp"
+        app:layout_constraintEnd_toStartOf="@+id/ai_clear"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <ScrollView
         android:id="@+id/ai_scroll"
-        android:layout_width="360dp"
-        android:layout_height="549dp"
+        android:layout_width="381dp"
+        android:layout_height="418dp"
         android:layout_marginStart="26dp"
-        android:layout_marginTop="100dp"
+        android:layout_marginTop="115dp"
         android:layout_marginEnd="26dp"
+        android:layout_marginBottom="80dp"
+        app:layout_constraintBottom_toTopOf="@+id/linearLayout3"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toBottomOf="@+id/ai_back">
 
         <LinearLayout
             android:id="@+id/ai_messages"
@@ -36,6 +42,7 @@
     </ScrollView>
 
     <LinearLayout
+        android:id="@+id/linearLayout3"
         android:layout_width="374dp"
         android:layout_height="73dp"
         android:layout_marginStart="20dp"
@@ -65,5 +72,18 @@
             android:layout_weight="1"
             android:text="Send" />
     </LinearLayout>
+
+    <Button
+        android:id="@+id/ai_clear"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="17dp"
+        android:layout_marginEnd="45dp"
+        android:text="Clear Chat"
+        android:textSize="20sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/ai_back"
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
