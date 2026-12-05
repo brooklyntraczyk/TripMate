@@ -208,8 +208,9 @@ public class ChatMainActivity extends AppCompatActivity {
         Volley.newRequestQueue(this).add(request);
     }
 
+
     /**
-     * gets all of user's historic conversations
+     * Gets all of the user's historic direct conversations.
      */
     private void getConversations() {
         JsonObjectRequest request = new JsonObjectRequest(
@@ -220,26 +221,10 @@ public class ChatMainActivity extends AppCompatActivity {
                     try {
                         Log.d("Chats", response.toString());
 
-                        JSONArray chats = response.optJSONArray("chats");
+                        JSONArray chats = response.optJSONArray("data");
 
                         if (chats == null) {
-                            chats = response.optJSONArray("conversations");
-                        }
-
-                        if (chats == null) {
-                            JSONObject data =
-                                    response.optJSONObject("data");
-
-                            if (data != null) {
-                                chats = data.optJSONArray("chats");
-                            } else {
-                                chats = response.optJSONArray("data");
-                            }
-                        }
-
-                        if (chats == null) {
-                            Log.e("Chats",
-                                    "Could not find chat array in response");
+                            Log.e("Chats", "Could not find chat array");
                             return;
                         }
 
@@ -248,29 +233,55 @@ public class ChatMainActivity extends AppCompatActivity {
                         for (int i = 0; i < chats.length(); i++) {
                             JSONObject chat = chats.getJSONObject(i);
 
-                            int chatId = chat.optInt(
-                                    "id", chat.optInt("chatId", -1));
+                            // Only display direct messages
+                            String type = chat.optString("type", "");
 
-                            String username =
-                                    chat.optString("otherUsername", "");
-
-                            int otherUserId =
-                                    chat.optInt("otherUserId", -1);
-
-                            String lastMessage =
-                                    chat.optString("lastMessage", "");
-
-                            if (chatId == -1 || username.isEmpty()) {
-                                // The response may use a different schema.
-                                Log.w("Chats",
-                                        "Skipping chat with missing fields: "
-                                                + chat);
+                            if (!type.equals("DIRECT")) {
                                 continue;
                             }
 
-                            addPastChat(
-                                    username, lastMessage,
-                                    chatId, otherUserId);
+                            int chatId = chat.optInt("id", -1);
+
+                            // Get the participants
+                            JSONArray participants =
+                                    chat.optJSONArray("participants");
+
+                            if (participants == null) {
+                                continue;
+                            }
+
+                            String username = "";
+
+                            // Find the other participant
+                            for (int j = 0; j < participants.length(); j++) {
+                                String participant =
+                                        participants.optString(j);
+
+                                if (!participant.equalsIgnoreCase(myUsername)) {
+                                    username = participant;
+                                    break;
+                                }
+                            }
+
+                            if (chatId == -1 || username.isEmpty()) {
+                                Log.w("Chats", "Skipping invalid chat: " + chat);
+                                continue;
+                            }
+
+                            // Add clickable conversation card
+                            addPastChat(username, "Tap to open conversation",
+                                    chatId, -1);
+                        }
+
+                        if (user_list.getChildCount() == 0) {
+                            TextView emptyMessage = new TextView(this);
+                            emptyMessage.setText("No previous conversations yet.");
+                            emptyMessage.setTextSize(16);
+                            emptyMessage.setTextColor(Color.WHITE);
+                            emptyMessage.setGravity(Gravity.CENTER);
+                            emptyMessage.setPadding(dp(15), dp(20), dp(15), dp(20));
+
+                            user_list.addView(emptyMessage);
                         }
 
                     } catch (JSONException e) {
@@ -285,8 +296,10 @@ public class ChatMainActivity extends AppCompatActivity {
             }
         };
 
-        Volley.newRequestQueue(this).add(request);
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
     }
+
 
     /**
      * starts a chat with an already existing conversation
