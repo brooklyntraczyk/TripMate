@@ -1,5 +1,6 @@
 package com.example.androidexample.settings;
 
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -15,8 +16,6 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.volley.Request;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 import com.example.androidexample.R;
 import com.example.androidexample.VolleySingleton;
@@ -24,6 +23,9 @@ import com.example.androidexample.VolleySingleton;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
 
 
 public class AllUserPrefs extends AppCompatActivity {
@@ -44,12 +46,19 @@ public class AllUserPrefs extends AppCompatActivity {
     private final int CREAM = Color.rgb(255, 247, 235);
     private final int RED = Color.rgb(170, 65, 65);
 
+    private String token;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.all_user_prefs);
 
-        back = findViewById(R.id.user_pref_back);
+        // JWT stuff
+        SharedPreferences prefs = getSharedPreferences("TripMate", MODE_PRIVATE);
+
+        token = prefs.getString("jwt", null);
+
+        back = findViewById(R.id.pref_back);
         search = findViewById(R.id.pref_search);
         pref_list = findViewById(R.id.pref_list);
         title = findViewById(R.id.user_pref_title);
@@ -103,10 +112,24 @@ public class AllUserPrefs extends AppCompatActivity {
                     error.printStackTrace();
                     showMessage("Could not load user preferences.");
                 }
-        );
+        ){
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
 
         VolleySingleton.getInstance(getApplicationContext())
                 .addToRequestQueue(getRequest);
+    }
+
+    private Map<String, String> getAuthHeaders() {
+
+        Map<String, String> headers = new HashMap<>();
+
+        headers.put("Authorization", "Bearer " + token);
+
+        return headers;
     }
 
     // Display all users
@@ -114,7 +137,6 @@ public class AllUserPrefs extends AppCompatActivity {
 
         pref_list.removeAllViews();
 
-        title.setText("All User Preferences");
 
         if (allPreferences.length() == 0) {
             showMessage("No user preferences found.");
