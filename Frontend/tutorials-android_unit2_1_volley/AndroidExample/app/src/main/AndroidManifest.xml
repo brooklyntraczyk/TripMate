@@ -87,6 +87,9 @@
             android:name=".ChatActivity"
             android:exported="false" />
         <activity
+            android:name=".AIChat"
+            android:exported="false" />
+        <activity
             android:name=".guide.MapActivity"
             android:exported="false" />
         <activity

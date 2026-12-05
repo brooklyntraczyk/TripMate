@@ -233,6 +233,24 @@ public class HomeActivity extends AppCompatActivity {
 
         mainLayout.addView(scrollView, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
 
+        //AI Chat Button
+        TextView AIChatButton = new TextView(this);
+        AIChatButton.setText("Questions? Ask Joe, our AI Chat Bot!");
+        AIChatButton.setTextSize(16);
+        AIChatButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        AIChatButton.setTextColor(Color.WHITE);
+        AIChatButton.setGravity(Gravity.CENTER);
+        AIChatButton.setPadding(dp(18), dp(16), dp(18), dp(16));
+        AIChatButton.setBackground(roundedBackground(green, 18));
+
+        LinearLayout.LayoutParams AIParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        AIParams.setMargins(0, dp(20), 0, dp(15));
+
+        contentLayout.addView(AIChatButton, AIParams);
+
         //bottom navigation bar
         LinearLayout bottomBar = new LinearLayout(this);
         bottomBar.setOrientation(LinearLayout.HORIZONTAL);
@@ -298,6 +316,12 @@ public class HomeActivity extends AppCompatActivity {
         //settings
         settings.setOnClickListener(v -> {
             checkUserRole(token);
+        });
+
+        // Open chatbot when clicked
+        AIChatButton.setOnClickListener(v -> {
+            Intent intent = new Intent(HomeActivity.this, AIChat.class);
+            startActivity(intent);
         });
     }
     //
