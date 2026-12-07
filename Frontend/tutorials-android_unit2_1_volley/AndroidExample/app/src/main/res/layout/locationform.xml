@@ -63,17 +63,6 @@
                 android:layout_height="match_parent">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/pic_loc"
-                    android:layout_width="match_parent"
-                    android:layout_height="107dp"
-                    android:hint="Enter byte[] Location Image" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
-
-                <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/guide_list"
                     android:layout_width="match_parent"
                     android:layout_height="100dp"
