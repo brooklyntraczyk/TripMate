@@ -885,8 +885,6 @@ public class GroupDetailsActivity extends AppCompatActivity {
                             expenseSettings.setOnClickListener(v -> {
                                 Intent intent = new Intent(GroupDetailsActivity.this, ExpenseManagerSettings.class);
 
-                                intent.putExtra("tripId", tripId);
-                                intent.putExtra("tripName", tripName);
                                 intent.putExtra("groupId", groupId);
 
                                 startActivity(intent);
