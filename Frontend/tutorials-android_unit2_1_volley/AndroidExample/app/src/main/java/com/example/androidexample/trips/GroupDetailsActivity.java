@@ -819,6 +819,7 @@ public class GroupDetailsActivity extends AppCompatActivity {
                             Button itineraryButton = createButton("VIEW ITINERARY", green);
                             Button expenseButton = createButton("EXPENSE MANAGER", green);
 
+
                             itineraryButton.setOnClickListener(v -> {
                                 Intent intent = new Intent(GroupDetailsActivity.this, TripItineraryActivity.class);
 
@@ -839,6 +840,7 @@ public class GroupDetailsActivity extends AppCompatActivity {
                                 startActivity(intent);
                             });
 
+
                             tripCard.addView(itineraryButton);
                             tripCard.addView(expenseButton);
                         }
@@ -846,6 +848,7 @@ public class GroupDetailsActivity extends AppCompatActivity {
                         // Only group owners can edit trips
                         if (isOwner && tripId != -1) {
 
+                            Button expenseSettings = createButton("EXPENSE SETTINGS", green);
                             Button editTripButton = createButton("EDIT TRIP", green);
 
                             editTripButton.setOnClickListener(v -> {
@@ -879,6 +882,17 @@ public class GroupDetailsActivity extends AppCompatActivity {
                                 startActivity(intent);
                             });
 
+                            expenseSettings.setOnClickListener(v -> {
+                                Intent intent = new Intent(GroupDetailsActivity.this, ExpenseManagerSettings.class);
+
+                                intent.putExtra("tripId", tripId);
+                                intent.putExtra("tripName", tripName);
+                                intent.putExtra("groupId", groupId);
+
+                                startActivity(intent);
+                            });
+
+                            tripCard.addView(expenseSettings);
                             tripCard.addView(editTripButton);
                         }
 

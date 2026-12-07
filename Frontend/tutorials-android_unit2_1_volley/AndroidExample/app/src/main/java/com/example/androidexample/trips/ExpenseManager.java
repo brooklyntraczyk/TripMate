@@ -98,30 +98,13 @@ public class ExpenseManager extends AppCompatActivity {
         send_request.setOnClickListener(view -> createExpense());
 
         add.setOnClickListener(view -> {
-            if (!hasBudget()) {
-                Toast.makeText(this,
-                        "Budget must be added first!",
-                        Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            Toast.makeText(this,
-                    "A spending endpoint is needed to update total spent.",
-                    Toast.LENGTH_SHORT).show();
+            updateTotalSpent(true);
         });
 
         subtract.setOnClickListener(view -> {
-            if (!hasBudget()) {
-                Toast.makeText(this,
-                        "Budget must be added first!",
-                        Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            Toast.makeText(this,
-                    "A spending endpoint is needed to update total spent.",
-                    Toast.LENGTH_SHORT).show();
+            updateTotalSpent(false);
         });
+
 
         if (token == null) {
             Toast.makeText(this,
@@ -156,6 +139,102 @@ public class ExpenseManager extends AppCompatActivity {
         headers.put("Authorization", "Bearer " + token);
         headers.put("Content-Type", "application/json");
         return headers;
+    }
+
+    private void updateTotalSpent(boolean isAdding) {
+
+        if (!hasBudget()) {
+            Toast.makeText(this,
+                    "Budget must be added first!",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String input = total_input.getText().toString().trim();
+
+        if (input.isEmpty()) {
+            Toast.makeText(this,
+                    "Enter an amount.",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        double amount;
+
+        try {
+            amount = Double.parseDouble(input);
+        } catch (NumberFormatException e) {
+            Toast.makeText(this,
+                    "Enter a valid amount.",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (amount <= 0) {
+            Toast.makeText(this,
+                    "Amount must be greater than zero.",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        double newTotal = totalSpent;
+
+        if (isAdding) {
+            newTotal += amount;
+        } else {
+            newTotal -= amount;
+        }
+
+        // Never allow total spent below zero
+        if (newTotal < 0) {
+            newTotal = 0;
+        }
+
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("totalSpent",
+                    String.format(java.util.Locale.US,
+                            "%.2f", newTotal));
+        } catch (JSONException e) {
+            return;
+        }
+
+        String url = baseURL + "group/" + groupId
+                + "/expenses/summary";
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.PUT,
+                url,
+                body,
+
+                response -> {
+                    Toast.makeText(this,
+                            isAdding ? "Spending added!" : "Spending subtracted!",
+                            Toast.LENGTH_SHORT).show();
+
+                    total_input.setText("");
+
+                    // Retrieve the actual saved summary
+                    getSummary();
+                },
+
+                error -> {
+                    Log.e("EXPENSE", "Update total failed", error);
+
+                    Toast.makeText(this,
+                            "Could not update total spent.",
+                            Toast.LENGTH_SHORT).show();
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders()
+                    throws AuthFailureError {
+                return ExpenseManager.this.getHeaders();
+            }
+        };
+
+        Volley.newRequestQueue(this).add(request);
     }
 
     // GET: Retrieve the currently logged-in user's account
