@@ -77,7 +77,8 @@ public class GuideLocationActivity extends AppCompatActivity {
 
         // Back button
         back.setOnClickListener(v -> {
-            finish();
+            Intent intent = new Intent(this, GuideSettings.class);
+            startActivity(intent);
         });
 
         // Delete location button

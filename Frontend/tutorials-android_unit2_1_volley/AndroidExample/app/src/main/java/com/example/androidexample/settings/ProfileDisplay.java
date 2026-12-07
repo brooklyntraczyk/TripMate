@@ -1,6 +1,7 @@
 package com.example.androidexample.settings;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -32,6 +33,9 @@ import android.widget.Toast;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class ProfileDisplay extends AppCompatActivity {
 
     private Button back_button;
@@ -60,6 +64,7 @@ public class ProfileDisplay extends AppCompatActivity {
 
     private TextView display_budget;
     private TextView display_group;
+    private String token;
 
     private TextView display_username;
 
@@ -68,16 +73,21 @@ public class ProfileDisplay extends AppCompatActivity {
     private ImageView profile_photo;
 
 
-    private String userURL = "http://coms-3090-044.class.las.iastate.edu:8080/account/";
+    private String userURL = "http://coms-3090-044.class.las.iastate.edu:8080/account";
 
     //private String prefsURL = " http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + MainActivity.global_username;
-    private String prefsURL; //jwt
+    private String prefsURL = "http://coms-3090-044.class.las.iastate.edu:8080/preferences/";
+    private String username;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        String username = getSharedPreferences("TripMate", MODE_PRIVATE).getString("username", ""); //jwt
-        prefsURL = "http://coms-3090-044.class.las.iastate.edu:8080/preferences/" + username; //jwt
+        // JWT stuff
+        SharedPreferences prefs =
+                getSharedPreferences("TripMate", MODE_PRIVATE);
+
+        token = prefs.getString("jwt", null);
 
         setContentView(R.layout.display_profile);
 
@@ -118,7 +128,6 @@ public class ProfileDisplay extends AppCompatActivity {
         my_trips_button.setBackgroundTintList(greenTint);
 
         makeUserGetReq();
-        makeGetReq();
 
         //go back to the settings page
         back_button.setOnClickListener(v -> {
@@ -159,12 +168,12 @@ public class ProfileDisplay extends AppCompatActivity {
     }
 
     private void makeUserGetReq() {
-        String username = getSharedPreferences("TripMate", MODE_PRIVATE).getString("username", ""); //jwt
-        String req_URL = userURL + username; //jwt
+     //  username = getSharedPreferences("TripMate", MODE_PRIVATE).getString("username", ""); //jwt
+//        String req_URL = userURL ;+ username; //jwt
 
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
-                req_URL,
+                userURL,
                 new Response.Listener<String>() {
                     @Override
                     public void onResponse(String response) {
@@ -176,20 +185,21 @@ public class ProfileDisplay extends AppCompatActivity {
 
                             JSONObject data = jsonObject.getJSONObject("data");
 
-                            String username = data.getString("username");
+                            username = data.getString("username");
                             String bio = data.getString("bioDescription");
-                            String base64Image = jsonObject.getString("profilePic");
+//                            String base64Image = jsonObject.getString("profilePic");
+//
+//                            byte[] imageBytes = Base64.decode(base64Image, Base64.DEFAULT);
+//
+//                            Bitmap bitmap = BitmapFactory.decodeByteArray(
+//                                    imageBytes, 0, imageBytes.length
+//                            );
 
-                            byte[] imageBytes = Base64.decode(base64Image, Base64.DEFAULT);
-
-                            Bitmap bitmap = BitmapFactory.decodeByteArray(
-                                    imageBytes, 0, imageBytes.length
-                            );
-
-                            //display username and email
+                            //display username and bio
                             display_username.setText(username);
                             display_bio.setText(bio);
-                            profile_photo.setImageBitmap(bitmap);
+//                            profile_photo.setImageBitmap(bitmap);
+                            makeGetReq();
 
 
                         } catch (JSONException e) {
@@ -202,15 +212,27 @@ public class ProfileDisplay extends AppCompatActivity {
                     public void onErrorResponse(VolleyError error) {
                         Log.e("GET Error", error.toString());
                     }
+
                 }
-        );
+                ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
 
         VolleySingleton.getInstance(getApplicationContext())
                 .addToRequestQueue(getRequest);
     }
 
+    private Map<String, String> getAuthHeaders() {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Authorization", "Bearer " + token);
+        return headers;
+    }
+
     private void makeGetReq() {
-        String req_URL = prefsURL;
+        String req_URL = prefsURL + username;
         StringRequest getRequest = new StringRequest(
                 Request.Method.GET,
                 req_URL,
@@ -269,16 +291,8 @@ public class ProfileDisplay extends AppCompatActivity {
                 }
         ) {
             @Override
-            public java.util.Map<String, String> getHeaders() {
-                java.util.Map<String, String> headers = new java.util.HashMap<>();
-
-                String token = getSharedPreferences("TripMate", MODE_PRIVATE).getString("jwt", "");
-
-                if (!token.isEmpty()) {
-                    headers.put("Authorization", "Bearer " + token);
-                }
-
-                return headers;
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
             }
         };
 
@@ -288,7 +302,7 @@ public class ProfileDisplay extends AppCompatActivity {
 
     //delete prefs
     private void deletePrefs() {
-        String delete_url = prefsURL;
+        String delete_url = prefsURL + username;
 
         StringRequest deleteRequest = new StringRequest(
                 Request.Method.DELETE,
@@ -305,7 +319,10 @@ public class ProfileDisplay extends AppCompatActivity {
                         Log.e("Delete Error", error.toString());
                     }
                 }
-        );
+        ){ @Override
+        public Map<String, String> getHeaders() {
+            return getAuthHeaders();
+        }};
 
         VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(deleteRequest);
    }
@@ -313,7 +330,6 @@ public class ProfileDisplay extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        makeGetReq();
     }
 
 }
