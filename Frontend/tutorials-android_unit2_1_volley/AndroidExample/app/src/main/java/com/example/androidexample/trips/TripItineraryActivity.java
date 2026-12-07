@@ -16,6 +16,9 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import java.util.Calendar;
 import java.util.ArrayList;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 import androidx.appcompat.app.AppCompatActivity;
 import android.content.SharedPreferences;
@@ -525,20 +528,10 @@ public class TripItineraryActivity extends AppCompatActivity {
                             return;
                         }
 
-                        activities.set(index, new String[]{
-                                name,
-                                date,
-                                time,
-                                location,
-                                description
-                        });
 
-                        refreshActivities();
+                updateActivity(activity[5], name, date, time, location, description, dialog);
 
-                        Toast.makeText(this, "Activity updated!", Toast.LENGTH_SHORT).show();
-
-                        dialog.dismiss();
-                    });
+            });
         });
 
         dialog.show();
@@ -546,24 +539,85 @@ public class TripItineraryActivity extends AppCompatActivity {
 
 
     private void showDeleteActivityDialog(int index) {
-
         String[] activity = activities.get(index);
-
         new AlertDialog.Builder(this)
                 .setTitle("Delete Activity")
                 .setMessage("Are you sure you want to delete \"" + activity[0] + "\" from the itinerary?")
                 .setNegativeButton("CANCEL", null)
                 .setPositiveButton("DELETE", (dialog, which) -> {
-
-                    //Remove the selected activity
-                    activities.remove(index);
-
-                    //Refresh the itinerary display
-                    refreshActivities();
-
-                    Toast.makeText(this, "Activity deleted!", Toast.LENGTH_SHORT).show();
+                    deleteActivity(activity[5]);
                 })
                 .show();
+    }
+
+    private void updateActivity(String itemId, String name, String date, String time, String location, String description, AlertDialog dialog) {
+        String url = BASE_URL + "/trip/" + tripId + "/itinerary/" + itemId;
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("title", name);
+            body.put("date", date);
+            body.put("time", time);
+            body.put("location", location);
+            body.put("description", description);
+        } catch (Exception e) {
+            Toast.makeText(this, "Could not create request", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.PUT,
+                url,
+                body,
+
+                response -> {
+                    dialog.dismiss();
+                    Toast.makeText(this, "Activity updated!", Toast.LENGTH_SHORT).show();
+                    loadActivities();
+                },
+
+                error -> {
+                    Toast.makeText(this, "Could not update activity", Toast.LENGTH_SHORT).show();
+                    Log.e("ITINERARY", "Could not update activity", error);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+
+    private void deleteActivity(String itemId) {
+        String url = BASE_URL + "/trip/" + tripId + "/itinerary/" + itemId;
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.DELETE,
+                url,
+                null,
+
+                response -> {
+                    Toast.makeText(this, "Activity deleted!", Toast.LENGTH_SHORT).show();
+                    loadActivities();
+                },
+
+                error -> {
+                    Toast.makeText(this, "Could not delete activity", Toast.LENGTH_SHORT).show();
+                    Log.e("ITINERARY", "Could not delete activity", error);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
     }
 
 }
