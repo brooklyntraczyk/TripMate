@@ -34,8 +34,8 @@
 
     <ScrollView
         android:id="@+id/expense_scroll"
-        android:layout_width="376dp"
-        android:layout_height="319dp"
+        android:layout_width="370dp"
+        android:layout_height="213dp"
         android:layout_marginStart="19dp"
         android:layout_marginTop="27dp"
         android:layout_marginEnd="19dp"
@@ -51,14 +51,16 @@
     </ScrollView>
 
     <LinearLayout
-        android:id="@+id/linearLayout3"
-        android:layout_width="210dp"
-        android:layout_height="202dp"
+        android:id="@+id/expense_left"
+        android:layout_width="183dp"
+        android:layout_height="173dp"
         android:layout_marginStart="5dp"
         android:layout_marginTop="4dp"
+        android:layout_marginBottom="20dp"
         android:background="#FDFDFD"
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/expense_right"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/expense_summary">
 
@@ -93,15 +95,17 @@
     </LinearLayout>
 
     <LinearLayout
-        android:layout_width="189dp"
-        android:layout_height="188dp"
+        android:id="@+id/expense_right"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:layout_marginEnd="5dp"
+        android:layout_marginBottom="20dp"
         android:background="#FDFAFA"
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/linearLayout3"
+        app:layout_constraintStart_toEndOf="@+id/expense_left"
         app:layout_constraintTop_toBottomOf="@+id/expense_summary">
 
         <com.google.android.material.textfield.TextInputLayout
@@ -136,7 +140,6 @@
         android:layout_marginStart="5dp"
         android:layout_marginTop="5dp"
         android:layout_marginEnd="5dp"
-        app:layout_constraintBottom_toTopOf="@+id/linearLayout3"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/expense_scroll" />
