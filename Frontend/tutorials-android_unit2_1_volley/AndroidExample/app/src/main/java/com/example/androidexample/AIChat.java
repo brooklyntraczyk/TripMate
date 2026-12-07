@@ -105,12 +105,12 @@ public class AIChat extends AppCompatActivity {
                 URL,
 
                 response -> {
+                    Log.d("AI_CHAT", "Successfully deleted chat: " + chatId);
 
                     Toast.makeText(this,
                             "Chat Cleared",
                             Toast.LENGTH_SHORT).show();
 
-                    // Clear saved chat ID
                     chatId = null;
 
                     getSharedPreferences("TripMate", MODE_PRIVATE)
@@ -118,7 +118,6 @@ public class AIChat extends AppCompatActivity {
                             .remove("aiChatId")
                             .apply();
 
-                    // Clear displayed messages
                     messages.removeAllViews();
                 },
 
@@ -315,6 +314,8 @@ public class AIChat extends AppCompatActivity {
 
                 response -> {
                     try {
+
+                        Log.d("AI_CHAT", "GET my-chats response: " + response);
                         messages.removeAllViews();
 
                         JSONObject result = null;

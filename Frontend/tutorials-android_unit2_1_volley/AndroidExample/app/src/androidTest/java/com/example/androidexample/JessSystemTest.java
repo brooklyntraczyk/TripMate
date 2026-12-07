@@ -54,7 +54,7 @@ import java.util.concurrent.atomic.AtomicReference;
 @RunWith(AndroidJUnit4.class)
 public class JessSystemTest {
 
-    // TEST 1: Empty Sign Up Form Validation
+    // TEST ORIGIN: Manually Written (@author Jessica Kabat)
     @Test
     public void testEmptyFormValidation() {
 
@@ -73,6 +73,7 @@ public class JessSystemTest {
     }
 
     // TEST 2: Log in as GUIDE and Create Map Pin
+    // TEST ORIGIN: Manually Written (@author Jessica Kabat)
     @Test
     public void testCreateMapPin() {
 
@@ -199,6 +200,7 @@ public class JessSystemTest {
     }
 
     // TEST 3: Preference Form Empty Validation
+    // TEST ORIGIN: Manually Written (@author Jessica Kabat)
     @Test
     public void testPrefFormRequiresAllFields() {
 
@@ -229,6 +231,7 @@ public class JessSystemTest {
         prefScenario.close();
     }
 
+    // TEST ORIGIN: Manually Written (@author Jessica Kabat)
     @Test
     public void testSendDirectMessage() throws Exception {
 
