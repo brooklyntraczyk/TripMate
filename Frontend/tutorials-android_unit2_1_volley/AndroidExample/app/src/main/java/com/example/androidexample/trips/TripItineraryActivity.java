@@ -18,6 +18,17 @@ import java.util.Calendar;
 import java.util.ArrayList;
 
 import androidx.appcompat.app.AppCompatActivity;
+import android.content.SharedPreferences;
+import android.util.Log;
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.example.androidexample.VolleySingleton;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.HashMap;
+import java.util.Map;
+
 
 public class TripItineraryActivity extends AppCompatActivity {
 
@@ -30,9 +41,18 @@ public class TripItineraryActivity extends AppCompatActivity {
     private long tripId;
     private long groupId;
     private String tripName;
+    private final String BASE_URL = "http://coms-3090-044.class.las.iastate.edu:8080";
 
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density);
+    }
+
+    private Map<String, String> getAuthHeaders() {
+        SharedPreferences preferences = getSharedPreferences("TripMate", MODE_PRIVATE);
+        String token = preferences.getString("jwt", "");
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Authorization", "Bearer " + token);
+        return headers;
     }
 
     @Override
@@ -84,7 +104,7 @@ public class TripItineraryActivity extends AppCompatActivity {
         activitiesList.setOrientation(LinearLayout.VERTICAL);
         layout.addView(activitiesList);
 
-        refreshActivities();
+        loadActivities();
 
         // Add activity button
         Button addButton = new Button(this);
@@ -206,24 +226,111 @@ public class TripItineraryActivity extends AppCompatActivity {
                             return;
                         }
 
-                        //String activity =name + "\n" +"Date: " + date + "\n" +"Time: " + time + "\n" +"Location: " + location +(description.isEmpty() ? "" : "\n" + description);
-
-                        activities.add(new String[]{
-                                name,
-                                date,
-                                time,
-                                location,
-                                description
-                        });
-                        refreshActivities();
-
-                        Toast.makeText(this, "Activity added!", Toast.LENGTH_SHORT).show();
-
-                        dialog.dismiss();
+                        createActivity(name, date, time, location, description, dialog);
                     });
         });
 
         dialog.show();
+    }
+
+
+    private void createActivity(String name, String date, String time, String location, String description, AlertDialog dialog) {
+        String url = BASE_URL + "/trip/" + tripId + "/itinerary";
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("title", name);
+            body.put("date", date);
+            body.put("time", time);
+            body.put("location", location);
+            body.put("description", description);
+        } catch (Exception e) {
+            Toast.makeText(this, "Could not create request", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.POST,
+                url,
+                body,
+
+                response -> {
+                    dialog.dismiss();
+                    Toast.makeText(this, "Activity added!", Toast.LENGTH_SHORT).show();
+                    loadActivities();
+                },
+
+                error -> {
+                    Toast.makeText(this, "Could not add activity", Toast.LENGTH_SHORT).show();
+                    Log.e("ITINERARY", "Could not add activity", error);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+
+    private void loadActivities() {
+
+        String url = BASE_URL + "/trip/" + tripId + "/itinerary";
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+
+                response -> {
+                    JSONArray items = response.optJSONArray("data");
+
+                    if (items == null) {
+                        Toast.makeText(this, "Invalid itinerary response", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    activities.clear();
+
+                    for (int i = 0; i < items.length(); i++) {
+                        JSONObject item = items.optJSONObject(i);
+                        if (item == null) {
+                            continue;
+                        }
+
+                        activities.add(new String[]{
+                                item.optString("title", ""),
+                                item.optString("date", ""),
+                                item.optString("time", ""),
+                                item.optString("location", ""),
+                                item.isNull("description") ? "" : item.optString("description", ""),
+                                item.optString("id", "")
+                        });
+                    }
+
+                    refreshActivities();
+                },
+
+                error -> {
+                    Toast.makeText(this, "Could not load itinerary",
+                            Toast.LENGTH_SHORT).show();
+
+                    Log.e("ITINERARY", "Could not load activities", error);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        request.setShouldCache(false);
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
     }
 
 
