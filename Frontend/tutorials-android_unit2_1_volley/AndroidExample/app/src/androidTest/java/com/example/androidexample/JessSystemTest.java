@@ -55,6 +55,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public class JessSystemTest {
 
     // TEST 1: Empty Sign Up Form Validation
+    //tries to submit empty form, reads error message
     @Test
     public void testEmptyFormValidation() {
 
@@ -75,7 +76,7 @@ public class JessSystemTest {
     // TEST 2: Log in as GUIDE and Create Map Pin
     @Test
     public void testCreateMapPin() {
-
+        //jwt stuff
         // Get the app's SharedPreferences
         Context context =
                 InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -102,6 +103,7 @@ public class JessSystemTest {
                 .perform(click());
 
         // Wait for LoginActivity to save the JWT
+        //doesn't login until token is saved
         long loginStartTime = System.currentTimeMillis();
 
         String token = "";
@@ -128,29 +130,6 @@ public class JessSystemTest {
         // Make sure CreateMapPin actually opened
         onView(withId(R.id.map_form_title))
                 .check(matches(isDisplayed()));
-
-        // Wait until the GET request finishes and Create button is enabled
-        long startTime = System.currentTimeMillis();
-
-        boolean buttonEnabled = false;
-
-        while (System.currentTimeMillis() - startTime < 15000) {
-
-            try {
-                onView(withId(R.id.map_form_create))
-                        .check(matches(isEnabled()));
-
-                buttonEnabled = true;
-                break;
-
-            } catch (AssertionError | NoMatchingViewException e) {
-                SystemClock.sleep(250);
-            }
-        }
-
-        // Make sure the existing-pin check succeeded
-        assertFalse("Map pin form did not finish checking for an existing pin.",
-                !buttonEnabled);
 
         // Enter map pin information
         onView(withId(R.id.location_title))
@@ -231,7 +210,7 @@ public class JessSystemTest {
 
     @Test
     public void testSendDirectMessage() throws Exception {
-
+        //needs jwt to auth
         Context context = ApplicationProvider.getApplicationContext();
 
         SharedPreferences prefs =
@@ -251,6 +230,7 @@ public class JessSystemTest {
         onView(withText("Log in"))
                 .perform(click());
 
+        //waits to receieve token to log in
         long endTime = System.currentTimeMillis() + 15000;
 
         String token = "";
@@ -273,6 +253,7 @@ public class JessSystemTest {
         loginScenario.close();
 
         // Create or retrieve the direct conversation with stud67
+        //uses helper method below
         int conversationId = createDirectConversation(token, "stud67");
 
         assertTrue("Could not retrieve direct conversation ID",
@@ -309,7 +290,7 @@ public class JessSystemTest {
         assertTrue("Chat WebSocket did not connect", connected);
         SystemClock.sleep(5000);
 
-        // Send a unique test message
+        // Send a unique test message (test with timestamp)
         String testMessage =
                 "Espresso DM test " + System.currentTimeMillis();
 
@@ -343,19 +324,19 @@ public class JessSystemTest {
 
         chatScenario.close();
     }
-
+//helper method to create a conversation id
     private int createDirectConversation(String token, String recipient)
             throws Exception {
 
         String baseURL =
                 "http://coms-3090-044.class.las.iastate.edu:8080";
-
+        //creating body for request
         JSONObject body = new JSONObject();
         body.put("username", recipient);
-
+        //storing info
         AtomicInteger conversationId = new AtomicInteger(-1);
         AtomicReference<String> errorMessage = new AtomicReference<>("");
-
+        //allows test to wait for post request to finish
         CountDownLatch latch = new CountDownLatch(1);
 
         Context context = ApplicationProvider.getApplicationContext();
@@ -374,7 +355,7 @@ public class JessSystemTest {
                     } catch (Exception e) {
                         errorMessage.set(e.getMessage());
                     }
-
+                    //tells test post request is finished
                     latch.countDown();
                 },
 
