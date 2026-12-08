@@ -11,6 +11,7 @@ import android.content.Intent;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
+import androidx.test.espresso.action.ViewActions;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.example.androidexample.trips.CreateTripActivity;
@@ -44,6 +45,11 @@ public class BrooklynSystemTest {
 
             // Try creating a trip without a name
             onView(withText("CREATE TRIP")).perform(click());
+
+            //Jess added
+            for (int i = 0; i < 10; i++) {
+                onView(isRoot()).perform(swipeUp());
+            }
 
             // The app should tell us a name is needed
             onView(withText("Enter a trip name.")).check(matches(isDisplayed()));

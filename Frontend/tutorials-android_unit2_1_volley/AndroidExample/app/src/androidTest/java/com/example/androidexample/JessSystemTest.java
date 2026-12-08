@@ -24,10 +24,12 @@ import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.scrollTo;
+import static androidx.test.espresso.action.ViewActions.swipeUp;
 import static androidx.test.espresso.action.ViewActions.typeText;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.isEnabled;
+import static androidx.test.espresso.matcher.ViewMatchers.isRoot;
 import static androidx.test.espresso.matcher.ViewMatchers.withHint;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
@@ -38,6 +40,9 @@ import static org.junit.Assert.assertTrue;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.SystemClock;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ScrollView;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -335,7 +340,7 @@ public class JessSystemTest {
                 break;
 
             } catch (AssertionError | NoMatchingViewException e) {
-                SystemClock.sleep(250);
+                SystemClock.sleep(500);
             }
         }
 
@@ -344,7 +349,25 @@ public class JessSystemTest {
 
         chatScenario.close();
     }
+    private ScrollView findScrollView(ViewGroup parent) {
+        if (parent instanceof ScrollView) {
+            return (ScrollView) parent;
+        }
 
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            View child = parent.getChildAt(i);
+
+            if (child instanceof ViewGroup) {
+                ScrollView result = findScrollView((ViewGroup) child);
+
+                if (result != null) {
+                    return result;
+                }
+            }
+        }
+
+        return null;
+    }
     private int createDirectConversation(String token, String recipient)
             throws Exception {
 
