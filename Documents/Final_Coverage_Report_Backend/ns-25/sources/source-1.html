@@ -1,0 +1,381 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > ExpenseService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.expense.service</a>
+</div>
+
+<h1>Coverage Summary for Class: ExpenseService (__ps_5.group_planner.expense.service)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">ExpenseService</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/18)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/42)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/100)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">ExpenseService$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/18)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/42)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/100)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.expense.service;
+&nbsp;
+&nbsp;import __ps_5.group_planner.expense.dto.ExpenseDto;
+&nbsp;import __ps_5.group_planner.expense.dto.ExpenseSummaryDto;
+&nbsp;import __ps_5.group_planner.expense.entity.Expense;
+&nbsp;import __ps_5.group_planner.expense.entity.ExpenseSummary;
+&nbsp;import __ps_5.group_planner.expense.mapper.ExpenseMapper;
+&nbsp;import __ps_5.group_planner.expense.repository.ExpenseRepository;
+&nbsp;import __ps_5.group_planner.expense.repository.ExpenseSummaryRepository;
+&nbsp;import __ps_5.group_planner.expense.request.CreateExpenseRequest;
+&nbsp;import __ps_5.group_planner.expense.request.CreateSummaryRequest;
+&nbsp;import __ps_5.group_planner.expense.request.UpdateExpenseRequest;
+&nbsp;import __ps_5.group_planner.expense.request.UpdateSummaryRequest;
+&nbsp;import __ps_5.group_planner.group.entity.TripGroup;
+&nbsp;import __ps_5.group_planner.group.repository.TripGroupRepository;
+&nbsp;import __ps_5.group_planner.many_to_many_entities.AccountTripGroup;
+&nbsp;import __ps_5.group_planner.many_to_many_entities.AccountTripGroupRepository;
+&nbsp;import jakarta.persistence.EntityNotFoundException;
+&nbsp;import jakarta.transaction.Transactional;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import org.springframework.security.access.AccessDeniedException;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;
+&nbsp;import java.math.BigDecimal;
+&nbsp;import java.math.RoundingMode;
+&nbsp;import java.util.HashSet;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Set;
+&nbsp;
+&nbsp;/**
+&nbsp; * Expense manager for a group: who owes whom, plus the group&#39;s budget and running total.
+&nbsp; * Every member of the group can read and change everything.
+&nbsp; */
+&nbsp;@Service
+&nbsp;@RequiredArgsConstructor
+&nbsp;public class ExpenseService {
+&nbsp;    private final ExpenseRepository expenseRepository;
+&nbsp;    private final ExpenseSummaryRepository expenseSummaryRepository;
+&nbsp;    private final TripGroupRepository tripGroupRepository;
+&nbsp;    private final AccountTripGroupRepository accountTripGroupRepository;
+&nbsp;    private final ExpenseMapper expenseMapper;
+&nbsp;
+&nbsp;    // ---------- expenses ----------
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public List&lt;ExpenseDto&gt; getExpenses(Long groupId, Long accountId) throws EntityNotFoundException, AccessDeniedException {
+<b class="nc">&nbsp;        TripGroup group = findGroup(groupId);</b>
+<b class="nc">&nbsp;        verifyGroupMember(group, accountId);</b>
+&nbsp;
+<b class="nc">&nbsp;        return expenseRepository.findAllByTripGroupIdOrderByIdAsc(groupId).stream()</b>
+<b class="nc">&nbsp;                .map(expenseMapper::toDto)</b>
+<b class="nc">&nbsp;                .toList();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public ExpenseDto getExpense(Long groupId, Long expenseId, Long accountId) throws EntityNotFoundException, AccessDeniedException {
+<b class="nc">&nbsp;        TripGroup group = findGroup(groupId);</b>
+<b class="nc">&nbsp;        verifyGroupMember(group, accountId);</b>
+&nbsp;
+<b class="nc">&nbsp;        return expenseMapper.toDto(findExpense(groupId, expenseId));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public ExpenseDto createExpense(Long groupId, Long accountId, CreateExpenseRequest request)
+&nbsp;            throws EntityNotFoundException, AccessDeniedException, IllegalArgumentException {
+<b class="nc">&nbsp;        TripGroup group = findGroup(groupId);</b>
+<b class="nc">&nbsp;        verifyGroupMember(group, accountId);</b>
+&nbsp;
+<b class="nc">&nbsp;        request.setSender(request.getSender().trim());</b>
+<b class="nc">&nbsp;        request.setReceiver(request.getReceiver().trim());</b>
+<b class="nc">&nbsp;        validatePeople(group, request.getSender(), request.getReceiver());</b>
+&nbsp;
+<b class="nc">&nbsp;        Expense expense = expenseMapper.toEntity(request);</b>
+<b class="nc">&nbsp;        expense.setTripGroup(group);</b>
+<b class="nc">&nbsp;        Expense saved = expenseRepository.save(expense);</b>
+&nbsp;
+<b class="nc">&nbsp;        ExpenseSummary summary = findOrCreateSummary(group);</b>
+<b class="nc">&nbsp;        summary.setTotalSpent(add(summary.getTotalSpent(), saved.getAmount()));</b>
+<b class="nc">&nbsp;        expenseSummaryRepository.save(summary);</b>
+&nbsp;
+<b class="nc">&nbsp;        return expenseMapper.toDto(saved);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public ExpenseDto updateExpense(Long groupId, Long expenseId, Long accountId, UpdateExpenseRequest request)
+&nbsp;            throws EntityNotFoundException, AccessDeniedException, IllegalArgumentException {
+<b class="nc">&nbsp;        TripGroup group = findGroup(groupId);</b>
+<b class="nc">&nbsp;        verifyGroupMember(group, accountId);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (request.getSender() != null &amp;&amp; request.getSender().isBlank()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;sender cannot be blank&quot;);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        if (request.getReceiver() != null &amp;&amp; request.getReceiver().isBlank()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;receiver cannot be blank&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Expense expense = findExpense(groupId, expenseId);</b>
+<b class="nc">&nbsp;        double oldAmount = expense.getAmount();</b>
+&nbsp;
+<b class="nc">&nbsp;        String sender = request.getSender() != null ? request.getSender().trim() : expense.getSender();</b>
+<b class="nc">&nbsp;        String receiver = request.getReceiver() != null ? request.getReceiver().trim() : expense.getReceiver();</b>
+<b class="nc">&nbsp;        validatePeople(group, sender, receiver);</b>
+&nbsp;
+<b class="nc">&nbsp;        expenseMapper.updateEntityFromRequest(request, expense);</b>
+<b class="nc">&nbsp;        expense.setSender(sender);</b>
+<b class="nc">&nbsp;        expense.setReceiver(receiver);</b>
+<b class="nc">&nbsp;        Expense saved = expenseRepository.save(expense);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (saved.getAmount() != oldAmount) {</b>
+<b class="nc">&nbsp;            ExpenseSummary summary = findOrCreateSummary(group);</b>
+<b class="nc">&nbsp;            summary.setTotalSpent(add(summary.getTotalSpent(), saved.getAmount() - oldAmount));</b>
+<b class="nc">&nbsp;            expenseSummaryRepository.save(summary);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return expenseMapper.toDto(saved);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void deleteExpense(Long groupId, Long expenseId, Long accountId) throws EntityNotFoundException, AccessDeniedException {
+<b class="nc">&nbsp;        TripGroup group = findGroup(groupId);</b>
+<b class="nc">&nbsp;        verifyGroupMember(group, accountId);</b>
+&nbsp;
+<b class="nc">&nbsp;        Expense expense = findExpense(groupId, expenseId);</b>
+<b class="nc">&nbsp;        ExpenseSummary summary = findOrCreateSummary(group);</b>
+<b class="nc">&nbsp;        summary.setTotalSpent(add(summary.getTotalSpent(), -expense.getAmount()));</b>
+<b class="nc">&nbsp;        expenseSummaryRepository.save(summary);</b>
+&nbsp;
+<b class="nc">&nbsp;        expenseRepository.delete(expense);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // ---------- summary (budget + total spent) ----------
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public ExpenseSummaryDto getSummary(Long groupId, Long accountId) throws EntityNotFoundException, AccessDeniedException {
+<b class="nc">&nbsp;        TripGroup group = findGroup(groupId);</b>
+<b class="nc">&nbsp;        verifyGroupMember(group, accountId);</b>
+&nbsp;
+<b class="nc">&nbsp;        return toSummaryDto(groupId, findOrCreateSummary(group));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Sets the group&#39;s budget (required) and optionally the total spent. Creates the summary if it does not exist yet. */
+&nbsp;    @Transactional
+&nbsp;    public ExpenseSummaryDto createSummary(Long groupId, Long accountId, CreateSummaryRequest request)
+&nbsp;            throws EntityNotFoundException, AccessDeniedException {
+<b class="nc">&nbsp;        TripGroup group = findGroup(groupId);</b>
+<b class="nc">&nbsp;        verifyGroupMember(group, accountId);</b>
+&nbsp;
+<b class="nc">&nbsp;        ExpenseSummary summary = findOrCreateSummary(group);</b>
+<b class="nc">&nbsp;        summary.setGroupBudget(parseMoney(request.getGroupBudget()));</b>
+<b class="nc">&nbsp;        if (request.getTotalSpent() != null) {</b>
+<b class="nc">&nbsp;            summary.setTotalSpent(parseMoney(request.getTotalSpent()));</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return toSummaryDto(groupId, expenseSummaryRepository.save(summary));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Changes only the fields that are sent. */
+&nbsp;    @Transactional
+&nbsp;    public ExpenseSummaryDto updateSummary(Long groupId, Long accountId, UpdateSummaryRequest request)
+&nbsp;            throws EntityNotFoundException, AccessDeniedException, IllegalArgumentException {
+<b class="nc">&nbsp;        TripGroup group = findGroup(groupId);</b>
+<b class="nc">&nbsp;        verifyGroupMember(group, accountId);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (request.getGroupBudget() == null &amp;&amp; request.getTotalSpent() == null) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;send groupBudget, totalSpent or both&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        ExpenseSummary summary = findOrCreateSummary(group);</b>
+<b class="nc">&nbsp;        if (request.getGroupBudget() != null) {</b>
+<b class="nc">&nbsp;            summary.setGroupBudget(parseMoney(request.getGroupBudget()));</b>
+&nbsp;        }
+<b class="nc">&nbsp;        if (request.getTotalSpent() != null) {</b>
+<b class="nc">&nbsp;            summary.setTotalSpent(parseMoney(request.getTotalSpent()));</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return toSummaryDto(groupId, expenseSummaryRepository.save(summary));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // ---------- helpers ----------
+&nbsp;
+&nbsp;    private TripGroup findGroup(Long groupId) {
+<b class="nc">&nbsp;        return tripGroupRepository.findById(groupId)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Group with id &quot; + groupId + &quot; was not found&quot;));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private Expense findExpense(Long groupId, Long expenseId) {
+<b class="nc">&nbsp;        return expenseRepository.findByIdAndTripGroupId(expenseId, groupId)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Expense with id &quot; + expenseId + &quot; was not found in this group&quot;));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private ExpenseSummary findOrCreateSummary(TripGroup group) {
+<b class="nc">&nbsp;        return expenseSummaryRepository.findByTripGroupId(group.getId()).orElseGet(() -&gt; {</b>
+<b class="nc">&nbsp;            ExpenseSummary summary = new ExpenseSummary();</b>
+<b class="nc">&nbsp;            summary.setTripGroup(group);</b>
+<b class="nc">&nbsp;            summary.setGroupBudget(0);</b>
+<b class="nc">&nbsp;            summary.setTotalSpent(0);</b>
+<b class="nc">&nbsp;            return expenseSummaryRepository.save(summary);</b>
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    private void verifyGroupMember(TripGroup group, Long accountId) {
+<b class="nc">&nbsp;        boolean isOwner = group.getOwner() != null &amp;&amp; group.getOwner().getId().equals(accountId);</b>
+<b class="nc">&nbsp;        if (!isOwner &amp;&amp; !accountTripGroupRepository.existsByTripGroupIdAndAccountId(group.getId(), accountId)) {</b>
+<b class="nc">&nbsp;            throw new AccessDeniedException(&quot;You are not a member of this group&quot;);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Both people must be members of the group and they must be different people. */
+&nbsp;    private void validatePeople(TripGroup group, String sender, String receiver) {
+<b class="nc">&nbsp;        if (sender.equals(receiver)) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;sender and receiver must be different people&quot;);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        Set&lt;String&gt; members = new HashSet&lt;&gt;();</b>
+<b class="nc">&nbsp;        if (group.getOwner() != null) {</b>
+<b class="nc">&nbsp;            members.add(group.getOwner().getUsername());</b>
+&nbsp;        }
+<b class="nc">&nbsp;        for (AccountTripGroup link : group.getAccounts()) {</b>
+<b class="nc">&nbsp;            members.add(link.getAccount().getUsername());</b>
+&nbsp;        }
+<b class="nc">&nbsp;        if (!members.contains(sender)) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;sender &#39;&quot; + sender + &quot;&#39; is not a member of this group&quot;);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        if (!members.contains(receiver)) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;receiver &#39;&quot; + receiver + &quot;&#39; is not a member of this group&quot;);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private double parseMoney(String value) {
+<b class="nc">&nbsp;        return new BigDecimal(value).setScale(2, RoundingMode.HALF_UP).doubleValue();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Adds (or subtracts, when negative) and rounds to cents. The total never goes below zero. */
+&nbsp;    private double add(double total, double change) {
+<b class="nc">&nbsp;        BigDecimal result = BigDecimal.valueOf(total).add(BigDecimal.valueOf(change)).setScale(2, RoundingMode.HALF_UP);</b>
+<b class="nc">&nbsp;        return result.signum() &lt; 0 ? 0 : result.doubleValue();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private ExpenseSummaryDto toSummaryDto(Long groupId, ExpenseSummary summary) {
+<b class="nc">&nbsp;        ExpenseSummaryDto dto = new ExpenseSummaryDto();</b>
+<b class="nc">&nbsp;        dto.setGroupId(groupId);</b>
+<b class="nc">&nbsp;        dto.setGroupBudget(format(summary.getGroupBudget()));</b>
+<b class="nc">&nbsp;        dto.setTotalSpent(format(summary.getTotalSpent()));</b>
+<b class="nc">&nbsp;        return dto;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private String format(double value) {
+<b class="nc">&nbsp;        return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).toPlainString();</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-08 13:40</div>
+</div>
+</body>
+</html>

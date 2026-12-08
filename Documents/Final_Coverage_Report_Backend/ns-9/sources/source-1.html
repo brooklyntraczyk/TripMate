@@ -1,0 +1,236 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > AccountService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.account.service</a>
+</div>
+
+<h1>Coverage Summary for Class: AccountService (__ps_5.group_planner.account.service)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AccountService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (10/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (2/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (30/30)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">AccountService$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (10/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (2/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (30/30)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.account.service;
+&nbsp;
+&nbsp;import __ps_5.group_planner.account.dto.AccountDto;
+&nbsp;import __ps_5.group_planner.account.entity.Account;
+&nbsp;import __ps_5.group_planner.account.enums.Role;
+&nbsp;import __ps_5.group_planner.account.mapper.AccountMapper;
+&nbsp;import __ps_5.group_planner.account.repository.AccountRepository;
+&nbsp;import __ps_5.group_planner.account.request.CreateAccountRequest;
+&nbsp;import __ps_5.group_planner.account.security.accounts.AccountDetails;
+&nbsp;import __ps_5.group_planner.many_to_many_entities.AccountTripGroup;
+&nbsp;import __ps_5.group_planner.trip.dto.TripDto;
+&nbsp;import __ps_5.group_planner.trip.mapper.TripMapper;
+&nbsp;import jakarta.persistence.EntityNotFoundException;
+&nbsp;import jakarta.transaction.Transactional;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import org.springframework.security.core.userdetails.UserDetails;
+&nbsp;import org.springframework.security.core.userdetails.UserDetailsService;
+&nbsp;import org.springframework.security.core.userdetails.UsernameNotFoundException;
+&nbsp;import org.springframework.security.crypto.password.PasswordEncoder;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;import __ps_5.group_planner.account.request.UpdateAccountRequest;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Service
+&nbsp;@RequiredArgsConstructor
+&nbsp;public class AccountService implements UserDetailsService {
+&nbsp;    private final AccountRepository accountRepository;
+&nbsp;    private final PasswordEncoder passwordEncoder;
+&nbsp;    private final TripMapper tripMapper;
+&nbsp;    private final AccountMapper accountMapper;
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+<b class="fc">&nbsp;        Account account = accountRepository.findByUsername(username)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new UsernameNotFoundException(&quot;User not found with username: &quot; + username));</b>
+&nbsp;
+<b class="fc">&nbsp;        return AccountDetails.build(account);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public AccountDto getAccountByUsername(String username) throws EntityNotFoundException {
+<b class="fc">&nbsp;        Account acc = accountRepository.findByUsername(username)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Account with username &quot; + username + &quot; was not found&quot;));</b>
+<b class="fc">&nbsp;        return convertToDto(acc);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Role getAccountRole(Long accountId) throws EntityNotFoundException {
+<b class="fc">&nbsp;        Account acc = accountRepository.findById(accountId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;User with id &quot; + accountId + &quot; was not found&quot;));</b>
+<b class="fc">&nbsp;        return acc.getRole();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void createAccount(CreateAccountRequest request) {
+<b class="fc">&nbsp;        Account acc = accountMapper.toEntity(request);</b>
+<b class="fc">&nbsp;        acc.setPassword(passwordEncoder.encode(request.getPassword()));</b>
+<b class="fc">&nbsp;        accountRepository.save(acc);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void deleteAccount(Long accountId) {
+<b class="fc">&nbsp;        accountRepository.deleteById(accountId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public Account updateAccount(String username, UpdateAccountRequest request) throws EntityNotFoundException {
+<b class="fc">&nbsp;        Account acc = accountRepository.findByUsername(username)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Account with username &quot; + username + &quot; was not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        accountMapper.updateEntityFromRequest(request, acc);</b>
+<b class="fc">&nbsp;        accountRepository.save(acc);</b>
+&nbsp;
+<b class="fc">&nbsp;        return acc;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void deleteAccountByUsername(String username) {
+<b class="fc">&nbsp;        accountRepository.deleteByUsername(username);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Account getAccountById(Long id) throws EntityNotFoundException {
+<b class="fc">&nbsp;        return accountRepository.findById(id)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Account with id &quot; + id + &quot; was not found&quot;));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public List&lt;TripDto&gt; getTripsForAccount(Long accountId) throws EntityNotFoundException {
+<b class="fc">&nbsp;        Account acc = accountRepository.findById(accountId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Account with id &quot; + accountId + &quot; was not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        return acc.getTrips().stream()</b>
+<b class="fc">&nbsp;                .map(AccountTripGroup::getTripGroup)</b>
+<b class="pc">&nbsp;                .filter(group -&gt; group != null &amp;&amp; group.getTrips() != null)</b>
+<b class="fc">&nbsp;                .flatMap(group -&gt; group.getTrips().stream())</b>
+<b class="fc">&nbsp;                .map(tripMapper::toDto)</b>
+<b class="fc">&nbsp;                .toList();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public AccountDto convertToDto(Account acc) {
+<b class="fc">&nbsp;        return accountMapper.toDto(acc);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-08 13:40</div>
+</div>
+</body>
+</html>

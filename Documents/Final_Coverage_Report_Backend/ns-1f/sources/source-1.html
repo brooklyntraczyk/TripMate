@@ -1,0 +1,232 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > ChatSocket</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.chat.socket</a>
+</div>
+
+<h1>Coverage Summary for Class: ChatSocket (__ps_5.group_planner.chat.socket)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">ChatSocket</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    42.9%
+  </span>
+  <span class="absValue">
+    (3/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    17.9%
+  </span>
+  <span class="absValue">
+    (7/39)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.chat.socket;
+&nbsp;
+&nbsp;import __ps_5.group_planner.account.entity.Account;
+&nbsp;import __ps_5.group_planner.account.repository.AccountRepository;
+&nbsp;import __ps_5.group_planner.chat.entity.Message;
+&nbsp;import __ps_5.group_planner.chat.repository.ChatRepository;
+&nbsp;import __ps_5.group_planner.chat.repository.MessageRepository;
+&nbsp;import __ps_5.group_planner.config.WebSocketAuthConfigurator;
+&nbsp;import com.fasterxml.jackson.databind.ObjectMapper;
+&nbsp;import jakarta.websocket.CloseReason;
+&nbsp;import jakarta.websocket.OnClose;
+&nbsp;import jakarta.websocket.OnError;
+&nbsp;import jakarta.websocket.OnMessage;
+&nbsp;import jakarta.websocket.OnOpen;
+&nbsp;import jakarta.websocket.Session;
+&nbsp;import jakarta.websocket.server.PathParam;
+&nbsp;import jakarta.websocket.server.ServerEndpoint;
+&nbsp;import org.slf4j.Logger;
+&nbsp;import org.slf4j.LoggerFactory;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.stereotype.Component;
+&nbsp;
+&nbsp;import java.io.IOException;
+&nbsp;import java.time.LocalDateTime;
+&nbsp;import java.util.LinkedHashMap;
+&nbsp;import java.util.Map;
+&nbsp;import java.util.Set;
+&nbsp;import java.util.concurrent.ConcurrentHashMap;
+&nbsp;
+&nbsp;@Component
+&nbsp;@ServerEndpoint(value = &quot;/chat/{chatId}/{userId}&quot;, configurator = WebSocketAuthConfigurator.class)
+<b class="fc">&nbsp;public class ChatSocket {</b>
+&nbsp;    // Spring doesn&#39;t inject into WebSocket endpoint objects, so the repositories are static
+&nbsp;    private static ChatRepository chatRepository;
+&nbsp;    private static MessageRepository messageRepository;
+&nbsp;    private static AccountRepository accountRepository;
+&nbsp;
+<b class="fc">&nbsp;    private static final Map&lt;Long, Set&lt;Session&gt;&gt; chatSessions = new ConcurrentHashMap&lt;&gt;();</b>
+<b class="fc">&nbsp;    private static final ObjectMapper objectMapper = new ObjectMapper();</b>
+<b class="fc">&nbsp;    private static final Logger logger = LoggerFactory.getLogger(ChatSocket.class);</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    public void setRepositories(ChatRepository chats, MessageRepository messages, AccountRepository accounts) {
+<b class="fc">&nbsp;        chatRepository = chats;</b>
+<b class="fc">&nbsp;        messageRepository = messages;</b>
+<b class="fc">&nbsp;        accountRepository = accounts;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @OnOpen
+&nbsp;    public void onOpen(Session session,
+&nbsp;                       @PathParam(&quot;chatId&quot;) Long chatId,
+&nbsp;                       @PathParam(&quot;userId&quot;) Long userId) throws IOException {
+&nbsp;        // the username comes from the JWT that WebSocketAuthConfigurator already validated
+<b class="nc">&nbsp;        String tokenUsername = (String) session.getUserProperties().get(&quot;username&quot;);</b>
+<b class="nc">&nbsp;        Account account = accountRepository.findById(userId).orElse(null);</b>
+&nbsp;
+<b class="nc">&nbsp;        boolean validUser = account != null &amp;&amp; account.getUsername().equals(tokenUsername);</b>
+<b class="nc">&nbsp;        if (!validUser || !chatRepository.existsByIdAndParticipantsId(chatId, userId)) {</b>
+<b class="nc">&nbsp;            session.close(new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY, &quot;Not a participant of this chat&quot;));</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        chatSessions.computeIfAbsent(chatId, k -&gt; ConcurrentHashMap.newKeySet()).add(session);</b>
+<b class="nc">&nbsp;        logger.info(&quot;{} joined chat {}&quot;, tokenUsername, chatId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @OnMessage
+&nbsp;    public void onMessage(Session session, String content,
+&nbsp;                          @PathParam(&quot;chatId&quot;) Long chatId,
+&nbsp;                          @PathParam(&quot;userId&quot;) Long userId) throws IOException {
+<b class="nc">&nbsp;        Set&lt;Session&gt; sessions = chatSessions.get(chatId);</b>
+<b class="nc">&nbsp;        if (sessions == null || !sessions.contains(session)) {</b>
+&nbsp;            return; // this session was rejected in onOpen
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Account sender = accountRepository.findById(userId).orElse(null);</b>
+<b class="nc">&nbsp;        if (sender == null || content == null || content.isBlank()) {</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Message message = new Message();</b>
+<b class="nc">&nbsp;        message.setChat(chatRepository.getReferenceById(chatId));</b>
+<b class="nc">&nbsp;        message.setSender(sender);</b>
+<b class="nc">&nbsp;        message.setContent(content);</b>
+<b class="nc">&nbsp;        message.setTimestamp(LocalDateTime.now());</b>
+<b class="nc">&nbsp;        Message saved = messageRepository.save(message);</b>
+&nbsp;
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; payload = new LinkedHashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        payload.put(&quot;messageId&quot;, saved.getId());</b>
+<b class="nc">&nbsp;        payload.put(&quot;chatId&quot;, chatId);</b>
+<b class="nc">&nbsp;        payload.put(&quot;senderId&quot;, sender.getId());</b>
+<b class="nc">&nbsp;        payload.put(&quot;username&quot;, sender.getUsername());</b>
+<b class="nc">&nbsp;        payload.put(&quot;content&quot;, saved.getContent());</b>
+<b class="nc">&nbsp;        payload.put(&quot;timestamp&quot;, saved.getTimestamp().toString());</b>
+<b class="nc">&nbsp;        String json = objectMapper.writeValueAsString(payload);</b>
+&nbsp;
+<b class="nc">&nbsp;        for (Session s : sessions) {</b>
+<b class="nc">&nbsp;            if (s.isOpen()) {</b>
+<b class="nc">&nbsp;                s.getBasicRemote().sendText(json);</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @OnClose
+&nbsp;    public void onClose(Session session, @PathParam(&quot;chatId&quot;) Long chatId) {
+<b class="nc">&nbsp;        Set&lt;Session&gt; sessions = chatSessions.get(chatId);</b>
+<b class="nc">&nbsp;        if (sessions != null) {</b>
+<b class="nc">&nbsp;            sessions.remove(session);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @OnError
+&nbsp;    public void onError(Session session, Throwable throwable) {
+<b class="nc">&nbsp;        logger.error(&quot;Chat WebSocket error&quot;, throwable);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-08 13:40</div>
+</div>
+</body>
+</html>

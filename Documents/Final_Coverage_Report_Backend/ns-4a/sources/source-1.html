@@ -1,0 +1,93 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > ItineraryItemRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.itinerary.repository</a>
+</div>
+
+<h1>Coverage Summary for Class: ItineraryItemRepository (__ps_5.group_planner.itinerary.repository)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+</tr>
+  <tr>
+    <td class="name">ItineraryItemRepository$MockitoMock$L2P91NHM</td>
+  </tr>
+  <tr>
+    <td class="name">ItineraryItemRepository$MockitoMock$L2P91NHM$auxiliary$DFrFnAxL</td>
+  </tr>
+  <tr>
+    <td class="name">ItineraryItemRepository$MockitoMock$L2P91NHM$auxiliary$EcDcWHuQ</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.itinerary.repository;
+&nbsp;
+&nbsp;import __ps_5.group_planner.itinerary.entity.ItineraryItem;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;
+&nbsp;import java.time.LocalDate;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;public interface ItineraryItemRepository extends JpaRepository&lt;ItineraryItem, Long&gt; {
+&nbsp;    List&lt;ItineraryItem&gt; findAllByTripIdOrderByDateAscTimeAsc(Long tripId);
+&nbsp;
+&nbsp;    List&lt;ItineraryItem&gt; findAllByTripIdAndDateOrderByTimeAsc(Long tripId, LocalDate date);
+&nbsp;
+&nbsp;    Optional&lt;ItineraryItem&gt; findByIdAndTripId(Long id, Long tripId);
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-08 13:40</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,356 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > PollController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.polls.controller</a>
+</div>
+
+<h1>Coverage Summary for Class: PollController (__ps_5.group_planner.polls.controller)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">PollController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (13/13)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (38/38)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.polls.controller;
+&nbsp;
+&nbsp;import __ps_5.group_planner.account.security.accounts.AccountDetails;
+&nbsp;import __ps_5.group_planner.polls.dto.PollDto;
+&nbsp;import __ps_5.group_planner.polls.dto.PollVoteDto;
+&nbsp;import __ps_5.group_planner.polls.entity.PollOption;
+&nbsp;import __ps_5.group_planner.polls.entity.PollVote;
+&nbsp;import __ps_5.group_planner.polls.request.CreatePollRequest;
+&nbsp;import __ps_5.group_planner.polls.request.UpdatePollRequest;
+&nbsp;import __ps_5.group_planner.polls.service.PollService;
+&nbsp;import __ps_5.group_planner.response.ApiResponse;
+&nbsp;import io.swagger.v3.oas.annotations.Operation;
+&nbsp;import io.swagger.v3.oas.annotations.media.Content;
+&nbsp;import io.swagger.v3.oas.annotations.media.Schema;
+&nbsp;import io.swagger.v3.oas.annotations.responses.ApiResponses;
+&nbsp;import io.swagger.v3.oas.annotations.tags.Tag;
+&nbsp;import jakarta.persistence.EntityNotFoundException;
+&nbsp;import jakarta.validation.Valid;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.security.core.annotation.AuthenticationPrincipal;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequiredArgsConstructor
+&nbsp;@RequestMapping(&quot;/poll&quot;)
+&nbsp;@Tag(name = &quot;poll controller&quot;, description = &quot;Endpoints for managing polls&quot;)
+&nbsp;public class PollController {
+&nbsp;    private final PollService pollService;
+&nbsp;
+&nbsp;    @GetMapping(&quot;/{id}&quot;)
+&nbsp;    @Operation(summary = &quot;Get poll by ID&quot;, description = &quot;Given a poll id, returns a poll&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+&nbsp;                    responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;Poll found&quot;,
+&nbsp;                    content = @Content(schema = @Schema(implementation = PollDto.class))
+&nbsp;            ),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Poll not found&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getPollById(@PathVariable Long id) {
+&nbsp;        try {
+<b class="fc">&nbsp;            PollDto poll = pollService.getPollById(id);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Poll successfully found&quot;, poll));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/all&quot;)
+&nbsp;    @Operation(summary = &quot;Get all polls&quot;, description = &quot;Gets all polls in database&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+&nbsp;                    responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;All polls found&quot;,
+&nbsp;                    content = @Content(schema = @Schema(implementation = PollDto.class, type = &quot;array&quot;))
+&nbsp;            )
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getAllPolls() {
+<b class="fc">&nbsp;        List&lt;PollDto&gt; polls = pollService.getAllPolls();</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(new ApiResponse(&quot;All polls were found&quot;, polls));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/group/{groupId}&quot;)
+&nbsp;    @Operation(summary = &quot;Get all polls by group ID&quot;, description = &quot;Given a group ID, returns all polls with that group&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+&nbsp;                    responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;Group polls found&quot;,
+&nbsp;                    content = @Content(schema = @Schema(implementation = PollDto.class, type = &quot;array&quot;))
+&nbsp;            ),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Group not found&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getPollsByGroupId(@PathVariable Long groupId) {
+&nbsp;        try {
+<b class="fc">&nbsp;            List&lt;PollDto&gt; polls = pollService.getPollsByGroupId(groupId);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Polls for group &quot; + groupId + &quot; were found&quot;, polls));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @PostMapping(&quot;/group/{groupId}&quot;)
+&nbsp;    @Operation(summary = &quot;Create a poll&quot;, description = &quot;Given a poll request body and group id, create a poll owned by the current user for that group&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+&nbsp;                    responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;Poll created&quot;,
+&nbsp;                    content = @Content(schema = @Schema(type = &quot;integer&quot;, format = &quot;int64&quot;, description = &quot;Created Poll ID&quot;))
+&nbsp;            ),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Account or Group not found&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; createPoll(
+&nbsp;            @PathVariable Long groupId,
+&nbsp;            @Valid @RequestBody CreatePollRequest request,
+&nbsp;            @AuthenticationPrincipal AccountDetails currentUser) {
+&nbsp;        try {
+<b class="fc">&nbsp;            Long pollId = pollService.createPoll(currentUser.getId(), groupId, request);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Poll successfully created&quot;, pollId));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @PutMapping(&quot;/{id}&quot;)
+&nbsp;    @Operation(summary = &quot;Update a poll&quot;, description = &quot;Given a poll ID and update request, update the poll&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Poll updated&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Poll not found&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; updatePoll(
+&nbsp;            @PathVariable Long id,
+&nbsp;            @Valid @RequestBody UpdatePollRequest request) {
+&nbsp;        try {
+<b class="fc">&nbsp;            pollService.updatePoll(id, request);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Poll with id &quot; + id + &quot; was successfully updated&quot;, null));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @DeleteMapping(&quot;/{id}&quot;)
+&nbsp;    @Operation(summary = &quot;Delete a poll&quot;, description = &quot;Given a poll ID, delete the poll and its cascading options/votes&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Poll deleted&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Poll not found&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; deletePoll(@PathVariable Long id) {
+&nbsp;        try {
+<b class="fc">&nbsp;            pollService.deletePoll(id);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Poll with id &quot; + id + &quot; was successfully removed&quot;, null));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @PostMapping(&quot;/{pollId}/options&quot;)
+&nbsp;    @Operation(summary = &quot;Create poll option&quot;, description = &quot;Given a text input and poll id, add a new option to an existing poll&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Poll option created&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Poll not found&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; createPollOption(
+&nbsp;            @PathVariable Long pollId,
+&nbsp;            @RequestParam String optionText) {
+&nbsp;        try {
+<b class="fc">&nbsp;            Long optionId = pollService.createPollOption(pollId, optionText);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Poll option successfully created&quot;, optionId));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/{pollId}/options&quot;)
+&nbsp;    @Operation(summary = &quot;List all poll options&quot;, description = &quot;Given a poll id, list all the poll options&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Poll options retrieved&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Poll not found&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getPollOptions(@PathVariable Long pollId) {
+&nbsp;        try {
+<b class="fc">&nbsp;            List&lt;PollOption&gt; options = pollService.getPollOptions(pollId);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Poll options successfully found&quot;, options));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @PutMapping(&quot;/options/{optionId}&quot;)
+&nbsp;    @Operation(summary = &quot;Update poll option&quot;, description = &quot;Given a string and a poll option id, update the text of an existing poll option&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Poll option updated&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Poll option not found&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; updatePollOption(
+&nbsp;            @PathVariable Long optionId,
+&nbsp;            @RequestParam String newOptionText) {
+&nbsp;        try {
+<b class="fc">&nbsp;            pollService.updatePollOption(optionId, newOptionText);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Poll option with id &quot; + optionId + &quot; was successfully updated&quot;, null));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @DeleteMapping(&quot;/options/{optionId}&quot;)
+&nbsp;    @Operation(summary = &quot;Delete poll option&quot;, description = &quot;Given a poll option id, delete a specific poll option by ID&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Poll option deleted&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Poll option not found&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; deletePollOption(@PathVariable Long optionId) {
+&nbsp;        try {
+<b class="fc">&nbsp;            pollService.deletePollOption(optionId);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Poll option with id &quot; + optionId + &quot; was successfully removed&quot;, null));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @PostMapping(&quot;/options/{optionId}/vote&quot;)
+&nbsp;    @Operation(summary = &quot;Cast or switch vote&quot;, description = &quot;Given a poll option id, cast a vote for a poll option or updates existing vote if already voted&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Vote cast successfully&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Account or poll option not found&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; castVote(
+&nbsp;            @PathVariable Long optionId,
+&nbsp;            @AuthenticationPrincipal AccountDetails currentUser) {
+&nbsp;        try {
+<b class="fc">&nbsp;            pollService.castVote(currentUser.getId(), optionId);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Vote successfully cast&quot;, null));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @DeleteMapping(&quot;/{pollId}/vote&quot;)
+&nbsp;    @Operation(summary = &quot;Remove vote&quot;, description = &quot;Given a poll id, remove the current user&#39;s vote from a poll&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Vote removed successfully&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Existing vote not found&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; removeVote(
+&nbsp;            @PathVariable Long pollId,
+&nbsp;            @AuthenticationPrincipal AccountDetails currentUser) {
+&nbsp;        try {
+<b class="fc">&nbsp;            pollService.removeVote(currentUser.getId(), pollId);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Vote successfully removed&quot;, null));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/options/{optionId}/votes&quot;)
+&nbsp;    @Operation(summary = &quot;Get votes for an option&quot;, description = &quot;Given a poll option id, get all votes cast for a specific option&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Votes retrieved successfully&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Poll option not found&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getVotesForOption(@PathVariable Long optionId) {
+&nbsp;        try {
+<b class="fc">&nbsp;            List&lt;PollVoteDto&gt; votes = pollService.getVotesForOption(optionId);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Votes successfully found&quot;, votes));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-08 13:40</div>
+</div>
+</body>
+</html>

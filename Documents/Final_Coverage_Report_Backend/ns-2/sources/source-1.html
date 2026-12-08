@@ -1,0 +1,290 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > AccountController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.account.controller</a>
+</div>
+
+<h1>Coverage Summary for Class: AccountController (__ps_5.group_planner.account.controller)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AccountController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    84%
+  </span>
+  <span class="absValue">
+    (21/25)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">AccountController$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    84%
+  </span>
+  <span class="absValue">
+    (21/25)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.account.controller;
+&nbsp;
+&nbsp;import __ps_5.group_planner.account.dto.AccountDto;
+&nbsp;import __ps_5.group_planner.account.entity.Account;
+&nbsp;import __ps_5.group_planner.account.security.accounts.AccountDetails;
+&nbsp;import __ps_5.group_planner.account.service.AccountService;
+&nbsp;import __ps_5.group_planner.response.ApiResponse;
+&nbsp;import __ps_5.group_planner.trip.dto.TripDto;
+&nbsp;import io.swagger.v3.oas.annotations.Operation;
+&nbsp;import io.swagger.v3.oas.annotations.media.Content;
+&nbsp;import io.swagger.v3.oas.annotations.media.Schema;
+&nbsp;import io.swagger.v3.oas.annotations.responses.ApiResponses;
+&nbsp;import io.swagger.v3.oas.annotations.tags.Tag;
+&nbsp;import jakarta.persistence.EntityNotFoundException;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.security.access.prepost.PreAuthorize;
+&nbsp;import org.springframework.security.core.annotation.AuthenticationPrincipal;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;import __ps_5.group_planner.account.request.UpdateAccountRequest;
+&nbsp;import jakarta.validation.Valid;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/account&quot;)
+&nbsp;@RequiredArgsConstructor
+&nbsp;@Tag(name = &quot;Account Controller&quot;, description = &quot;Endpoints for managing accounts&quot;)
+&nbsp;public class AccountController {
+&nbsp;    private final AccountService accountService;
+&nbsp;
+&nbsp;    @GetMapping
+&nbsp;    @Operation(summary = &quot;Get account&quot;, description = &quot;Retrieves the user&#39;s account based on jwt token&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;Account found&quot;,
+&nbsp;                    content = @Content(schema = @Schema(implementation = AccountDto.class))),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Account not found&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getCurrentAccount(@AuthenticationPrincipal AccountDetails currentUser) {
+&nbsp;        try {
+<b class="fc">&nbsp;            AccountDto acc = accountService.getAccountByUsername(currentUser.getUsername());</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Account found!&quot;, acc));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/my-trips&quot;)
+&nbsp;    @Operation(summary = &quot;Get trips account is in&quot;, description = &quot;Retrieves the user&#39;s trips they are in&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;Account found&quot;,
+&nbsp;                    content = @Content(schema = @Schema(implementation = TripDto.class, type = &quot;array&quot;))),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Account not found&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getAllUserTrips(@AuthenticationPrincipal AccountDetails user) {
+&nbsp;        try {
+<b class="fc">&nbsp;            List&lt;TripDto&gt; trips = accountService.getTripsForAccount(user.getId());</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;All trips for user were found&quot;, trips));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/{username}&quot;)
+&nbsp;    @Operation(summary = &quot;Get my account by username&quot;, description = &quot;Retrieves the user&#39;s account based on username&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;Account found&quot;,
+&nbsp;                    content = @Content(schema = @Schema(implementation = AccountDto.class))),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Account not found&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;Account is not yours to see&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getAccountByUsername(@PathVariable String username,
+&nbsp;                                                            @AuthenticationPrincipal AccountDetails user) {
+<b class="fc">&nbsp;        if (!user.getUsername().equals(username)) {</b>
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.FORBIDDEN)</b>
+<b class="fc">&nbsp;                    .body(new ApiResponse(&quot;Access denied&quot;, null));</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        AccountDto acc = accountService.getAccountByUsername(username);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(new ApiResponse(&quot;Account found!&quot;, acc));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/my-role&quot;)
+&nbsp;    @Operation(summary = &quot;Get my account role&quot;, description = &quot;Retrieves the user&#39;s role&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;Account role found&quot;,
+&nbsp;                    content = @Content(schema = @Schema(type = &quot;string&quot;, example = &quot;ROLE_USER&quot;)))
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getAccountRole(@AuthenticationPrincipal AccountDetails user) {
+&nbsp;        try {
+<b class="fc">&nbsp;            String role = accountService.getAccountRole(user.getId()).toString();</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Role for account &quot; + user.getUsername() + &quot; was found&quot;, role));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @PutMapping
+&nbsp;    @Operation(summary = &quot;Update my account&quot;, description = &quot;Updates the user&#39;s account information&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;,
+&nbsp;                    description = &quot;Account updated successfully&quot;,
+&nbsp;                    content = @Content(schema = @Schema(implementation = AccountDto.class))),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Account not found&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; updateAccount(
+&nbsp;            @Valid @RequestBody UpdateAccountRequest request,
+&nbsp;            @AuthenticationPrincipal AccountDetails currentUser) {
+&nbsp;        try {
+<b class="fc">&nbsp;            Account updated = accountService.updateAccount(currentUser.getUsername(), request);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Account updated successfully&quot;, updated));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @DeleteMapping(&quot;/{username}&quot;)
+&nbsp;    @Operation(summary = &quot;Delete user account&quot;, description = &quot;Deletes a user&#39;s account&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Account deletion success&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;You don&#39;t have access to delete this account&quot;)
+&nbsp;    })
+&nbsp;    @PreAuthorize(&quot;hasRole(&#39;ADMIN&#39;)&quot;)
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; deleteAccountByUsername(
+&nbsp;            @PathVariable String username,
+&nbsp;            @AuthenticationPrincipal AccountDetails currentUser) {
+&nbsp;
+<b class="fc">&nbsp;        if (!currentUser.getUsername().equals(username)) {</b>
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.FORBIDDEN)</b>
+<b class="fc">&nbsp;                    .body(new ApiResponse(&quot;Access denied&quot;, null));</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        accountService.deleteAccountByUsername(username);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(new ApiResponse(&quot;Account with username &quot; + username + &quot; was successfully deleted&quot;, null));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @DeleteMapping
+&nbsp;    @Operation(summary = &quot;Delete my account&quot;, description = &quot;Deletes a user&#39;s account&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Account deletion success&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;403&quot;, description = &quot;You don&#39;t have access to delete this account&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; deleteCurrentAccount(@AuthenticationPrincipal AccountDetails currentUser) {
+&nbsp;        try {
+<b class="fc">&nbsp;            accountService.deleteAccountByUsername(currentUser.getUsername());</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok(new ApiResponse(&quot;Your account was successfully deleted&quot;, null));</b>
+&nbsp;        } catch (EntityNotFoundException e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage(), null));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-08 13:40</div>
+</div>
+</body>
+</html>
