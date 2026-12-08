@@ -10,6 +10,7 @@ import android.content.Intent;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
+import androidx.test.espresso.action.ViewActions;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.espresso.contrib.PickerActions;
 import com.example.androidexample.trips.CreateTripActivity;
@@ -63,6 +64,13 @@ public class BrooklynSystemTest {
             onView(withText("CREATE TRIP")).perform(scrollTo(), click());
             onView(withText("Select an end date.")).perform(scrollTo()).check(matches(isDisplayed()));
 
+            //Jess added
+            for (int i = 0; i < 10; i++) {
+                onView(isRoot()).perform(swipeUp());
+            }
+
+            // The app should tell us a name is needed
+            onView(withText("Enter a trip name.")).check(matches(isDisplayed()));
         }
     }
 

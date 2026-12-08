@@ -444,6 +444,8 @@ public class AIChat extends AppCompatActivity {
 
                 response -> {
                     try {
+
+                        Log.d("AI_CHAT", "GET my-chats response: " + response);
                         messages.removeAllViews();
 
                         JSONObject result = null;

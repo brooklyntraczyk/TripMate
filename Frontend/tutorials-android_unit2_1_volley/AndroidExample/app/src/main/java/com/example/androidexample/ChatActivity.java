@@ -4,9 +4,11 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.graphics.Color;
@@ -39,6 +41,7 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
     private String token;
     private String baseURL = "http://coms-3090-044.class.las.iastate.edu:8080";
     private String username;
+    private ScrollView chatscroll;
 
     /**
      * creates screen and initializes UI elements
@@ -71,6 +74,7 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         backMainBtn = (Button) findViewById(R.id.chat_back_button);
         msgEtx = (EditText) findViewById(R.id.chat_input);
         messages = (LinearLayout) findViewById(R.id.messages);
+        chatscroll = findViewById(R.id.chat_scroll);
 
         //Brook styling - TripMate new colors
         int green = Color.rgb(55, 95, 79);
@@ -86,6 +90,8 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         //back button styling
         backMainBtn.setBackgroundTintList(android.content.res.ColorStateList.valueOf(green));
         backMainBtn.setTextColor(Color.WHITE);
+
+        scrollToBottom();
 
 
         /* connect this activity to the websocket instance */
@@ -131,6 +137,14 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         Map<String, String> headers = new HashMap<>();
         headers.put("Authorization", "Bearer " + token);
         return headers;
+    }
+
+    private void scrollToBottom() {
+        chatscroll.post(() -> {
+            chatscroll.getChildAt(0).post(() -> {
+                chatscroll.fullScroll(View.FOCUS_DOWN);
+            });
+        });
     }
 
     /**
@@ -283,6 +297,7 @@ public class ChatActivity extends AppCompatActivity implements WebSocketListener
         row.addView(messageView);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         messages.addView(row, params);
+        scrollToBottom();
     }
 
 

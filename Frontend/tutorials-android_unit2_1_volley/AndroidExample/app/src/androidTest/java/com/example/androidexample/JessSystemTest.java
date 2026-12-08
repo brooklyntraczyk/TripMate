@@ -24,10 +24,12 @@ import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.scrollTo;
+import static androidx.test.espresso.action.ViewActions.swipeUp;
 import static androidx.test.espresso.action.ViewActions.typeText;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.isEnabled;
+import static androidx.test.espresso.matcher.ViewMatchers.isRoot;
 import static androidx.test.espresso.matcher.ViewMatchers.withHint;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
@@ -38,6 +40,9 @@ import static org.junit.Assert.assertTrue;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.SystemClock;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ScrollView;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -54,8 +59,7 @@ import java.util.concurrent.atomic.AtomicReference;
 @RunWith(AndroidJUnit4.class)
 public class JessSystemTest {
 
-    // TEST 1: Empty Sign Up Form Validation
-    //tries to submit empty form, reads error message
+    // TEST ORIGIN: Manually Written (@author Jessica Kabat)
     @Test
     public void testEmptyFormValidation() {
 
@@ -74,6 +78,7 @@ public class JessSystemTest {
     }
 
     // TEST 2: Log in as GUIDE and Create Map Pin
+    // TEST ORIGIN: Manually Written (@author Jessica Kabat)
     @Test
     public void testCreateMapPin() {
         //jwt stuff
@@ -178,6 +183,7 @@ public class JessSystemTest {
     }
 
     // TEST 3: Preference Form Empty Validation
+    // TEST ORIGIN: Manually Written (@author Jessica Kabat)
     @Test
     public void testPrefFormRequiresAllFields() {
 
@@ -208,6 +214,7 @@ public class JessSystemTest {
         prefScenario.close();
     }
 
+    // TEST ORIGIN: Manually Written (@author Jessica Kabat)
     @Test
     public void testSendDirectMessage() throws Exception {
         //needs jwt to auth
@@ -315,7 +322,7 @@ public class JessSystemTest {
                 break;
 
             } catch (AssertionError | NoMatchingViewException e) {
-                SystemClock.sleep(250);
+                SystemClock.sleep(500);
             }
         }
 
