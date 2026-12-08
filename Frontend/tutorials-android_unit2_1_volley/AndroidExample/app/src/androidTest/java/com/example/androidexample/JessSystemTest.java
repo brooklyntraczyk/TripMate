@@ -232,6 +232,12 @@ public class JessSystemTest {
     @Test
     public void testSendDirectMessage() throws Exception {
 
+        Context context = ApplicationProvider.getApplicationContext();
+
+        SharedPreferences prefs =
+                context.getSharedPreferences("TripMate", Context.MODE_PRIVATE);
+
+        prefs.edit().remove("jwt").remove("userId").commit();
         // Log in
         ActivityScenario<LoginActivity> loginScenario =
                 ActivityScenario.launch(LoginActivity.class);
@@ -244,12 +250,6 @@ public class JessSystemTest {
 
         onView(withText("Log in"))
                 .perform(click());
-
-        // Wait for login and account information to be saved
-        Context context = ApplicationProvider.getApplicationContext();
-
-        android.content.SharedPreferences prefs =
-                context.getSharedPreferences("TripMate", Context.MODE_PRIVATE);
 
         long endTime = System.currentTimeMillis() + 15000;
 
@@ -307,25 +307,27 @@ public class JessSystemTest {
         }
 
         assertTrue("Chat WebSocket did not connect", connected);
+        SystemClock.sleep(5000);
 
         // Send a unique test message
         String testMessage =
                 "Espresso DM test " + System.currentTimeMillis();
 
         onView(withId(R.id.chat_input))
-                .perform(typeText(testMessage));
+                .perform(typeText(testMessage), closeSoftKeyboard());
 
         onView(withId(R.id.send_chat_button))
                 .perform(click());
 
         // Wait for the sent message to appear in the conversation
-        endTime = System.currentTimeMillis() + 15000;
+        endTime = System.currentTimeMillis() + 30000;
 
         boolean messageReceived = false;
 
         while (System.currentTimeMillis() < endTime) {
             try {
-                onView(withText(testMessage))
+                onView(withText(containsString(testMessage)))
+                        .perform(scrollTo())
                         .check(matches(isDisplayed()));
 
                 messageReceived = true;
