@@ -66,6 +66,12 @@
             android:name=".trips.GroupChatActivity"
             android:exported="false" />
         <activity
+            android:name=".trips.ExpenseManagerSettings"
+            android:exported="false" />
+        <activity
+            android:name=".trips.ExpenseManager"
+            android:exported="false" />
+        <activity
             android:name=".trips.TripItineraryActivity"
             android:exported="false" />
         <activity

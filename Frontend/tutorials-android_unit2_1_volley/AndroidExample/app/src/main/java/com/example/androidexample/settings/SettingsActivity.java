@@ -15,6 +15,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.androidexample.HomeActivity;
 import com.example.androidexample.auth.LoginActivity;
 
 public class SettingsActivity extends AppCompatActivity {
@@ -115,10 +116,10 @@ public class SettingsActivity extends AppCompatActivity {
         contentLayout.addView(createSectionTitle("Preferences"));
 
         Button updatePrefButton = createButton("UPDATE PREFERENCES");
-        Button allUserButton = createButton("ALL USER PREFS");
+//        Button allUserButton = createButton("ALL USER PREFS");
 
         addButton(contentLayout, updatePrefButton);
-        addButton(contentLayout, allUserButton);
+//        addButton(contentLayout, allUserButton);
 
         //account actions section
         contentLayout.addView(createSectionTitle("Account Actions"));
@@ -169,10 +170,10 @@ public class SettingsActivity extends AppCompatActivity {
         });
 
         //all user preferences
-        allUserButton.setOnClickListener(v -> {
-            Intent intent = new Intent(SettingsActivity.this, AllUserPrefs.class);
-            startActivity(intent);
-        });
+//        allUserButton.setOnClickListener(v -> {
+//            Intent intent = new Intent(SettingsActivity.this, AllUserPrefs.class);
+//            startActivity(intent);
+//        });
 
         //delete account
         deleteAccountButton.setOnClickListener(v -> {
@@ -184,7 +185,13 @@ public class SettingsActivity extends AppCompatActivity {
         logoutButton.setOnClickListener(v -> logout());
 
         //return to previous screen
-        cancelButton.setOnClickListener(v -> finish());
+        //return to home screen
+        cancelButton.setOnClickListener(v -> {
+            Intent intent = new Intent(SettingsActivity.this, HomeActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
+        });
     }
 
     //log out current user

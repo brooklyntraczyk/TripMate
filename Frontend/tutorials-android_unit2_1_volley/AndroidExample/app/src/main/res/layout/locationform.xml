@@ -7,10 +7,13 @@
     android:layout_height="match_parent">
 
     <ScrollView
-        android:layout_width="402dp"
-        android:layout_height="602dp"
-        android:layout_marginStart="5dp"
-        android:layout_marginEnd="5dp"
+        android:layout_width="473dp"
+        android:layout_height="548dp"
+        android:layout_marginStart="10dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginBottom="30dp"
+        app:layout_constraintBottom_toTopOf="@+id/cancel_loc_form"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -56,17 +59,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="91dp"
                     android:hint="Enter Location Address" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/pic_loc"
-                    android:layout_width="match_parent"
-                    android:layout_height="107dp"
-                    android:hint="Enter byte[] Location Image" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout

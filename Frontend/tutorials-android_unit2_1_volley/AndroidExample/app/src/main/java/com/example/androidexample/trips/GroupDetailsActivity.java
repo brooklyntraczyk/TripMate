@@ -815,7 +815,10 @@ public class GroupDetailsActivity extends AppCompatActivity {
 
                         if (tripId != -1) {
                             // All group members can view the trip itinerary
+                            //Jess - all group members can also view expense manager
                             Button itineraryButton = createButton("VIEW ITINERARY", green);
+                            Button expenseButton = createButton("EXPENSE MANAGER", green);
+
 
                             itineraryButton.setOnClickListener(v -> {
                                 Intent intent = new Intent(GroupDetailsActivity.this, TripItineraryActivity.class);
@@ -827,12 +830,25 @@ public class GroupDetailsActivity extends AppCompatActivity {
                                 startActivity(intent);
                             });
 
+                            expenseButton.setOnClickListener(v -> {
+                                Intent intent = new Intent(GroupDetailsActivity.this, ExpenseManager.class);
+
+                                intent.putExtra("tripId", tripId);
+                                intent.putExtra("tripName", tripName);
+                                intent.putExtra("groupId", groupId);
+
+                                startActivity(intent);
+                            });
+
+
                             tripCard.addView(itineraryButton);
+                            tripCard.addView(expenseButton);
                         }
 
                         // Only group owners can edit trips
                         if (isOwner && tripId != -1) {
 
+                            Button expenseSettings = createButton("EXPENSE SETTINGS", green);
                             Button editTripButton = createButton("EDIT TRIP", green);
 
                             editTripButton.setOnClickListener(v -> {
@@ -866,6 +882,15 @@ public class GroupDetailsActivity extends AppCompatActivity {
                                 startActivity(intent);
                             });
 
+                            expenseSettings.setOnClickListener(v -> {
+                                Intent intent = new Intent(GroupDetailsActivity.this, ExpenseManagerSettings.class);
+
+                                intent.putExtra("groupId", groupId);
+
+                                startActivity(intent);
+                            });
+
+                            tripCard.addView(expenseSettings);
                             tripCard.addView(editTripButton);
                         }
 
