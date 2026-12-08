@@ -1,0 +1,165 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > MapPin</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.map_pins.entity</a>
+</div>
+
+<h1>Coverage Summary for Class: MapPin (__ps_5.group_planner.map_pins.entity)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">MapPin</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">MapPin$HibernateInstantiator$EbxxqTUd</td>
+  </tr>
+  <tr>
+    <td class="name">MapPin$HibernateInstantiator$NbfdN4YE</td>
+  </tr>
+  <tr>
+    <td class="name">MapPin$HibernateInstantiator$NEYc7w2h</td>
+  </tr>
+  <tr>
+    <td class="name">MapPin$HibernateProxy$AAnXIueT</td>
+  </tr>
+  <tr>
+    <td class="name">MapPin$HibernateProxy$T6mK5YWp</td>
+  </tr>
+  <tr>
+    <td class="name">MapPin$HibernateProxy$x45Hk4rj</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.map_pins.entity;
+&nbsp;
+&nbsp;import __ps_5.group_planner.account.entity.Account;
+&nbsp;import jakarta.persistence.*;
+&nbsp;import jakarta.validation.constraints.DecimalMax;
+&nbsp;import jakarta.validation.constraints.DecimalMin;
+&nbsp;import lombok.Getter;
+&nbsp;import lombok.Setter;
+&nbsp;
+&nbsp;@Entity
+&nbsp;@Getter
+&nbsp;@Setter
+<b class="fc">&nbsp;public class MapPin {</b>
+&nbsp;    @Id
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    private Long id;
+&nbsp;
+&nbsp;    @DecimalMin(value = &quot;-90.0&quot;, message = &quot;Latitude must be between -90 and 90&quot;)
+&nbsp;    @DecimalMax(value = &quot;90.0&quot;, message = &quot;Latitude must be between -90 and 90&quot;)
+&nbsp;    private double latitude;
+&nbsp;
+&nbsp;    @DecimalMin(value = &quot;-180.0&quot;, message = &quot;Longitude must be between -180 and 180&quot;)
+&nbsp;    @DecimalMax(value = &quot;180.0&quot;, message = &quot;Longitude must be between -180 and 180&quot;)
+&nbsp;    private double longitude;
+&nbsp;
+&nbsp;    private String title;
+&nbsp;    private String description;
+&nbsp;    private String category;
+&nbsp;
+&nbsp;    @Lob
+&nbsp;    private byte[] locationPicture;
+&nbsp;
+&nbsp;    @ManyToOne
+&nbsp;    @JoinColumn(name = &quot;account_id&quot;, nullable = false)
+&nbsp;    private Account creator;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-08 13:40</div>
+</div>
+</body>
+</html>

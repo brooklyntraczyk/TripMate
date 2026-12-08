@@ -1,0 +1,135 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > Guide</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.guide.entity</a>
+</div>
+
+<h1>Coverage Summary for Class: Guide (__ps_5.group_planner.guide.entity)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+</tr>
+  <tr>
+    <td class="name">Guide$HibernateInstantiator$6kaJRPJO</td>
+  </tr>
+  <tr>
+    <td class="name">Guide$HibernateInstantiator$HRQEVGAu</td>
+  </tr>
+  <tr>
+    <td class="name">Guide$HibernateInstantiator$ujVd0Kgn</td>
+  </tr>
+  <tr>
+    <td class="name">Guide$HibernateProxy$FwArH4Mb</td>
+  </tr>
+  <tr>
+    <td class="name">Guide$HibernateProxy$IqW2Vlh6</td>
+  </tr>
+  <tr>
+    <td class="name">Guide$HibernateProxy$YVTNbzvq</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.guide.entity;
+&nbsp;
+&nbsp;import __ps_5.group_planner.account.entity.Account;
+&nbsp;import jakarta.persistence.*;
+&nbsp;import lombok.Getter;
+&nbsp;import lombok.NoArgsConstructor;
+&nbsp;import lombok.Setter;
+&nbsp;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Entity
+&nbsp;@Table(name = &quot;guides&quot;)
+&nbsp;@Getter
+&nbsp;@Setter
+&nbsp;@NoArgsConstructor
+&nbsp;public class Guide {
+&nbsp;    @Id
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    private Long id;
+&nbsp;
+&nbsp;    @Column(nullable = false, length = 100)
+&nbsp;    private String title;
+&nbsp;
+&nbsp;    @ElementCollection
+&nbsp;    @CollectionTable(name = &quot;guide_pictures&quot;, joinColumns = @JoinColumn(name = &quot;guide_id&quot;))
+&nbsp;    @Lob
+&nbsp;    @Column(name = &quot;picture&quot;)
+&nbsp;    private List&lt;String&gt; pictures = new ArrayList&lt;&gt;();
+&nbsp;
+&nbsp;    @Column(length = 2000)
+&nbsp;    private String description;
+&nbsp;
+&nbsp;    @ManyToMany
+&nbsp;    @JoinTable(name = &quot;guide_users&quot;,
+&nbsp;            joinColumns = @JoinColumn(name = &quot;guide_id&quot;),
+&nbsp;            inverseJoinColumns = @JoinColumn(name = &quot;account_id&quot;),
+&nbsp;            uniqueConstraints = @UniqueConstraint(columnNames = &quot;account_id&quot;))
+&nbsp;    private List&lt;Account&gt; guideUsers = new ArrayList&lt;&gt;();
+&nbsp;
+&nbsp;    @Column(length = 1000)
+&nbsp;    private String activities;
+&nbsp;
+&nbsp;    @Column(length = 255)
+&nbsp;    private String location;
+&nbsp;
+&nbsp;    @Column(length = 500)
+&nbsp;    private String link;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-08 13:40</div>
+</div>
+</body>
+</html>

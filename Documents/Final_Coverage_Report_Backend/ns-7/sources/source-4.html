@@ -1,0 +1,222 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > WebSecurityConfig</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.account.security.config</a>
+</div>
+
+<h1>Coverage Summary for Class: WebSecurityConfig (__ps_5.group_planner.account.security.config)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">WebSecurityConfig</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (9/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (37/37)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">WebSecurityConfig$$SpringCGLIB$$0</td>
+  </tr>
+  <tr>
+    <td class="name">WebSecurityConfig$$SpringCGLIB$$FastClass$$0</td>
+  </tr>
+  <tr>
+    <td class="name">WebSecurityConfig$$SpringCGLIB$$FastClass$$1</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (9/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (37/37)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.account.security.config;
+&nbsp;
+&nbsp;import __ps_5.group_planner.account.security.jwt.JwtAuthenticationFilter;
+&nbsp;import __ps_5.group_planner.account.security.jwt.JwtUtils;
+&nbsp;import __ps_5.group_planner.account.service.AccountService;
+&nbsp;import lombok.AllArgsConstructor;
+&nbsp;import org.springframework.context.annotation.Bean;
+&nbsp;import org.springframework.context.annotation.Configuration;
+&nbsp;import org.springframework.http.HttpMethod;
+&nbsp;import org.springframework.security.authentication.AuthenticationManager;
+&nbsp;import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+&nbsp;import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+&nbsp;import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+&nbsp;import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+&nbsp;import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+&nbsp;import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
+&nbsp;import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+&nbsp;import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
+&nbsp;import org.springframework.security.config.http.SessionCreationPolicy;
+&nbsp;import org.springframework.security.web.SecurityFilterChain;
+&nbsp;import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+&nbsp;import org.springframework.web.cors.CorsConfiguration;
+&nbsp;import org.springframework.web.cors.CorsConfigurationSource;
+&nbsp;import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Configuration
+&nbsp;@EnableWebSecurity
+&nbsp;@EnableMethodSecurity
+&nbsp;@AllArgsConstructor
+&nbsp;public class WebSecurityConfig {
+&nbsp;    private final AccountService accountService;
+&nbsp;    private final PasswordEncoderConfig passwordEncoderConfig;
+&nbsp;    private final JwtUtils jwtUtils;
+&nbsp;
+&nbsp;    @Bean
+&nbsp;    public JwtAuthenticationFilter jwtAuthenticationFilter() {
+<b class="fc">&nbsp;        return new JwtAuthenticationFilter(jwtUtils, accountService);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Bean
+&nbsp;    public DaoAuthenticationProvider authenticationProvider() {
+<b class="fc">&nbsp;        DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider();</b>
+<b class="fc">&nbsp;        authenticationProvider.setUserDetailsService(accountService);</b>
+<b class="fc">&nbsp;        authenticationProvider.setPasswordEncoder(passwordEncoderConfig.passwordEncoder());</b>
+<b class="fc">&nbsp;        return authenticationProvider;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Bean
+&nbsp;    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
+&nbsp;            throws Exception {
+<b class="fc">&nbsp;        return authenticationConfiguration.getAuthenticationManager();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Bean
+&nbsp;    public WebSecurityCustomizer webSecurityCustomizer() {
+<b class="fc">&nbsp;        return (web) -&gt; web.ignoring().requestMatchers(&quot;/h2-console/**&quot;, &quot;/h2-console&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Bean
+&nbsp;    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+<b class="fc">&nbsp;        http</b>
+<b class="fc">&nbsp;                .cors(cors -&gt; cors.configurationSource(corsConfigurationSource()))</b>
+<b class="fc">&nbsp;                .csrf(AbstractHttpConfigurer::disable) // disables cross-site request forgery protection</b>
+<b class="fc">&nbsp;                .sessionManagement(session -&gt;</b>
+<b class="fc">&nbsp;                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // every HTTP request is new, no cookies held to track</b>
+<b class="fc">&nbsp;                .authorizeHttpRequests(auth -&gt; auth</b>
+<b class="fc">&nbsp;                        .requestMatchers(HttpMethod.OPTIONS, &quot;/**&quot;).permitAll()</b>
+<b class="fc">&nbsp;                        .requestMatchers(&quot;/auth/**&quot;).permitAll()</b>
+<b class="fc">&nbsp;                        .requestMatchers(&quot;/swagger-ui/**&quot;, &quot;/swagger-ui.html&quot;).permitAll()</b>
+<b class="fc">&nbsp;                        .requestMatchers(&quot;/v3/api-docs/**&quot;, &quot;/v3/api-docs&quot;).permitAll()</b>
+<b class="fc">&nbsp;                        .requestMatchers(&quot;/favicon.ico&quot;).permitAll()</b>
+<b class="fc">&nbsp;                        .requestMatchers(&quot;/error&quot;).permitAll()</b>
+<b class="fc">&nbsp;                        .requestMatchers(&quot;/announcements/**&quot;).permitAll()</b>
+<b class="fc">&nbsp;                        .requestMatchers(&quot;/chat/**&quot;).permitAll()</b>
+<b class="fc">&nbsp;                        .requestMatchers(&quot;/api/**&quot;).permitAll()</b>
+<b class="fc">&nbsp;                        .requestMatchers(&quot;/trip/**&quot;).permitAll()</b>
+<b class="fc">&nbsp;                        .anyRequest().authenticated()</b>
+&nbsp;                )
+<b class="fc">&nbsp;                .headers(headers -&gt; headers</b>
+<b class="fc">&nbsp;                        .frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin)</b>
+&nbsp;                );
+<b class="fc">&nbsp;        http.authenticationProvider(authenticationProvider());</b>
+<b class="fc">&nbsp;        http.addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);</b>
+<b class="fc">&nbsp;        return http.build();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Bean
+&nbsp;    public CorsConfigurationSource corsConfigurationSource() {
+<b class="fc">&nbsp;        CorsConfiguration config = new CorsConfiguration();</b>
+<b class="fc">&nbsp;        config.setAllowedOriginPatterns(List.of(&quot;*&quot;)); // simple allow all for testing</b>
+<b class="fc">&nbsp;        config.setAllowedMethods(List.of(&quot;GET&quot;, &quot;POST&quot;, &quot;PUT&quot;, &quot;DELETE&quot;, &quot;OPTIONS&quot;));</b>
+<b class="fc">&nbsp;        config.setAllowedHeaders(List.of(&quot;*&quot;));</b>
+<b class="fc">&nbsp;        config.setAllowCredentials(true);</b>
+&nbsp;
+<b class="fc">&nbsp;        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();</b>
+<b class="fc">&nbsp;        source.registerCorsConfiguration(&quot;/**&quot;, config);</b>
+<b class="fc">&nbsp;        return source;</b>
+&nbsp;    }
+&nbsp;    
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-08 13:40</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,182 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > PreferencesController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.account.controller</a>
+</div>
+
+<h1>Coverage Summary for Class: PreferencesController (__ps_5.group_planner.account.controller)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">PreferencesController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (5/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (10/10)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.account.controller;
+&nbsp;
+&nbsp;import __ps_5.group_planner.account.dto.PreferencesDto;
+&nbsp;import __ps_5.group_planner.account.request.PreferencesRequest;
+&nbsp;import __ps_5.group_planner.account.service.PreferencesService;
+&nbsp;import __ps_5.group_planner.response.ApiResponse;
+&nbsp;import io.swagger.v3.oas.annotations.Operation;
+&nbsp;import io.swagger.v3.oas.annotations.responses.ApiResponses;
+&nbsp;import io.swagger.v3.oas.annotations.tags.Tag;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/preferences&quot;)
+&nbsp;@RequiredArgsConstructor
+&nbsp;@Tag(name = &quot;Preferences Controller&quot;, description = &quot;Endpoints for account preferences&quot;)
+&nbsp;public class PreferencesController {
+&nbsp;    private final PreferencesService preferencesService;
+&nbsp;
+&nbsp;    @PostMapping(&quot;/{username}&quot;)
+&nbsp;    @Operation(summary = &quot;Create preferences&quot;, description = &quot;Creates preferences for the given username.&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Preferences saved&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Account not found&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;400&quot;, description = &quot;The request body sent is invalid&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; createPreferences(@PathVariable String username,
+&nbsp;                                                         @RequestBody PreferencesRequest request) {
+<b class="fc">&nbsp;        PreferencesDto saved = preferencesService.savePreferences(username, request);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(new ApiResponse(&quot;Preferences saved successfully&quot;, saved));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/{username}&quot;)
+&nbsp;    @Operation(summary = &quot;Get preferences&quot;, description = &quot;Gets the preferences for the given username.&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Preferences retrieved&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Preferences not set for this account&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; getPreferences(@PathVariable String username) {
+<b class="fc">&nbsp;        PreferencesDto prefs = preferencesService.getPreferences(username);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(new ApiResponse(&quot;Preferences retrieved successfully&quot;, prefs));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping
+&nbsp;    @Operation(summary = &quot;List preferences&quot;, description = &quot;Gets the preferences for every account.&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Preferences list retrieved&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; listPreferences() {
+<b class="fc">&nbsp;        return ResponseEntity.ok(new ApiResponse(&quot;Preferences list retrieved successfully&quot;,</b>
+<b class="fc">&nbsp;                preferencesService.listAllPreferences()));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PutMapping(&quot;/{username}&quot;)
+&nbsp;    @Operation(summary = &quot;Update preferences&quot;, description = &quot;Updates the preferences for the given username.&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Preferences updated&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Account not found&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;400&quot;, description = &quot;The request body sent is invalid&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; updatePreferences(@PathVariable String username,
+&nbsp;                                                         @RequestBody PreferencesRequest request) {
+<b class="fc">&nbsp;        PreferencesDto updated = preferencesService.savePreferences(username, request);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(new ApiResponse(&quot;Preferences updated successfully&quot;, updated));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @DeleteMapping(&quot;/{username}&quot;)
+&nbsp;    @Operation(summary = &quot;Delete preferences&quot;, description = &quot;Deletes the preferences for the given username.&quot;)
+&nbsp;    @ApiResponses(value = {
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;200&quot;, description = &quot;Preferences deleted&quot;),
+&nbsp;            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = &quot;404&quot;, description = &quot;Preferences not set for this account&quot;)
+&nbsp;    })
+&nbsp;    public ResponseEntity&lt;ApiResponse&gt; deletePreferences(@PathVariable String username) {
+<b class="fc">&nbsp;        preferencesService.deletePreferences(username);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(new ApiResponse(&quot;Preferences deleted successfully&quot;, null));</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-08 13:40</div>
+</div>
+</body>
+</html>
