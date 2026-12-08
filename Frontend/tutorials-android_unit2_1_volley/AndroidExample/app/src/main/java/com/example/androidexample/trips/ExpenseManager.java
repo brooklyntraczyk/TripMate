@@ -13,6 +13,7 @@ import android.app.AlertDialog;
 import android.text.InputType;
 import android.graphics.Typeface;
 import android.util.Log;
+import com.android.volley.toolbox.StringRequest;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
@@ -122,13 +123,6 @@ public class ExpenseManager extends AppCompatActivity {
             return;
         }
 
-        if (username.trim().isEmpty()) {
-            Toast.makeText(this,
-                    "Could not find your username.",
-                    Toast.LENGTH_SHORT).show();
-            finish();
-            return;
-        }
 
         getAccount();
     }
@@ -238,6 +232,7 @@ public class ExpenseManager extends AppCompatActivity {
     }
 
     // GET: Retrieve the currently logged-in user's account
+
     private void getAccount() {
 
         String url = baseURL + "account";
@@ -248,7 +243,17 @@ public class ExpenseManager extends AppCompatActivity {
                 null,
 
                 response -> {
-                    username = response.optString("username", "");
+                    Log.d("EXPENSE", "Account response: " + response);
+
+                    JSONObject account = response.optJSONObject("data");
+
+                    if (account == null) {
+                        account = response;
+                    }
+
+                    username = account.optString("username", "");
+
+                    Log.d("EXPENSE", "Retrieved username: " + username);
 
                     if (username.isEmpty()) {
                         Toast.makeText(this,
@@ -257,7 +262,6 @@ public class ExpenseManager extends AppCompatActivity {
                         return;
                     }
 
-                    // Username is now available.
                     getSummary();
                     getExpenses();
                 },
@@ -280,6 +284,7 @@ public class ExpenseManager extends AppCompatActivity {
         Volley.newRequestQueue(this).add(request);
     }
 
+
     // GET: Retrieve group budget and total spent
     private void getSummary() {
 
@@ -293,11 +298,17 @@ public class ExpenseManager extends AppCompatActivity {
 
                 response -> {
                     try {
+                        JSONObject summaryData = response.optJSONObject("data");
+
+                        if (summaryData == null) {
+                            summaryData = response;
+                        }
+
                         groupBudget = Double.parseDouble(
-                                response.optString("groupBudget", "0"));
+                                summaryData.optString("groupBudget", "0"));
 
                         totalSpent = Double.parseDouble(
-                                response.optString("totalSpent", "0"));
+                                summaryData.optString("totalSpent", "0"));
 
                         if (totalSpent < 0) {
                             totalSpent = 0;
@@ -330,23 +341,30 @@ public class ExpenseManager extends AppCompatActivity {
     }
 
     // GET: Retrieve all expenses for this group
+
     private void getExpenses() {
 
         String url = baseURL + "group/" + groupId + "/expenses";
 
-        JsonArrayRequest request = new JsonArrayRequest(
+        JsonObjectRequest request = new JsonObjectRequest(
                 Request.Method.GET,
                 url,
                 null,
 
                 response -> {
-                    expenses = response;
+                    Log.d("EXPENSE", "Expenses response: " + response);
+
+                    expenses = response.optJSONArray("data");
+
+                    if (expenses == null) {
+                        expenses = new JSONArray();
+                    }
+
                     displayExpenses();
                 },
 
                 error -> {
-                    Log.e("EXPENSE", "GET expenses failed",
-                            error);
+                    Log.e("EXPENSE", "GET expenses failed", error);
 
                     Toast.makeText(this,
                             "Could not load expenses.",
@@ -362,6 +380,7 @@ public class ExpenseManager extends AppCompatActivity {
 
         Volley.newRequestQueue(this).add(request);
     }
+
 
     // POST: Create a new expense (one person owing another)
     private void createExpense() {
@@ -394,53 +413,9 @@ public class ExpenseManager extends AppCompatActivity {
             return;
         }
 
-        JSONObject body = new JSONObject();
-
-        try {
-            body.put("sender", username);
-            body.put("receiver", receiver);
-            body.put("amount", amount);
-        } catch (JSONException e) {
-            Log.e("EXPENSE", "POST JSON error", e);
-            return;
-        }
-
-        String url = baseURL + "group/" + groupId + "/expenses";
-
-        JsonObjectRequest request = new JsonObjectRequest(
-                Request.Method.POST,
-                url,
-                body,
-
-                response -> {
-                    Toast.makeText(this,
-                            "Expense added!",
-                            Toast.LENGTH_SHORT).show();
-
-                    user_input.setText("");
-                    owe_input.setText("");
-
-                    getExpenses();
-                    getSummary();
-                },
-
-                error -> {
-                    Log.e("EXPENSE", "POST failed", error);
-
-                    Toast.makeText(this,
-                            "Could not add expense.",
-                            Toast.LENGTH_SHORT).show();
-                }
-        ) {
-            @Override
-            public Map<String, String> getHeaders()
-                    throws AuthFailureError {
-                return ExpenseManager.this.getHeaders();
-            }
-        };
-
-        Volley.newRequestQueue(this).add(request);
+        checkGroupMember(receiver, amount);
     }
+
 
     // PUT: Edit an existing expense
     private void updateExpense(int expenseId,
@@ -458,6 +433,7 @@ public class ExpenseManager extends AppCompatActivity {
         JSONObject body = new JSONObject();
 
         try {
+            body.put("groupId", groupId);
             body.put("sender", sender);
             body.put("receiver", receiver);
             body.put("amount", amount);
@@ -550,12 +526,13 @@ public class ExpenseManager extends AppCompatActivity {
 
         summary.setText(
                 "Group Budget: $" + budgetText
-                        + "\nTotal Spent: $" + spentText
-                        + "\nRemaining: $" +
+                        + " Total Spent: $" + spentText
+                        + " Remaining: $" +
                         String.format(java.util.Locale.US,
                                 "%.2f",
                                 Math.max(0, groupBudget - totalSpent))
         );
+        summary.setTextSize(15);
 
         if (total_input != null) {
             total_input.setText(spentText);
@@ -689,6 +666,152 @@ public class ExpenseManager extends AppCompatActivity {
                 .setNegativeButton("Cancel", null)
                 .show();
     }
+
+
+    private void checkGroupMember(String receiver, double amount) {
+
+        String url = baseURL + "group/" + groupId + "/accounts";
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+
+                response -> {
+                    try {
+                        JSONArray accounts;
+
+                        // Handle either a raw array or a wrapped response
+                        if (response.trim().startsWith("[")) {
+                            accounts = new JSONArray(response);
+                        } else {
+                            JSONObject result = new JSONObject(response);
+                            accounts = result.optJSONArray("data");
+                        }
+
+                        if (accounts == null) {
+                            Toast.makeText(this,
+                                    "Could not retrieve group members.",
+                                    Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+
+                        boolean found = false;
+
+                        for (int i = 0; i < accounts.length(); i++) {
+
+                            JSONObject account = accounts.optJSONObject(i);
+
+                            if (account == null) {
+                                continue;
+                            }
+
+                            String groupUsername =
+                                    account.optString("username", "").trim();
+
+                            if (groupUsername.equalsIgnoreCase(receiver)) {
+                                found = true;
+                                break;
+                            }
+                        }
+
+                        if (found) {
+                            postExpense(receiver, amount);
+                        } else {
+                            Toast.makeText(this,
+                                    "That user is not in this group!",
+                                    Toast.LENGTH_SHORT).show();
+                        }
+
+                    } catch (JSONException e) {
+                        Log.e("EXPENSE", "Member parsing failed", e);
+
+                        Toast.makeText(this,
+                                "Could not verify group members.",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                },
+
+                error -> {
+                    Log.e("EXPENSE", "GET group accounts failed", error);
+
+                    Toast.makeText(this,
+                            "Could not check group members.",
+                            Toast.LENGTH_SHORT).show();
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders()
+                    throws AuthFailureError {
+                return ExpenseManager.this.getHeaders();
+            }
+        };
+
+        Volley.newRequestQueue(this).add(request);
+    }
+
+    //POST: update expenses
+
+    private void postExpense(String receiver, double amount) {
+
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("groupId", groupId);
+            body.put("sender", username);
+            body.put("receiver", receiver);
+            body.put("amount", amount);
+        } catch (JSONException e) {
+            Log.e("EXPENSE", "POST JSON error", e);
+            return;
+        }
+
+        String url = baseURL + "group/" + groupId + "/expenses";
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.POST,
+                url,
+                body,
+
+                response -> {
+                    Toast.makeText(this,
+                            "Expense added!",
+                            Toast.LENGTH_SHORT).show();
+
+                    user_input.setText("");
+                    owe_input.setText("");
+
+                    getExpenses();
+                    getSummary();
+                },
+
+                error -> {
+                    Log.e("EXPENSE", "POST failed", error);
+
+                    Toast.makeText(this,
+                            "Could not add expense.",
+                            Toast.LENGTH_SHORT).show();
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders()
+                    throws AuthFailureError {
+                return ExpenseManager.this.getHeaders();
+            }
+        };
+
+        Volley.newRequestQueue(this).add(request);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (token != null && groupId != -1) {
+            getSummary();
+            getExpenses();
+        }
+    }
+
 
 
 }

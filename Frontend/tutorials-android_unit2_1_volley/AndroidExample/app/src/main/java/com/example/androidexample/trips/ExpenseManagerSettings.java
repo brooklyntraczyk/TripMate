@@ -32,7 +32,7 @@ import java.util.Map;
 public class ExpenseManagerSettings extends AppCompatActivity {
 
     private String token;
-    private int groupId;
+    private long groupId;
 
     private String baseURL =
             "http://coms-3090-044.class.las.iastate.edu:8080/";
@@ -57,7 +57,16 @@ public class ExpenseManagerSettings extends AppCompatActivity {
                 getSharedPreferences("TripMate", MODE_PRIVATE);
 
         token = prefs.getString("jwt", null);
-        groupId = getIntent().getIntExtra("groupId", -1);
+        // Retrieve groupId as a long
+        groupId = getIntent().getLongExtra("groupId", -1L);
+
+        Log.d("EXPENSE_SETTINGS", "Received group ID: " + groupId);
+
+        if (groupId == -1L) {
+            Toast.makeText(this, "Invalid group ID.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
 
         createLayout();
 
@@ -206,7 +215,7 @@ public class ExpenseManagerSettings extends AppCompatActivity {
             return;
         }
 
-        String url = baseURL + "group/" + groupId + "/expenses/budget";
+        String url = baseURL + "group/" + groupId + "/expenses/summary";
 
         JsonObjectRequest request = new JsonObjectRequest(
                 Request.Method.PUT,
@@ -435,5 +444,7 @@ public class ExpenseManagerSettings extends AppCompatActivity {
 
         Volley.newRequestQueue(this).add(request);
     }
+
+
 }
 
