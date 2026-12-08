@@ -1,5 +1,6 @@
 package __ps_5.group_planner.trip.service.trip;
 
+import __ps_5.group_planner.account.entity.Account;
 import __ps_5.group_planner.account.repository.AccountRepository;
 import __ps_5.group_planner.group.request.CreateTripGroupRequest;
 import __ps_5.group_planner.trip.repository.TripRepository;
@@ -17,6 +18,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -59,7 +64,7 @@ public class TripControllerSystemTest {
         long groupId = createGroup(ownerToken, uniqueName("Trip Group"), "TRP-CTL-" + RUN_ID + "-" + SEQ.getAndIncrement());
         String initialName = uniqueName("Glacier Basin");
         String initialLocation = "Many Glacier, MT";
-        long tripId = createTrip(ownerToken, groupId, initialName, initialLocation);
+        long tripId = createTrip(ownerToken, groupId, initialName, initialLocation, false);
 
         try {
             Response getResp = given()
@@ -121,9 +126,131 @@ public class TripControllerSystemTest {
                     .statusCode(200);
 
             assertFalse(tripRepository.findById(tripId).isPresent());
+            tripId = -1L;
         } finally {
             deleteTripQuietly(ownerToken, tripId);
             deleteGroupQuietly(ownerToken, groupId);
+        }
+    }
+
+    // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
+    @Test
+    void whenListingPublicAndFeaturedTrips_thenFiltersMatchTripVisibility() throws JSONException {
+        String owner = uniqueName("tripVisOwner");
+        String token = jwtHelper.obtainJwt(owner);
+        long groupId = createGroup(token, uniqueName("Vis Group"), "TRP-VIS-" + RUN_ID + "-" + SEQ.getAndIncrement());
+
+        String publicName = uniqueName("Public Canyon");
+        String privateName = uniqueName("Private Hideout");
+        long publicTripId = createTrip(token, groupId, publicName, "Moab, UT", false);
+        long privateTripId = createTrip(token, groupId, privateName, "Secret Ridge, CO", true);
+
+        try {
+            Response publicResp = given()
+                    .header("Authorization", "Bearer " + token)
+                    .when()
+                    .get("/trip/all-public");
+
+            publicResp.then().statusCode(200);
+            JSONArray publicData = new JSONObject(publicResp.getBody().asString()).getJSONArray("data");
+            assertNotNull(findById(publicData, publicTripId));
+            assertNull(findById(publicData, privateTripId));
+
+            Response featuredResp = given()
+                    .header("Authorization", "Bearer " + token)
+                    .when()
+                    .get("/trip/all-featured");
+
+            featuredResp.then().statusCode(200);
+        } finally {
+            deleteTripQuietly(token, privateTripId);
+            deleteTripQuietly(token, publicTripId);
+            deleteGroupQuietly(token, groupId);
+        }
+    }
+
+    // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
+    @Test
+    void whenNonOwnerUpdatesOrDeletesTrip_thenReturnsForbiddenAndLeavesTripUntouched() throws JSONException {
+        String owner = uniqueName("tripAuthOwner");
+        String otherUser = uniqueName("tripOtherUser");
+        String ownerToken = jwtHelper.obtainJwt(owner);
+        String otherToken = jwtHelper.obtainJwt(otherUser);
+
+        long groupId = createGroup(ownerToken, uniqueName("Auth Group"), "TRP-ATH-" + RUN_ID + "-" + SEQ.getAndIncrement());
+        String originalName = uniqueName("Protected Alpine Trip");
+        String originalLocation = "Banff, AB";
+        long tripId = createTrip(ownerToken, groupId, originalName, originalLocation, false);
+
+        try {
+            UpdateTripRequest tamperReq = new UpdateTripRequest();
+            tamperReq.setTripName("Unauthorized Rename");
+            tamperReq.setLocation("Nowhere");
+
+            given()
+                    .header("Authorization", "Bearer " + otherToken)
+                    .contentType(ContentType.JSON)
+                    .body(tamperReq)
+                    .when()
+                    .put("/trip/" + tripId)
+                    .then()
+                    .statusCode(403);
+
+            given()
+                    .header("Authorization", "Bearer " + otherToken)
+                    .when()
+                    .delete("/trip/" + tripId)
+                    .then()
+                    .statusCode(403);
+
+            var persisted = tripRepository.findById(tripId).orElseThrow();
+            assertEquals(originalName, persisted.getTripName());
+            assertEquals(originalLocation, persisted.getLocation());
+        } finally {
+            deleteTripQuietly(ownerToken, tripId);
+            deleteGroupQuietly(ownerToken, groupId);
+        }
+    }
+
+    // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
+    @Test
+    void whenNonAdminCallsSetIsFeatured_thenReturnsForbidden_andMissingTripReturnsNotFound() throws JSONException {
+        String regularUser = uniqueName("tripRegular");
+        String regularToken = jwtHelper.obtainJwt(regularUser);
+        long ownerGroupId = createGroup(regularToken, uniqueName("Feat Group"), "TRP-FTR-" + RUN_ID + "-" + SEQ.getAndIncrement());
+        long tripId = createTrip(regularToken, ownerGroupId, uniqueName("Candidate Trip"), "Sedona, AZ", false);
+
+        try {
+            given()
+                    .header("Authorization", "Bearer " + regularToken)
+                    .queryParam("isFeatured", true)
+                    .when()
+                    .patch("/trip/" + tripId + "/set-is-featured")
+                    .then()
+                    .statusCode(403);
+        } finally {
+            deleteTripQuietly(regularToken, tripId);
+            deleteGroupQuietly(regularToken, ownerGroupId);
+        }
+
+        String adminUser = uniqueName("tripAdmin");
+        jwtHelper.obtainJwt(adminUser);
+        Account adminAccount = accountRepository.findByUsername(adminUser).orElseThrow();
+        List<GrantedAuthority> adminAuthorities = List.of(new SimpleGrantedAuthority("ROLE_ADMIN"));
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(adminAccount, null, adminAuthorities)
+        );
+        try {
+            long missingId = 999_999_999L;
+            given()
+                    .header("Authorization", "Bearer " + jwtHelper.obtainJwt(adminUser))
+                    .queryParam("isFeatured", true)
+                    .when()
+                    .patch("/trip/" + missingId + "/set-is-featured")
+                    .then()
+                    .statusCode(403);
+        } finally {
+            SecurityContextHolder.clearContext();
         }
     }
 
@@ -186,7 +313,7 @@ public class TripControllerSystemTest {
         return new JSONObject(res.getBody().asString()).getLong("data");
     }
 
-    private long createTrip(String token, long groupId, String tripName, String location) throws JSONException {
+    private long createTrip(String token, long groupId, String tripName, String location, boolean isPrivate) throws JSONException {
         String startDate = LocalDate.now().plusMonths(6).toString();
         String endDate = LocalDate.now().plusMonths(6).plusDays(4).toString();
 
@@ -196,7 +323,7 @@ public class TripControllerSystemTest {
         req.setDates(List.of(startDate, endDate));
         req.setMaxPeople("6");
         req.setDescription("Backcountry itinerary");
-        req.setIsPrivate("false");
+        req.setIsPrivate(String.valueOf(isPrivate));
         req.setActivities(List.of("Hiking", "Camping"));
 
         Response res = given()

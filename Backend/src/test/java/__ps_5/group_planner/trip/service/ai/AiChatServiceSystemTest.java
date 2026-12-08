@@ -10,6 +10,7 @@ import __ps_5.group_planner.ai.request.ItineraryRequest;
 import __ps_5.group_planner.ai.request.UpdateAiChatMessageRequest;
 import __ps_5.group_planner.ai.service.AiChatService;
 import __ps_5.group_planner.trip.service.JwtTestHelper;
+import io.restassured.RestAssured;
 import jakarta.persistence.EntityNotFoundException;
 import org.json.JSONException;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +25,7 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.security.access.AccessDeniedException;
@@ -80,10 +82,15 @@ public class AiChatServiceSystemTest {
     @Autowired
     private AccountRepository accountRepository;
 
+    @LocalServerPort
+    private int port;
+
     private JwtTestHelper jwtHelper;
 
     @BeforeEach
     void setUp() {
+        RestAssured.baseURI = "http://localhost";
+        RestAssured.port = port;
         jwtHelper = new JwtTestHelper(accountRepository);
     }
 
