@@ -15,6 +15,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.androidexample.HomeActivity;
 import com.example.androidexample.auth.LoginActivity;
 
 public class SettingsActivity extends AppCompatActivity {
@@ -184,7 +185,13 @@ public class SettingsActivity extends AppCompatActivity {
         logoutButton.setOnClickListener(v -> logout());
 
         //return to previous screen
-        cancelButton.setOnClickListener(v -> finish());
+        //return to home screen
+        cancelButton.setOnClickListener(v -> {
+            Intent intent = new Intent(SettingsActivity.this, HomeActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
+        });
     }
 
     //log out current user

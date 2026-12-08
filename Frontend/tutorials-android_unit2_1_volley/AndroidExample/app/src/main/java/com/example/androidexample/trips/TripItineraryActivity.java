@@ -16,8 +16,24 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import java.util.Calendar;
 import java.util.ArrayList;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import android.graphics.drawable.GradientDrawable;
+import android.widget.PopupMenu;
 
 import androidx.appcompat.app.AppCompatActivity;
+import android.content.SharedPreferences;
+import android.util.Log;
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.example.androidexample.VolleySingleton;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.HashMap;
+import java.util.Map;
+
 
 public class TripItineraryActivity extends AppCompatActivity {
 
@@ -30,9 +46,41 @@ public class TripItineraryActivity extends AppCompatActivity {
     private long tripId;
     private long groupId;
     private String tripName;
+    private final String BASE_URL = "http://coms-3090-044.class.las.iastate.edu:8080";
 
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density);
+    }
+
+    private String formatDate(String date) {
+        try {
+            SimpleDateFormat input = new SimpleDateFormat("MM-dd-yyyy", Locale.US);
+            SimpleDateFormat output = new SimpleDateFormat("EEEE, MMMM d", Locale.US);
+            Date parsedDate = input.parse(date);
+            return output.format(parsedDate);
+        }
+        catch (Exception e) {
+            return date;
+        }
+    }
+    private String formatTime(String time) {
+        try {
+            SimpleDateFormat input = new SimpleDateFormat("HH:mm", Locale.US);
+            SimpleDateFormat output = new SimpleDateFormat("h:mm a", Locale.US);
+            return output.format(input.parse(time));
+        }
+        catch (Exception e) {
+            return time;
+        }
+    }
+
+
+    private Map<String, String> getAuthHeaders() {
+        SharedPreferences preferences = getSharedPreferences("TripMate", MODE_PRIVATE);
+        String token = preferences.getString("jwt", "");
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Authorization", "Bearer " + token);
+        return headers;
     }
 
     @Override
@@ -69,32 +117,40 @@ public class TripItineraryActivity extends AppCompatActivity {
 
         layout.addView(title);
 
+        // Section header
+        LinearLayout sectionHeader = new LinearLayout(this);
+        sectionHeader.setOrientation(LinearLayout.HORIZONTAL);
+        sectionHeader.setGravity(Gravity.CENTER_VERTICAL);
+        sectionHeader.setPadding(0, dp(25), 0, dp(5));
+
         // Section title
         TextView sectionTitle = new TextView(this);
         sectionTitle.setText("Planned Activities");
         sectionTitle.setTextSize(21);
         sectionTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         sectionTitle.setTextColor(cream);
-        sectionTitle.setPadding(0, dp(25), 0, dp(15));
 
-        layout.addView(sectionTitle);
+        sectionHeader.addView(sectionTitle, new LinearLayout.LayoutParams(0, -2, 1));
+
+        // New activity button
+        Button newButton = new Button(this);
+        newButton.setText("+ NEW");
+        newButton.setTextSize(13);
+        newButton.setTextColor(Color.WHITE);
+        newButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(green));
+
+        newButton.setOnClickListener(v -> showAddActivityDialog());
+
+        sectionHeader.addView(newButton);
+        layout.addView(sectionHeader);
+
 
         // Container for itinerary activities
         activitiesList = new LinearLayout(this);
         activitiesList.setOrientation(LinearLayout.VERTICAL);
         layout.addView(activitiesList);
 
-        refreshActivities();
-
-        // Add activity button
-        Button addButton = new Button(this);
-        addButton.setText("ADD ACTIVITY");
-        addButton.setTextColor(Color.WHITE);
-        addButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(green));
-
-        addButton.setOnClickListener(v -> showAddActivityDialog());
-
-        layout.addView(addButton);
+        loadActivities();
 
         // Back button
         Button backButton = new Button(this);
@@ -206,24 +262,111 @@ public class TripItineraryActivity extends AppCompatActivity {
                             return;
                         }
 
-                        //String activity =name + "\n" +"Date: " + date + "\n" +"Time: " + time + "\n" +"Location: " + location +(description.isEmpty() ? "" : "\n" + description);
-
-                        activities.add(new String[]{
-                                name,
-                                date,
-                                time,
-                                location,
-                                description
-                        });
-                        refreshActivities();
-
-                        Toast.makeText(this, "Activity added!", Toast.LENGTH_SHORT).show();
-
-                        dialog.dismiss();
+                        createActivity(name, date, time, location, description, dialog);
                     });
         });
 
         dialog.show();
+    }
+
+
+    private void createActivity(String name, String date, String time, String location, String description, AlertDialog dialog) {
+        String url = BASE_URL + "/trip/" + tripId + "/itinerary";
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("title", name);
+            body.put("date", date);
+            body.put("time", time);
+            body.put("location", location);
+            body.put("description", description);
+        } catch (Exception e) {
+            Toast.makeText(this, "Could not create request", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.POST,
+                url,
+                body,
+
+                response -> {
+                    dialog.dismiss();
+                    Toast.makeText(this, "Activity added!", Toast.LENGTH_SHORT).show();
+                    loadActivities();
+                },
+
+                error -> {
+                    Toast.makeText(this, "Could not add activity", Toast.LENGTH_SHORT).show();
+                    Log.e("ITINERARY", "Could not add activity", error);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+
+    private void loadActivities() {
+
+        String url = BASE_URL + "/trip/" + tripId + "/itinerary";
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.GET,
+                url,
+                null,
+
+                response -> {
+                    JSONArray items = response.optJSONArray("data");
+
+                    if (items == null) {
+                        Toast.makeText(this, "Invalid itinerary response", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    activities.clear();
+
+                    for (int i = 0; i < items.length(); i++) {
+                        JSONObject item = items.optJSONObject(i);
+                        if (item == null) {
+                            continue;
+                        }
+
+                        activities.add(new String[]{
+                                item.optString("title", ""),
+                                item.optString("date", ""),
+                                item.optString("time", ""),
+                                item.optString("location", ""),
+                                item.isNull("description") ? "" : item.optString("description", ""),
+                                item.optString("id", "")
+                        });
+                    }
+
+                    refreshActivities();
+                },
+
+                error -> {
+                    Toast.makeText(this, "Could not load itinerary",
+                            Toast.LENGTH_SHORT).show();
+
+                    Log.e("ITINERARY", "Could not load activities", error);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        request.setShouldCache(false);
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
     }
 
 
@@ -242,50 +385,138 @@ public class TripItineraryActivity extends AppCompatActivity {
             return;
         }
 
+
+        String previousDate = "";
+
         for (int i = 0; i < activities.size(); i++) {
 
             String[] activity = activities.get(i);
             final int index = i;
 
+            // Add a heading when a new date starts
+            if (!activity[1].equals(previousDate)) {
+
+                TextView dateHeading = new TextView(this);
+                dateHeading.setText(formatDate(activity[1]));
+                dateHeading.setTextSize(19);
+                dateHeading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                dateHeading.setTextColor(Color.WHITE);
+                dateHeading.setPadding(0, dp(15), 0, dp(10));
+
+                activitiesList.addView(dateHeading);
+
+                previousDate = activity[1];
+            }
+
             LinearLayout activityCard = new LinearLayout(this);
             activityCard.setOrientation(LinearLayout.VERTICAL);
             activityCard.setPadding(dp(15), dp(15), dp(15), dp(15));
-            activityCard.setBackgroundColor(cream);
+            GradientDrawable background = new GradientDrawable();
+            background.setColor(cream);
+            background.setCornerRadius(dp(15));
 
-            TextView activityText = new TextView(this);
+            activityCard.setBackground(background);
 
-            String details = activity[0] + "\n" +
-                            "Date: " + activity[1] + "\n" +
-                            "Time: " + activity[2] + "\n" +
-                            "Location: " + activity[3] +
-                            (activity[4].isEmpty() ? "" : "\n" + activity[4]);
+            // Activity time
+            TextView timeText = new TextView(this);
+            timeText.setText(formatTime(activity[2]));
+            timeText.setTextSize(14);
+            timeText.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+            timeText.setTextColor(green);
 
-            activityText.setText(details);
-            activityText.setTextSize(16);
-            activityText.setTextColor(green);
 
-            activityCard.addView(activityText);
+            // Header containing time and management menu
+            LinearLayout cardHeader = new LinearLayout(this);
+            cardHeader.setOrientation(LinearLayout.HORIZONTAL);
+            cardHeader.setGravity(Gravity.CENTER_VERTICAL);
 
-            Button editButton = new Button(this);
-            editButton.setText("EDIT ACTIVITY");
-            editButton.setTextColor(Color.WHITE);
-            editButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(green));
+            cardHeader.addView(timeText,
+                    new LinearLayout.LayoutParams(0, -2, 1));
 
-            editButton.setOnClickListener(v -> showEditActivityDialog(index));
+            // Three-dot menu
+            TextView menuButton = new TextView(this);
+            menuButton.setText("⋯");
+            menuButton.setTextSize(28);
+            menuButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+            menuButton.setTextColor(green);
+            menuButton.setPadding(dp(10), 0, dp(5), 0);
+            menuButton.setContentDescription("Activity options");
 
-            activityCard.addView(editButton);
+            menuButton.setOnClickListener(v -> {
 
-            // Delete activity button
-            Button deleteButton = new Button(this);
-            deleteButton.setText("DELETE ACTIVITY");
-            deleteButton.setTextColor(Color.WHITE);
-            deleteButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.RED));
+                PopupMenu popup = new PopupMenu(this, menuButton);
 
-            deleteButton.setOnClickListener(v -> {
-                showDeleteActivityDialog(index);
+                popup.getMenu().add("Edit Activity");
+                popup.getMenu().add("Delete Activity");
+
+                popup.setOnMenuItemClickListener(item -> {
+
+                    if (item.getTitle().equals("Edit Activity")) {
+                        showEditActivityDialog(index);
+                    } else if (item.getTitle().equals("Delete Activity")) {
+                        showDeleteActivityDialog(index);
+                    }
+
+                    return true;
+                });
+
+                popup.show();
             });
 
-            activityCard.addView(deleteButton);
+            cardHeader.addView(menuButton);
+            activityCard.addView(cardHeader);
+
+
+            // Activity title
+            TextView activityTitle = new TextView(this);
+            activityTitle.setText(activity[0]);
+            activityTitle.setTextSize(21);
+            activityTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+            activityTitle.setTextColor(green);
+            activityTitle.setPadding(0, dp(5), 0, dp(5));
+
+            activityCard.addView(activityTitle);
+
+            // Activity location
+            TextView locationText = new TextView(this);
+            locationText.setText("📍 " + activity[3]);
+            locationText.setTextSize(15);
+            locationText.setTextColor(green);
+
+            activityCard.addView(locationText);
+
+            // Optional description
+            if (!activity[4].isEmpty()) {
+
+                TextView descriptionText = new TextView(this);
+                descriptionText.setText(activity[4]);
+                descriptionText.setTextSize(14);
+                descriptionText.setTextColor(Color.DKGRAY);
+                descriptionText.setPadding(0, dp(8), 0, dp(5));
+
+                activityCard.addView(descriptionText);
+            }
+
+//            Button editButton = new Button(this);
+//            editButton.setText("EDIT ACTIVITY");
+//            editButton.setTextColor(Color.WHITE);
+//            editButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(green));
+//
+//            editButton.setOnClickListener(v -> showEditActivityDialog(index));
+//
+//            activityCard.addView(editButton);
+//
+//            // Delete activity button
+//            Button deleteButton = new Button(this);
+//            deleteButton.setText("DELETE ACTIVITY");
+//            deleteButton.setTextColor(Color.WHITE);
+//            deleteButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.RED));
+//
+//            deleteButton.setOnClickListener(v -> {
+//                showDeleteActivityDialog(index);
+//            });
+//
+//            activityCard.addView(deleteButton);
 
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
 
@@ -418,20 +649,10 @@ public class TripItineraryActivity extends AppCompatActivity {
                             return;
                         }
 
-                        activities.set(index, new String[]{
-                                name,
-                                date,
-                                time,
-                                location,
-                                description
-                        });
 
-                        refreshActivities();
+                updateActivity(activity[5], name, date, time, location, description, dialog);
 
-                        Toast.makeText(this, "Activity updated!", Toast.LENGTH_SHORT).show();
-
-                        dialog.dismiss();
-                    });
+            });
         });
 
         dialog.show();
@@ -439,24 +660,85 @@ public class TripItineraryActivity extends AppCompatActivity {
 
 
     private void showDeleteActivityDialog(int index) {
-
         String[] activity = activities.get(index);
-
         new AlertDialog.Builder(this)
                 .setTitle("Delete Activity")
                 .setMessage("Are you sure you want to delete \"" + activity[0] + "\" from the itinerary?")
                 .setNegativeButton("CANCEL", null)
                 .setPositiveButton("DELETE", (dialog, which) -> {
-
-                    //Remove the selected activity
-                    activities.remove(index);
-
-                    //Refresh the itinerary display
-                    refreshActivities();
-
-                    Toast.makeText(this, "Activity deleted!", Toast.LENGTH_SHORT).show();
+                    deleteActivity(activity[5]);
                 })
                 .show();
+    }
+
+    private void updateActivity(String itemId, String name, String date, String time, String location, String description, AlertDialog dialog) {
+        String url = BASE_URL + "/trip/" + tripId + "/itinerary/" + itemId;
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("title", name);
+            body.put("date", date);
+            body.put("time", time);
+            body.put("location", location);
+            body.put("description", description);
+        } catch (Exception e) {
+            Toast.makeText(this, "Could not create request", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.PUT,
+                url,
+                body,
+
+                response -> {
+                    dialog.dismiss();
+                    Toast.makeText(this, "Activity updated!", Toast.LENGTH_SHORT).show();
+                    loadActivities();
+                },
+
+                error -> {
+                    Toast.makeText(this, "Could not update activity", Toast.LENGTH_SHORT).show();
+                    Log.e("ITINERARY", "Could not update activity", error);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
+    }
+
+
+    private void deleteActivity(String itemId) {
+        String url = BASE_URL + "/trip/" + tripId + "/itinerary/" + itemId;
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.DELETE,
+                url,
+                null,
+
+                response -> {
+                    Toast.makeText(this, "Activity deleted!", Toast.LENGTH_SHORT).show();
+                    loadActivities();
+                },
+
+                error -> {
+                    Toast.makeText(this, "Could not delete activity", Toast.LENGTH_SHORT).show();
+                    Log.e("ITINERARY", "Could not delete activity", error);
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(getApplicationContext())
+                .addToRequestQueue(request);
     }
 
 }
