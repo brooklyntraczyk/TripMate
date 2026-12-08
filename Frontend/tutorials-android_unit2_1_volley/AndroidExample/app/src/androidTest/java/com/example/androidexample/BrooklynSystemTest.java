@@ -16,6 +16,18 @@ import androidx.test.espresso.contrib.PickerActions;
 import com.example.androidexample.trips.CreateTripActivity;
 import com.example.androidexample.trips.EditTripActivity;
 import com.example.androidexample.trips.GroupDetailsActivity;
+import android.content.SharedPreferences;
+import android.os.SystemClock;
+import com.example.androidexample.auth.LoginActivity;
+import android.content.SharedPreferences;
+import android.os.SystemClock;
+import androidx.test.platform.app.InstrumentationRegistry;
+import com.example.androidexample.auth.LoginActivity;
+
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -29,6 +41,40 @@ public class BrooklynSystemTest {
     // CREATE - make sure the app checks for a trip name
     @Test
     public void testCreateTrip() throws InterruptedException{ //Checks required fields when creating a trip.
+
+        //jwt stuff
+        // Get the app's SharedPreferences
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        SharedPreferences prefs = context.getSharedPreferences("TripMate", Context.MODE_PRIVATE);
+
+        // Remove any previously saved login token
+        prefs.edit().remove("jwt").commit();
+        ActivityScenario<LoginActivity> loginScenario = ActivityScenario.launch(LoginActivity.class);
+
+        // Enter username
+        onView(withHint("Username")).perform(typeText("stud6"), closeSoftKeyboard());
+
+        // Enter password
+        onView(withHint("Password")).perform(typeText("123456!"), closeSoftKeyboard());
+
+        // Click login
+        onView(withText("Log in")).perform(click());
+
+        // Wait for LoginActivity to save the JWT
+        long loginStartTime = System.currentTimeMillis();
+        String token = "";
+        while (System.currentTimeMillis() - loginStartTime < 15000) {
+            token = prefs.getString("jwt", "");
+            if (!token.isEmpty()) {
+                break;
+            }
+            SystemClock.sleep(250);
+        }
+
+        // Verify login succeeded
+        assertFalse("Login failed. No JWT token was saved.", token.isEmpty());
+
+        loginScenario.close();
 
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), CreateTripActivity.class);
         intent.putExtra("groupId", TEST_GROUP_ID);
