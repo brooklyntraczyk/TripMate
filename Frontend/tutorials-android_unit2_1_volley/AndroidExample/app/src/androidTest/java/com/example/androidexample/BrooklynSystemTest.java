@@ -19,14 +19,9 @@ import com.example.androidexample.trips.GroupDetailsActivity;
 import android.content.SharedPreferences;
 import android.os.SystemClock;
 import com.example.androidexample.auth.LoginActivity;
-import android.content.SharedPreferences;
-import android.os.SystemClock;
 import androidx.test.platform.app.InstrumentationRegistry;
-import com.example.androidexample.auth.LoginActivity;
 
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -182,12 +177,9 @@ public class BrooklynSystemTest {
     public void testDeleteTrip() throws InterruptedException {
         Context context = ApplicationProvider.getApplicationContext();
 
-        long currentUserId = context
-                .getSharedPreferences("TripMate", Context.MODE_PRIVATE)
-                .getLong("userId", -1);
+        long currentUserId = context.getSharedPreferences("TripMate", Context.MODE_PRIVATE).getLong("userId", -1);
 
-        org.junit.Assert.assertTrue(
-                "User must be logged in", currentUserId != -1);
+        org.junit.Assert.assertTrue("User must be logged in", currentUserId != -1);
 
         Intent intent = new Intent(context, GroupDetailsActivity.class);
 
@@ -195,9 +187,7 @@ public class BrooklynSystemTest {
         intent.putExtra("groupName", "Test Group");
         intent.putExtra("ownerId", currentUserId);
 
-        try (ActivityScenario<GroupDetailsActivity> scenario =
-                     ActivityScenario.launch(intent)) {
-
+        try (ActivityScenario<GroupDetailsActivity> scenario = ActivityScenario.launch(intent)) {
             // Wait for group information to load
             Thread.sleep(5000);
 
@@ -207,26 +197,20 @@ public class BrooklynSystemTest {
             Thread.sleep(1000);
 
             // Attempt to delete the group
-            onView(withText("DELETE GROUP"))
-                    .perform(scrollTo(), click());
+            onView(withText("DELETE GROUP")).perform(scrollTo(), click());
 
             // Check that a confirmation message appears
-            onView(withText("Are you sure you want to delete this group?"))
-                    .check(matches(isDisplayed()));
+            onView(withText("Are you sure you want to delete this group?")).check(matches(isDisplayed()));
 
             // Cancel the deletion
             onView(withId(android.R.id.button2)).perform(click());
-
             Thread.sleep(1000);
 
             // Make sure the confirmation dialog is gone
-            onView(withText("Are you sure you want to delete this group?"))
-                    .check(doesNotExist());
+            onView(withText("Are you sure you want to delete this group?")).check(doesNotExist());
 
             // Make sure we are still on the group page
-            onView(withText("Test Group"))
-                    .perform(scrollTo())
-                    .check(matches(isDisplayed()));
+            onView(withText("Test Group")).perform(scrollTo()).check(matches(isDisplayed()));
         }
     }
 
