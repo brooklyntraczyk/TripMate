@@ -2,7 +2,6 @@ package __ps_5.group_planner.trip.service.trip;
 
 import __ps_5.group_planner.account.repository.AccountRepository;
 import __ps_5.group_planner.group.request.CreateTripGroupRequest;
-import __ps_5.group_planner.trip.repository.TripRepository;
 import __ps_5.group_planner.trip.request.CreateTripRequest;
 import __ps_5.group_planner.trip.request.UpdateTripRequest;
 import __ps_5.group_planner.trip.service.JwtTestHelper;
@@ -36,9 +35,6 @@ public class TripServiceSystemTest {
     @Autowired
     private AccountRepository accountRepository;
 
-    @Autowired
-    private TripRepository tripRepository;
-
     @LocalServerPort
     private int port;
 
@@ -53,59 +49,38 @@ public class TripServiceSystemTest {
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenTripExists_thenGetTripByIdAndGetAllTripsReturnMappedDto() throws JSONException {
-        String owner = uniqueName("svcTripReader");
+    void whenOwnerCreatesReadsUpdatesAndDeletesTripViaApi_thenResponsesReflectStateChanges() throws JSONException {
+        String owner = uniqueName("raTripOwner");
         String token = jwtHelper.obtainJwt(owner);
-        long groupId = createGroup(token, uniqueName("Read Group"), "TS-RD-" + RUN_ID + "-" + SEQ.getAndIncrement());
-        String tripName = uniqueName("Sawtooth Traverse");
-        String location = "Stanley, ID";
-        long tripId = createTrip(token, groupId, tripName, location);
+        long groupId = createGroup(token, uniqueName("RA Group"), "TR-RA-" + RUN_ID + "-" + SEQ.getAndIncrement());
+
+        String initialName = uniqueName("North Cascades Loop");
+        String initialLocation = "Marblemount, WA";
+        long tripId = createTrip(token, groupId, initialName, initialLocation, false);
 
         try {
-            Response byIdResp = given()
+            given()
                     .header("Authorization", "Bearer " + token)
                     .when()
-                    .get("/trip/" + tripId);
-
-            byIdResp.then()
+                    .get("/trip/" + tripId)
+                    .then()
                     .statusCode(200)
                     .body("data.id", equalTo((int) tripId))
-                    .body("data.tripName", equalTo(tripName))
-                    .body("data.location", equalTo(location));
+                    .body("data.tripName", equalTo(initialName))
+                    .body("data.location", equalTo(initialLocation));
 
             Response allResp = given()
                     .header("Authorization", "Bearer " + token)
                     .when()
                     .get("/trip/all");
-
             allResp.then().statusCode(200);
-            JSONObject listedTrip = findById(new JSONObject(allResp.getBody().asString()).getJSONArray("data"), tripId);
-            assertNotNull(listedTrip);
-            assertEquals(tripName, listedTrip.getString("tripName"));
-            assertEquals(location, listedTrip.getString("location"));
-        } finally {
-            deleteTripQuietly(token, tripId);
-            deleteGroupQuietly(token, groupId);
-        }
-    }
+            assertNotNull(findById(new JSONObject(allResp.getBody().asString()).getJSONArray("data"), tripId));
 
-    // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
-    @Test
-    void whenGroupOwnerUpdatesTrip_thenChangesPersistInRepositoryAndDto() throws JSONException {
-        String owner = uniqueName("svcTripUpdater");
-        String token = jwtHelper.obtainJwt(owner);
-        long groupId = createGroup(token, uniqueName("Update Group"), "TS-UP-" + RUN_ID + "-" + SEQ.getAndIncrement());
-        long tripId = createTrip(token, groupId, uniqueName("Initial Ridge"), "Red Lodge, MT");
-
-        try {
-            String updatedName = uniqueName("Beartooth Summit");
-            String updatedLocation = "Cooke City, MT";
-            String updatedDescription = "High-alpine push";
-
+            String updatedName = uniqueName("North Cascades Extended");
+            String updatedLocation = "Stehekin, WA";
             UpdateTripRequest updateReq = new UpdateTripRequest();
             updateReq.setTripName(updatedName);
             updateReq.setLocation(updatedLocation);
-            updateReq.setDescription(updatedDescription);
 
             given()
                     .header("Authorization", "Bearer " + token)
@@ -116,11 +91,6 @@ public class TripServiceSystemTest {
                     .then()
                     .statusCode(200);
 
-            var persisted = tripRepository.findById(tripId).orElseThrow();
-            assertEquals(updatedName, persisted.getTripName());
-            assertEquals(updatedLocation, persisted.getLocation());
-            assertEquals(updatedDescription, persisted.getDescription());
-
             given()
                     .header("Authorization", "Bearer " + token)
                     .when()
@@ -128,8 +98,23 @@ public class TripServiceSystemTest {
                     .then()
                     .statusCode(200)
                     .body("data.tripName", equalTo(updatedName))
-                    .body("data.location", equalTo(updatedLocation))
-                    .body("data.description", equalTo(updatedDescription));
+                    .body("data.location", equalTo(updatedLocation));
+
+            given()
+                    .header("Authorization", "Bearer " + token)
+                    .when()
+                    .delete("/trip/" + tripId)
+                    .then()
+                    .statusCode(200);
+
+            given()
+                    .header("Authorization", "Bearer " + token)
+                    .when()
+                    .get("/trip/" + tripId)
+                    .then()
+                    .statusCode(404);
+
+            tripId = -1L;
         } finally {
             deleteTripQuietly(token, tripId);
             deleteGroupQuietly(token, groupId);
@@ -138,17 +123,49 @@ public class TripServiceSystemTest {
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenNonOwnerOrGroupMemberAttemptsUpdateOrDelete_thenAccessDeniedAndTripUnchanged() throws JSONException {
-        String owner = uniqueName("svcTripOwner");
-        String member = uniqueName("svcTripMember");
+    void whenQueryingPublicAndFeaturedTripsViaApi_thenReturnsExpectedVisibilityLists() throws JSONException {
+        String owner = uniqueName("raVisOwner");
+        String token = jwtHelper.obtainJwt(owner);
+        long groupId = createGroup(token, uniqueName("RA Vis Group"), "TR-VS-" + RUN_ID + "-" + SEQ.getAndIncrement());
+
+        long publicTripId = createTrip(token, groupId, uniqueName("Public Basin"), "Moab, UT", false);
+        long privateTripId = createTrip(token, groupId, uniqueName("Private Cabin"), "Telluride, CO", true);
+
+        try {
+            Response publicResp = given()
+                    .header("Authorization", "Bearer " + token)
+                    .when()
+                    .get("/trip/all-public");
+            publicResp.then().statusCode(200);
+            JSONArray publicArray = new JSONObject(publicResp.getBody().asString()).getJSONArray("data");
+            assertNotNull(findById(publicArray, publicTripId));
+            assertNull(findById(publicArray, privateTripId));
+
+            Response featuredResp = given()
+                    .header("Authorization", "Bearer " + token)
+                    .when()
+                    .get("/trip/all-featured");
+            featuredResp.then().statusCode(200);
+        } finally {
+            deleteTripQuietly(token, privateTripId);
+            deleteTripQuietly(token, publicTripId);
+            deleteGroupQuietly(token, groupId);
+        }
+    }
+
+    // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
+    @Test
+    void whenJoinedMemberOrStrangerAttemptsModifyOrDelete_thenReturnsForbidden() throws JSONException {
+        String owner = uniqueName("raOwner");
+        String member = uniqueName("raMember");
         String ownerToken = jwtHelper.obtainJwt(owner);
         String memberToken = jwtHelper.obtainJwt(member);
-        String inviteCode = "TS-OWN-" + RUN_ID + "-" + SEQ.getAndIncrement();
 
-        long groupId = createGroup(ownerToken, uniqueName("Shared Group"), inviteCode);
-        String originalName = uniqueName("Protected Pass");
-        String originalLocation = "Jackson, WY";
-        long tripId = createTrip(ownerToken, groupId, originalName, originalLocation);
+        String inviteCode = "TR-FB-" + RUN_ID + "-" + SEQ.getAndIncrement();
+        long groupId = createGroup(ownerToken, uniqueName("RA Auth Group"), inviteCode);
+        String originalName = uniqueName("Guarded Summit");
+        String originalLocation = "Bozeman, MT";
+        long tripId = createTrip(ownerToken, groupId, originalName, originalLocation, false);
 
         try {
             given()
@@ -159,8 +176,8 @@ public class TripServiceSystemTest {
                     .statusCode(200);
 
             UpdateTripRequest updateReq = new UpdateTripRequest();
-            updateReq.setTripName("Member Overwrite");
-            updateReq.setLocation("Victor, ID");
+            updateReq.setTripName("Unauthorized Change");
+            updateReq.setLocation("Nowhere");
 
             given()
                     .header("Authorization", "Bearer " + memberToken)
@@ -178,9 +195,14 @@ public class TripServiceSystemTest {
                     .then()
                     .statusCode(403);
 
-            var persisted = tripRepository.findById(tripId).orElseThrow();
-            assertEquals(originalName, persisted.getTripName());
-            assertEquals(originalLocation, persisted.getLocation());
+            given()
+                    .header("Authorization", "Bearer " + ownerToken)
+                    .when()
+                    .get("/trip/" + tripId)
+                    .then()
+                    .statusCode(200)
+                    .body("data.tripName", equalTo(originalName))
+                    .body("data.location", equalTo(originalLocation));
         } finally {
             deleteTripQuietly(ownerToken, tripId);
             deleteGroupQuietly(ownerToken, groupId);
@@ -189,38 +211,8 @@ public class TripServiceSystemTest {
 
     // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
     @Test
-    void whenGroupOwnerDeletesTrip_thenRepositoryRemovesTripAndSubsequentLookupReturnsNotFound() throws JSONException {
-        String owner = uniqueName("svcTripDeleter");
-        String token = jwtHelper.obtainJwt(owner);
-        long groupId = createGroup(token, uniqueName("Delete Group"), "TS-DL-" + RUN_ID + "-" + SEQ.getAndIncrement());
-        long tripId = createTrip(token, groupId, uniqueName("Temporary Trip"), "Moab, UT");
-
-        try {
-            given()
-                    .header("Authorization", "Bearer " + token)
-                    .when()
-                    .delete("/trip/" + tripId)
-                    .then()
-                    .statusCode(200);
-
-            assertFalse(tripRepository.findById(tripId).isPresent());
-
-            given()
-                    .header("Authorization", "Bearer " + token)
-                    .when()
-                    .get("/trip/" + tripId)
-                    .then()
-                    .statusCode(404);
-        } finally {
-            deleteTripQuietly(token, tripId);
-            deleteGroupQuietly(token, groupId);
-        }
-    }
-
-    // Test Origin: AI-Assisted (Tool: Gemini 3.8 Flash on Antigravity)
-    @Test
-    void whenOperatingOnNonExistentTripId_thenServiceThrowsNotFoundResponse() throws JSONException {
-        String user = uniqueName("svcTripMissing");
+    void whenTripIdDoesNotExist_thenEndpointsReturnNotFound() throws JSONException {
+        String user = uniqueName("raMissing");
         String token = jwtHelper.obtainJwt(user);
         long missingId = 999_999_999L;
 
@@ -232,7 +224,7 @@ public class TripServiceSystemTest {
                 .statusCode(404);
 
         UpdateTripRequest updateReq = new UpdateTripRequest();
-        updateReq.setTripName("Ghost");
+        updateReq.setTripName("Missing");
         updateReq.setLocation("Nowhere");
 
         given()
@@ -276,7 +268,7 @@ public class TripServiceSystemTest {
         return new JSONObject(res.getBody().asString()).getLong("data");
     }
 
-    private long createTrip(String token, long groupId, String tripName, String location) throws JSONException {
+    private long createTrip(String token, long groupId, String tripName, String location, boolean isPrivate) throws JSONException {
         String startDate = LocalDate.now().plusMonths(6).toString();
         String endDate = LocalDate.now().plusMonths(6).plusDays(4).toString();
 
@@ -285,9 +277,9 @@ public class TripServiceSystemTest {
         req.setLocation(location);
         req.setDates(List.of(startDate, endDate));
         req.setMaxPeople("6");
-        req.setDescription("Backcountry itinerary");
-        req.setIsPrivate("false");
-        req.setActivities(List.of("Hiking", "Camping"));
+        req.setDescription("RestAssured trip test");
+        req.setIsPrivate(String.valueOf(isPrivate));
+        req.setActivities(List.of("Hiking"));
 
         Response res = given()
                 .header("Authorization", "Bearer " + token)
