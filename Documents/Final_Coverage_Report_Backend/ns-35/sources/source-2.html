@@ -1,0 +1,95 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > MapPinMapper</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.map_pins.mapper</a>
+</div>
+
+<h1>Coverage Summary for Class: MapPinMapper (__ps_5.group_planner.map_pins.mapper)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+</tr>
+  <tr>
+    <td class="name">MapPinMapper$MockitoMock$6EpFBwIi</td>
+  </tr>
+  <tr>
+    <td class="name">MapPinMapper$MockitoMock$6EpFBwIi$auxiliary$jf1dn6ul</td>
+  </tr>
+  <tr>
+    <td class="name">MapPinMapper$MockitoMock$6EpFBwIi$auxiliary$Y7X78WlK</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.map_pins.mapper;
+&nbsp;
+&nbsp;import __ps_5.group_planner.map_pins.dto.MapPinDto;
+&nbsp;import __ps_5.group_planner.map_pins.entity.MapPin;
+&nbsp;import __ps_5.group_planner.map_pins.request.CreateMapPinRequest;
+&nbsp;import __ps_5.group_planner.map_pins.request.UpdateMapPinRequest;
+&nbsp;import org.mapstruct.BeanMapping;
+&nbsp;import org.mapstruct.Mapper;
+&nbsp;import org.mapstruct.MappingTarget;
+&nbsp;import org.mapstruct.NullValuePropertyMappingStrategy;
+&nbsp;
+&nbsp;@Mapper(componentModel = &quot;spring&quot;)
+&nbsp;public interface MapPinMapper {
+&nbsp;    MapPin toEntity(CreateMapPinRequest request);
+&nbsp;    MapPinDto toDto(MapPin pin);
+&nbsp;    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+&nbsp;    void updateEntityFromRequest(UpdateMapPinRequest request, @MappingTarget MapPin pin);
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-08 13:40</div>
+</div>
+</body>
+</html>

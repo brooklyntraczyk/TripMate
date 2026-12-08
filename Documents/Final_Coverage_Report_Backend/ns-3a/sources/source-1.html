@@ -1,0 +1,313 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > PollService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.polls.service</a>
+</div>
+
+<h1>Coverage Summary for Class: PollService (__ps_5.group_planner.polls.service)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">PollService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (17/17)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (3/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (69/69)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">PollService$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (17/17)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (3/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (69/69)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.polls.service;
+&nbsp;
+&nbsp;import __ps_5.group_planner.account.entity.Account;
+&nbsp;import __ps_5.group_planner.account.repository.AccountRepository;
+&nbsp;import __ps_5.group_planner.group.entity.TripGroup;
+&nbsp;import __ps_5.group_planner.group.repository.TripGroupRepository;
+&nbsp;import __ps_5.group_planner.polls.dto.PollDto;
+&nbsp;import __ps_5.group_planner.polls.dto.PollVoteDto;
+&nbsp;import __ps_5.group_planner.polls.entity.Poll;
+&nbsp;import __ps_5.group_planner.polls.entity.PollOption;
+&nbsp;import __ps_5.group_planner.polls.entity.PollVote;
+&nbsp;import __ps_5.group_planner.polls.mapper.PollMapper;
+&nbsp;import __ps_5.group_planner.polls.repository.PollOptionRepository;
+&nbsp;import __ps_5.group_planner.polls.repository.PollRepository;
+&nbsp;import __ps_5.group_planner.polls.repository.PollVoteRepository;
+&nbsp;import __ps_5.group_planner.polls.request.CreatePollRequest;
+&nbsp;import __ps_5.group_planner.polls.request.UpdatePollRequest;
+&nbsp;import jakarta.persistence.EntityNotFoundException;
+&nbsp;import jakarta.transaction.Transactional;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Service
+&nbsp;@RequiredArgsConstructor
+&nbsp;public class PollService {
+&nbsp;    private final PollRepository pollRepository;
+&nbsp;    private final PollOptionRepository pollOptionRepository;
+&nbsp;    private final PollVoteRepository pollVoteRepository;
+&nbsp;    private final AccountRepository accountRepository;
+&nbsp;    private final TripGroupRepository tripGroupRepository;
+&nbsp;    private final PollMapper pollMapper;
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public PollDto getPollById(Long id) throws EntityNotFoundException {
+<b class="fc">&nbsp;        Poll poll = pollRepository.findById(id)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Poll with id &quot; + id + &quot; was not found&quot;));</b>
+<b class="fc">&nbsp;        return convertToDto(poll);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public List&lt;PollDto&gt; getAllPolls() {
+<b class="fc">&nbsp;        List&lt;Poll&gt; polls = pollRepository.findAll();</b>
+<b class="fc">&nbsp;        return polls.stream().map(this::convertToDto).toList();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public List&lt;PollDto&gt; getPollsByGroupId(Long groupId) throws EntityNotFoundException {
+<b class="fc">&nbsp;        if (!tripGroupRepository.existsById(groupId)) {</b>
+<b class="fc">&nbsp;            throw new EntityNotFoundException(&quot;Trip group with id &quot; + groupId + &quot; was not found&quot;);</b>
+&nbsp;        }
+<b class="fc">&nbsp;        List&lt;Poll&gt; polls = pollRepository.findByTripGroup_Id(groupId);</b>
+<b class="fc">&nbsp;        return polls.stream().map(this::convertToDto).toList();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public Long createPoll(Long creatorId, Long groupId, CreatePollRequest request) throws EntityNotFoundException {
+<b class="fc">&nbsp;        Account owner = accountRepository.findById(creatorId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Your account with id &quot; + creatorId + &quot; was not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        TripGroup tripGroup = tripGroupRepository.findById(groupId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Trip group with id &quot; + groupId + &quot; was not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        Poll poll = pollMapper.toEntity(request);</b>
+<b class="fc">&nbsp;        poll.setOwner(owner);</b>
+<b class="fc">&nbsp;        poll.setTripGroup(tripGroup);</b>
+<b class="fc">&nbsp;        pollRepository.save(poll);</b>
+&nbsp;
+<b class="fc">&nbsp;        return poll.getId();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void updatePoll(Long pollId, UpdatePollRequest request) throws EntityNotFoundException {
+<b class="fc">&nbsp;        Poll poll = pollRepository.findById(pollId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Poll with id &quot; + pollId + &quot; was not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        pollMapper.updateEntityFromRequest(request, poll);</b>
+<b class="fc">&nbsp;        pollRepository.save(poll);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void deletePoll(Long pollId) throws EntityNotFoundException {
+<b class="fc">&nbsp;        Poll poll = pollRepository.findById(pollId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Poll with id &quot; + pollId + &quot; was not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        pollRepository.delete(poll);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public Long createPollOption(Long pollId, String optionText) throws EntityNotFoundException {
+<b class="fc">&nbsp;        Poll poll = pollRepository.findById(pollId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Poll with id &quot; + pollId + &quot; was not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        PollOption option = new PollOption();</b>
+<b class="fc">&nbsp;        option.setOptionText(optionText);</b>
+<b class="fc">&nbsp;        option.setPoll(poll);</b>
+&nbsp;
+<b class="fc">&nbsp;        pollOptionRepository.save(option);</b>
+<b class="fc">&nbsp;        return option.getId();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public List&lt;PollOption&gt; getPollOptions(Long pollId) throws EntityNotFoundException {
+<b class="fc">&nbsp;        Poll poll = pollRepository.findById(pollId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Poll with id &quot; + pollId + &quot; was not found&quot;));</b>
+<b class="fc">&nbsp;        return new java.util.ArrayList&lt;&gt;(poll.getOptions());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void updatePollOption(Long optionId, String newOptionText) throws EntityNotFoundException {
+<b class="fc">&nbsp;        PollOption option = pollOptionRepository.findById(optionId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Poll option with id &quot; + optionId + &quot; was not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        option.setOptionText(newOptionText);</b>
+<b class="fc">&nbsp;        pollOptionRepository.save(option);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void deletePollOption(Long optionId) throws EntityNotFoundException {
+<b class="fc">&nbsp;        PollOption option = pollOptionRepository.findById(optionId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Poll option with id &quot; + optionId + &quot; was not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        pollOptionRepository.delete(option);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void castVote(Long userId, Long optionId) throws EntityNotFoundException {
+<b class="fc">&nbsp;        Account voter = accountRepository.findById(userId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Account with id &quot; + userId + &quot; was not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        PollOption selectedOption = pollOptionRepository.findById(optionId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Poll option with id &quot; + optionId + &quot; was not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        Long pollId = selectedOption.getPoll().getId();</b>
+&nbsp;
+<b class="fc">&nbsp;        pollVoteRepository.findByVoterIdAndPollOption_Poll_Id(userId, pollId)</b>
+<b class="fc">&nbsp;                .ifPresentOrElse(</b>
+&nbsp;                        (PollVote existingVote) -&gt; {
+<b class="fc">&nbsp;                            existingVote.setPollOption(selectedOption);</b>
+<b class="fc">&nbsp;                            pollVoteRepository.save(existingVote);</b>
+&nbsp;                        },
+&nbsp;                        () -&gt; {
+<b class="fc">&nbsp;                            PollVote newVote = new PollVote();</b>
+<b class="fc">&nbsp;                            newVote.setVoter(voter);</b>
+<b class="fc">&nbsp;                            newVote.setPollOption(selectedOption);</b>
+<b class="fc">&nbsp;                            pollVoteRepository.save(newVote);</b>
+&nbsp;                        }
+&nbsp;                );
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void removeVote(Long userId, Long pollId) throws EntityNotFoundException {
+<b class="fc">&nbsp;        PollVote vote = pollVoteRepository.findByVoterIdAndPollOption_Poll_Id(userId, pollId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;No vote found for user &quot; + userId + &quot; on poll &quot; + pollId));</b>
+&nbsp;
+<b class="fc">&nbsp;        pollVoteRepository.delete(vote);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public List&lt;PollVoteDto&gt; getVotesForOption(Long optionId) throws EntityNotFoundException {
+<b class="fc">&nbsp;        PollOption option = pollOptionRepository.findById(optionId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Poll option with id &quot; + optionId + &quot; was not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        return option.getVotes().stream().map(vote -&gt; {</b>
+<b class="fc">&nbsp;            PollVoteDto dto = new PollVoteDto();</b>
+<b class="fc">&nbsp;            dto.setId(vote.getId());</b>
+<b class="pc">&nbsp;            if (vote.getVoter() != null) {</b>
+<b class="fc">&nbsp;                dto.setVoterId(vote.getVoter().getId());</b>
+<b class="fc">&nbsp;                dto.setVoterUsername(vote.getVoter().getUsername());</b>
+&nbsp;            }
+<b class="fc">&nbsp;            return dto;</b>
+<b class="fc">&nbsp;        }).toList();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private PollDto convertToDto(Poll poll) {
+<b class="fc">&nbsp;        return pollMapper.toDto(poll);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-08 13:40</div>
+</div>
+</body>
+</html>

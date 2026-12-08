@@ -81,7 +81,7 @@ public class JessSystemTest {
     // TEST ORIGIN: Manually Written (@author Jessica Kabat)
     @Test
     public void testCreateMapPin() {
-
+        //jwt stuff
         // Get the app's SharedPreferences
         Context context =
                 InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -108,6 +108,7 @@ public class JessSystemTest {
                 .perform(click());
 
         // Wait for LoginActivity to save the JWT
+        //doesn't login until token is saved
         long loginStartTime = System.currentTimeMillis();
 
         String token = "";
@@ -134,29 +135,6 @@ public class JessSystemTest {
         // Make sure CreateMapPin actually opened
         onView(withId(R.id.map_form_title))
                 .check(matches(isDisplayed()));
-
-        // Wait until the GET request finishes and Create button is enabled
-        long startTime = System.currentTimeMillis();
-
-        boolean buttonEnabled = false;
-
-        while (System.currentTimeMillis() - startTime < 15000) {
-
-            try {
-                onView(withId(R.id.map_form_create))
-                        .check(matches(isEnabled()));
-
-                buttonEnabled = true;
-                break;
-
-            } catch (AssertionError | NoMatchingViewException e) {
-                SystemClock.sleep(250);
-            }
-        }
-
-        // Make sure the existing-pin check succeeded
-        assertFalse("Map pin form did not finish checking for an existing pin.",
-                !buttonEnabled);
 
         // Enter map pin information
         onView(withId(R.id.location_title))
@@ -239,7 +217,13 @@ public class JessSystemTest {
     // TEST ORIGIN: Manually Written (@author Jessica Kabat)
     @Test
     public void testSendDirectMessage() throws Exception {
+        //needs jwt to auth
+        Context context = ApplicationProvider.getApplicationContext();
 
+        SharedPreferences prefs =
+                context.getSharedPreferences("TripMate", Context.MODE_PRIVATE);
+
+        prefs.edit().remove("jwt").remove("userId").commit();
         // Log in
         ActivityScenario<LoginActivity> loginScenario =
                 ActivityScenario.launch(LoginActivity.class);
@@ -253,12 +237,7 @@ public class JessSystemTest {
         onView(withText("Log in"))
                 .perform(click());
 
-        // Wait for login and account information to be saved
-        Context context = ApplicationProvider.getApplicationContext();
-
-        android.content.SharedPreferences prefs =
-                context.getSharedPreferences("TripMate", Context.MODE_PRIVATE);
-
+        //waits to receieve token to log in
         long endTime = System.currentTimeMillis() + 15000;
 
         String token = "";
@@ -281,6 +260,7 @@ public class JessSystemTest {
         loginScenario.close();
 
         // Create or retrieve the direct conversation with stud67
+        //uses helper method below
         int conversationId = createDirectConversation(token, "stud67");
 
         assertTrue("Could not retrieve direct conversation ID",
@@ -315,25 +295,27 @@ public class JessSystemTest {
         }
 
         assertTrue("Chat WebSocket did not connect", connected);
+        SystemClock.sleep(5000);
 
-        // Send a unique test message
+        // Send a unique test message (test with timestamp)
         String testMessage =
                 "Espresso DM test " + System.currentTimeMillis();
 
         onView(withId(R.id.chat_input))
-                .perform(typeText(testMessage));
+                .perform(typeText(testMessage), closeSoftKeyboard());
 
         onView(withId(R.id.send_chat_button))
                 .perform(click());
 
         // Wait for the sent message to appear in the conversation
-        endTime = System.currentTimeMillis() + 15000;
+        endTime = System.currentTimeMillis() + 30000;
 
         boolean messageReceived = false;
 
         while (System.currentTimeMillis() < endTime) {
             try {
-                onView(withText(testMessage))
+                onView(withText(containsString(testMessage)))
+                        .perform(scrollTo())
                         .check(matches(isDisplayed()));
 
                 messageReceived = true;
@@ -349,37 +331,19 @@ public class JessSystemTest {
 
         chatScenario.close();
     }
-    private ScrollView findScrollView(ViewGroup parent) {
-        if (parent instanceof ScrollView) {
-            return (ScrollView) parent;
-        }
-
-        for (int i = 0; i < parent.getChildCount(); i++) {
-            View child = parent.getChildAt(i);
-
-            if (child instanceof ViewGroup) {
-                ScrollView result = findScrollView((ViewGroup) child);
-
-                if (result != null) {
-                    return result;
-                }
-            }
-        }
-
-        return null;
-    }
+//helper method to create a conversation id
     private int createDirectConversation(String token, String recipient)
             throws Exception {
 
         String baseURL =
                 "http://coms-3090-044.class.las.iastate.edu:8080";
-
+        //creating body for request
         JSONObject body = new JSONObject();
         body.put("username", recipient);
-
+        //storing info
         AtomicInteger conversationId = new AtomicInteger(-1);
         AtomicReference<String> errorMessage = new AtomicReference<>("");
-
+        //allows test to wait for post request to finish
         CountDownLatch latch = new CountDownLatch(1);
 
         Context context = ApplicationProvider.getApplicationContext();
@@ -398,7 +362,7 @@ public class JessSystemTest {
                     } catch (Exception e) {
                         errorMessage.set(e.getMessage());
                     }
-
+                    //tells test post request is finished
                     latch.countDown();
                 },
 

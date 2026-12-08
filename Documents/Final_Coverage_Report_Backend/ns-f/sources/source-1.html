@@ -1,0 +1,259 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > AdminService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">__ps_5.group_planner.admin.service</a>
+</div>
+
+<h1>Coverage Summary for Class: AdminService (__ps_5.group_planner.admin.service)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AdminService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (13/13)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    90%
+  </span>
+  <span class="absValue">
+    (9/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (46/46)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">AdminService$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (13/13)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    90%
+  </span>
+  <span class="absValue">
+    (9/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (46/46)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package __ps_5.group_planner.admin.service;
+&nbsp;
+&nbsp;import __ps_5.group_planner.account.entity.Account;
+&nbsp;import __ps_5.group_planner.account.enums.AccountStatus;
+&nbsp;import __ps_5.group_planner.account.enums.Role;
+&nbsp;import __ps_5.group_planner.account.repository.AccountRepository;
+&nbsp;import __ps_5.group_planner.admin.dto.AdminUserDto;
+&nbsp;import __ps_5.group_planner.admin.dto.ReportDto;
+&nbsp;import __ps_5.group_planner.admin.entity.Report;
+&nbsp;import __ps_5.group_planner.admin.mapper.AdminMapper;
+&nbsp;import __ps_5.group_planner.group.dto.TripGroupDto;
+&nbsp;import __ps_5.group_planner.group.entity.TripGroup;
+&nbsp;import __ps_5.group_planner.group.mapper.TripGroupMapper;
+&nbsp;import __ps_5.group_planner.group.repository.TripGroupRepository;
+&nbsp;import __ps_5.group_planner.trip.dto.TripDto;
+&nbsp;import __ps_5.group_planner.trip.entity.Trip;
+&nbsp;import __ps_5.group_planner.trip.mapper.TripMapper;
+&nbsp;import __ps_5.group_planner.trip.repository.TripRepository;
+&nbsp;import jakarta.persistence.EntityNotFoundException;
+&nbsp;import jakarta.transaction.Transactional;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;import __ps_5.group_planner.admin.repository.ReportRepository;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Service
+&nbsp;@RequiredArgsConstructor
+&nbsp;public class AdminService {
+&nbsp;    private final AccountRepository accountRepository;
+&nbsp;    private final TripRepository tripRepository;
+&nbsp;    private final TripGroupRepository tripGroupRepository;
+&nbsp;    private final ReportRepository reportRepository;
+&nbsp;    private final AdminMapper adminMapper;
+&nbsp;    private final TripMapper tripMapper;
+&nbsp;    private final TripGroupMapper tripGroupMapper;
+&nbsp;
+&nbsp;    public List&lt;AdminUserDto&gt; getAllUsers() {
+<b class="fc">&nbsp;        return accountRepository.findAll().stream().map(adminMapper::toDto).toList();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public AdminUserDto getUserById(Long id) throws EntityNotFoundException {
+<b class="fc">&nbsp;        Account account = accountRepository.findById(id)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Account with id &quot; + id + &quot; was not found&quot;));</b>
+<b class="fc">&nbsp;        return adminMapper.toDto(account);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public List&lt;TripDto&gt; getAllTrips(String status) {
+<b class="fc">&nbsp;        return tripRepository.findAll().stream()</b>
+<b class="fc">&nbsp;                .filter(trip -&gt; status == null</b>
+<b class="fc">&nbsp;                        || (trip.getTripGroup() != null &amp;&amp; status.equalsIgnoreCase(trip.getTripGroup().getStatus())))</b>
+<b class="fc">&nbsp;                .map(tripMapper::toDto)</b>
+<b class="fc">&nbsp;                .toList();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;TripGroupDto&gt; getAllGroups(String status) {
+<b class="fc">&nbsp;        return tripGroupRepository.findAll().stream()</b>
+<b class="fc">&nbsp;                .filter(group -&gt; status == null || status.equalsIgnoreCase(group.getStatus()))</b>
+<b class="fc">&nbsp;                .map(tripGroupMapper::toDto)</b>
+<b class="fc">&nbsp;                .toList();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void updateRole(Long id, Role role) throws EntityNotFoundException {
+<b class="fc">&nbsp;        Account account = accountRepository.findById(id)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Account with id &quot; + id + &quot; was not found&quot;));</b>
+<b class="fc">&nbsp;        account.setRole(role);</b>
+<b class="fc">&nbsp;        accountRepository.save(account);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void updateStatus(Long id, AccountStatus status) throws EntityNotFoundException {
+<b class="fc">&nbsp;        Account account = accountRepository.findById(id)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Account with id &quot; + id + &quot; was not found&quot;));</b>
+<b class="fc">&nbsp;        account.setStatus(status);</b>
+<b class="fc">&nbsp;        accountRepository.save(account);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void deleteUser(Long id) throws EntityNotFoundException {
+<b class="fc">&nbsp;        Account account = accountRepository.findById(id)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Account with id &quot; + id + &quot; was not found&quot;));</b>
+<b class="fc">&nbsp;        accountRepository.delete(account);</b>
+<b class="fc">&nbsp;        accountRepository.flush();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void deleteTrip(Long id) throws EntityNotFoundException {
+<b class="fc">&nbsp;        Trip trip = tripRepository.findById(id)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Trip with id &quot; + id + &quot; was not found&quot;));</b>
+<b class="fc">&nbsp;        TripGroup group = trip.getTripGroup();</b>
+<b class="pc">&nbsp;        if (group != null &amp;&amp; group.getTrips() != null) {</b>
+<b class="fc">&nbsp;            group.getTrips().remove(trip);</b>
+&nbsp;        }
+<b class="fc">&nbsp;        tripRepository.delete(trip);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void deleteGroup(Long id) throws EntityNotFoundException {
+<b class="fc">&nbsp;        TripGroup group = tripGroupRepository.findById(id)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Group with id &quot; + id + &quot; was not found&quot;));</b>
+<b class="fc">&nbsp;        tripGroupRepository.delete(group);</b>
+&nbsp;    }
+&nbsp;    public ReportDto createReport(String title, String message, String authorUsername) {
+<b class="fc">&nbsp;        Report report = new Report();</b>
+<b class="fc">&nbsp;        report.setTitle(title.trim());</b>
+<b class="fc">&nbsp;        report.setMessage(message.trim());</b>
+<b class="fc">&nbsp;        report.setAuthorUsername(authorUsername);</b>
+<b class="fc">&nbsp;        return adminMapper.toDto(reportRepository.save(report));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;ReportDto&gt; getAllReports() {
+<b class="fc">&nbsp;        return reportRepository.findAllByOrderByCreatedAtDesc()</b>
+<b class="fc">&nbsp;                .stream()</b>
+<b class="fc">&nbsp;                .map(adminMapper::toDto)</b>
+<b class="fc">&nbsp;                .toList();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void deleteReport(Long id) {
+<b class="fc">&nbsp;        Report report = reportRepository.findById(id)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Report not found&quot;));</b>
+<b class="fc">&nbsp;        reportRepository.delete(report);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-08 13:40</div>
+</div>
+</body>
+</html>

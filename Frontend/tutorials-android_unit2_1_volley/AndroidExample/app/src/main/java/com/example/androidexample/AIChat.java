@@ -91,46 +91,147 @@ public class AIChat extends AppCompatActivity {
     //clear chat
     private void clearAIChats() {
 
-        if (chatId == null || chatId.isEmpty()) {
-            Toast.makeText(this,
-                    "No AI chat found",
-                    Toast.LENGTH_SHORT).show();
-            return;
-        }
+        String url = baseURL + "/api/ai/chat/my-chats";
 
-        String URL = baseURL + "/api/ai/chat/" + chatId;
-
-        StringRequest deleteRequest = new StringRequest(
-                Request.Method.DELETE,
-                URL,
+        StringRequest getRequest = new StringRequest(
+                Request.Method.GET,
+                url,
 
                 response -> {
-                    Log.d("AI_CHAT", "Successfully deleted chat: " + chatId);
+                    try {
+                        JSONArray chats = null;
 
-                    Toast.makeText(this,
-                            "Chat Cleared",
-                            Toast.LENGTH_SHORT).show();
+                        // Handle array response
+                        if (response.trim().startsWith("[")) {
+                            chats = new JSONArray(response);
+                        } else {
+                            JSONObject result = new JSONObject(response);
 
-                    chatId = null;
+                            if (result.has("data")) {
+                                Object data = result.get("data");
 
-                    getSharedPreferences("TripMate", MODE_PRIVATE)
-                            .edit()
-                            .remove("aiChatId")
-                            .apply();
+                                if (data instanceof JSONArray) {
+                                    chats = (JSONArray) data;
+                                } else if (data instanceof JSONObject) {
+                                    chats = new JSONArray();
+                                    chats.put(data);
+                                }
+                            }
+                        }
 
-                    messages.removeAllViews();
+                        if (chats == null) {
+                            Toast.makeText(this,
+                                    "Could not retrieve chat history",
+                                    Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+
+                        if (chats.length() == 0) {
+                            messages.removeAllViews();
+                            chatId = null;
+
+                            getSharedPreferences("TripMate", MODE_PRIVATE)
+                                    .edit()
+                                    .remove("aiChatId")
+                                    .apply();
+
+                            Toast.makeText(this,
+                                    "No chat history to clear",
+                                    Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+
+                        // Collect every saved chat ID
+                        java.util.ArrayList<String> chatIds =
+                                new java.util.ArrayList<>();
+
+                        for (int i = 0; i < chats.length(); i++) {
+                            JSONObject chat = chats.getJSONObject(i);
+
+                            String id = chat.optString("id", "");
+
+                            if (!id.isEmpty() && !chatIds.contains(id)) {
+                                chatIds.add(id);
+                            }
+                        }
+
+                        if (chatIds.isEmpty()) {
+                            Toast.makeText(this,
+                                    "Could not find chat IDs",
+                                    Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+
+                        // Track deletion results
+                        final int[] remaining = {chatIds.size()};
+                        final int[] failed = {0};
+
+                        for (String id : chatIds) {
+
+                            String deleteURL =
+                                    baseURL + "/api/ai/chat/" + id;
+
+                            StringRequest deleteRequest = new StringRequest(
+                                    Request.Method.DELETE,
+                                    deleteURL,
+
+                                    deleteResponse -> {
+                                        remaining[0]--;
+
+                                        if (remaining[0] == 0) {
+                                            finishClearAIChats(failed[0]);
+                                        }
+                                    },
+
+                                    error -> {
+                                        Log.e("AI_CHAT",
+                                                "Failed to delete chat " + id,
+                                                error);
+
+                                        if (error.networkResponse != null) {
+                                            Log.e("AI_CHAT",
+                                                    "DELETE status: " +
+                                                            error.networkResponse.statusCode);
+                                        }
+
+                                        failed[0]++;
+                                        remaining[0]--;
+
+                                        if (remaining[0] == 0) {
+                                            finishClearAIChats(failed[0]);
+                                        }
+                                    }
+                            ) {
+                                @Override
+                                public Map<String, String> getHeaders() {
+                                    Map<String, String> headers =
+                                            new java.util.HashMap<>();
+
+                                    headers.put("Authorization",
+                                            "Bearer " + token);
+
+                                    return headers;
+                                }
+                            };
+
+                            VolleySingleton.getInstance(getApplicationContext())
+                                    .addToRequestQueue(deleteRequest);
+                        }
+
+                    } catch (Exception e) {
+                        Log.e("AI_CHAT", "Could not process chat history", e);
+
+                        Toast.makeText(this,
+                                "Could not clear chat history",
+                                Toast.LENGTH_SHORT).show();
+                    }
                 },
 
                 error -> {
-                    Log.e("AI_CHAT", "DELETE error: " + error.toString());
-
-                    if (error.networkResponse != null) {
-                        Log.e("AI_CHAT", "DELETE status: " +
-                                error.networkResponse.statusCode);
-                    }
+                    Log.e("AI_CHAT", "Could not retrieve chats", error);
 
                     Toast.makeText(this,
-                            "Delete Failed",
+                            "Could not retrieve chat history",
                             Toast.LENGTH_SHORT).show();
                 }
         ) {
@@ -143,7 +244,36 @@ public class AIChat extends AppCompatActivity {
         };
 
         VolleySingleton.getInstance(getApplicationContext())
-                .addToRequestQueue(deleteRequest);
+                .addToRequestQueue(getRequest);
+    }
+
+    private void finishClearAIChats(int failed) {
+
+        if (failed == 0) {
+
+            // All records were deleted
+            messages.removeAllViews();
+
+            chatId = null;
+
+            getSharedPreferences("TripMate", MODE_PRIVATE)
+                    .edit()
+                    .remove("aiChatId")
+                    .apply();
+
+            Toast.makeText(this,
+                    "All chat history cleared",
+                    Toast.LENGTH_SHORT).show();
+
+        } else {
+
+            Toast.makeText(this,
+                    failed + " chat records could not be deleted",
+                    Toast.LENGTH_LONG).show();
+
+            // Reload remaining records
+            loadChats();
+        }
     }
     private void sendToAI(String message) {
         String url = baseURL + "/api/ai/chat";
