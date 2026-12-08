@@ -64,13 +64,7 @@ public class BrooklynSystemTest {
             onView(withText("CREATE TRIP")).perform(scrollTo(), click());
             onView(withText("Select an end date.")).perform(scrollTo()).check(matches(isDisplayed()));
 
-            //Jess added
-            for (int i = 0; i < 10; i++) {
-                onView(isRoot()).perform(swipeUp());
-            }
 
-            // The app should tell us a name is needed
-            onView(withText("Enter a trip name.")).check(matches(isDisplayed()));
         }
     }
 

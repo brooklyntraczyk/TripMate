@@ -1,7 +1,6 @@
 package com.example.androidexample;
 
 import static androidx.test.espresso.Espresso.onView;
-<<<<<<< Frontend/tutorials-android_unit2_1_volley/AndroidExample/app/src/androidTest/java/com/example/androidexample/AdminSystemTest.java
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
 import static androidx.test.espresso.action.ViewActions.typeText;
@@ -20,7 +19,6 @@ import com.example.androidexample.admin.ManageMapPinsActivity;
 import com.example.androidexample.admin.ManageReportsActivity;
 import com.example.androidexample.admin.ManageTripsActivity;
 import com.example.androidexample.admin.ManageUsersActivity;
-=======
 import static androidx.test.espresso.action.ViewActions.*;
 import static androidx.test.espresso.assertion.ViewAssertions.*;
 import static androidx.test.espresso.matcher.ViewMatchers.*;
